@@ -10,8 +10,12 @@
 +---------------------------------------------------------------------------+
 */
 
-require_once MAX_PATH . '/plugins/bannerTypeHtml/vastInlineBannerTypeHtml/commonDelivery.php';
-require_once MAX_PATH . '/plugins/apVideo/lib/Dal/Delivery.php';
+if (!is_callable('deliverVastAd')) {
+    require_once MAX_PATH . '/plugins/bannerTypeHtml/vastInlineBannerTypeHtml/commonDelivery.php';
+}
+if (!class_exists('AP_Video_Dal_Delivery')) {
+    require_once MAX_PATH . '/plugins/apVideo/lib/Dal/Delivery.php';
+}
 
 if (!is_callable('MAX_adSelect')) {
     require_once MAX_PATH . '/lib/max/Delivery/adSelect.php';
@@ -32,6 +36,8 @@ function Plugin_bannerTypeHtml_apVideo_Network_Delivery_adRender(&$aBanner, $zon
         if (empty($vastUrl) && !empty($aBanner['imageurl'])) {
             $vastUrl = $aBanner['imageurl'];
         }
+
+        $vastUrl = vastEscapeCdata($vastUrl);
 
         $impressionUrl = _adRenderBuildLogURL($aBanner, $zoneId, $source, $loc, $referer, '&');
 
@@ -70,7 +76,7 @@ function Plugin_bannerTypeHtml_apVideo_Network_Delivery_adRender(&$aBanner, $zon
 
         if (!empty($aDetails['impression_trackers'])) {
             foreach ($aDetails['impression_trackers'] as $k => $url) {
-                $aImpressions[] = "<URL id=\"additional-{$k}\"><![CDATA[{$url}]]></URL>";
+                $aImpressions[] = "<URL id=\"additional-{$k}\"><![CDATA[" . vastEscapeCdata($url) . "]]></URL>";
             }
         }
 
