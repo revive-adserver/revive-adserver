@@ -129,7 +129,7 @@ class Plugins_oxInvocationTags_Adlayer_Layerstyles_Floater_Invocation extends Pl
         $buffer .= "<table border='0' cellspacing='0' cellpadding='0'>";
         $buffer .= "<tr><td width='22'>";
         $buffer .= "<table border='0' cellspacing='1' cellpadding='0' bgcolor='#000000'><tr>";
-        $buffer .= "<td id='backcolor_box' bgcolor='" . $backcolor . "'><img src='" . OX::assetPath() . "/images/spacer.gif' width='16' height='16'></td>";
+        $buffer .= "<td id='backcolor_box' bgcolor='" . htmlspecialchars($backcolor, ENT_QUOTES) . "'><img src='" . OX::assetPath() . "/images/spacer.gif' width='16' height='16'></td>";
         $buffer .= "</tr></table></td><td>";
         $buffer .= "<input type='text' class='flat' name='backcolor' size='10' maxlength='7' tabindex='" . ($tabindex++) . "' value='" . htmlspecialchars($backcolor, ENT_QUOTES) . "'" . ($transparent == 't' ? ' disabled' : '') . " onFocus='current_cp = this; current_cp_oldval = this.value; current_box = backcolor_box' onChange='c_update()'>";
         $buffer .= "</td><td align='right' width='218'>";
