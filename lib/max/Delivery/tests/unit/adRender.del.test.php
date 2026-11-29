@@ -56,6 +56,31 @@ class Test_DeliveryAdRender extends UnitTestCase
         }
     }
 
+    public function testTextBannerTargetIsEscaped()
+    {
+        $aBanner = [
+            'ad_id' => 5,
+            'placement_id' => 1,
+            'client_id' => 1,
+            'type' => 'txt',
+            'contenttype' => 'txt',
+            'width' => 0,
+            'height' => 0,
+            'target' => "' onclick=x=1//",
+            'url' => 'http://www.example.com',
+            'bannertext' => 'Text ad',
+            'status' => '',
+            'append' => '',
+            'prepend' => '',
+        ];
+        $code = MAX_adRender($aBanner, 1);
+        $document = new DOMDocument();
+        $document->loadHTML($code, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+        $this->assertEqual($xpath->query('//*[@onclick]')->length, 0);
+        $this->assertEqual($xpath->query('//a')->item(0)->getAttribute('target'), "' onclick=x=1//");
+    }
+
     public function testMacroReplacementDoesNotExpandReplacementValues()
     {
         $banner = ['aMagicMacros' => ['{source}' => '{referer}', '{referer}' => 'legacy referer']];

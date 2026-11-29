@@ -42,8 +42,7 @@ function Plugin_BannerTypeText_delivery_adRender(&$aBanner, $zoneId = 0, $source
     // Create the anchor tag..
     if (!empty($aBanner['url'])) {  // There is a link
         $status = _adRenderBuildStatusCode($aBanner);
-        $target = empty($aBanner['target']) ? '_blank' : $aBanner['target'];
-        $clickTag = "<a href='{clickurl_html}' target='{$target}' rel='{rel}'{$status}>";
+        $clickTag = "<a href='{clickurl_html}' target='{target}' rel='{rel}'{$status}>";
         $clickTagEnd = '</a>';
     } else {
         $clickTag = '';
