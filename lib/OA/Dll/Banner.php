@@ -466,7 +466,7 @@ class OA_Dll_Banner extends OA_Dll
                 $aTargetingArray[] = $oTargeting->toArray();
             }
 
-            $res = OX_AclCheckInputsFields($aTargetingArray, 'banner-acl.php');
+            $res = OX_AclCheckInputsFields($aTargetingArray, 'banner-acl.php', ['bannerid' => $bannerId]);
             if ($res !== true) {
                 $this->raiseError($res[0]);
                 return false;
