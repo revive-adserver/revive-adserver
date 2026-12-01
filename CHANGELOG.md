@@ -11,6 +11,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - HTML5 banner files with script extensions in their names are now rejected, and scripts in the images folder are not executed ([#1821](https://github.com/revive-adserver/revive-adserver/issues/1821))
 - Text banners now escape their target attribute like the other banner types ([#1822](https://github.com/revive-adserver/revive-adserver/issues/1822))
 - Line breaks in banner and campaign details no longer add lines to notification emails ([#1823](https://github.com/revive-adserver/revive-adserver/issues/1823))
+- The session cookie is now marked as secure on HTTPS requests ([#1824](https://github.com/revive-adserver/revive-adserver/issues/1824))
 
 ## [6.1.0] - 2026-11-25
 

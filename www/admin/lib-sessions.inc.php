@@ -83,7 +83,7 @@ function phpAds_SessionSetAdminCookie($name, $value)
         0,
         dirname($_SERVER["SCRIPT_NAME"]),
         preg_replace('#:\d+$#', '', $domain) ?: null,
-        !empty($conf['openads']['requireSSL']),
+        !empty($conf['openads']['requireSSL']) || !empty($GLOBALS['_MAX']['SSL_REQUEST']),
         true,
         'strict',
     );
