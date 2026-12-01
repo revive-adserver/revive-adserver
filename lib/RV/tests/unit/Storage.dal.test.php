@@ -55,6 +55,35 @@ class Test_RV_Storage extends UnitTestCase
         $this->assertIdentical(phpAds_ImageDuplicate('sql', $name), false);
     }
 
+    public function testStoreFailureIsLogged()
+    {
+        $aConf = &$GLOBALS['_MAX']['CONF'];
+        $oContainer = $GLOBALS['_MAX']['DI'];
+        $aLogConf = $aConf['log'];
+        $logFile = MAX_PATH . '/var/test-image-store.log';
+        @unlink($logFile);
+
+        // The images folder can't be created below a regular file
+        $oFailing = new Symfony\Component\DependencyInjection\ContainerBuilder();
+        $oFailing->set('filesystem', new Filesystem(new League\Flysystem\Local\LocalFilesystemAdapter('/dev/null/images', null, LOCK_EX, League\Flysystem\Local\LocalFilesystemAdapter::DISALLOW_LINKS, null, true)));
+        $GLOBALS['_MAX']['DI'] = $oFailing;
+        $aConf['log']['enabled'] = true;
+        $aConf['log']['type'] = 'file';
+        $aConf['log']['name'] = basename($logFile);
+        $aConf['log']['priority'] = PEAR_LOG_ERR;
+
+        try {
+            $this->assertFalse(phpAds_ImageStore('web', 'banner.png', 'image'));
+        } finally {
+            $GLOBALS['_MAX']['DI'] = $oContainer;
+            $aConf['log'] = $aLogConf;
+        }
+
+        $log = (string) @file_get_contents($logFile);
+        @unlink($logFile);
+        $this->assertPattern('/\[\s*error\]\s+Unable to store web image \w+\.png: /', $log);
+    }
+
     public function testSqlCopyAndMoveOverwriteDestination()
     {
         $filesystem = new Filesystem(new SqlStoredBannerAdapter());
