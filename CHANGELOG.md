@@ -12,6 +12,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Text banners now escape their target attribute like the other banner types ([#1822](https://github.com/revive-adserver/revive-adserver/issues/1822))
 - Line breaks in banner and campaign details no longer add lines to notification emails ([#1823](https://github.com/revive-adserver/revive-adserver/issues/1823))
 - The session cookie is now marked as secure on HTTPS requests ([#1824](https://github.com/revive-adserver/revive-adserver/issues/1824))
+- Admin pages can no longer be embedded by other sites ([#1825](https://github.com/revive-adserver/revive-adserver/issues/1825))
 
 ## [6.1.0] - 2026-11-25
 

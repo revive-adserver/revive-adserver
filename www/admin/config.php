@@ -98,6 +98,9 @@ function OA_Start($checkRedirectFunc = null)
     MAX_header('Cache-Control: no-cache, no-store, must-revalidate');
     MAX_header('Expires: 0');
 
+    // Prevent framing by other sites
+    MAX_header('X-Frame-Options: SAMEORIGIN');
+
     if (OA_INSTALLATION_STATUS == OA_INSTALLATION_STATUS_INSTALLED) {
         phpAds_SessionDataFetch();
     }
