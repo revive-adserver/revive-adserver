@@ -1610,4 +1610,31 @@ class Test_OA_Email extends UnitTestCase
 
         $this->assertEqual(OA_Email::quoteHeaderText('foò'), '=?utf-8?Q?fo=C3=B2?=');
     }
+
+    public function testEmailBodyLineBreaks(): void
+    {
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->campaignname = "Campaign\nInjected campaign line";
+        $campaignId = DataGenerator::generateOne($doCampaigns, true);
+        $doCampaigns = OA_Dal::staticGetDO('campaigns', $campaignId);
+
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $campaignId;
+        $doBanners->description = "Banner\r\nInjected banner line";
+        $doBanners->url = "https://example.com/\nInjected URL line";
+        DataGenerator::generateOne($doBanners);
+
+        $oEmail = new OA_Email();
+        $aBodies = [
+            $oEmail->_prepareCampaignActivatedDeactivatedEmailBody($doCampaigns->toArray()),
+            $oEmail->_prepareCampaignImpendingExpiryEmailBody($doCampaigns->clientid, $doCampaigns->toArray()),
+        ];
+
+        foreach ($aBodies as $body) {
+            $this->assertNoPattern('/^Injected/m', $body);
+            $this->assertPattern('/Injected URL line/', $body);
+        }
+
+        DataGenerator::cleanUp();
+    }
 }

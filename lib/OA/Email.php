@@ -167,12 +167,12 @@ class OA_Email
         } else {
             $greetingTo = $strSirMadam;
         }
-        $email = str_replace("{contact}", $greetingTo, $email);
+        $email = str_replace("{contact}", self::stripLineBreaks($greetingTo), $email);
 
         // Prepare the final email - add the report type description
         // and the name of the advertiser the report is about
         $email .= "$strMailBannerStats\n";
-        $email = str_replace("{clientname}", $aAdvertiser['clientname'], $email);
+        $email = str_replace("{clientname}", self::stripLineBreaks($aAdvertiser['clientname']), $email);
 
         // Prepare the final email - add the report period span
         if (is_null($oStartDate)) {
@@ -255,7 +255,7 @@ class OA_Email
                 if ($aCampaign['status'] == '0' || !empty($campaignId)) {
                     // Add the name of the campaign to the report
                     $emailBody .= "\n" . sprintf($strCampaignPrint, $strCampaign) . ' ';
-                    $emailBody .= strip_tags(phpAds_buildName($aCampaign['campaignid'], $aCampaign['campaignname'])) . "\n";
+                    $emailBody .= self::stripLineBreaks(strip_tags(phpAds_buildName($aCampaign['campaignid'], $aCampaign['campaignname']))) . "\n";
                     // Add a URL link to the stats page of the campaign
                     $page = 'stats.php?clientid=' . $advertiserId . '&campaignid=' . $aCampaign['campaignid'] . '&statsBreakdown=day&entity=campaign&breakdown=history&period_preset=all_stats&period_start=&period_end=';
                     $emailBody .= MAX::constructURL(MAX_URL_ADMIN, $page) . "\n";
@@ -278,7 +278,7 @@ class OA_Email
                                 $adsWithDelivery = true;
                                 // This ad has delivered at some stage, add the name of the ad to the report
                                 $emailBody .= sprintf($strBannerPrint, $strBanner) . ' ';
-                                $emailBody .= strip_tags(phpAds_buildBannerName($aAd['bannerid'], $aAd['description'], $aAd['alt'])) . "\n";
+                                $emailBody .= self::stripLineBreaks(strip_tags(phpAds_buildBannerName($aAd['bannerid'], $aAd['description'], $aAd['alt']))) . "\n";
                                 // If the ad has a URL, add the URL the add is linked to to the report
                                 if (!empty($aAd['URL'])) {
                                     $emailBody .= $strLinkedTo . ': ' . $aAd['URL'] . "\n";
@@ -742,7 +742,7 @@ class OA_Email
             $greetingTo = $strSirMadam;
         }
 
-        $email = str_replace("{contact}", $greetingTo, $email);
+        $email = str_replace("{contact}", self::stripLineBreaks($greetingTo), $email);
 
         // Prepare the final email - add the report type description
         // and the name of the advertiser the report is about
@@ -752,7 +752,7 @@ class OA_Email
         } else {
             $campaignReplace = $strTheCampiaignBelongingTo . ' ' . trim($aAdvertiser['clientname']);
         }
-        $email = str_replace("{clientname}", $campaignReplace, $email);
+        $email = str_replace("{clientname}", self::stripLineBreaks($campaignReplace), $email);
         $email = str_replace("{date}", $value, $email);
         $email = str_replace("{limit}", $value, $email);
         $email .= $strImpendingCampaignExpiryBody . "\n\n";
@@ -792,7 +792,7 @@ class OA_Email
 
         // Add the name of the placement to the report
         $emailBody .= $strCampaign . ' ';
-        $emailBody .= strip_tags(phpAds_buildName($aCampaign['campaignid'], $aCampaign['campaignname'])) . "\n";
+        $emailBody .= self::stripLineBreaks(strip_tags(phpAds_buildName($aCampaign['campaignid'], $aCampaign['campaignname']))) . "\n";
         // Add a URL link to the stats page of the campaign
         $page = 'stats.php?clientid=' . $advertiserId . '&campaignid=' . $aCampaign['campaignid'] . '&statsBreakdown=day&entity=campaign&breakdown=history&period_preset=all_stats&period_start=&period_end=';
         $emailBody .= MAX::constructURL(MAX_URL_ADMIN, $page) . "\n";
@@ -808,10 +808,10 @@ class OA_Email
             while ($doBanners->fetch()) {
                 $aAd = $doBanners->toArray();
                 $emailBody .= ' ' . $strBanner . ' ';
-                $emailBody .= strip_tags(phpAds_buildBannerName($aAd['bannerid'], $aAd['description'], $aAd['alt'])) . "\n";
+                $emailBody .= self::stripLineBreaks(strip_tags(phpAds_buildBannerName($aAd['bannerid'], $aAd['description'], $aAd['alt']))) . "\n";
                 // If the ad has a URL, add the URL the add is linked to to the report
                 if (!empty($aAd['url'])) {
-                    $emailBody .= '  ' . $strLinkedTo . ': ' . $aAd['url'] . "\n";
+                    $emailBody .= '  ' . $strLinkedTo . ': ' . self::stripLineBreaks($aAd['url']) . "\n";
                 }
                 $emailBody .= "\n";
             }
@@ -929,7 +929,7 @@ class OA_Email
         } else {
             $greetingTo = $strSirMadam;
         }
-        $email = str_replace("{contact}", $greetingTo, $email);
+        $email = str_replace("{contact}", self::stripLineBreaks($greetingTo), $email);
 
         // Prepare the final email - add the report type description
         // and the name of the advertiser the report is about
@@ -994,7 +994,7 @@ class OA_Email
 
         // Add the name of the campaign to the report
         $emailBody .= "\n" . sprintf($strCampaignPrint, $strCampaign) . ' ';
-        $emailBody .= strip_tags(phpAds_buildName($aCampaign['campaignid'], $aCampaign['campaignname'])) . "\n";
+        $emailBody .= self::stripLineBreaks(strip_tags(phpAds_buildName($aCampaign['campaignid'], $aCampaign['campaignname']))) . "\n";
 
         // Add a URL link to the stats page of the campaign
         $page = 'stats.php?clientid=' . $aCampaign['clientid'] . '&campaignid=' . $aCampaign['campaignid'] . '&statsBreakdown=day&entity=campaign&breakdown=history&period_preset=all_stats&period_start=&period_end=';
@@ -1011,10 +1011,10 @@ class OA_Email
                 $aAd = $doBanners->toArray();
                 // Add the name of the ad to the report
                 $emailBody .= sprintf($strBannerPrint, $strBanner) . ' ';
-                $emailBody .= strip_tags(phpAds_buildBannerName($aAd['bannerid'], $aAd['description'], $aAd['alt'])) . "\n";
+                $emailBody .= self::stripLineBreaks(strip_tags(phpAds_buildBannerName($aAd['bannerid'], $aAd['description'], $aAd['alt']))) . "\n";
                 // If the ad has a URL, add the URL the add is linked to to the report
                 if (!empty($aAd['url'])) {
-                    $emailBody .= '  ' . $strLinkedTo . ': ' . $aAd['url'] . "\n";
+                    $emailBody .= '  ' . $strLinkedTo . ': ' . self::stripLineBreaks($aAd['url']) . "\n";
                 }
                 $emailBody .= "\n";
             }
@@ -1404,6 +1404,15 @@ class OA_Email
 
         $oStartDate = $oStartTz;
         $oEndDate = $oEndTz;
+    }
+
+    /**
+     * Replaces line breaks in a value used in a plain text email body, so that
+     * it can't add lines to the message.
+     */
+    private static function stripLineBreaks(?string $value): string
+    {
+        return preg_replace('/[\r\n]+/', ' ', (string) $value);
     }
 
     public static function quoteHeaderText(string $string): string
