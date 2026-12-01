@@ -16,6 +16,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Upgrading from versions older than 5.1.0 now rebuilds the banner cache, so HTML banners passing the click URL to a clickTag parameter work again in previews and for inactive campaigns ([#1556](https://github.com/revive-adserver/revive-adserver/issues/1556))
 - Campaign delivery reports are sent again when impression logging is disabled ([#646](https://github.com/revive-adserver/revive-adserver/issues/646))
 - The API can now remove a campaign's start or end date by sending a zero date (00000000T00:00:00) ([#432](https://github.com/revive-adserver/revive-adserver/issues/432))
+- The API generateTags method no longer ignores the optional invocation code parameters, such as source ([#1264](https://github.com/revive-adserver/revive-adserver/issues/1264))
 
 ### Changed
 
