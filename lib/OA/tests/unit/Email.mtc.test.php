@@ -436,6 +436,109 @@ class Test_OA_Email extends UnitTestCase
         DataGenerator::cleanUp(['accounts', 'account_user_assoc']);
     }
 
+    /**
+     * Tests that clicks and conversions are reported when no impressions are logged.
+     */
+    public function testPrepareCampaignDeliveryEmailWithoutImpressions()
+    {
+        $aConf = &$GLOBALS['_MAX']['CONF'];
+        $aConf['webpath']['admin'] = 'example.com';
+        $aConf['email']['fromAddress'] = 'send@example.com';
+        $aConf['email']['fromName'] = 'Andrew Hill';
+        $aConf['email']['fromCompany'] = 'OpenX Limited';
+        $aConf['email']['useManagerDetails'] = true;
+
+        $oEmail = new OA_Email();
+
+        $oStartDate = new Date('2007-05-13 00:00:00');
+        $oEndDate = new Date('2007-05-19 23:59:59');
+
+        $doClients = OA_Dal::factoryDO('clients');
+        $doClients->clientname = 'Foo Client';
+        $doClients->email = 'andrew.hill@example.com';
+        $doClients->contact = 'Andrew Hill';
+        $doClients->report = 't';
+        $advertiserId = DataGenerator::generateOne($doClients);
+
+        $doUser = OA_Dal::factoryDO('users');
+        $doUser->contact_name = 'Andrew Hill';
+        $doUser->email_address = 'andrew.hill@example.com';
+        $doUser->language = 'en';
+        $userId = DataGenerator::generateOne($doUser);
+        $aUser = $doUser->toArray();
+        OA_Admin_UI_UserAccess::linkUserToAccount($userId, $advertiserId, [], []);
+
+        $doPlacements = OA_Dal::factoryDO('campaigns');
+        $doPlacements->clientid = $advertiserId;
+        $doPlacements->campaignname = 'Default Campaign';
+        $placementId = DataGenerator::generateOne($doPlacements);
+
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $placementId;
+        $doBanners->description = 'Test Banner';
+        $adId = DataGenerator::generateOne($doBanners);
+
+        // Impression logging disabled: only clicks and conversions are recorded
+        foreach (['2007-05-14 12:00:00' => [20, 0], '2007-05-15 12:00:00' => [10, 2], '2007-05-16 12:00:00' => [0, 1]] as $dateTime => [$clicks, $conversions]) {
+            $doDataSummaryAdHourly = OA_Dal::factoryDO('data_summary_ad_hourly');
+            $doDataSummaryAdHourly->date_time = $dateTime;
+            $doDataSummaryAdHourly->ad_id = $adId;
+            $doDataSummaryAdHourly->impressions = 0;
+            $doDataSummaryAdHourly->clicks = $clicks;
+            $doDataSummaryAdHourly->conversions = $conversions;
+            DataGenerator::generateOne($doDataSummaryAdHourly);
+        }
+
+        Language_Loader::load('default', $doUser->language);
+        $aResult = $oEmail->prepareCampaignDeliveryEmail($aUser, $advertiserId, $oStartDate, $oEndDate);
+
+        $this->assertTrue(is_array($aResult));
+        $this->assertTrue($aResult['hasAdviews']);
+
+        $expectedStats = " Banner  [id$adId] Test Banner\n";
+        $expectedStats .= " ------------------------------------------------------\n";
+        $expectedStats .= "\n      Clicks (Total):              30\n";
+        $expectedStats .= "          15-05-2007:              10\n";
+        $expectedStats .= "          14-05-2007:              20\n";
+        $expectedStats .= "   Total this period:              30\n";
+        $expectedStats .= "\n Conversions (Total):               3\n";
+        $expectedStats .= "          16-05-2007:               1\n";
+        $expectedStats .= "          15-05-2007:               2\n";
+        $expectedStats .= "   Total this period:               3\n";
+        $this->assertTrue(str_contains(str_replace("\r", "", $aResult['contents']), $expectedStats));
+
+        // With impression logging enabled, days with impressions but no clicks are still listed
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $placementId;
+        $doBanners->description = 'Test Banner';
+        $adId2 = DataGenerator::generateOne($doBanners);
+        foreach (['2007-05-17 12:00:00' => [100, 5], '2007-05-18 12:00:00' => [100, 0]] as $dateTime => [$impressions, $clicks]) {
+            $doDataSummaryAdHourly = OA_Dal::factoryDO('data_summary_ad_hourly');
+            $doDataSummaryAdHourly->date_time = $dateTime;
+            $doDataSummaryAdHourly->ad_id = $adId2;
+            $doDataSummaryAdHourly->impressions = $impressions;
+            $doDataSummaryAdHourly->clicks = $clicks;
+            $doDataSummaryAdHourly->conversions = 0;
+            DataGenerator::generateOne($doDataSummaryAdHourly);
+        }
+
+        $aResult = $oEmail->prepareCampaignDeliveryEmail($aUser, $advertiserId, $oStartDate, $oEndDate);
+
+        $expectedStats = " Banner  [id$adId2] Test Banner\n";
+        $expectedStats .= " ------------------------------------------------------\n";
+        $expectedStats .= " Impressions (Total):             200\n";
+        $expectedStats .= "          18-05-2007:             100\n";
+        $expectedStats .= "          17-05-2007:             100\n";
+        $expectedStats .= "   Total this period:             200\n";
+        $expectedStats .= "\n      Clicks (Total):               5\n";
+        $expectedStats .= "          18-05-2007:               0\n";
+        $expectedStats .= "          17-05-2007:               5\n";
+        $expectedStats .= "   Total this period:               5\n";
+        $this->assertTrue(str_contains(str_replace("\r", "", $aResult['contents']), $expectedStats));
+
+        DataGenerator::cleanUp(['accounts', 'account_user_assoc']);
+    }
+
     public function testSendCampaignDeliveryEmail()
     {
         $aConf = &$GLOBALS['_MAX']['CONF'];

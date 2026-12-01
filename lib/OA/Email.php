@@ -386,7 +386,8 @@ class OA_Email
         $doDataSummaryAdHourly->selectAdd("date_time");
         $doDataSummaryAdHourly->selectAdd("SUM($type) as quantity");
         $doDataSummaryAdHourly->ad_id = $adId;
-        $doDataSummaryAdHourly->whereAdd("impressions > 0");
+        // Hours with impressions are always listed; with impression logging disabled, the hours with clicks or conversions
+        $doDataSummaryAdHourly->whereAdd('impressions' === $type ? 'impressions > 0' : "(impressions > 0 OR {$type} > 0)");
         if (!is_null($oStartDate)) {
             $oDate = new Date($oStartDate);
             $oDate->toUTC();
