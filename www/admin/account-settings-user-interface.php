@@ -50,7 +50,6 @@ if ($oSettings->isFormSubmitted()) {
         'ui_logoFilePath' => ['ui' => 'logoFilePath'],
         'ui_headerForegroundColor' => ['ui' => 'headerForegroundColor'],
         'ui_headerBackgroundColor' => ['ui' => 'headerBackgroundColor'],
-        'ui_headerActiveTabColor' => ['ui' => 'headerActiveTabColor'],
         'ui_headerTextColor' => ['ui' => 'headerTextColor'],
         'ui_supportLink' => ['ui' => 'supportLink'],
         'cookie_adminDomain' => ['cookie' => 'adminDomain'],
@@ -181,15 +180,6 @@ $aSettings = [
                 'type' => 'text',
                 'name' => 'ui_headerBackgroundColor',
                 'text' => $strGuiHeaderBackgroundColor,
-                'size' => 35,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
-                'name' => 'ui_headerActiveTabColor',
-                'text' => $strGuiActiveTabColor,
                 'size' => 35,
             ],
             [
