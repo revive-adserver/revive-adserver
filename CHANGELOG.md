@@ -14,6 +14,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - The session cookie is now marked as secure on HTTPS requests ([#1824](https://github.com/revive-adserver/revive-adserver/issues/1824))
 - Admin pages can no longer be embedded by other sites ([#1825](https://github.com/revive-adserver/revive-adserver/issues/1825))
 - Upgrading from versions older than 5.1.0 now rebuilds the banner cache, so HTML banners passing the click URL to a clickTag parameter work again in previews and for inactive campaigns ([#1556](https://github.com/revive-adserver/revive-adserver/issues/1556))
+- Campaign delivery reports are sent again when impression logging is disabled ([#646](https://github.com/revive-adserver/revive-adserver/issues/646))
 
 ### Changed
 
