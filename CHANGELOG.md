@@ -17,6 +17,8 @@ All notable changes to Revive Adserver will be documented in this file.
 - Campaign delivery reports are sent again when impression logging is disabled ([#646](https://github.com/revive-adserver/revive-adserver/issues/646))
 - The API can now remove a campaign's start or end date by sending a zero date (00000000T00:00:00) ([#432](https://github.com/revive-adserver/revive-adserver/issues/432))
 - The API generateTags method no longer ignores the optional invocation code parameters, such as source ([#1264](https://github.com/revive-adserver/revive-adserver/issues/1264))
+- An error is now shown and logged when an uploaded banner file cannot be stored, instead of saving the banner without it ([#413](https://github.com/revive-adserver/revive-adserver/issues/413))
+- Debug log files no longer HTML-encode quotes and other special characters ([#197](https://github.com/revive-adserver/revive-adserver/issues/197))
 
 ### Changed
 

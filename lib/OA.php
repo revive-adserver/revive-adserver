@@ -178,7 +178,11 @@ class OA
         } elseif (!is_null($tempDebugPrefix) && $aConf['log']['type'] == 'file') {
             $message = $tempDebugPrefix . $message;
         }
-        $result = $oLogger->log(htmlspecialchars($message), $priority);
+        // Plain text log files must not be HTML-encoded; other log types might be displayed as HTML
+        if ($aConf['log']['type'] !== 'file') {
+            $message = htmlspecialchars((string) $message);
+        }
+        $result = $oLogger->log($message, $priority);
         // Restore the timezone
         if (!empty($currentTimezone)) {
             OA_setTimeZone($currentTimezone);

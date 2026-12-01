@@ -50,8 +50,9 @@ function phpAds_ImageStore($type, $name, $buffer, $overwrite = false)
     try {
         $filesystem->write($name, $buffer);
         return $name;
-    } catch (\Exception) {
-        // The previous behaviour was to ignore errors, so that's what we do here too
+    } catch (\Exception $e) {
+        // Callers only get false, so log the reason (e.g. a missing or unwritable images folder)
+        OA::debug("Unable to store {$type} image {$name}: " . $e->getMessage(), PEAR_LOG_ERR);
     }
 
     return false;

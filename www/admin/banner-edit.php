@@ -588,6 +588,7 @@ function bannerEditProcessForm($bannerid, $form, &$oComponent, $formDisabled = f
         $oFile = OA_Creative_File::factoryUploadedFile('upload');
         checkForErrorFileUploaded($oFile);
         $oFile->store($aFields['type']);
+        checkForErrorFileStored($oFile);
         $aFile = $oFile->getFileDetails();
 
         if (!empty($aFile)) {
@@ -617,6 +618,7 @@ function bannerEditProcessForm($bannerid, $form, &$oComponent, $formDisabled = f
         $oFile = OA_Creative_File::factoryUploadedFile('uploadalt');
         checkForErrorFileUploaded($oFile);
         $oFile->store($aFields['type']);
+        checkForErrorFileStored($oFile);
         $aFile = $oFile->getFileDetails();
 
         if (!empty($aFile)) {
@@ -710,6 +712,14 @@ function checkForErrorFileUploaded($oFile)
     if (PEAR::isError($oFile)) {
         phpAds_PageHeader(1);
         phpAds_Die($GLOBALS['strErrorOccurred'], htmlspecialchars($oFile->getMessage()) . "<br>Please make sure you selected a valid file.");
+    }
+}
+
+function checkForErrorFileStored($oFile)
+{
+    if (empty($oFile->fileName)) {
+        phpAds_PageHeader(1);
+        phpAds_Die($GLOBALS['strErrorOccurred'], $GLOBALS['strErrorStoringFile']);
     }
 }
 
