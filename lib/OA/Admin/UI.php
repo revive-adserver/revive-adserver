@@ -412,14 +412,11 @@ class OA_Admin_UI
         if (!empty($aConf['headerBackgroundColor'])) {
             $this->oTpl->assign('headerBackgroundColor', $aConf['headerBackgroundColor']);
         }
-        if (!empty($aConf['headerActiveTabColor'])) {
-            $this->oTpl->assign('headerActiveTabColor', $aConf['headerActiveTabColor']);
-        }
         if (!empty($aConf['headerTextColor'])) {
             $this->oTpl->assign('headerTextColor', $aConf['headerTextColor']);
         }
         if (!empty($aConf['headerForegroundColor']) || !empty($aConf['headerBackgroundColor'])
-            || !empty($aConf['headerActiveTabColor']) || !empty($aConf['headerTextColor'])) {
+            || !empty($aConf['headerTextColor'])) {
             $this->oTpl->assign('customBranding', true);
         }
         $this->oTpl->assign('productName', PRODUCT_NAME);

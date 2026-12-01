@@ -17,7 +17,6 @@ footerFilePath                      =
 logoFilePath                        =
 headerForegroundColor               =
 headerBackgroundColor               =
-headerActiveTabColor                =
 headerTextColor                     =
 gzipCompression                     = true
 supportLink                         =

@@ -15,6 +15,10 @@ All notable changes to Revive Adserver will be documented in this file.
 - Admin pages can no longer be embedded by other sites ([#1825](https://github.com/revive-adserver/revive-adserver/issues/1825))
 - Upgrading from versions older than 5.1.0 now rebuilds the banner cache, so HTML banners passing the click URL to a clickTag parameter work again in previews and for inactive campaigns ([#1556](https://github.com/revive-adserver/revive-adserver/issues/1556))
 
+### Changed
+
+- Removed the "Color of the active tab" user interface setting, which had no effect ([#124](https://github.com/revive-adserver/revive-adserver/issues/124))
+
 ## [6.1.0] - 2026-11-25
 
 ### [Security fixes](https://www.revive-adserver.com/security/revive-sa-2026-005/)

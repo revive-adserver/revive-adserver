@@ -311,7 +311,6 @@ $GLOBALS['strDashboardSettings'] = "Dashboard Settings";
 $GLOBALS['strMyLogo'] = "Name/URL of custom logo file";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Color of the header foreground";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Color of the header background";
-$GLOBALS['strGuiActiveTabColor'] = "Color of the active tab";
 $GLOBALS['strGuiHeaderTextColor'] = "Color of the text in the header";
 $GLOBALS['strGuiSupportLink'] = "Custom URL for 'Support' link in header";
 $GLOBALS['strAdminCookieDomain'] = "Custom cookie domain for the User Interface";
