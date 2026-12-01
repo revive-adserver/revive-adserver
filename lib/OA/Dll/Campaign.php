@@ -218,7 +218,10 @@ class OA_Dll_Campaign extends OA_Dll
         $campaignData['campaignname'] = $oCampaign->campaignName;
         $campaignData['clientid'] = $oCampaign->advertiserId;
         $oNow = new Date();
-        if (is_object($oStartDate)) {
+        // A zero date (0000-00-00) removes the start or end date
+        if (is_object($oStartDate) && '0000-00-00' === $oStartDate->format('%Y-%m-%d')) {
+            $campaignData['activate_time'] = OX_DATAOBJECT_NULL;
+        } elseif (is_object($oStartDate)) {
             $oDate = new Date($oStartDate);
             $oDate->setTZ($oNow->tz);
             $oDate->setHour(0);
@@ -227,7 +230,9 @@ class OA_Dll_Campaign extends OA_Dll
             $oDate->toUTC();
             $campaignData['activate_time'] = $oDate->getDate(DATE_FORMAT_ISO);
         }
-        if (is_object($oEndDate)) {
+        if (is_object($oEndDate) && '0000-00-00' === $oEndDate->format('%Y-%m-%d')) {
+            $campaignData['expire_time'] = OX_DATAOBJECT_NULL;
+        } elseif (is_object($oEndDate)) {
             $oDate = new Date($oEndDate);
             $oDate->setTZ($oNow->tz);
             $oDate->setHour(23);

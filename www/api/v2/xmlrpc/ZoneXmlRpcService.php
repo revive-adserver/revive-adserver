@@ -537,11 +537,11 @@ class ZoneXmlRpcService extends BaseZoneService
     {
         $oResponseWithError = null;
         if (!XmlRpcUtils::getScalarValues(
-            [&$sessionId, &$zoneId, &$codeType, &$aParams],
-            [true, true, true, false],
+            [&$sessionId, &$zoneId, &$codeType],
+            [true, true, true],
             $oParams,
             $oResponseWithError,
-        )) {
+        ) || !XmlRpcUtils::getNotRequiredNonScalarValue($aParams, $oParams, 3, $oResponseWithError)) {
             return $oResponseWithError;
         }
 

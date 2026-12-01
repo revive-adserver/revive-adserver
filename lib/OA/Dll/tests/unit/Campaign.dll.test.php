@@ -404,6 +404,65 @@ class OA_Dll_CampaignTest extends DllUnitTestCase
     }
 
     /**
+     * A method to test that a zero date removes the start and end dates (#432).
+     */
+    public function testModifyRemoveDates()
+    {
+        $dllCampaignPartialMock = new PartialMockOA_Dll_Campaign_CampaignTest($this);
+        $dllCampaignPartialMock->setReturnValue('checkPermissions', true);
+
+        $advertiserId = DataGenerator::generateOne('clients');
+
+        $oCampaignInfo = new OA_Dll_CampaignInfo();
+        $oCampaignInfo->campaignName = 'test dates';
+        $oCampaignInfo->advertiserId = $advertiserId;
+        $oCampaignInfo->startDate = new Date('2001-01-01');
+        $oCampaignInfo->endDate = new Date('2031-01-01');
+
+        $this->assertTrue(
+            $dllCampaignPartialMock->modify($oCampaignInfo),
+            $dllCampaignPartialMock->getLastError(),
+        );
+
+        $doCampaigns = OA_Dal::staticGetDO('campaigns', $oCampaignInfo->campaignId);
+        $this->assertNotNull($doCampaigns->activate_time);
+        $this->assertNotNull($doCampaigns->expire_time);
+
+        // Remove the end date only
+        $oCampaignInfo = new OA_Dll_CampaignInfo();
+        $oCampaignInfo->campaignId = (int) $doCampaigns->campaignid;
+        $oCampaignInfo->endDate = new Date('0000-00-00');
+
+        $this->assertTrue(
+            $dllCampaignPartialMock->modify($oCampaignInfo),
+            $dllCampaignPartialMock->getLastError(),
+        );
+
+        $doCampaigns = OA_Dal::staticGetDO('campaigns', $oCampaignInfo->campaignId);
+        $this->assertNotNull($doCampaigns->activate_time);
+        $this->assertNull($doCampaigns->expire_time);
+
+        // Remove the start date
+        $oCampaignInfo->endDate = null;
+        $oCampaignInfo->startDate = new Date('0000-00-00');
+
+        $this->assertTrue(
+            $dllCampaignPartialMock->modify($oCampaignInfo),
+            $dllCampaignPartialMock->getLastError(),
+        );
+
+        $doCampaigns = OA_Dal::staticGetDO('campaigns', $oCampaignInfo->campaignId);
+        $this->assertNull($doCampaigns->activate_time);
+        $this->assertNull($doCampaigns->expire_time);
+
+        // Get returns no dates
+        $oCampaignInfoGet = null;
+        $this->assertTrue($dllCampaignPartialMock->getCampaign($oCampaignInfo->campaignId, $oCampaignInfoGet));
+        $this->assertFalse(isset($oCampaignInfoGet->startDate));
+        $this->assertFalse(isset($oCampaignInfoGet->endDate));
+    }
+
+    /**
      * A method to test getCampaignZoneStatistics.
      */
     public function testDailyStatistics()

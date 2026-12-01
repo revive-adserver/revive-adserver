@@ -464,13 +464,15 @@ class ZoneXmlRpcService extends BaseZoneService
     {
         $oResponseWithError = null;
         if (!XmlRpcUtils::getScalarValues(
-            [&$sessionId, &$zoneId, &$codeType, &$aParams],
-            [true, true, true, false],
+            [&$sessionId, &$zoneId, &$codeType],
+            [true, true, true],
             $oParams,
             $oResponseWithError,
         )) {
             return $oResponseWithError;
         }
+
+        $aParams = $oParams->getNumParams() > 3 ? XML_RPC_decode($oParams->getParam(3)) : null;
 
         if ($this->_oZoneServiceImp->generateTags($sessionId, $zoneId, $codeType, $aParams, $generatedTag)) {
             return XmlRpcUtils::stringTypeResponse($generatedTag);
