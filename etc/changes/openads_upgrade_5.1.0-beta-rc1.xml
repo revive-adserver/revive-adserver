@@ -24,4 +24,7 @@
         </package>
     </database>
 
+    <!-- Custom Install Scripts to execute -->
+    <postscript>postscript_openads_upgrade_5.1.0-beta-rc1.php</postscript>
+
 </upgrade>
