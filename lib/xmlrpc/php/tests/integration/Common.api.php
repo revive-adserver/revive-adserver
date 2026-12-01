@@ -24,12 +24,18 @@ require_once MAX_PATH . '/lib/OA/Dll/PublisherInfo.php';
 require_once MAX_PATH . '/lib/OA/Dll/UserInfo.php';
 require_once MAX_PATH . '/lib/OA/Dll/ZoneInfo.php';
 
-// Initialise and load the base class, avoiding double includes
-$api = file_get_contents(MAX_PATH . '/lib/xmlrpc/php/openads-api-xmlrpc.inc.php');
+// The API version under test (1 or 2) must be defined by the test file before including this one
+if (!defined('TEST_API_VERSION')) {
+    die('TEST_API_VERSION must be defined');
+}
+
+// Initialise and load the base class of the client for the API version, avoiding double includes
+$apiClient = 2 === TEST_API_VERSION ? 'openx-api-v2-xmlrpc.inc.php' : 'openads-api-xmlrpc.inc.php';
+$api = file_get_contents(MAX_PATH . '/lib/xmlrpc/php/' . $apiClient);
 $api = preg_replace('/^.*(class OA_Api_Xmlrpc[ \t\r\n]+\{)/s', '$1', $api);
-$fp = fopen(MAX_PATH .'/var/cache/test_api_openads-api-xmlrpc.php', 'w');
+$fp = fopen(MAX_PATH .'/var/cache/test_api_' . $apiClient, 'w');
 fwrite($fp, '<'.'?php '.$api);
-require_once(MAX_PATH .'/var/cache/test_api_openads-api-xmlrpc.php');
+require_once(MAX_PATH .'/var/cache/test_api_' . $apiClient);
 
 define('OA_INSTALLATION_STATUS', OA_INSTALLATION_STATUS_INSTALLED);
 
@@ -130,7 +136,26 @@ class Mocked_XML_RPC_Client
         }
 
         // Initialise XML_RPC_Server instances just once
-        if (!isset($this->aServers[$this->service])) {
+        if (2 === TEST_API_VERSION) {
+            // API v2 has a single endpoint
+            $this->service = 'index.php';
+            if (!isset($this->aServers[$this->service])) {
+                // Copy the server files without the init.php include, as the test environment is already initialised
+                $dir = MAX_PATH . '/var/cache/test_api_v2';
+                if (!is_dir($dir)) {
+                    mkdir($dir);
+                }
+                foreach (glob(MAX_PATH . '/www/api/v2/xmlrpc/*.php') as $source) {
+                    $file = file_get_contents($source);
+                    $file = str_replace("require_once '../../../../init.php';", '', $file);
+                    // Don't service now
+                    $file = str_replace('new XML_RPC_Server($dispatches, 1)', 'new XML_RPC_Server($dispatches, 0)', $file);
+                    file_put_contents($dir . '/' . basename($source), $file);
+                }
+                require_once $dir . '/index.php';
+                $this->aServers[$this->service] = new XML_RPC_Server($server->dmap, 0);
+            }
+        } elseif (!isset($this->aServers[$this->service])) {
             // Do not require the file as it is, because it would automatically service
             $file = file_get_contents(MAX_PATH . '/www/api/v1/xmlrpc/'.$this->service);
             // Strip init
