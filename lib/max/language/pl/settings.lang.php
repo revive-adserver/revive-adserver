@@ -243,7 +243,6 @@ $GLOBALS['strDashboardSettings'] = "Ustawienia Panelu Nawigacyjnego";
 $GLOBALS['strMyLogo'] = "Nazwa pliku logo";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Kolor planu pierwszego w nagłówku";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Kolor tła nagłówka";
-$GLOBALS['strGuiActiveTabColor'] = "Kolor aktywnej zakładki";
 $GLOBALS['strGuiHeaderTextColor'] = "Kolor tekstu w nagłówku";
 $GLOBALS['strGzipContentCompression'] = "Użyj kompresji zawartości GZIP";
 

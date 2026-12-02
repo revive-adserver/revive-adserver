@@ -244,7 +244,6 @@ $GLOBALS['strDashboardSettings'] = "Paramètres du tableau de bord";
 $GLOBALS['strMyLogo'] = "Nom du fichier du logo personnalisé";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Couleur du premier plan de l'en-tête";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Couleur de l'arrière-plan de l'en-tête";
-$GLOBALS['strGuiActiveTabColor'] = "Couleur de l'onglet actif";
 $GLOBALS['strGuiHeaderTextColor'] = "Couleur du texte dans l'en-tête";
 $GLOBALS['strGzipContentCompression'] = "Utiliser la compression de contenu GZIP";
 

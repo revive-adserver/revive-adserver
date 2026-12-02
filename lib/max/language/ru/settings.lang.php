@@ -228,7 +228,6 @@ $GLOBALS['strDashboardSettings'] = "Настройка панели";
 $GLOBALS['strMyLogo'] = "Имя файла логотипа";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Цвет букв заголовка";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Цвет фона заголовка";
-$GLOBALS['strGuiActiveTabColor'] = "Цвет активной закладки";
 $GLOBALS['strGuiHeaderTextColor'] = "Цвет текста в заголовке";
 $GLOBALS['strGzipContentCompression'] = "Использовать Gzip сжатие";
 

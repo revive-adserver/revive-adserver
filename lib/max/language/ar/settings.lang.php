@@ -311,7 +311,6 @@ $GLOBALS['strDashboardSettings'] = "إعدادات لوحة التحكم";
 $GLOBALS['strMyLogo'] = "اسم الشعار المخصص";
 $GLOBALS['strGuiHeaderForegroundColor'] = "لون المقدمة في رأس الصفحة";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "لون الخلفية في رأس الصفحة";
-$GLOBALS['strGuiActiveTabColor'] = "لون علامة التبويب النشطة";
 $GLOBALS['strGuiHeaderTextColor'] = "لون النص في رأس الصفحة";
 $GLOBALS['strGuiSupportLink'] = "عنوان URL مخصص لرابط «الدعم» في رأس الصفحة";
 $GLOBALS['strAdminCookieDomain'] = "نطاق مخصص للكوكيز في واجهة المستخدم";

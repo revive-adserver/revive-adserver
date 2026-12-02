@@ -237,7 +237,6 @@ $GLOBALS['strDashboardSettings'] = "Setări Panou Principal";
 $GLOBALS['strMyLogo'] = "Numele fişierului cu emblema personalizată";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Culoarea de prim-plan a antetului";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Culoarea de fundal a antetului";
-$GLOBALS['strGuiActiveTabColor'] = "Culoarea secţiunii active";
 $GLOBALS['strGuiHeaderTextColor'] = "Culoarea textului din antet";
 $GLOBALS['strGzipContentCompression'] = "Foloseşte Compresia GZIP pentru Conţinut";
 

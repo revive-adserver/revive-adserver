@@ -235,7 +235,6 @@ $GLOBALS['strDashboardSettings'] = "Configurações do Painel de Controle";
 $GLOBALS['strMyLogo'] = "Nome do arquivo da logomarca padrão";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Cor do primeiro plano no cabeçalho";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Cor do fundo no cabeçalho";
-$GLOBALS['strGuiActiveTabColor'] = "Cor da aba ativa";
 $GLOBALS['strGuiHeaderTextColor'] = "Cor do texto no cabeçalho";
 $GLOBALS['strGzipContentCompression'] = "Usar compressão GZIP no conteúdo";
 

@@ -311,7 +311,6 @@ $GLOBALS['strDashboardSettings'] = "Impostazioni Dashboard";
 $GLOBALS['strMyLogo'] = "Nome del file per logo personalizzato";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Colore in primo piano dell'intestazione";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Colore di sfondo dell'intestazione";
-$GLOBALS['strGuiActiveTabColor'] = "Colore del tab attivo";
 $GLOBALS['strGuiHeaderTextColor'] = "Colore del testo nell'intestazione";
 $GLOBALS['strGuiSupportLink'] = "URL personalizzato per il link di Supporto in alto";
 $GLOBALS['strAdminCookieDomain'] = "Dominio dei cookie dell'interfaccia utente";

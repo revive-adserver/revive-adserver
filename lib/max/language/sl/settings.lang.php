@@ -281,7 +281,6 @@ $GLOBALS['strDashboardSettings'] = "Nastavitve Nadzorne plošče";
 $GLOBALS['strMyLogo'] = "Ime datoteke po meri za logotip";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Barva header-ja v ospredju";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Barva header-ja v ozadju";
-$GLOBALS['strGuiActiveTabColor'] = "Barva aktivnega zaznamka";
 $GLOBALS['strGuiHeaderTextColor'] = "Barva besedila v header-ju";
 $GLOBALS['strGzipContentCompression'] = "Uporabi GZIP za stiskanje vsebine";
 

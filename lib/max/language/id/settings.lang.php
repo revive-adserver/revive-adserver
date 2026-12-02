@@ -282,7 +282,6 @@ $GLOBALS['strDashboardSettings'] = "Setelan Dasbor";
 $GLOBALS['strMyLogo'] = "Nama dari file lambang kegaliban";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Warna dari header pada latar depan";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Warna dari header pada latar belakang";
-$GLOBALS['strGuiActiveTabColor'] = "Warna dari tab yang aktif";
 $GLOBALS['strGuiHeaderTextColor'] = "Warna dari teks dalam header";
 $GLOBALS['strGuiSupportLink'] = "URL khusus untuk tautan 'Dukungan' di tajuk";
 $GLOBALS['strGzipContentCompression'] = "Gunakan GZIP Content Compression";

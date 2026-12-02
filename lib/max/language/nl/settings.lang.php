@@ -309,7 +309,6 @@ $GLOBALS['strDashboardSettings'] = "Dashboard instellingen";
 $GLOBALS['strMyLogo'] = "Naam/URL van aangepaste logo-bestand";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Kleur van de header voorgrond";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Kleur van de header achtergrond";
-$GLOBALS['strGuiActiveTabColor'] = "Kleur van een actieve tab";
 $GLOBALS['strGuiHeaderTextColor'] = "Kleur van headertekst";
 $GLOBALS['strGuiSupportLink'] = "Aangepaste URL voor 'Support' link in de koptekst";
 $GLOBALS['strAdminCookieDomain'] = "Aangepast cookie-domein voor de gebruikersinterface";
