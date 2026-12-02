@@ -215,7 +215,6 @@ $GLOBALS['strDefaultTrackerType'] = "Alapértelmezett követő típus";
 $GLOBALS['strMyLogo'] = "Egyedi logó fájl neve";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Fejléc előtér színe";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Fejléc háttér színe";
-$GLOBALS['strGuiActiveTabColor'] = "Az aktív fül színe";
 $GLOBALS['strGuiHeaderTextColor'] = "A fejléc szövegének színe";
 $GLOBALS['strGzipContentCompression'] = "GZIP tartalom tömörítés használata";
 

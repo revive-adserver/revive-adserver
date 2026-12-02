@@ -310,7 +310,6 @@ $GLOBALS['strDashboardSettings'] = "Dashboard Einstellungen";
 $GLOBALS['strMyLogo'] = "Name der individuellen Logo-Datei";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Vordergrundfarbe der Kopfzeile";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Hintergrundfarbe der Kopfzeile";
-$GLOBALS['strGuiActiveTabColor'] = "Farbe des aktiven Reiters";
 $GLOBALS['strGuiHeaderTextColor'] = "Textfarbe in der Kopfzeile";
 $GLOBALS['strGuiSupportLink'] = "Eigene URL für 'Support' Link im Header";
 $GLOBALS['strAdminCookieDomain'] = "Benutzerdefinierte Cookie-Domäne für die Benutzeroberfläche";

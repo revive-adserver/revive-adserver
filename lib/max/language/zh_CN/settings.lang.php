@@ -128,7 +128,6 @@ $GLOBALS['strDashboardSettings'] = "首页仪表盘";
 $GLOBALS['strMyLogo'] = "Logo 文件名或 URL";
 $GLOBALS['strGuiHeaderForegroundColor'] = "页眉前景色";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "页眉背景色";
-$GLOBALS['strGuiActiveTabColor'] = "激活标签颜色";
 $GLOBALS['strGuiHeaderTextColor'] = "页眉文本颜色";
 $GLOBALS['strGzipContentCompression'] = "使用 GZIP 压缩";
 
