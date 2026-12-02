@@ -125,7 +125,6 @@ $GLOBALS['strGeneralSettings'] = "Configuració General";
 $GLOBALS['strAppName'] = "Nom de l'aplicació";
 $GLOBALS['strSSLSettings'] = "Configuració SSL";
 $GLOBALS['strDashboardSettings'] = "Configuració del panell";
-$GLOBALS['strGuiActiveTabColor'] = "Color de la pestanya activa";
 
 // Regenerate Platfor Hash script
 

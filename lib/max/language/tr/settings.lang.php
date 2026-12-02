@@ -189,7 +189,6 @@ $GLOBALS['strMyHeader'] = "Altbilgi";
 $GLOBALS['strMyFooter'] = "Altbilgi";
 $GLOBALS['requireSSL'] = "Kullanıcı Arabiriminde SSL Erişimini Zorla";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Başlık arka planının rengi";
-$GLOBALS['strGuiActiveTabColor'] = "Etkin sekmenin rengi";
 $GLOBALS['strGuiHeaderTextColor'] = "Başlıktaki metnin rengi";
 $GLOBALS['strGzipContentCompression'] = "Sıkıştırma için GZIP içeriğini kullan";
 

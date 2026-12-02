@@ -285,7 +285,6 @@ $GLOBALS['strDashboardSettings'] = "Налаштування інформаці�
 $GLOBALS['strMyLogo'] = "Ім’я/URL-адреса власного файлу логотипу";
 $GLOBALS['strGuiHeaderForegroundColor'] = "Колір переднього плану заголовка";
 $GLOBALS['strGuiHeaderBackgroundColor'] = "Колір фону заголовка";
-$GLOBALS['strGuiActiveTabColor'] = "Колір активної вкладки";
 $GLOBALS['strGuiHeaderTextColor'] = "Колір тексту в заголовку";
 $GLOBALS['strGuiSupportLink'] = "Спеціальна URL-адреса для посилання «Підтримка» в заголовку";
 $GLOBALS['strGzipContentCompression'] = "Використовуйте стиснення вмісту GZIP";
