@@ -49,6 +49,8 @@ if (!empty($zones)) {
             $thisZoneid = $varname = $thisZone;
         }
 
+        $varname = MAX_javascriptEncodeString(stripslashes($varname));
+
         // Clear deiveryData between iterations
         unset($GLOBALS['_MAX']['deliveryData']);
 

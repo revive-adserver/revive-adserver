@@ -19,6 +19,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - The API generateTags method no longer ignores the optional invocation code parameters, such as source ([#1264](https://github.com/revive-adserver/revive-adserver/issues/1264))
 - An error is now shown and logged when an uploaded banner file cannot be stored, instead of saving the banner without it ([#413](https://github.com/revive-adserver/revive-adserver/issues/413))
 - Debug log files no longer HTML-encode quotes and other special characters ([#197](https://github.com/revive-adserver/revive-adserver/issues/197))
+- Zone names are now safely encoded in the single page call JavaScript output ([#1831](https://github.com/revive-adserver/revive-adserver/issues/1831))
 
 ### Changed
 

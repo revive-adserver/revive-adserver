@@ -42,4 +42,17 @@ document.write(myVar);
 ');
         $this->assertEqual($return, $result);
     }
+
+    public function test_MAX_javascriptEncodeString()
+    {
+        $this->assertEqual('Header 728x90', MAX_javascriptEncodeString('Header 728x90'));
+        $this->assertEqual('Bob\\x27s \\x22zone\\x22', MAX_javascriptEncodeString('Bob\'s "zone"'));
+        $this->assertEqual('\\x3C/script\\x3E\\x0A', MAX_javascriptEncodeString("</script>\n"));
+        $this->assertEqual("caf\xC3\xA9", MAX_javascriptEncodeString("caf\xC3\xA9"));
+
+        // A multi-byte lead byte can only swallow the backslash of an escape, never expose a quote
+        $encoded = MAX_javascriptEncodeString("\xBF'];alert(1);//");
+        $this->assertEqual("\xBF\\x27];alert(1);//", $encoded);
+        $this->assertFalse(strpbrk($encoded, "'\"<>"));
+    }
 }
