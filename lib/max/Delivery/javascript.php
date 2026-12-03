@@ -67,3 +67,20 @@ function MAX_javascriptEncodeJsonField($string)
     $string = str_replace("\x0C", "\\f", $string);
     return '"' . $string . '"';
 }
+
+/**
+ * This function encodes a string to be safely included in a single-quoted JavaScript string literal.
+ * Special characters are written as hex escapes, so that no quote or backslash is ever output and
+ * the result cannot break out of the literal, whatever the charset of the response.
+ *
+ * @param string $string
+ * @return string
+ */
+function MAX_javascriptEncodeString($string)
+{
+    return preg_replace_callback(
+        '#[\x00-\x1F\x22\x26\x27\x3C\x3E\x5C\x7F]#',
+        fn($m) => sprintf('\\x%02X', ord($m[0])),
+        (string) $string,
+    );
+}
