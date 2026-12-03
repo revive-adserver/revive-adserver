@@ -4462,6 +4462,14 @@ $string = str_replace("\x08", "\\b", $string);
 $string = str_replace("\x0C", "\\f", $string);
 return '"' . $string . '"';
 }
+function MAX_javascriptEncodeString($string)
+{
+return preg_replace_callback(
+'#[\x00-\x1F\x22\x26\x27\x3C\x3E\x5C\x7F]#',
+fn($m) => sprintf('\\x%02X', ord($m[0])),
+(string) $string,
+);
+}
 MAX_commonSetNoCacheHeaders();
 OX_Delivery_Common_sendPreconnectHeaders();
 MAX_commonRegisterGlobalsArray(['block', 'blockcampaign', 'exclude', 'mmm_fo', 'q']);
