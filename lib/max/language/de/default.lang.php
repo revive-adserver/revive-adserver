@@ -848,6 +848,7 @@ $GLOBALS['strXPositiveWholeNumberField'] = "%s muß eine positive ganze Zahl sei
 $GLOBALS['strInvalidWebsiteURL'] = "Ungültige Webseiten-URL";
 $GLOBALS['strUploadedRequired'] = "Hochladen einer Datei ist erforderlich";
 $GLOBALS['strUploadedFileTooBig'] = "Die hochgeladene Datei ist zu groß. Bitte stellen Sie sicher, dass sie unter %s Bytes ist";
+$GLOBALS['strErrorStoringFile'] = "Die hochgeladene Datei konnte nicht gespeichert werden. Bitte überprüfen Sie das Debug-Log für Details.";
 
 // Email
 $GLOBALS['strSirMadam'] = "Sehr geehrte Damen und Herren";
