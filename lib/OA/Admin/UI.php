@@ -175,7 +175,7 @@ class OA_Admin_UI
         $aLeftMenuSubNav = [];
         $aSectionNav = [];
 
-        if (!in_array($ID, [phpAds_Login, phpAds_Error, phpAds_PasswordRecovery], true)) {
+        if (!in_array($ID, [phpAds_Login, phpAds_Error, phpAds_PasswordRecovery, phpAds_UIDisabled], true)) {
             // Get system navigation
             $oMenu = OA_Admin_Menu::singleton();
             // Update page title
@@ -210,9 +210,9 @@ class OA_Admin_UI
                     'filename' => 'index.php',
                     'selected' => true,
                 ];
-            } elseif ($ID == phpAds_Error) {
+            } elseif ($ID == phpAds_Error || $ID == phpAds_UIDisabled) {
                 $aMainNav[] = [
-                    'title' => $GLOBALS['strErrorOccurred'],
+                    'title' => $ID == phpAds_UIDisabled ? $GLOBALS['strMaintenance'] : $GLOBALS['strErrorOccurred'],
                     'filename' => 'index.php',
                     'selected' => true,
                 ];
@@ -326,7 +326,7 @@ class OA_Admin_UI
 
     public static function getID($ID)
     {
-        if (is_null($ID) || ((!in_array($ID, [phpAds_Login, phpAds_Error, phpAds_PasswordRecovery], true) && basename($_SERVER['SCRIPT_NAME']) != 'stats.php') && (preg_match('#^\d(\.\d)*$#', $ID)))) {
+        if (is_null($ID) || ((!in_array($ID, [phpAds_Login, phpAds_Error, phpAds_PasswordRecovery, phpAds_UIDisabled], true) && basename($_SERVER['SCRIPT_NAME']) != 'stats.php') && (preg_match('#^\d(\.\d)*$#', $ID)))) {
             return basename(substr($_SERVER['SCRIPT_NAME'], 0, strrpos($_SERVER['SCRIPT_NAME'], '.')));
         }
         return $ID;
@@ -359,7 +359,7 @@ class OA_Admin_UI
     public static function showUIDisabledScreen()
     {
         $ui = self::getInstance();
-        $ui->showHeader(phpAds_Error);
+        $ui->showHeader(phpAds_UIDisabled);
 
         $oTpl = new OA_Admin_Template('ui-disabled.html');
         $oTpl->display();
@@ -600,7 +600,7 @@ class OA_Admin_UI
 
     public function _assignSearch($ID)
     {
-        $displaySearch = ($ID !== phpAds_Login && $ID !== phpAds_Error && OA_Auth::isLoggedIn() && OA_Permission::isAccount(OA_ACCOUNT_MANAGER) && !defined('phpAds_installing'));
+        $displaySearch = (!in_array($ID, [phpAds_Login, phpAds_Error, phpAds_UIDisabled], true) && OA_Auth::isLoggedIn() && OA_Permission::isAccount(OA_ACCOUNT_MANAGER) && !defined('phpAds_installing'));
         $this->oTpl->assign('displaySearch', $displaySearch);
         $this->oTpl->assign('searchUrl', MAX::constructURL(MAX_URL_ADMIN, 'admin-search.php'));
     }
