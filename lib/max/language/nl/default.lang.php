@@ -857,6 +857,7 @@ $GLOBALS['strXPositiveWholeNumberField'] = "%s moet een positief geheel getal zi
 $GLOBALS['strInvalidWebsiteURL'] = "Ongeldige Website URL";
 $GLOBALS['strUploadedRequired'] = "Uploaden van een bestand is vereist";
 $GLOBALS['strUploadedFileTooBig'] = "Het geüploade bestand is te groot. Zorg ervoor dat het kleiner dan %s bytes is";
+$GLOBALS['strErrorStoringFile'] = "Het geüploade bestand kon niet worden opgeslagen. Bekijk het foutenlogboek voor meer informatie.";
 
 // Email
 $GLOBALS['strSirMadam'] = "Meneer/mevrouw";
