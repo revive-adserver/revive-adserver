@@ -23,7 +23,12 @@ require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 phpAds_registerGlobal('newaffiliateid', 'returnurl', 'duplicate');
 
 // Security check
-OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER, OA_ACCOUNT_TRAFFICKER);
+if (isset($newaffiliateid) && $newaffiliateid != '') {
+    // A publisher cannot move a zone to another publisher!
+    OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER);
+} else {
+    OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER, OA_ACCOUNT_TRAFFICKER);
+}
 OA_Permission::enforceAccessToObject('affiliates', $affiliateid);
 OA_Permission::enforceAccessToObject('zones', $zoneid);
 
@@ -36,8 +41,6 @@ OA_Permission::checkSessionToken();
 
 if (isset($zoneid) && $zoneid != '') {
     if (isset($newaffiliateid) && $newaffiliateid != '') {
-        // A publisher cannot move a zone to another publisher!
-        OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER);
         // Needs to ensure that the publisher the zone is being moved
         // to is owned by the agency, if an agency is logged in
         OA_Permission::enforceAccessToObject('affiliates', $newaffiliateid);

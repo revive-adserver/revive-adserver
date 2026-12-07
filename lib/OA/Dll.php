@@ -369,9 +369,14 @@ class OA_Dll extends OA_BaseObjectWithErrors
         }
 
         if (isset($id) && !OA_Permission::hasAccessToObject($table, $id, $operationAccessType)) {
-            if (!OA_Permission::attemptToSwitchForAccess($table, $id)) {
+            $aAccountTypes = isset($permissions) ? (array) $permissions : null;
+            if (!OA_Permission::attemptToSwitchForAccess($table, $id, OA_Permission::OPERATION_ALL, $aAccountTypes)) {
                 $isError = true;
             }
+        }
+
+        if (isset($id)) {
+            OA_Permission::lockAccountSwitch();
         }
 
         if (isset($allowed)) {

@@ -82,6 +82,21 @@ class OA_Permission
     public const OPERATION_VIEW_CHILDREN = 128;
     public const OPERATION_ALL = 255;//1+2+4+8+16+  32+64+128
 
+    /**
+     * The account types required by the last enforceAccount() call, if any.
+     * Automatic account switches for object access are limited to them.
+     *
+     * @var string[]|null
+     */
+    private static ?array $aSwitchAccountTypes = null;
+
+    /**
+     * Set once the access to an object has been checked. Further automatic
+     * account switches are refused, so that all the access checks of a request
+     * are performed against the same account.
+     */
+    private static bool $isAccountSwitchLocked = false;
+
     public const MANAGER_PERMISSIONS = [
         OA_PERM_SUPER_ACCOUNT => true,
         OA_PERM_MANAGER_DELETE => true,
@@ -163,6 +178,7 @@ class OA_Permission
     public static function enforceAccount($accountType)
     {
         $aArgs = is_array($accountType) ? $accountType : func_get_args();
+        self::$aSwitchAccountTypes = array_values($aArgs);
         $isAccount = self::isAccount($aArgs);
         if (!$isAccount) {
             self::redirectIfManualAccountSwitch();
@@ -232,7 +248,7 @@ class OA_Permission
     public static function attemptToSwitchToAccount($accountType)
     {
         $oUser = self::getCurrentUser();
-        if (!$oUser) {
+        if (!$oUser || self::$isAccountSwitchLocked) {
             return false;
         }
         $aAccountTypes = is_array($accountType) ? $accountType : func_get_args();
@@ -718,6 +734,7 @@ class OA_Permission
             self::redirectIfManualAccountSwitch();
             $hasAccess = self::attemptToSwitchForAccess($entityTable, $entityId, $operationAccessType);
         }
+        self::lockAccountSwitch();
         self::enforceTrue($hasAccess);
     }
 
@@ -952,23 +969,33 @@ class OA_Permission
      *
      * @static
      *
+     * The switch can only happen during the first object access check of a
+     * request, and only to an account of the given types, or of the types
+     * required by the last enforceAccount() call.
+     *
      * @param string $entityTable The name of the table.
      * @param integer $entityId entity ID
      * @param int $operationAccessType Indicate the operation we need access for
+     * @param string[]|null $aAccountTypes The account types that can be switched to
      */
     public static function attemptToSwitchForAccess(
         $entityTable,
         $entityId,
         $operationAccessType = self::OPERATION_ALL,
+        ?array $aAccountTypes = null,
     ) {
-        if (!($userId = self::getUserId())) {
+        if (self::$isAccountSwitchLocked || !($userId = self::getUserId())) {
             return false;
         }
+        $aAccountTypes ??= self::$aSwitchAccountTypes;
         $doEntity = OA_Dal::staticGetDO($entityTable, $entityId);
         if ($doEntity) {
             $aAccountIds = $doEntity->getOwningAccountIds();
 
             foreach ($aAccountIds as $accountType => $accountId) {
+                if (isset($aAccountTypes) && !in_array($accountType, $aAccountTypes)) {
+                    continue;
+                }
                 if (self::hasAccess($accountId)) {
                     $hasAccess = self::callAccessHook(
                         $entityTable,
@@ -979,6 +1006,7 @@ class OA_Permission
                     );
                     if ($hasAccess) {
                         self::switchAccount($accountId, $hasAccess = true);
+                        self::$isAccountSwitchLocked = true;
                         return true;
                     }
                 }
@@ -986,6 +1014,9 @@ class OA_Permission
 
             if (self::isUserLinkedToAdmin()) {
                 $accountId = $doEntity->getRootAccountId();
+                if (isset($aAccountTypes) && !in_array(self::getAccountTypeByAccountId($accountId), $aAccountTypes)) {
+                    return false;
+                }
                 $hasAccess = self::callAccessHook(
                     $entityTable,
                     $entityId,
@@ -995,12 +1026,32 @@ class OA_Permission
                 );
                 if ($hasAccess) {
                     self::switchAccount($accountId, $hasAccess = true);
+                    self::$isAccountSwitchLocked = true;
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /**
+     * Prevents any further automatic account switch during the current request,
+     * once the access to an object has been checked.
+     */
+    public static function lockAccountSwitch(): void
+    {
+        self::$isAccountSwitchLocked = true;
+    }
+
+    /**
+     * Resets the automatic account switching restrictions, e.g. when a different
+     * user is set for the current process.
+     */
+    public static function resetAccountSwitching(): void
+    {
+        self::$aSwitchAccountTypes = null;
+        self::$isAccountSwitchLocked = false;
     }
 
     /**
@@ -1048,6 +1099,8 @@ class OA_Permission
     {
         static $oldUser = null;
         global $session;
+
+        self::resetAccountSwitching();
 
         if (!empty($newUsername)) {
             if (empty($oldUser) && isset($session['user'])) {

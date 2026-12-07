@@ -42,9 +42,7 @@ if (!empty($bannerid)) {
     OA_Permission::enforceAccessToObject('banners', $bannerid);
 
     if (!empty($moveto) && isset($moveto_x)) {
-        if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-            OA_Permission::enforceAccessToObject('campaigns', $moveto);
-        }
+        OA_Permission::enforceAccessToObject('campaigns', $moveto);
 
         // Move the banner
         $doBanners = OA_Dal::factoryDO('banners');
@@ -85,9 +83,7 @@ if (!empty($bannerid)) {
         $bannerName = $doBanners->description;
 
         if ($applyto == -1) {
-            if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-                OA_Permission::enforceAccessToObject('campaigns', $campaignid);
-            }
+            OA_Permission::enforceAccessToObject('campaigns', $campaignid);
             $appliedTo = 0;
             $doBanners = OA_Dal::factoryDO('banners');
             $doBanners->campaignid = $campaignid;
@@ -99,9 +95,7 @@ if (!empty($bannerid)) {
             }
             $applyto = $bannerid;
         } else {
-            if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-                OA_Permission::enforceAccessToObject('banners', $applyto);
-            }
+            OA_Permission::enforceAccessToObject('banners', $applyto);
             if (MAX_AclCopy(basename($_SERVER['SCRIPT_NAME']), $bannerid, $applyto)) {
                 $appliedTo++;
             }

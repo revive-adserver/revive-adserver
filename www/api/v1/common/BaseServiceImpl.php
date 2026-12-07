@@ -75,6 +75,10 @@ class BaseServiceImpl extends OA_BaseObjectWithErrors
 
         $this->_setSessionId($sessionId);
 
+        // Access checks of each call are independent, even when several calls
+        // are processed in the same request (e.g. system.multicall)
+        OA_Permission::resetAccountSwitching();
+
         if (OA_Auth::isLoggedIn(\RV\Auth\AuthContext::API)) {
             return true;
         }
