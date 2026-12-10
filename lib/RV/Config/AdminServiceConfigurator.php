@@ -21,6 +21,7 @@ use League\Flysystem\Filesystem;
 use RV\DependencyInjection\Compiler\Html5ZipManagerPass;
 use RV\Manager\Html5ZipManager;
 use RV\Parser\DomainParser;
+use RV\Parser\Html5\AdobeAnimateParser;
 use RV\Parser\Html5\AdobeEdgeParser;
 use RV\Parser\Html5\MetaParser;
 use RV\Sync;
@@ -107,6 +108,10 @@ class AdminServiceConfigurator
         $container
             ->register('html5.parser.adobe_edge', AdobeEdgeParser::class)
             ->addTag('html5.parser', ['priority' => 5]);
+
+        $container
+            ->register('html5.parser.adobe_animate', AdobeAnimateParser::class)
+            ->addTag('html5.parser', ['priority' => 10]);
 
         $container
             ->register('cache.adapter.fs', FilesystemAdapter::class)
