@@ -24,7 +24,9 @@ $GLOBALS['strTablesPrefix'] = "Prefix názvů tabulek";
 $GLOBALS['strTablesType'] = "Typ tabulky";
 
 $GLOBALS['strRecoveryRequiredTitle'] = "Váš předchozí pokus o upgrade zjistil chybu";
+$GLOBALS['strRecoveryRequired'] = "Při zpracování předchozí aktualizace došlo k chybě a {$PRODUCT_NAME} se musí pokusit obnovit proces aktualizace. Klikněte na tlačítko obnovovací tlačítko níže.";
 
+$GLOBALS['strProductUpToDateTitle'] = "{$PRODUCT_NAME} je aktuální";
 $GLOBALS['strNotWriteable'] = "NELZE zapisovat";
 $GLOBALS['strDirNotWriteableError'] = "Adresář musí být zapisovatelný";
 
@@ -134,6 +136,7 @@ $GLOBALS['strReverseLookup'] = "Pokus se určit název hostitele návštěníka 
 $GLOBALS['strProxyLookup'] = "Pokus se určit pravou IP adresu navštěvníka, který používá proxy server";
 $GLOBALS['strPreventLogging'] = "Zamezit logování";
 $GLOBALS['strIgnoreHosts'] = "Neukládát statistiky pro návštěvníky užívající jednu z následujících IP adres nebo názvů hostitelů";
+$GLOBALS['strIgnoreUserAgents'] = "<b>Ne</b> protokolovat statistiky od klientů s některým z následujících řetězců ve svém uživatelském agentovi (jedna na řádek)";
 
 // Banner Storage Settings
 
