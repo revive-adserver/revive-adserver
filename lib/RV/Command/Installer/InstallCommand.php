@@ -37,7 +37,8 @@ class InstallCommand extends AbstractInstallerCommand
         }
 
         $dbSettings = $this->parseSettings($iniSettings, ConfSetting::TYPE_DB);
-        $dbSettings['local'] = !empty($dbSettings['socket']);
+        // The form's "Use local socket connection"
+        $dbSettings['dbLocal'] = empty($dbSettings['dbSocket']) ? 0 : 1;
 
         $confSettings = $this->parseSettings($iniSettings, ConfSetting::TYPE_CONF);
 
@@ -196,10 +197,17 @@ class InstallCommand extends AbstractInstallerCommand
 
         $form = $this->oController->getModelProperty('form');
 
-        throw new RuntimeException(implode("\n", array_map(
-            fn($k, $v) => "{$k}: {$v}",
-            array_keys($form['errors']),
-            array_values($form['errors']),
-        )));
+        // The form's errors, or the upgrader's when the form was valid
+        $aMessages = $this->oController->getModelProperty('aMessages') ?: [];
+        $aErrors = array_merge(
+            array_map(
+                fn($k, $v) => "{$k}: {$v}",
+                array_keys($form['errors']),
+                array_values($form['errors']),
+            ),
+            array_map(strip_tags(...), $aMessages['error'] ?? []),
+        );
+
+        throw new RuntimeException(implode("\n", $aErrors) ?: 'Unknown error');
     }
 }
