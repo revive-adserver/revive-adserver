@@ -21,6 +21,8 @@ All notable changes to Revive Adserver will be documented in this file.
 - Debug log files no longer HTML-encode quotes and other special characters ([#197](https://github.com/revive-adserver/revive-adserver/issues/197))
 - Zone names are now safely encoded in the single page call JavaScript output ([#1831](https://github.com/revive-adserver/revive-adserver/issues/1831))
 - The admin tab now reads "Maintenance" when the interface is disabled ([#1832](https://github.com/revive-adserver/revive-adserver/issues/1832))
+- Editing an HTML5 banner now keeps the uploaded ZIP name and size when the file is unchanged ([#1835](https://github.com/revive-adserver/revive-adserver/issues/1835))
+- HTML5 banner uploads now require a width and height when the ZIP does not specify the banner dimensions ([#1836](https://github.com/revive-adserver/revive-adserver/issues/1836))
 
 ### Changed
 

@@ -1267,6 +1267,7 @@ $GLOBALS['strHtml5MultipleIndexHtml'] = "Multiple 'index.html' files found";
 $GLOBALS['strHtml5NoHtml'] = "No '*.html' file found";
 $GLOBALS['strHtml5MultipleHtml'] = "Multiple '*.html' files found, please rename the main one to 'index.html'";
 $GLOBALS['strHtml5InvalidZip'] = "Invalid HTML5 ZIP archive";
+$GLOBALS['strHtml5SizeRequired'] = "The banner size could not be detected. Enter its width and height in pixels and select the ZIP file again.";
 $GLOBALS['strHtml5ZipTooLarge'] = "HTML5 ZIP archive exceeds the allowed size";
 $GLOBALS['strHtml5ZipTooManyEntries'] = "HTML5 ZIP archive contains too many files";
 

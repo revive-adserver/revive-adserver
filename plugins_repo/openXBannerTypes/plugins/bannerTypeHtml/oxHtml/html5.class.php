@@ -56,8 +56,6 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
         $header->setAttribute('icon', 'icon-banner-html5.gif');
         $form->addElement($header);
 
-        $row['filename'] = '';
-
         addUploadGroup(
             $form,
             $row,
@@ -65,7 +63,7 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
                 'uploadName' => 'html5zip',
                 'radioName' => 'rhtml5zip',
                 'imageName' => _getContentTypeIconImageName('html'),
-                'fileName' => $row['html5_name'] ?? '',
+                'fileName' => $row['html5_name'] ?? (!empty($row['filename']) ? $this->getOptionDescription() : ''),
                 'fileSize' => isset($row['html5_size']) ? _getPrettySize($row['html5_size']) : '',
                 'newLabel' => $GLOBALS['strNewBannerFile'],
                 'updateLabel' => $GLOBALS['strUploadOrKeep'],
@@ -117,6 +115,11 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
                     'html5zip_group' => $e->getMessage(),
                 ];
             }
+
+            [$width, $height] = $this->getUploadSize($aFields);
+            if ($width < 1 || $height < 1) {
+                return ['size' => $GLOBALS['strHtml5SizeRequired']];
+            }
         }
 
         return true;
@@ -125,8 +128,7 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
     public function preprocessForm($insert, $bannerid, &$aFields, &$aVariables)
     {
         if (null !== $this->manager) {
-            $aVariables['width'] = $this->manager->getWidth() ?: $aFields['width'];
-            $aVariables['height'] = $this->manager->getHeight() ?: $aFields['height'];
+            [$aVariables['width'], $aVariables['height']] = $this->getUploadSize($aFields);
 
             $aVariables['filename'] = $this->manager->copyToWebdir();
 
@@ -141,5 +143,13 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
         $aVariables['iframe_friendly'] = false;
 
         return true;
+    }
+
+    private function getUploadSize($aFields): array
+    {
+        return [
+            $this->manager->getWidth() ?: (int) ($aFields['width'] ?? 0),
+            $this->manager->getHeight() ?: (int) ($aFields['height'] ?? 0),
+        ];
     }
 }

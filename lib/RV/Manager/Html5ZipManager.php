@@ -256,6 +256,9 @@ EOF;
                 return;
             }
         }
+
+        $this->width = null;
+        $this->height = null;
     }
 
     /**
