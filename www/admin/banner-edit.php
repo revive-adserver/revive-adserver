@@ -473,7 +473,8 @@ function addUploadGroup($form, $aBanner, $vars)
     $update = !empty($vars['fileName']);
 
     if ($update) {
-        $uploadG['radio1'] = $form->createElement('radio', $vars['radioName'], null, (empty($vars['imageName']) ? '' : "<img src='" . OX::assetPath() . "/images/" . $vars['imageName'] . "' align='absmiddle'> ") . htmlspecialchars($vars['fileName'], ENT_QUOTES) . " <i dir=" . $GLOBALS['phpAds_TextDirection'] . ">(" . $vars['fileSize'] . ")</i>", 'f');
+        $size = $vars['fileSize'] === '' ? '' : " <i dir=" . $GLOBALS['phpAds_TextDirection'] . ">(" . $vars['fileSize'] . ")</i>";
+        $uploadG['radio1'] = $form->createElement('radio', $vars['radioName'], null, (empty($vars['imageName']) ? '' : "<img src='" . OX::assetPath() . "/images/" . $vars['imageName'] . "' align='absmiddle'> ") . htmlspecialchars($vars['fileName'], ENT_QUOTES) . $size, 'f');
         $uploadG['radio2'] = $form->createElement('radio', $vars['radioName'], null, null, 't');
         $uploadG['upload'] = $form->createElement('file', $vars['uploadName'], null, ["onchange" => "selectFile(this)", "style" => "width: 250px;"]);
 
@@ -627,7 +628,9 @@ function bannerEditProcessForm($bannerid, $form, &$oComponent, $formDisabled = f
         }
     }
 
-    $aVariables['parameters'] = serialize(null);
+    $aVariables['parameters'] = isset($aBanner['parameters']) && $aBanner['ext_bannertype'] === $aFields['ext_bannertype']
+        ? $aBanner['parameters']
+        : serialize(null);
 
     //TODO: deleting images is not viable because they could still be in use in the delivery cache
     //    // Delete any old banners...

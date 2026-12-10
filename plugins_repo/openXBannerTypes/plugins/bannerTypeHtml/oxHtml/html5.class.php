@@ -56,8 +56,6 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
         $header->setAttribute('icon', 'icon-banner-html5.gif');
         $form->addElement($header);
 
-        $row['filename'] = '';
-
         addUploadGroup(
             $form,
             $row,
@@ -65,7 +63,7 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
                 'uploadName' => 'html5zip',
                 'radioName' => 'rhtml5zip',
                 'imageName' => _getContentTypeIconImageName('html'),
-                'fileName' => $row['html5_name'] ?? '',
+                'fileName' => $row['html5_name'] ?? (!empty($row['filename']) ? $this->getOptionDescription() : ''),
                 'fileSize' => isset($row['html5_size']) ? _getPrettySize($row['html5_size']) : '',
                 'newLabel' => $GLOBALS['strNewBannerFile'],
                 'updateLabel' => $GLOBALS['strUploadOrKeep'],
