@@ -415,7 +415,7 @@ $GLOBALS['strCampaignStatusAdded'] = "Aggiunto";
 $GLOBALS['strCampaignStatusStarted'] = "Avviato";
 $GLOBALS['strCampaignStatusRestarted'] = "Riavviato";
 $GLOBALS['strCampaignStatusDeleted'] = "Eliminata";
-$GLOBALS['strCampaignType'] = "Nome Campagna";
+$GLOBALS['strCampaignType'] = "Tipo campagna";
 $GLOBALS['strType'] = "Tipo";
 $GLOBALS['strContract'] = "Contratto";
 $GLOBALS['strOverride'] = "Override";
@@ -855,6 +855,7 @@ $GLOBALS['strXPositiveWholeNumberField'] = "%s deve essere un numero intero posi
 $GLOBALS['strInvalidWebsiteURL'] = "URL del sito Web non valido";
 $GLOBALS['strUploadedRequired'] = "Caricare un file è obbligatorio";
 $GLOBALS['strUploadedFileTooBig'] = "Il file caricato è troppo grande. Assicurarsi che sia meno di %s byte";
+$GLOBALS['strErrorStoringFile'] = "Il file caricato non può essere memorizzato. Controlla il registro di debug per i dettagli.";
 
 // Email
 $GLOBALS['strSirMadam'] = "Signore/Signora";
