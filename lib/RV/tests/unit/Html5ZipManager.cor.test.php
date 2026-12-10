@@ -14,6 +14,7 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use League\Flysystem\Visibility;
 use RV\Manager\Html5ZipManager;
+use RV\Parser\Html5\AdobeAnimateParser;
 use RV\Parser\Html5\MetaParser;
 
 require_once MAX_PATH . '/lib/max/language/Loader.php';
@@ -80,6 +81,17 @@ class Test_RV_Html5ZipManager extends UnitTestCase
             $this->assertEqual($manager->copyToWebdir(), $hash);
             $this->assertEqual($this->filesystem->read($hash . '/assets/banner.png'), "binary\0data\xff");
         }
+    }
+
+    public function testReadsAdobeAnimateStageDimensions()
+    {
+        $head = '<meta name="authoring-tool" content="Adobe_Animate_CC">';
+        $stage = '<canvas id="canvas" height="600" width="300"></canvas>';
+        $manager = new Html5ZipManager($this->filesystem);
+        $manager->addParser(new AdobeAnimateParser(), 10);
+        $manager->open($this->archive(['index.html' => "<html><head>{$head}</head><body>{$stage}</body></html>"]));
+        $this->assertIdentical($manager->getWidth(), 300);
+        $this->assertIdentical($manager->getHeight(), 600);
     }
 
     public function testRenamesSingleHtmlAndStripsImplicitMacOsDirectory()

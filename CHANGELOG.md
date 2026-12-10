@@ -25,6 +25,7 @@ All notable changes to Revive Adserver will be documented in this file.
 ### Changed
 
 - Removed the "Color of the active tab" user interface setting, which had no effect ([#124](https://github.com/revive-adserver/revive-adserver/issues/124))
+- Uploading an Adobe Animate HTML5 banner now detects its width and height from the stage canvas ([#1834](https://github.com/revive-adserver/revive-adserver/issues/1834))
 
 ## [6.1.0] - 2026-11-25
 
