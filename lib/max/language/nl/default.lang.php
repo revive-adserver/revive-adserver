@@ -1250,6 +1250,7 @@ $GLOBALS['strHtml5MultipleIndexHtml'] = "Meerdere 'index.html' bestanden gevonde
 $GLOBALS['strHtml5NoHtml'] = "Geen '*.html' bestand gevonden";
 $GLOBALS['strHtml5MultipleHtml'] = "Meerdere '*.html' bestanden gevonden. Hernoem het hoofdbestand naar 'index.html'";
 $GLOBALS['strHtml5InvalidZip'] = "Ongeldig HTML5 ZIP-archief";
+$GLOBALS['strHtml5SizeRequired'] = "De grootte van de banner kon niet worden gedetecteerd. Voer de breedte en hoogte in pixels in en selecteer het zip-bestand opnieuw.";
 $GLOBALS['strHtml5ZipTooLarge'] = "HTML5 ZIP-archief overschrijdt de toegestane grootte";
 $GLOBALS['strHtml5ZipTooManyEntries'] = "HTML5 ZIP-archief bevat te veel bestanden";
 
