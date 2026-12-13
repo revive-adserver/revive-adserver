@@ -24,6 +24,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Editing an HTML5 banner now keeps the uploaded ZIP name and size when the file is unchanged ([#1835](https://github.com/revive-adserver/revive-adserver/issues/1835))
 - HTML5 banner uploads now require a width and height when the ZIP does not specify the banner dimensions ([#1836](https://github.com/revive-adserver/revive-adserver/issues/1836))
 - The command line installer now connects through the database socket when one is configured, and reports why an installation step failed instead of an empty error ([#1837](https://github.com/revive-adserver/revive-adserver/issues/1837))
+- Maintenance no longer runs a query for each operation interval back to the oldest priority data when calculating the past priority of ad/zone pairs it already knows about ([#1696](https://github.com/revive-adserver/revive-adserver/issues/1696))
 
 ### Changed
 

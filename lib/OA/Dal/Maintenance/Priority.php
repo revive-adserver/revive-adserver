@@ -1080,9 +1080,9 @@ class OA_Dal_Maintenance_Priority extends OA_Dal_Maintenance_Common
         // Remove those contract campiagn creative/zone pairs that have,
         // in fact, already had their past priority information found
         if (!empty($aFinalResult)) {
-            foreach ($aFinalResult as $aResult) {
-                if (isset($aResult['ad_id'])) {
-                    unset($aNotInLastOIPastDeliveryResult[(int) $aResult['ad_id']][(int) $aResult['zone_id']]);
+            foreach ($aFinalResult as $adId => $aZoneResults) {
+                foreach (array_keys($aZoneResults) as $zoneId) {
+                    unset($aNotInLastOIPastDeliveryResult[$adId][$zoneId]);
                 }
             }
             foreach ($aNotInLastOIPastDeliveryResult as $adKey => $aTestZone) {
