@@ -31,6 +31,9 @@ jobs:
           pull_request_title: 'New Crowdin translations'
           pull_request_body: 'Updated translations from Crowdin'
           pull_request_base_branch_name: 'master'
+          # Instead of Crowdin Bot
+          github_user_name: 'Matteo Beccati'
+          github_user_email: 'matteo@beccati.com'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMPOSER_AUTH: >-
