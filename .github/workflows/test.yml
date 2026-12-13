@@ -101,7 +101,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Install Ant 1.7.1
         uses: ./.github/actions/setup-ant
@@ -118,7 +118,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache Composer dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: "${{ steps.composer-cache.outputs.dir }}"
           key: "php-${{ matrix.php-version }}-composer-${{ hashFiles('**/composer.lock') }}"
@@ -148,7 +148,7 @@ jobs:
         run: ant test-all
 
       - name: Upload test and coverage reports
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         if: always() # always run even if the previous step fails
         with:
           name: test-results-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}
@@ -167,10 +167,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Download Test Report
-        uses: dawidd6/action-download-artifact@v27
+        uses: dawidd6/action-download-artifact@v28
         with:
           run_id: ${{ github.run_id }}
           name: test-results-.*
@@ -203,7 +203,7 @@ jobs:
           ./tools/phpcov merge --clover coverage.xml coverage
 
       - name: Save merged coverage report
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: codecov-coverage-report
           path: coverage.xml
@@ -211,14 +211,14 @@ jobs:
           retention-days: 1
 
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         with:
           files: ./coverage.xml
           disable_search: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
       - name: Upload test results to Codecov
-        uses: codecov/codecov-action@v6
+        uses: codecov/codecov-action@v7
         with:
           directory: tests
           report_type: test_results
