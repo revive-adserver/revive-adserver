@@ -52,7 +52,7 @@ class OA_Dll_ZoneTest extends DllUnitTestCase
         Mock::generatePartial(
             'OA_Dll_Zone',
             'PartialMockOA_Dll_Zone',
-            ['checkPermissions', 'checkAccess'],
+            ['checkPermissions'],
         );
     }
 
@@ -545,32 +545,92 @@ class OA_Dll_ZoneTest extends DllUnitTestCase
     {
         $dllZonePartialMock = new PartialMockOA_Dll_Zone($this);
 
-        $dllZonePartialMock->setReturnValue('checkAccess', true);
         $dllZonePartialMock->setReturnValue('checkPermissions', true);
         $dllZonePartialMock->expectCallCount('checkPermissions', 3);
 
         // Non existent zone
         $this->assertFalse($dllZonePartialMock->linkCampaign(1, 1));
 
-        $doZones = OA_Dal::factoryDO('zones');
-        $doZones->width = '468';
-        $doZones->height = '60';
-        $zoneId = DataGenerator::generateOne($doZones);
+        [$zoneId] = $this->_createZone($this->agencyId);
 
-        // Non existent banner
+        // Non existent campaign
         $this->assertFalse($dllZonePartialMock->linkCampaign($zoneId, 1));
 
-        $doBanners = OA_Dal::factoryDO('banners');
-        $doBanners->width = '468';
-        $doBanners->height = '60';
-        $bannerId = DataGenerator::generateOne($doBanners, true);
-
-        $doBanners = OA_Dal::staticGetDO('banners', $bannerId);
-        $campaignId = $doBanners->campaignid;
+        $campaignId = $this->_createCampaignWithBanner($this->agencyId);
 
         $this->assertTrue($dllZonePartialMock->linkCampaign($zoneId, $campaignId));
 
         $this->assertTrue($dllZonePartialMock->unlinkCampaign($zoneId, $campaignId));
+    }
+
+    public function testLinkCampaignAsWebsiteUser()
+    {
+        [$zoneId, $accountId] = $this->_createZone($this->agencyId);
+        $campaignId = $this->_createCampaignWithBanner($this->agencyId);
+        $otherCampaignId = $this->_createCampaignWithBanner(DataGenerator::generateOne('agency'));
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'website-user';
+        $doUsers->default_account_id = $accountId;
+        $userId = DataGenerator::generateOne($doUsers);
+        OA_Permission::setAccountAccess($accountId, $userId);
+        OA_Permission::storeUserAccountsPermissions([OA_PERM_ZONE_LINK], $accountId, $userId);
+
+        $oUser = new OA_Permission_User(OA_Dal::staticGetDO('users', $userId));
+        // Without an admin account in the test database, any linked user would be seen as admin
+        $oUser->aUser['is_admin'] = false;
+        $oUser->loadAccountData($accountId);
+        $previousUser = $GLOBALS['session']['user'] ?? null;
+        $GLOBALS['session']['user'] = $oUser;
+
+        $dllZone = new OA_Dll_Zone();
+
+        // Campaign of the same agency
+        $this->assertTrue($dllZone->linkCampaign($zoneId, $campaignId));
+        $this->assertEqual(count(Admin_DA::getPlacementZones(['zone_id' => $zoneId])), 1);
+        $this->assertEqual(count(Admin_DA::getAdZones(['zone_id' => $zoneId])), 1);
+
+        // Campaign of another agency
+        $this->assertFalse($dllZone->linkCampaign($zoneId, $otherCampaignId));
+        $this->assertEqual($dllZone->getLastError(), 'Access forbidden');
+        $this->assertEqual(count(Admin_DA::getPlacementZones(['zone_id' => $zoneId])), 1);
+
+        $GLOBALS['session']['user'] = $previousUser;
+    }
+
+    /**
+     * @return array The zone ID and the account ID of its website
+     */
+    private function _createZone($agencyId)
+    {
+        $doAffiliates = OA_Dal::factoryDO('affiliates');
+        $doAffiliates->agencyid = $agencyId;
+        $affiliateId = DataGenerator::generateOne($doAffiliates);
+
+        $doZones = OA_Dal::factoryDO('zones');
+        $doZones->affiliateid = $affiliateId;
+        $doZones->width = '468';
+        $doZones->height = '60';
+
+        return [DataGenerator::generateOne($doZones), OA_Dal::staticGetDO('affiliates', $affiliateId)->account_id];
+    }
+
+    private function _createCampaignWithBanner($agencyId)
+    {
+        $doClients = OA_Dal::factoryDO('clients');
+        $doClients->agencyid = $agencyId;
+
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->clientid = DataGenerator::generateOne($doClients);
+        $campaignId = DataGenerator::generateOne($doCampaigns);
+
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $campaignId;
+        $doBanners->width = '468';
+        $doBanners->height = '60';
+        DataGenerator::generateOne($doBanners);
+
+        return $campaignId;
     }
 
     public function testGenerateTags()
