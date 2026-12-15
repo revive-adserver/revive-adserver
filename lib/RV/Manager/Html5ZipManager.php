@@ -75,7 +75,7 @@ EOF;
      * A regular expression matching script extensions that must not appear anywhere in a file name, as some web
      * servers would execute e.g. "file.php.png".
      */
-    private const SCRIPT_EXTENSIONS_REGEX = '/\.(php\d*|phtml|pht|phar|phps|cgi|pl|py|shtml)(\.|$)/i';
+    private const SCRIPT_EXTENSIONS_REGEX = '/\.(php\d*|phtml?|pht|phar|phps|f?cgi|pl|py|shtml?)(\.|$)/i';
 
     /**
      * @var Filesystem
