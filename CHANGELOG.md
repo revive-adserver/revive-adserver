@@ -2,7 +2,17 @@
 
 All notable changes to Revive Adserver will be documented in this file.
 
-## [6.1.1]
+## [6.1.1] - 2026-12-16
+
+### [Security fixes](https://www.revive-adserver.com/security/revive-sa-2026-006/)
+
+- [CVE-2026-138272](https://www.cve.org/CVERecord?id=CVE-2026-138272): Cross-agency tracker access and takeover through tracker-edit.php
+- [CVE-2026-93702](https://www.cve.org/CVERecord?id=CVE-2026-93702): Reflected XSS in adlayer invocation colour settings
+- [CVE-2026-138271](https://www.cve.org/CVERecord?id=CVE-2026-138271): XML injection in VAST delivery of Inline Network Video Ad banners
+- [CVE-2026-93704](https://www.cve.org/CVERecord?id=CVE-2026-93704): Report scope field lists all agencies' websites to advertiser users
+- [CVE-2026-93705](https://www.cve.org/CVERecord?id=CVE-2026-93705): Zone deletion and banner activation permissions not enforced in the API
+- [CVE-2026-93706](https://www.cve.org/CVERecord?id=CVE-2026-93706): Cross-agency entity moves through automatic account switching
+- [CVE-2026-93703](https://www.cve.org/CVERecord?id=CVE-2026-93703): Cross-agency channels can be used in banner delivery rules
 
 ### Fixes
 
