@@ -650,7 +650,8 @@ class OA_Dll_Zone extends OA_Dll
             }
 
             if ($this->checkIdExistence('campaigns', $campaignId)) {
-                if (!$this->checkAccess('campaigns', $campaignId)) {
+                if (!Admin_DA::canLinkPlacementToZone($zoneId, $campaignId)) {
+                    $this->raiseError('Access forbidden');
                     return false;
                 }
 

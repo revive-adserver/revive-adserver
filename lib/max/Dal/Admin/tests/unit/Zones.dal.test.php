@@ -82,7 +82,7 @@ class MAX_Dal_Admin_ZonesTest extends DalUnitTestCase
         Mock::generatePartial(
             'OA_Dll_Zone',
             'PartialMockOA_Dll_Zone',
-            ['checkPermissions', 'checkAccess'],
+            ['checkPermissions'],
         );
     }
 
@@ -267,7 +267,6 @@ class MAX_Dal_Admin_ZonesTest extends DalUnitTestCase
         // Link campaigns to zones
         $dllZonePartialMock = new PartialMockOA_Dll_Zone($this);
         $dllZonePartialMock->setReturnValue('checkPermissions', true);
-        $dllZonePartialMock->setReturnValue('checkAccess', true);
 
         $dllZonePartialMock->linkCampaign($aZonesIds[1][1], $aCampaignsIds[1][1]);
         $dllZonePartialMock->linkCampaign($aZonesIds[1][1], $aCampaignsIds[1][2]);
@@ -980,15 +979,25 @@ class MAX_Dal_Admin_ZonesTest extends DalUnitTestCase
     {
         $dllZonePartialMock = new PartialMockOA_Dll_Zone();
         $dllZonePartialMock->setReturnValue('checkPermissions', true);
-        $dllZonePartialMock->setReturnValue('checkAccess', true);
+
+        // The zones and the campaigns must belong to the same agency
+        $agencyId = DataGenerator::generateOne('agency');
+        $doAffiliates = OA_Dal::factoryDO('affiliates');
+        $doAffiliates->agencyid = $agencyId;
+        $affiliateId = DataGenerator::generateOne($doAffiliates);
+        $doClients = OA_Dal::factoryDO('clients');
+        $doClients->agencyid = $agencyId;
+        $clientId = DataGenerator::generateOne($doClients);
 
         $doZones = OA_Dal::factoryDO('zones');
+        $doZones->affiliateid = $affiliateId;
         $doZones->width = '468';
         $doZones->height = '60';
         $zoneId = DataGenerator::generateOne($doZones);
         $zoneId2 = DataGenerator::generateOne($doZones);
 
         $doCampaigns = OA_Dal::factoryDo('campaigns');
+        $doCampaigns->clientid = $clientId;
         $campaignId1 = DataGenerator::generateOne($doCampaigns);
 
         $doBanners = OA_Dal::factoryDO('banners');
@@ -998,6 +1007,7 @@ class MAX_Dal_Admin_ZonesTest extends DalUnitTestCase
         $bannerId = DataGenerator::generateOne($doBanners);
 
         $doCampaigns = OA_Dal::factoryDo('campaigns');
+        $doCampaigns->clientid = $clientId;
         $campaignId2 = DataGenerator::generateOne($doCampaigns);
 
         // Test zone without banners or campaigns

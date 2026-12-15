@@ -166,7 +166,7 @@ class Test_RV_Html5ZipManager extends UnitTestCase
 
     public function testRejectsFilesWithScriptExtensions()
     {
-        foreach (['code.php.png', 'nested/code.PHP5.js', 'code.phtml.txt', 'code.phar.json', 'page.shtml.html'] as $name) {
+        foreach (['code.php.png', 'nested/code.PHP5.js', 'code.phtml.txt', 'code.phtm.png', 'code.phar.json', 'code.fcgi.png', 'page.shtml.html', 'page.shtm.html'] as $name) {
             $manager = new Html5ZipManager($this->filesystem);
             try {
                 $manager->open($this->archive(['index.html' => $this->html(), $name => '<?php echo 1;']));

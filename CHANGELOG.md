@@ -2,13 +2,19 @@
 
 All notable changes to Revive Adserver will be documented in this file.
 
+## [6.2.0]
+
+### Fixes
+
+- Maintenance no longer runs a query for each operation interval back to the oldest priority data when calculating the past priority of ad/zone pairs it already knows about ([#1696](https://github.com/revive-adserver/revive-adserver/issues/1696))
+
 ## [6.1.1]
 
 ### Fixes
 
 - Fixed maintenance failing on huge conversion values ([#1818](https://github.com/revive-adserver/revive-adserver/issues/1818))
 - Images stored in the database are now served with the content type matching their file extension ([#1820](https://github.com/revive-adserver/revive-adserver/issues/1820))
-- HTML5 banner files with script extensions in their names are now rejected, and scripts in the images folder are not executed ([#1821](https://github.com/revive-adserver/revive-adserver/issues/1821))
+- HTML5 banner files with script extensions in their names are now rejected, and scripts in the images folder are not executed ([#1821](https://github.com/revive-adserver/revive-adserver/issues/1821), [#1840](https://github.com/revive-adserver/revive-adserver/issues/1840))
 - Text banners now escape their target attribute like the other banner types ([#1822](https://github.com/revive-adserver/revive-adserver/issues/1822))
 - Line breaks in banner and campaign details no longer add lines to notification emails ([#1823](https://github.com/revive-adserver/revive-adserver/issues/1823))
 - The session cookie is now marked as secure on HTTPS requests ([#1824](https://github.com/revive-adserver/revive-adserver/issues/1824))
@@ -24,7 +30,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Editing an HTML5 banner now keeps the uploaded ZIP name and size when the file is unchanged ([#1835](https://github.com/revive-adserver/revive-adserver/issues/1835))
 - HTML5 banner uploads now require a width and height when the ZIP does not specify the banner dimensions ([#1836](https://github.com/revive-adserver/revive-adserver/issues/1836))
 - The command line installer now connects through the database socket when one is configured, and reports why an installation step failed instead of an empty error ([#1837](https://github.com/revive-adserver/revive-adserver/issues/1837))
-- Maintenance no longer runs a query for each operation interval back to the oldest priority data when calculating the past priority of ad/zone pairs it already knows about ([#1696](https://github.com/revive-adserver/revive-adserver/issues/1696))
+- Website users allowed to link banners can link campaigns to their zones again ([#1841](https://github.com/revive-adserver/revive-adserver/issues/1841))
 
 ### Changed
 

@@ -79,7 +79,7 @@ if (isset($action)) {
     if ($action == 'set' && $view == 'placement' && !empty($placementId)) {
         $aLinkedPlacements = Admin_DA::getPlacementZones(['zone_id' => $zoneId], false, 'placement_id');
         if (!isset($aLinkedPlacements[$placementId])) {
-            OA_Permission::enforceAccessToObject('campaigns', $placementId);
+            OA_Permission::enforceTrue(Admin_DA::canLinkPlacementToZone($zoneId, $placementId));
             Admin_DA::addPlacementZone(['zone_id' => $zoneId, 'placement_id' => $placementId]);
         }
 
@@ -174,7 +174,7 @@ if (isset($submit)) {
         foreach ($aCurrent as $id => $value) {
             $aVariables = ['zone_id' => $zoneId, $key => $id];
             if ($view == 'placement') {
-                OA_Permission::enforceAccessToObject('campaigns', $id);
+                OA_Permission::enforceTrue(Admin_DA::canLinkPlacementToZone($zoneId, $id));
                 $addResult = Admin_DA::addPlacementZone($aVariables);
             } else {
                 $addResult = Admin_DA::addAdZone($aVariables);

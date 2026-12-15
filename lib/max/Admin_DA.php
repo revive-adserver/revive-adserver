@@ -1223,6 +1223,28 @@ class Admin_DA
         return Admin_DA::_getEntities('placement_zone_assoc', $aParams, $allFields, $key);
     }
 
+    /**
+     * Checks if a campaign can be linked to a zone, i.e. if they belong to the same agency.
+     *
+     * @param int $zoneId
+     * @param int $placementId
+     * @return bool
+     */
+    public static function canLinkPlacementToZone($zoneId, $placementId)
+    {
+        $doAffiliates = OA_Dal::factoryDO('affiliates');
+        $doZones = OA_Dal::factoryDO('zones');
+        $doZones->zoneid = (int) $zoneId;
+        $doAffiliates->joinAdd($doZones);
+
+        $doClients = OA_Dal::factoryDO('clients');
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->campaignid = (int) $placementId;
+        $doClients->joinAdd($doCampaigns);
+
+        return $doAffiliates->find(true) && $doClients->find(true) && $doAffiliates->agencyid == $doClients->agencyid;
+    }
+
     public static function addPlacementZone($aVariables, $autoLinkMatchingBanners = true)
     {
         if (!($pzaId = Admin_DA::_addEntity('placement_zone_assoc', $aVariables))) {
