@@ -73,4 +73,33 @@ class Plugins_TestOfPlugins_DeliveryLimitations_Site_Channel extends UnitTestCas
         $GLOBALS['_MAX']['channel_results'] = [];
         $this->assertFalse(MAX_checkSite_Channel($channelid, '=='));
     }
+
+    public function testCheckInputDataOnlyAllowsAvailableChannels()
+    {
+        require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
+
+        $bannerId = DataGenerator::generateOne('banners', true);
+        $doBanners = OA_Dal::staticGetDO('banners', $bannerId);
+        $doCampaigns = OA_Dal::staticGetDO('campaigns', $doBanners->campaignid);
+        $doClients = OA_Dal::staticGetDO('clients', $doCampaigns->clientid);
+
+        $doChannel = OA_Dal::factoryDO('channel');
+        $doChannel->agencyid = $doClients->agencyid;
+        $doChannel->affiliateid = 0;
+        $ownChannelId = DataGenerator::generateOne($doChannel);
+
+        $doChannel = OA_Dal::factoryDO('channel');
+        $doChannel->agencyid = DataGenerator::generateOne('agency');
+        $doChannel->affiliateid = 0;
+        $otherChannelId = DataGenerator::generateOne($doChannel);
+
+        $oPlugin = &OX_Component::factory('deliveryLimitations', 'Site', 'Channel');
+
+        $this->assertTrue($oPlugin->checkInputData(['data' => [$ownChannelId], 'bannerid' => $bannerId]));
+        $this->assertTrue($oPlugin->checkInputData(['data' => "{$ownChannelId}", 'bannerid' => $bannerId]));
+        $this->assertIsA($oPlugin->checkInputData(['data' => [$ownChannelId, $otherChannelId], 'bannerid' => $bannerId]), 'string');
+        $this->assertIsA($oPlugin->checkInputData(['data' => '999999', 'bannerid' => $bannerId]), 'string');
+
+        DataGenerator::cleanUp(['banners', 'campaigns', 'clients', 'agency', 'channel']);
+    }
 }

@@ -677,9 +677,11 @@ function modifyTableName($table)
  * Do check on all ACL inputs values
  *
  * @param array $aAcls
+ * @param string|false $page
+ * @param array $aEntities The entities the ACLs belong to, e.g. ['bannerid' => 1]
  * @return array|true array of strings with errors messages if inputs aren't correct, true if is correct
  */
-function OX_AclCheckInputsFields($aAcls, $page)
+function OX_AclCheckInputsFields($aAcls, $page, $aEntities = [])
 {
     $aErrors = [];
     foreach ($aAcls as $acl) {
@@ -705,7 +707,7 @@ function OX_AclCheckInputsFields($aAcls, $page)
             $aErrors[] = $checkResult;
         }
 
-        if (true !== ($checkResult = $deliveryLimitationPlugin->checkInputData($acl))) {
+        if (true !== ($checkResult = $deliveryLimitationPlugin->checkInputData($acl + $aEntities))) {
             $aErrors[] = $checkResult;
         }
     }

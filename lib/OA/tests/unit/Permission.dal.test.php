@@ -14,6 +14,8 @@ require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/Permission.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 
+Language_Loader::load();
+
 
 /**
  * A class for testing DAL Permission methods
@@ -24,10 +26,15 @@ require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
  */
 class Test_OA_Permission extends UnitTestCase
 {
-    public function setUp() {}
+    public function setUp()
+    {
+        OA_Permission::resetAccountSwitching();
+    }
 
     public function tearDown()
     {
+        OA_Permission::resetAccountSwitching();
+        unset($GLOBALS['session']['user']);
         DataGenerator::cleanUp();
     }
 
@@ -207,5 +214,134 @@ class Test_OA_Permission extends UnitTestCase
             OA_Permission::OPERATION_ALL,
             OA_ACCOUNT_MANAGER,
         ));
+    }
+
+    public function testAttemptToSwitchForAccessAccountTypes()
+    {
+        $aAgencyA = $this->_createAgencyWithBanner();
+        $aAgencyB = $this->_createAgencyWithBanner();
+
+        // A manager of agency B, also linked to an advertiser of agency A
+        $this->_loginAs([$aAgencyB['managerAccountId'], $aAgencyA['advertiserAccountId']], $aAgencyB['managerAccountId']);
+
+        $this->assertFalse(OA_Permission::attemptToSwitchForAccess(
+            'banners',
+            $aAgencyA['bannerId'],
+            OA_Permission::OPERATION_ALL,
+            [OA_ACCOUNT_MANAGER],
+        ));
+        $this->assertEqual(OA_Permission::getAccountId(), $aAgencyB['managerAccountId']);
+
+        // The account types required by enforceAccount() are used by default
+        OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER);
+        $this->assertFalse(OA_Permission::attemptToSwitchForAccess('banners', $aAgencyA['bannerId']));
+        $this->assertEqual(OA_Permission::getAccountId(), $aAgencyB['managerAccountId']);
+
+        // The advertiser account is a valid target when allowed
+        $this->assertTrue(OA_Permission::attemptToSwitchForAccess(
+            'banners',
+            $aAgencyA['bannerId'],
+            OA_Permission::OPERATION_ALL,
+            [OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADVERTISER],
+        ));
+        $this->assertEqual(OA_Permission::getAccountId(), $aAgencyA['advertiserAccountId']);
+    }
+
+    public function testAttemptToSwitchForAccessOnlyOnce()
+    {
+        $aAgencyA = $this->_createAgencyWithBanner();
+        $aAgencyB = $this->_createAgencyWithBanner();
+
+        // A manager of agency B, also linked to an advertiser of agency A
+        $this->_loginAs([$aAgencyB['managerAccountId'], $aAgencyA['advertiserAccountId']], $aAgencyB['managerAccountId']);
+
+        $this->assertTrue(OA_Permission::attemptToSwitchForAccess('banners', $aAgencyA['bannerId']));
+        $this->assertEqual(OA_Permission::getAccountId(), $aAgencyA['advertiserAccountId']);
+
+        // No further switches are allowed during the same request
+        $this->assertFalse(OA_Permission::attemptToSwitchForAccess('campaigns', $aAgencyB['campaignId']));
+        $this->assertFalse(OA_Permission::attemptToSwitchToAccount(OA_ACCOUNT_MANAGER));
+        $this->assertEqual(OA_Permission::getAccountId(), $aAgencyA['advertiserAccountId']);
+    }
+
+    public function testAttemptToSwitchForAccessAfterAccessCheck()
+    {
+        $aAgencyA = $this->_createAgencyWithBanner();
+        $aAgencyB = $this->_createAgencyWithBanner();
+
+        // A manager of agency B, also linked to an advertiser of agency A
+        $this->_loginAs([$aAgencyB['managerAccountId'], $aAgencyA['advertiserAccountId']], $aAgencyB['managerAccountId']);
+
+        // The first access check doesn't need to switch
+        OA_Permission::enforceAccessToObject('banners', $aAgencyB['bannerId']);
+
+        // No switches are allowed afterwards
+        $this->assertFalse(OA_Permission::attemptToSwitchForAccess(
+            'campaigns',
+            $aAgencyA['campaignId'],
+            OA_Permission::OPERATION_ALL,
+            [OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADVERTISER],
+        ));
+        $this->assertEqual(OA_Permission::getAccountId(), $aAgencyB['managerAccountId']);
+    }
+
+    public function testAttemptToSwitchForAccessBetweenManagers()
+    {
+        $aAgencyA = $this->_createAgencyWithBanner();
+        $aAgencyB = $this->_createAgencyWithBanner();
+
+        // A user linked to both managers
+        $this->_loginAs([$aAgencyB['managerAccountId'], $aAgencyA['managerAccountId']], $aAgencyB['managerAccountId']);
+
+        OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER);
+        $this->assertTrue(OA_Permission::attemptToSwitchForAccess('banners', $aAgencyA['bannerId']));
+        $this->assertEqual(OA_Permission::getAccountId(), $aAgencyA['managerAccountId']);
+    }
+
+    private function _createAgencyWithBanner()
+    {
+        $agencyId = DataGenerator::generateOne('agency');
+
+        $doClients = OA_Dal::factoryDO('clients');
+        $doClients->agencyid = $agencyId;
+        $doClients->reportlastdate = '2007-04-05 16:18:00';
+        $clientId = DataGenerator::generateOne($doClients);
+
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->clientid = $clientId;
+        $campaignId = DataGenerator::generateOne($doCampaigns);
+
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $campaignId;
+        $doBanners->acls_updated = '2007-04-05 16:18:00';
+        $bannerId = DataGenerator::generateOne($doBanners);
+
+        return [
+            'managerAccountId' => OA_Dal::staticGetDO('agency', $agencyId)->account_id,
+            'advertiserAccountId' => OA_Dal::staticGetDO('clients', $clientId)->account_id,
+            'campaignId' => $campaignId,
+            'bannerId' => $bannerId,
+        ];
+    }
+
+    private function _loginAs(array $aAccountIds, $currentAccountId)
+    {
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'permission-test';
+        $doUsers->default_account_id = $currentAccountId;
+        $userId = DataGenerator::generateOne($doUsers);
+
+        foreach ($aAccountIds as $accountId) {
+            $doAccountUserAssoc = OA_Dal::factoryDO('account_user_assoc');
+            $doAccountUserAssoc->account_id = $accountId;
+            $doAccountUserAssoc->user_id = $userId;
+            $doAccountUserAssoc->insert();
+        }
+
+        $oUser = new OA_Permission_User(OA_Dal::staticGetDO('users', $userId));
+        // Without an admin account in the test database, any linked user would be seen as admin
+        $oUser->aUser['is_admin'] = false;
+        $oUser->loadAccountData($currentAccountId);
+        $GLOBALS['session']['user'] = $oUser;
     }
 }

@@ -263,7 +263,7 @@ class OA_Dll_Zone extends OA_Dll
             $this->aAllowTraffickerAndAbovePerm,
             'zones',
             $zoneId,
-            null,
+            OA_PERM_ZONE_DELETE,
             OA_Permission::OPERATION_DELETE,
         )) {
             return false;

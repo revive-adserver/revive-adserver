@@ -14,6 +14,10 @@ msgstr ""
 msgid "Is all of"
 msgstr "Is all of"
 
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Channel.class.php:177
+msgid "Site - Delivery Rule Set"
+msgstr "Site - Delivery Rule Set"
+
 #: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:72
 msgid "Enter hostnames below to remove matching entries from the list"
 msgstr "Enter hostnames below to remove matching entries from the list"

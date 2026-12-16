@@ -254,6 +254,19 @@ class OA_Dll_Banner extends OA_Dll
             return false;
         }
 
+        if (isset($oBanner->bannerId, $oBanner->status)) {
+            $doBanner = OA_Dal::staticGetDO('banners', $oBanner->bannerId);
+
+            if ($doBanner && (int) $oBanner->status !== (int) $doBanner->status && !$this->checkPermissions(
+                null,
+                'banners',
+                $oBanner->bannerId,
+                OA_ENTITY_STATUS_RUNNING == $oBanner->status ? OA_PERM_BANNER_ACTIVATE : OA_PERM_BANNER_DEACTIVATE,
+            )) {
+                return false;
+            }
+        }
+
         if ((!isset($oBanner->bannerId) || isset($oBanner->campaignId)) && !$this->checkPermissions(
             $this->aAllowAdvertiserAndAbovePerm,
             'campaigns',
@@ -466,7 +479,7 @@ class OA_Dll_Banner extends OA_Dll
                 $aTargetingArray[] = $oTargeting->toArray();
             }
 
-            $res = OX_AclCheckInputsFields($aTargetingArray, 'banner-acl.php');
+            $res = OX_AclCheckInputsFields($aTargetingArray, 'banner-acl.php', ['bannerid' => $bannerId]);
             if ($res !== true) {
                 $this->raiseError($res[0]);
                 return false;

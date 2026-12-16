@@ -126,8 +126,10 @@ class Admin_UI_OrganisationSelectionField extends Admin_UI_Field
                 $aParams = ['advertiser_id' => implode(',', array_keys($aTrackers))];
                 $aPlacementZones = Admin_DA::getPlacementZones($aParams, false, 'zone_id');
                 $aAdZones = Admin_DA::getAdZones($aParams, false, 'zone_id');
-                $aParams = ['zone_id' => implode(',', array_keys($aPlacementZones + $aAdZones))];
-                $aPublishers = Admin_DA::getPublishers($aParams);
+                $aPublishers = $this->_getPublishersByZones(
+                    $aPlacementZones + $aAdZones,
+                    ['agency_id' => OA_Permission::getEntityId()],
+                );
             } else {
                 $aParams = ['agency_id' => OA_Permission::getEntityId()];
                 $aPublishers = Admin_DA::getPublishers($aParams);
@@ -154,21 +156,13 @@ class Admin_UI_OrganisationSelectionField extends Admin_UI_Field
                     $aParams = ['advertiser_id' => OA_Permission::getEntityId(), 'placement_anonymous' => 'f'];
                     $aPlacementZones = Admin_DA::getPlacementZones($aParams, false, 'zone_id');
                     $aAdZones = Admin_DA::getAdZones($aParams, false, 'zone_id');
-                    $aZones = $aPlacementZones + $aAdZones;
-                    if (!empty($aZones)) {
-                        $aParams = ['zone_id' => implode(',', array_keys($aZones))];
-                        $aPublishers = Admin_DA::getPublishers($aParams);
-                    }
+                    $aPublishers = $this->_getPublishersByZones($aPlacementZones + $aAdZones);
                 }
             } else {
                 $aParams = ['advertiser_id' => OA_Permission::getEntityId(), 'placement_anonymous' => 'f'];
                 $aPlacementZones = Admin_DA::getPlacementZones($aParams, false, 'zone_id');
                 $aAdZones = Admin_DA::getAdZones($aParams, false, 'zone_id');
-                $aZones = $aPlacementZones + $aAdZones;
-                if (!empty($aZones)) {
-                    $aParams = ['zone_id' => implode(',', array_keys($aZones))];
-                    $aPublishers = Admin_DA::getPublishers($aParams);
-                }
+                $aPublishers = $this->_getPublishersByZones($aPlacementZones + $aAdZones);
             }
         }
 
@@ -176,6 +170,7 @@ class Admin_UI_OrganisationSelectionField extends Admin_UI_Field
         $name = array_map(fn($row) => strtolower($row['name']), $aPublishers ?? []);
         array_multisort($name, SORT_ASC, $aPublishers);
         // rewrite the array to preserve key
+        $aPublishersTmp = [];
         foreach ($aPublishers as $row) {
             $aPublishersTmp[$row['publisher_id']] = $row;
         }
@@ -183,6 +178,24 @@ class Admin_UI_OrganisationSelectionField extends Admin_UI_Field
 
         return $aPublishers;
     }
+
+    /**
+     * Get the publishers owning the given zones. The default zone (0) every banner is linked
+     * to is skipped, and an empty list must not turn into an unfiltered query.
+     */
+    private function _getPublishersByZones(array $aZones, array $aParams = []): array
+    {
+        unset($aZones[0]);
+
+        if (empty($aZones)) {
+            return [];
+        }
+
+        $aParams['zone_id'] = implode(',', array_keys($aZones));
+
+        return Admin_DA::getPublishers($aParams);
+    }
+
     public function _hasAnonymousCampaigns()
     {
         $hasAnonymousCampaigns = false;

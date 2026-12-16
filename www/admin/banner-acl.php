@@ -59,7 +59,7 @@ if (!empty($action)) {
     OA_Permission::checkSessionToken();
 
     // Only save when inputs are valid
-    if (OX_AclCheckInputsFields($acl, $pageName) === true) {
+    if (OX_AclCheckInputsFields($acl, $pageName, $aEntities) === true) {
         $aBannerPrev = MAX_cacheGetAd($bannerid, false);
         MAX_AclSave($acl, $aEntities);
 

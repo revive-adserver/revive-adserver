@@ -695,4 +695,98 @@ class OA_Dll_BannerTest extends DllUnitTestCase
     {
         $this->_testStatistics('getBannerZoneStatistics');
     }
+
+    /**
+     * Advertiser users need the activate/deactivate permissions to change
+     * the status of a banner, on top of the edit one.
+     */
+    public function testModifyStatusAdvertiserPermissions()
+    {
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->status = OA_ENTITY_STATUS_RUNNING;
+        $doBanners->acls_updated = '2007-04-05 16:18:00';
+        $bannerId = DataGenerator::generateOne($doBanners, true);
+        $doClients = OA_Dal::staticGetDO('clients', DataGenerator::getReferenceId('clients'));
+
+        $dllBanner = new OA_Dll_Banner();
+
+        try {
+            $userId = $this->_loginAs($doClients->account_id, [
+                OA_PERM_BANNER_EDIT => 1,
+                OA_PERM_BANNER_ACTIVATE => 0,
+                OA_PERM_BANNER_DEACTIVATE => 0,
+            ]);
+
+            // Other changes are allowed, as long as the status stays the same
+            $oBannerInfo = new OA_Dll_BannerInfo();
+            $oBannerInfo->bannerId = $bannerId;
+            $oBannerInfo->bannerName = 'renamed';
+            $oBannerInfo->status = OA_ENTITY_STATUS_RUNNING;
+            $this->assertTrue($dllBanner->modify($oBannerInfo), $dllBanner->getLastError());
+
+            // Deactivate, denied
+            $oBannerInfo = new OA_Dll_BannerInfo();
+            $oBannerInfo->bannerId = $bannerId;
+            $oBannerInfo->status = OA_ENTITY_STATUS_PAUSED;
+            $this->assertFalse($dllBanner->modify($oBannerInfo));
+            $this->assertEqual(OA_ENTITY_STATUS_RUNNING, OA_Dal::staticGetDO('banners', $bannerId)->status);
+
+            // Deactivate, allowed
+            $this->_setPermission($doClients->account_id, $userId, OA_PERM_BANNER_DEACTIVATE, 1);
+            $this->assertTrue($dllBanner->modify($oBannerInfo), $dllBanner->getLastError());
+            $this->assertEqual(OA_ENTITY_STATUS_PAUSED, OA_Dal::staticGetDO('banners', $bannerId)->status);
+
+            // Activate, denied
+            $oBannerInfo->status = OA_ENTITY_STATUS_RUNNING;
+            $this->assertFalse($dllBanner->modify($oBannerInfo));
+            $this->assertEqual(OA_ENTITY_STATUS_PAUSED, OA_Dal::staticGetDO('banners', $bannerId)->status);
+
+            // Activate, allowed
+            $this->_setPermission($doClients->account_id, $userId, OA_PERM_BANNER_ACTIVATE, 1);
+            $this->assertTrue($dllBanner->modify($oBannerInfo), $dllBanner->getLastError());
+            $this->assertEqual(OA_ENTITY_STATUS_RUNNING, OA_Dal::staticGetDO('banners', $bannerId)->status);
+        } finally {
+            unset($GLOBALS['session']['user']);
+        }
+    }
+
+    private function _loginAs($accountId, array $aPermissions)
+    {
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'dll-test-' . $accountId;
+        $doUsers->default_account_id = $accountId;
+        $userId = DataGenerator::generateOne($doUsers);
+
+        $doAccountUserAssoc = OA_Dal::factoryDO('account_user_assoc');
+        $doAccountUserAssoc->account_id = $accountId;
+        $doAccountUserAssoc->user_id = $userId;
+        $doAccountUserAssoc->insert();
+
+        foreach ($aPermissions as $permissionId => $isAllowed) {
+            $this->_setPermission($accountId, $userId, $permissionId, $isAllowed);
+        }
+
+        $oUser = new OA_Permission_User(OA_Dal::staticGetDO('users', $userId));
+        // Without an admin account in the test database, any linked user would be seen as admin
+        $oUser->aUser['is_admin'] = false;
+        $GLOBALS['session']['user'] = $oUser;
+
+        return $userId;
+    }
+
+    private function _setPermission($accountId, $userId, $permissionId, $isAllowed)
+    {
+        $doAupa = OA_Dal::factoryDO('account_user_permission_assoc');
+        $doAupa->account_id = $accountId;
+        $doAupa->user_id = $userId;
+        $doAupa->permission_id = $permissionId;
+        $doAupa->delete();
+
+        $doAupa = OA_Dal::factoryDO('account_user_permission_assoc');
+        $doAupa->account_id = $accountId;
+        $doAupa->user_id = $userId;
+        $doAupa->permission_id = $permissionId;
+        $doAupa->is_allowed = $isAllowed;
+        $doAupa->insert();
+    }
 }

@@ -115,7 +115,7 @@ class Plugins_oxInvocationTags_Adlayer_Layerstyles_Simple_Invocation extends Plu
         $buffer .= "<table border='0' cellspacing='0' cellpadding='0'>";
         $buffer .= "<tr><td width='22'>";
         $buffer .= "<table border='0' cellspacing='1' cellpadding='0' bgcolor='#000000'><tr>";
-        $buffer .= "<td id='backcolor_box' bgcolor='" . $backcolor . "'><img src='" . OX::assetPath() . "/images/spacer.gif' width='16' height='16'></td>";
+        $buffer .= "<td id='backcolor_box' bgcolor='" . htmlspecialchars($backcolor, ENT_QUOTES) . "'><img src='" . OX::assetPath() . "/images/spacer.gif' width='16' height='16'></td>";
         $buffer .= "</tr></table></td><td>";
         $buffer .= "<input type='text' class='flat' name='backcolor' size='10' maxlength='7' tabindex='" . ($tabindex++) . "' value='" . htmlspecialchars($backcolor, ENT_QUOTES) . "' onFocus='current_cp = this; current_cp_oldval = this.value; current_box = backcolor_box' onChange='c_update()'" . ($nobg == 't' ? ' disabled' : '') . ">";
         $buffer .= "</td><td align='right' width='218'>";
@@ -128,7 +128,7 @@ class Plugins_oxInvocationTags_Adlayer_Layerstyles_Simple_Invocation extends Plu
         $buffer .= "<table border='0' cellspacing='0' cellpadding='0'>";
         $buffer .= "<tr><td width='22'>";
         $buffer .= "<table border='0' cellspacing='1' cellpadding='0' bgcolor='#000000'><tr>";
-        $buffer .= "<td id='bordercolor_box' bgcolor='" . $bordercolor . "'><img src='" . OX::assetPath() . "/images/spacer.gif' width='16' height='16'></td>";
+        $buffer .= "<td id='bordercolor_box' bgcolor='" . htmlspecialchars($bordercolor, ENT_QUOTES) . "'><img src='" . OX::assetPath() . "/images/spacer.gif' width='16' height='16'></td>";
         $buffer .= "</tr></table></td><td>";
         $buffer .= "<input type='text' class='flat' name='bordercolor' size='10' maxlength='7' tabindex='" . ($tabindex++) . "' value='" . htmlspecialchars($bordercolor, ENT_QUOTES) . "' onFocus='current_cp = this; current_cp_oldval = this.value; current_box = bordercolor_box' onChange='c_update()'" . ($noborder == 't' ? ' disabled' : '') . ">";
         $buffer .= "</td><td align='right' width='218'>";

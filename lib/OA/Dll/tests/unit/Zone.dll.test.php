@@ -693,4 +693,72 @@ class OA_Dll_ZoneTest extends DllUnitTestCase
         unset($GLOBALS['_MAX']['CONF']['spc']['allowed']);
         TestEnv::uninstallPluginPackage('openXInvocationTags');
     }
+
+    /**
+     * Trafficker users need the zone delete permission to delete a zone.
+     */
+    public function testDeleteTraffickerPermissions()
+    {
+        $zoneId = DataGenerator::generateOne('zones', true);
+        $doAffiliates = OA_Dal::staticGetDO('affiliates', DataGenerator::getReferenceId('affiliates'));
+
+        $dllZone = new OA_Dll_Zone();
+
+        try {
+            $userId = $this->_loginAs($doAffiliates->account_id, [
+                OA_PERM_ZONE_DELETE => 0,
+            ]);
+
+            // Denied
+            $this->assertFalse($dllZone->delete($zoneId));
+            $this->assertTrue((bool) OA_Dal::staticGetDO('zones', $zoneId));
+
+            // Allowed
+            $this->_setPermission($doAffiliates->account_id, $userId, OA_PERM_ZONE_DELETE, 1);
+            $this->assertTrue($dllZone->delete($zoneId), $dllZone->getLastError());
+            $this->assertFalse(OA_Dal::staticGetDO('zones', $zoneId));
+        } finally {
+            unset($GLOBALS['session']['user']);
+        }
+    }
+
+    private function _loginAs($accountId, array $aPermissions)
+    {
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'dll-test-' . $accountId;
+        $doUsers->default_account_id = $accountId;
+        $userId = DataGenerator::generateOne($doUsers);
+
+        $doAccountUserAssoc = OA_Dal::factoryDO('account_user_assoc');
+        $doAccountUserAssoc->account_id = $accountId;
+        $doAccountUserAssoc->user_id = $userId;
+        $doAccountUserAssoc->insert();
+
+        foreach ($aPermissions as $permissionId => $isAllowed) {
+            $this->_setPermission($accountId, $userId, $permissionId, $isAllowed);
+        }
+
+        $oUser = new OA_Permission_User(OA_Dal::staticGetDO('users', $userId));
+        // Without an admin account in the test database, any linked user would be seen as admin
+        $oUser->aUser['is_admin'] = false;
+        $GLOBALS['session']['user'] = $oUser;
+
+        return $userId;
+    }
+
+    private function _setPermission($accountId, $userId, $permissionId, $isAllowed)
+    {
+        $doAupa = OA_Dal::factoryDO('account_user_permission_assoc');
+        $doAupa->account_id = $accountId;
+        $doAupa->user_id = $userId;
+        $doAupa->permission_id = $permissionId;
+        $doAupa->delete();
+
+        $doAupa = OA_Dal::factoryDO('account_user_permission_assoc');
+        $doAupa->account_id = $accountId;
+        $doAupa->user_id = $userId;
+        $doAupa->permission_id = $permissionId;
+        $doAupa->is_allowed = $isAllowed;
+        $doAupa->insert();
+    }
 }

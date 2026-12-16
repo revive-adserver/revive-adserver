@@ -67,46 +67,7 @@ class Plugins_DeliveryLimitations_Site_Channel extends Plugins_DeliveryLimitatio
         $this->bannerid = $GLOBALS['bannerid'] ?? 0;
         $tabindex = &$GLOBALS['tabindex'];
 
-        $aChannels = [];
-
-        // Get all of the agency channels that could be used for this banner
-        //  select the agency ID that owns this banner (it may be the admin ID, 0)
-        $doChannel = OA_Dal::factoryDO('channel');
-        $doAgency = OA_Dal::factoryDO('agency');
-        $doClients = OA_Dal::factoryDO('clients');
-        $doCampaigns = OA_Dal::factoryDO('campaigns');
-        $doBanners = OA_Dal::factoryDO('banners');
-        $doBanners->bannerid = $this->bannerid;
-        $doCampaigns->joinAdd($doBanners);
-        $doClients->joinAdd($doCampaigns);
-        $doAgency->joinAdd($doClients);
-        $doChannel->joinAdd($doAgency);
-        $doChannel->affiliateid = 0;
-        $doChannel->selectAdd("{$doChannel->tableName()}.name as channelname");
-        $doChannel->find();
-        while ($doChannel->fetch()) {
-            $aChannel = $doChannel->toArray();
-            $channelId = $aChannel['channelid'];
-            $aChannels[$channelId] = $aChannel;
-        }
-
-        // Get all of the publisher channels that could be used for this banner
-        //  only publishers (affiliates) which are linked to the banner
-        $doChannel = OA_Dal::factoryDO('channel');
-        $doAffiliates = OA_Dal::factoryDO('affiliates');
-        $doZones = OA_Dal::factoryDO('zones');
-        $doAdZoneAssoc = OA_Dal::factoryDO('ad_zone_assoc');
-        $doAdZoneAssoc->ad_id = $this->bannerid;
-        $doZones->joinAdd($doAdZoneAssoc);
-        $doAffiliates->joinAdd($doZones);
-        $doChannel->joinAdd($doAffiliates);
-        $doChannel->selectAdd("{$doChannel->tableName()}.name as channelname");
-        $doChannel->find();
-        while ($doChannel->fetch()) {
-            $aChannel = $doChannel->toArray();
-            $channelId = $aChannel['channelid'];
-            $aChannels[$channelId] = $aChannel;
-        }
+        $aChannels = $this->getAvailableChannels((int) $this->bannerid);
 
         $aSelectedChannels = [];
         // Sort the list, and move selected items to the top of the list
@@ -139,6 +100,85 @@ class Plugins_DeliveryLimitations_Site_Channel extends Plugins_DeliveryLimitatio
                 </div>";
         }
         echo "</div>";
+    }
+
+    /**
+     * Returns the channels that can be used for a banner, i.e. the channels
+     * of the agency owning the banner and of the websites it is linked to
+     *
+     * @param int $bannerId
+     * @return array An array of channels, indexed by channel ID
+     */
+    private function getAvailableChannels(int $bannerId): array
+    {
+        $aChannels = [];
+
+        // Get all of the agency channels that could be used for this banner
+        //  select the agency ID that owns this banner (it may be the admin ID, 0)
+        $doChannel = OA_Dal::factoryDO('channel');
+        $doAgency = OA_Dal::factoryDO('agency');
+        $doClients = OA_Dal::factoryDO('clients');
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->bannerid = $bannerId;
+        $doCampaigns->joinAdd($doBanners);
+        $doClients->joinAdd($doCampaigns);
+        $doAgency->joinAdd($doClients);
+        $doChannel->joinAdd($doAgency);
+        $doChannel->affiliateid = 0;
+        $doChannel->selectAdd("{$doChannel->tableName()}.name as channelname");
+        $doChannel->find();
+        while ($doChannel->fetch()) {
+            $aChannel = $doChannel->toArray();
+            $channelId = $aChannel['channelid'];
+            $aChannels[$channelId] = $aChannel;
+        }
+
+        // Get all of the publisher channels that could be used for this banner
+        //  only publishers (affiliates) which are linked to the banner
+        $doChannel = OA_Dal::factoryDO('channel');
+        $doAffiliates = OA_Dal::factoryDO('affiliates');
+        $doZones = OA_Dal::factoryDO('zones');
+        $doAdZoneAssoc = OA_Dal::factoryDO('ad_zone_assoc');
+        $doAdZoneAssoc->ad_id = $bannerId;
+        $doZones->joinAdd($doAdZoneAssoc);
+        $doAffiliates->joinAdd($doZones);
+        $doChannel->joinAdd($doAffiliates);
+        $doChannel->selectAdd("{$doChannel->tableName()}.name as channelname");
+        $doChannel->find();
+        while ($doChannel->fetch()) {
+            $aChannel = $doChannel->toArray();
+            $channelId = $aChannel['channelid'];
+            $aChannels[$channelId] = $aChannel;
+        }
+
+        return $aChannels;
+    }
+
+    /**
+     * Method to check input data: only the channels available for the
+     * banner can be used
+     *
+     * @param array $data
+     * @return bool|string true or error message
+     */
+    public function checkInputData($data)
+    {
+        $result = parent::checkInputData($data);
+        if ($result !== true) {
+            return $result;
+        }
+
+        $aChannelIds = is_array($data['data'] ?? null) ? $data['data'] : MAX_limitationsGetAFromS($data['data'] ?? '');
+        $aChannels = $this->getAvailableChannels((int) ($data['bannerid'] ?? $GLOBALS['bannerid'] ?? 0));
+
+        foreach ($aChannelIds as $channelId) {
+            if (!isset($aChannels[$channelId])) {
+                return $this->translate('Site - Delivery Rule Set') . ': invalid channel';
+            }
+        }
+
+        return true;
     }
 
     /**

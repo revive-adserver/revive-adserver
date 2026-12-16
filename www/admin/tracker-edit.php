@@ -24,7 +24,6 @@ require_once MAX_PATH . '/lib/max/other/html.php';
 // Register input variables
 phpAds_registerGlobalUnslashed(
     'description',
-    'move',
     'submit',
     'trackername',
     'status',
@@ -46,20 +45,10 @@ phpAds_SessionDataStore();
 /*-------------------------------------------------------*/
 /* Initialise data                                       */
 /*-------------------------------------------------------*/
-if ($trackerid != "" || (isset($move) && $move == 't')) {
-    // Edit or Convert
-    // Fetch exisiting settings
-    // Parent setting for converting, tracker settings for editing
-    if ($trackerid != "") {
-        $ID = $trackerid;
-    }
-    if (isset($move) && $move == 't') {
-        if (isset($clientid) && $clientid != "") {
-            $ID = $clientid;
-        }
-    }
+if ($trackerid != "") {
+    // Edit: fetch exisiting settings
     $doTrackers = OA_Dal::factoryDO('trackers');
-    $doTrackers->get($ID);
+    $doTrackers->get($trackerid);
     $tracker = $doTrackers->toArray();
 } else {
     // New tracker
@@ -103,7 +92,6 @@ function buildTrackerForm($tracker)
     $form->forceClientValidation(true);
     $form->addElement('hidden', 'trackerid', $tracker['trackerid']);
     $form->addElement('hidden', 'clientid', $tracker['clientid']);
-    $form->addElement('hidden', 'move', $tracker['move']);
 
 
     $form->addElement('header', 'basic_info', $GLOBALS['strTrackerInformation']);
@@ -159,6 +147,11 @@ function buildTrackerForm($tracker)
 function processTrackerEditForm($form)
 {
     $aFields = $form->exportValues();
+
+    // Only use the IDs that passed the access checks
+    $aFields['trackerid'] = $GLOBALS['trackerid'] ?? '';
+    $aFields['clientid'] = $GLOBALS['clientid'];
+
     // If ID is not set, it should be a null-value for the auto_increment
 
     if (empty($aFields['trackerid'])) {
