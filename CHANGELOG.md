@@ -2,6 +2,8 @@
 
 All notable changes to Revive Adserver will be documented in this file.
 
+## [6.1.2]
+
 ## [6.1.1] - 2026-12-16
 
 ### [Security fixes](https://www.revive-adserver.com/security/revive-sa-2026-006/)
