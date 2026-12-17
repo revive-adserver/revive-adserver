@@ -1,0 +1,57 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The result of a maintenance check (delivery rules, append codes, banner
+cache): the items found broken, by group, and a button to repair them.
+Besides the variables of maintenance/page.html.twig:
+
+  groups  list of {title, items, valid}: items is a list of
+          {path: list of names, url, label}, the broken items linked to their
+          page; valid is the message (markup) to show when there are none
+  repair  null, or {title, html, label, action, token}: what to do about
+          the broken items, and the button running it (a GET with the session
+          token and action=<action>, as the legacy forms)
+#}
+{% extends 'maintenance/page.html.twig' %}
+{% import 'layout/_icons.html.twig' as icons %}
+
+{% block results %}
+{% for group in groups|default([]) %}
+<section class="card mb-4 border border-base-300 bg-base-100"{% if group.title|default('') %} aria-labelledby="check-{{ loop.index }}"{% endif %}>
+  {% if group.title|default('') %}
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="check-{{ loop.index }}">{{ group.title }}</h2>
+  {% endif %}
+  {% if group.items is empty %}
+  <p class="flex items-start gap-2 px-5 py-4 text-sm">{{ icons.svg('check', 'size-5 shrink-0 text-success') }}<span>{{ group.valid|raw }}</span></p>
+  {% else %}
+  <ul class="divide-y divide-base-200 text-sm">
+    {% for item in group.items %}
+    <li class="flex flex-wrap items-center gap-x-1.5 px-5 py-2">
+      {{ icons.svg('warning', 'size-4 shrink-0 text-warning') }}
+      {% for name in item.path|default([]) %}<span class="text-base-content/70">{{ name }}</span><span class="text-base-content/40" aria-hidden="true">›</span>{% endfor %}
+      <a class="link link-primary" href="{{ item.url }}">{{ item.label }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endfor %}
+
+{% if repair|default(null) %}
+<form class="alert alert-warning alert-soft items-start" method="get" action="" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div class="flex-1 space-y-2">
+    {% if repair.title|default('') %}<p class="font-semibold">{{ repair.title }}</p>{% endif %}
+    <p>{{ repair.html|raw }}</p>
+    <input type="hidden" name="token" value="{{ repair.token }}">
+    <button class="btn btn-sm btn-warning" type="submit" name="action" value="{{ repair.action }}">{{ repair.label }}</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

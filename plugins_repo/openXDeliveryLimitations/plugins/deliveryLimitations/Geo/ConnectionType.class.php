@@ -46,26 +46,9 @@ class Plugins_DeliveryLimitations_Geo_ConnectionType extends Plugins_DeliveryLim
         return $this->hasCapability('connection_type');
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayArrayData()
+    public function getTemplate(): ?string
     {
-        $tabindex = &$GLOBALS['tabindex'];
-        echo "<table width='300' cellpadding='0' cellspacing='0' border='0'>";
-        $i = 0;
-        foreach ($this->res as $value => $name) {
-            if ($i % 2 == 0) {
-                echo "<tr>";
-            }
-            echo "<td><input type='checkbox' name='acl[{$this->executionorder}][data][]' value='$value'" . (in_array($value, $this->data) ? ' CHECKED' : '') . " tabindex='" . ($tabindex++) . "'>&nbsp;{$name}</td>";
-            if (($i + 1) % 2 == 0) {
-                echo "</tr>";
-            }
-            $i++;
-        }
-        echo "</table>";
+        return 'acl/data-checklist.html.twig';
     }
+
 }

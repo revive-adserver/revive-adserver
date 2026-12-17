@@ -1,0 +1,55 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Delivery capping per visitor of a banner (banner-acl.php): the fields of the
+legacy _echoDeliveryCappingHtml() (cap, session_capping, time[hour|minute|second],
+"-" for none; rv-admin-capping.js), and the campaign's capping, read-only, when
+it has any. Data from _getDeliveryCappingModel().
+#}
+{% import _self as m %}
+{% macro reset(time) %}{% apply spaceless %}
+  {% set parts = [] %}
+  {% for unit, label in {hour: 'Hours', minute: 'Minutes', second: 'Seconds'} %}
+    {% if time[unit] != '-' and time[unit] != 0 %}{% set parts = parts|merge([time[unit] ~ ' ' ~ t(label)|lower]) %}{% endif %}
+  {% endfor %}
+  {{ parts ? parts|join(' ') : '-' }}
+{% endapply %}{% endmacro %}
+
+<section class="card border border-base-300 bg-base-100" aria-labelledby="h_capping">
+  <h2 class="border-b border-base-300 px-5 py-2.5 text-[15px] font-semibold" id="h_capping">{{ capping.title }}</h2>
+  <div class="grid items-start gap-6 p-5 {{ capping.extra ? 'md:grid-cols-[minmax(0,1fr)_260px]' }}">
+    <div class="grid items-start gap-x-4 gap-y-3 sm:grid-cols-[200px_minmax(0,1fr)]">
+      <span class="font-medium sm:pt-1.5">{{ capping.limit }}</span>
+      <div class="flex flex-col gap-2 text-base-content/70">
+        <label class="flex items-center gap-2"><input class="input input-sm w-16 text-end tabular-nums" type="text" id="cap" name="cap" inputmode="numeric" value="{{ capping.cap }}"> {{ t('DeliveryCappingTotal') }}</label>
+        <label class="flex items-center gap-2"><input class="input input-sm w-16 text-end tabular-nums" type="text" id="session_capping" name="session_capping" inputmode="numeric" value="{{ capping.session_capping }}"> {{ t('DeliveryCappingSession') }}</label>
+      </div>
+      <span class="font-medium sm:pt-1.5">{{ t('DeliveryCappingReset') }}</span>
+      <div class="flex flex-wrap items-center gap-2 text-base-content/70">
+        {% for unit, label in {hour: 'Hours', minute: 'Minutes', second: 'Seconds'} %}
+        <label class="flex items-center gap-2"><input class="input input-sm w-16 text-end tabular-nums" type="text" id="time{{ unit }}" name="time[{{ unit }}]" inputmode="numeric" value="{{ capping.time[unit] }}"{% if capping.time_disabled %} disabled{% endif %}> {{ t(label) }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    {% if capping.extra %}
+    {% set extra = capping.extra %}
+    <aside class="rounded-box border border-info/30 bg-info/5 text-sm" aria-labelledby="h_capping_extra">
+      <div class="flex items-center gap-1.5 border-b border-info/20 px-3 py-2 font-semibold" id="h_capping_extra">
+        {% if extra.link %}<a class="link" href="{{ extra.link }}">{{ extra.title }}</a>{% else %}{{ extra.title }}{% endif %}
+      </div>
+      <p class="px-3 pt-2.5 text-base-content/60">{{ extra.limit }}</p>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-3 pt-1 pb-2.5">
+        <dt class="text-base-content/60">{{ t('DeliveryCappingTotal') }}</dt><dd class="font-semibold tabular-nums">{{ extra.cap }}</dd>
+        <dt class="text-base-content/60">{{ t('DeliveryCappingSession') }}</dt><dd class="font-semibold tabular-nums">{{ extra.session_capping }}</dd>
+        <dt class="text-base-content/60">{{ t('DeliveryCappingReset')|trim(':') }}</dt><dd class="font-semibold tabular-nums">{{ m.reset(extra.time) }}</dd>
+      </dl>
+    </aside>
+    {% endif %}
+  </div>
+</section>

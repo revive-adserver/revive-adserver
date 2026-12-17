@@ -1,0 +1,26 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: the administrator account and the paths, or the path of the
+previous installation (InstallController::configurationAction()).
+#}
+{% extends 'install/_step.html.twig' %}
+
+{% block title %}{{ t(isUpgrade ? 'ConfigureUpgradeTitle' : 'ConfigureInstallTitle') }}{% endblock %}
+
+{% block intro %}<p class="mt-2 text-base-content/80">{{ t_html(isUpgrade ? 'ConfigureUpgradeIntro' : 'ConfigureInstallIntro') }}</p>{% endblock %}
+
+{% block content %}
+{% include 'form/form.html.twig' with {form: form} only %}
+{% endblock %}
+
+{% block scripts %}
+{% include 'layout/_password-strength.html.twig' %}
+{{ parent() }}
+{% endblock %}

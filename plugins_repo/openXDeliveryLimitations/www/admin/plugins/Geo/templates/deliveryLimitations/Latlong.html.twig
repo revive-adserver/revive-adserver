@@ -1,0 +1,19 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Geo - Latitude/Longitude: the area between two latitudes and two longitudes
+#}
+{% import 'acl/widgets.html.twig' as w %}
+<div class="grid grid-cols-[auto_auto_auto] items-center gap-x-3 gap-y-2 text-sm">
+  {% for i, label in {0: 'Latitude', 2: 'Longitude'} %}
+  {{ w.text(name ~ '[]', data[i]|default('') ?: '0.0000', {class: 'w-28', 'aria-label': rule.translate(label) ~ ' >'}) }}
+  <span class="text-center font-medium">&gt; {{ rule.translate(label) }} &lt;</span>
+  {{ w.text(name ~ '[]', data[i + 1]|default('') ?: '0.0000', {class: 'w-28', 'aria-label': rule.translate(label) ~ ' <'}) }}
+  {% endfor %}
+</div>

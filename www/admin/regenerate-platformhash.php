@@ -24,32 +24,22 @@ Language_Loader::load('settings');
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-$title = $GLOBALS['strPlatformHashRegenerate'];
-$oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-settings-index', $oHeaderModel);
-
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
 $platformHash = OA_Dal_ApplicationVariables::generatePlatformHash();
 if (OA_Dal_ApplicationVariables::set('platform_hash', $platformHash)) {
-    echo $GLOBALS['strNewPlatformHash'] . " " . $platformHash;
+    $aNotice = ['type' => 'success', 'html' => htmlspecialchars($GLOBALS['strNewPlatformHash'] . ' ' . $platformHash)];
     $oSync = RV_getContainer()->get(\RV\Sync::class);
     RV::disableErrorHandling();
     $oSync->checkForUpdates();
     RV::enableErrorHandling();
 } else {
-    $this->oLogger->logError('Error inserting Platform Hash into database');
-    echo $GLOBALS['strPlatformHashInsertingError'];
+    OA::debug('Error inserting Platform Hash into database', PEAR_LOG_ERR);
+    $aNotice = ['type' => 'error', 'html' => htmlspecialchars($GLOBALS['strPlatformHashInsertingError'])];
 }
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+\RV\Admin\UI\Layout::showHeader('account-settings-index', new OA_Admin_UI_Model_PageHeaderModel($GLOBALS['strPlatformHashRegenerate']));
 
-phpAds_PageFooter();
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign('notice', $aNotice)
+    ->display();
+
+\RV\Admin\UI\Layout::showFooter();

@@ -175,11 +175,13 @@ function getVideoOverlaySetting($parameterId)
 
 class VideoAdsHelper
 {
+    /**
+     * A warning for the banner form, drawn by the Twig layout's form
+     * (an "html" element): a daisyUI alert, as the core templates' ones.
+     */
     public static function getWarningMessage($message)
     {
-        return "<div class='errormessage' style='width:750px;'><img class='errormessage' src='" . OX::assetPath() . "/images/info.gif' align='absmiddle'>
-              <span class='tab-r' style='font-weight:normal;'>&nbsp;" . $message . "</span>
-              </div>";
+        return '<div class="alert alert-warning alert-soft max-w-3xl" role="status"><span>' . $message . '</span></div>';
     }
 
     public static function displayWarningMessage($message)
@@ -189,7 +191,7 @@ class VideoAdsHelper
 
     public static function getErrorMessage($message)
     {
-        return '<div style="" id="errors" class="form-message form-message-error">' . $message . '</div>';
+        return '<div class="alert alert-error alert-soft max-w-3xl" id="errors" role="alert"><div>' . $message . '</div></div>';
     }
 
     public static function getHelpLinkVideoPlayerConfig()

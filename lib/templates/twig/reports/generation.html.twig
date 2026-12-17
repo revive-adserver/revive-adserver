@@ -1,0 +1,84 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A report's generation form (report-generation.php): the report is downloaded
+by report-generate.php (rv-admin.js, data-rv-download), or this page shows
+again with the error.
+
+  report  {id, name, description, export, error, fields}: each field
+          {key, title, kind} and, by kind:
+            period  {period}: RV\Admin\UI\PeriodPresenter
+            scope   {advertiser, publisher}: each {name, hidden} or
+                    {name, label, options (value => label), value}
+            select  {name, options (value => label), value}
+            sheets  {sheets: map of index => label}
+            html    {html}: the legacy HTML of a field not converted yet
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}<a class="btn btn-sm" href="report-index.php">{{ icons.svg('prev', 'size-4') }}{{ t('BackToTheList') }}</a>{% endblock %}
+{% endembed %}
+
+{% if report.error %}
+<div class="alert alert-error alert-soft mb-4 items-start" role="alert">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ report.error }}</span></div>
+{% endif %}
+
+<form class="card max-w-4xl border border-base-300 bg-base-100" action="report-generate.php" method="get" data-rv-download>
+  <input type="hidden" name="plugin" value="{{ report.id }}">
+  {% if report.description %}
+  <p class="border-b border-base-300 px-5 py-4 text-sm leading-relaxed text-base-content/80">{{ report.description|nl2br }}</p>
+  {% endif %}
+  <div class="divide-y divide-base-300">
+    {% for f in report.fields %}
+    <div class="grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[11rem_1fr]">
+      <div class="pt-2 text-sm font-semibold" id="field-{{ f.key }}">{{ f.title }}</div>
+      <div class="min-w-0">
+        {% if f.kind == 'period' %}
+        <div class="flex flex-wrap items-end gap-2.5" data-rv-period="manual" role="group" aria-labelledby="field-{{ f.key }}">
+          {% include 'partials/period-fields.html.twig' with {period: f.period} only %}
+        </div>
+        {% elseif f.kind == 'scope' %}
+        <div class="flex flex-wrap gap-2.5" role="group" aria-labelledby="field-{{ f.key }}">
+          {% for s in [f.advertiser, f.publisher] %}
+            {% if s.hidden is defined %}
+            <input type="hidden" name="{{ s.name }}" value="{{ s.hidden }}">
+            {% else %}
+            <div class="flex flex-col gap-1">
+              <label class="text-sm text-base-content/70" for="{{ s.name }}">{{ s.label }}</label>
+              <select class="select w-64" id="{{ s.name }}" name="{{ s.name }}">
+                {% for value, label in s.options %}<option value="{{ value }}"{{ value ~ '' == s.value ? ' selected' }}>{{ label }}</option>{% endfor %}
+              </select>
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% elseif f.kind == 'select' %}
+        <select class="select w-full max-w-md" name="{{ f.name }}" aria-labelledby="field-{{ f.key }}">
+          {% for value, label in f.options %}<option value="{{ value }}"{{ value ~ '' == f.value ? ' selected' }}>{{ label }}</option>{% endfor %}
+        </select>
+        {% elseif f.kind == 'sheets' %}
+        <fieldset class="flex flex-col gap-2 pt-2" aria-labelledby="field-{{ f.key }}">
+          {% for k, label in f.sheets %}
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox checkbox-sm" name="sheets[{{ k }}]" value="1" checked> {{ label }}</label>
+          {% else %}
+          <input type="hidden" name="sheets[0]" value="1">
+          {% endfor %}
+        </fieldset>
+        {% else %}
+        <div class="pt-2">{{ f.html|raw }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="flex items-center justify-end gap-3 border-t border-base-300 px-5 py-3">
+    {% if report.export == 'xls' %}<span class="me-auto inline-flex items-center gap-1.5 text-[13px] text-base-content/60">{{ icons.svg('download', 'size-4') }}{{ t('ReportExcelFile') }}</span>{% endif %}
+    <button type="submit" class="btn btn-primary">{{ icons.svg('download', 'size-4') }}{{ t('Generate') }}</button>
+  </div>
+</form>

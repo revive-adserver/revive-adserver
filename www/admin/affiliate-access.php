@@ -43,36 +43,17 @@ phpAds_SessionDataStore();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 $oHeaderModel = MAX_displayWebsiteBreadcrumbs($affiliateid);
-if (!empty($affiliateid)) {
-    if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-        OA_Admin_Menu::setPublisherPageContext($affiliateid, 'affiliate-access.php');
-        addPageTools($affiliateid);
-        addWebsitePageTools($affiliateid);
-        phpAds_PageHeader("4.2.7", $oHeaderModel);
-        phpAds_ShowSections(["4.2.2", "4.2.3", "4.2.4", "4.2.5", "4.2.7"]);
-    } else {
-        addPageTools($affiliateid);
-        phpAds_PageHeader('2.3', $oHeaderModel);
-        $sections = ['2.1'];
-        if (OA_Permission::hasPermission(OA_PERM_ZONE_INVOCATION)) {
-            $sections[] = '2.2';
-        }
-        $sections[] = '2.3';
-        phpAds_ShowSections($sections);
-    }
-} else {
-    phpAds_PageHeader("4.2.1", $oHeaderModel);
-    phpAds_ShowSections(["4.2.1"]);
+if (!empty($affiliateid) && OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
+    OA_Admin_Menu::setPublisherPageContext($affiliateid, 'affiliate-access.php');
+    addWebsitePageTools($affiliateid);
 }
-
+\RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('affiliate-access.html');
+$oTpl = new \RV\Admin\Template('user-access.html.twig');
 
 // Ensure that any template variables for the authentication plugin are set
 $oPlugin = OA_Auth::staticGetAuthPlugin();
@@ -82,9 +63,13 @@ $oTpl->assign('infomessage', OA_Session::getMessage());
 
 $oTpl->assign('entityIdName', 'affiliateid');
 $oTpl->assign('entityIdValue', $affiliateid);
+$oTpl->assign('entity_id', $affiliateid);
 $oTpl->assign('editPage', 'affiliate-user.php');
 $oTpl->assign('unlinkPage', 'affiliate-user-unlink.php');
-
+if (!empty($affiliateid)) {
+    $oTpl->assign('linkUrl', "affiliate-user-start.php?affiliateid={$affiliateid}");
+    $oTpl->assign('keyLinkUser', $GLOBALS['keyLinkUser']);
+}
 
 $doUsers = OA_Dal::factoryDO('users');
 $oTpl->assign('users', ['aUsers' => $doUsers->getAccountUsersByEntity('affiliates', $affiliateid)]);
@@ -94,9 +79,4 @@ $oTpl->display();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
-
-function addPageTools($affiliateid)
-{
-    addPageLinkTool($GLOBALS["strLinkUser_Key"], "affiliate-user-start.php?affiliateid=$affiliateid", "iconWebsiteUserAdd", $GLOBALS["keyLinkUser"]);
-}
+\RV\Admin\UI\Layout::showFooter();

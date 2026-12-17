@@ -1,0 +1,51 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A page of the maintenance (Configuration > Maintenance) or product updates
+sections, inside layout/app.html.twig (see phpAds_MaintenanceHeader()):
+a card explaining the section, with its actions, and the results below.
+The pages with results extend it and fill the "results" block.
+
+  notice   null, or {type: success / info / warning / error, html}: the
+           outcome of the last action, above the card
+  intro    list of paragraphs: language strings, which may contain markup
+  actions  list of {url, label}: links running or checking something
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' %}
+
+{% block notice %}
+{% if notice|default(null) %}
+<div class="alert alert-{{ notice.type }} alert-soft mb-4 items-start" role="{{ notice.type in ['error', 'warning'] ? 'alert' : 'status' }}">
+  {{ icons.svg(notice.type == 'success' ? 'check' : (notice.type == 'info' ? 'info' : 'warning'), 'size-5 shrink-0') }}
+  <div>{{ notice.html|raw }}</div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block intro %}
+{% if intro|default([]) is not empty or actions|default([]) is not empty %}
+<section class="card mb-4 border border-base-300 bg-base-100">
+  {% if intro|default([]) is not empty %}
+  <div class="space-y-3 px-5 py-4 text-sm leading-relaxed">
+    {% for paragraph in intro %}<p>{{ paragraph|raw }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  {% if actions|default([]) is not empty %}
+  <div class="flex flex-wrap gap-2 border-t border-base-200 px-5 py-3">
+    {% for action in actions %}
+    <a class="btn btn-sm" href="{{ action.url }}">{{ icons.svg('update', 'size-4 shrink-0') }}{{ action.label }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block results %}{% endblock %}

@@ -1,0 +1,31 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The period form of the statistics and the audit trail, from
+RV\Admin\UI\PeriodPresenter: picking a preset fills in its dates and sends
+the form, changing a date switches to "Specific dates" and shows the button
+applying them (rv-admin.js, data-rv-period). The fields are those of
+partials/period-fields.html.twig.
+
+Use with embed, passing "period" and optionally filling the "before" and
+"after" blocks with more fields of the same form:
+
+  {% embed 'partials/period-form.html.twig' with {period: p} %}
+    {% block after %}...{% endblock %}
+  {% endembed %}
+#}
+<form class="mb-4 flex flex-wrap items-end gap-2.5 rounded-box border border-base-300 bg-base-100 p-3" action="{{ period.action }}" method="get" data-rv-period>
+  {% for name, value in period.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  {% block before %}{% endblock %}
+  {% if period.show ?? true %}
+  {% include 'partials/period-fields.html.twig' with {period: period} only %}
+  <button type="submit" class="btn btn-primary" data-rv-period-apply>{{ t('Show') }}</button>
+  {% endif %}
+  {% block after %}{% endblock %}
+</form>

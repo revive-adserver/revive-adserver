@@ -1,0 +1,16 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Start of the content of a page that is not ported (see
+RV\Admin\UI\Layout::showLegacyHeader()): the page head, which ported pages
+print themselves, and the element styled for the legacy markup, closed by
+Layout::showFooter().
+#}
+{% if page_head %}{% include 'partials/page_head.html.twig' %}{% endif %}
+<div class="rv-legacy">

@@ -10,7 +10,7 @@
     <license>license.txt</license>
     <description>Demo HTML Banner Type extension for Revive Adserver</description>
     <version>2.0.4</version>
-    <oxversion>3.2.0-beta-rc3</oxversion>
+    <oxversion>6.2.0-dev</oxversion>
     <extends>bannerTypeHtml</extends>
 
     <install>

@@ -17,7 +17,6 @@ require_once '../../init.php';
 require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/lib/max/other/html.php';
 require_once MAX_PATH . '/lib/OA/Dal.php';
-require_once MAX_PATH . '/lib/OX/Admin/UI/ViewHooks.php';
 
 /*-------------------------------------------------------*/
 /* HTML framework                                        */
@@ -43,32 +42,23 @@ $aOtherAdvertisers = Admin_DA::getAdvertisers(['agency_id' => $agencyId]);
 $aOtherCampaigns = Admin_DA::getPlacements(['advertiser_id' => $advertiserId]);
 $pageName = basename($_SERVER['SCRIPT_NAME']);
 $aEntities = ['clientid' => $advertiserId, 'campaignid' => $campaignId];
-MAX_displayNavigationCampaign($campaignId, $aOtherAdvertisers, $aOtherCampaigns, $aEntities);
+MAX_displayNavigationCampaign($campaignId, $aOtherAdvertisers, $aOtherCampaigns, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
+$oTpl = new \RV\Admin\Template('campaign-zone.html.twig');
 
-$oTpl = new OA_Admin_Template('campaign-zone.html');
-
-$oDalZones = OA_Dal::factoryDAL('zones');
-$linkedWebsites = $oDalZones->getWebsitesAndZonesList($agencyId, $campaignId, true);
-$availableWebsites = $oDalZones->getWebsitesAndZonesList($agencyId, $campaignId, false);
-
-/** add view hooks **/
-OX_Admin_UI_ViewHooks::registerPageView(
-    $oTpl,
-    'campaign-zone',
-    ['advertiserId' => $advertiserId, 'campaignId' => $campaignId],
-);
-
+$oTpl->registerPageView('campaign-zone', ['advertiserId' => $advertiserId, 'campaignId' => $campaignId]);
 
 $oTpl->assign('advertiserId', $advertiserId);
 $oTpl->assign('campaignId', $campaignId);
-
-$oTpl->assign('runMPE', $GLOBALS['_MAX']['CONF']['priority']['instantUpdate']);
+$oTpl->assign('csrfToken', phpAds_SessionGetToken());
+$oTpl->assign('showStats', !empty($GLOBALS['_MAX']['CONF']['ui']['zoneLinkingStatistics']));
+// The priority engine runs after each change, when it updates instantly
+$oTpl->assign('mpeUrl', empty($GLOBALS['_MAX']['CONF']['priority']['instantUpdate']) ? null
+    : 'run-mpe.php?mpe_token=' . urlencode(phpAds_SessionGetToken('mpe_token')));
 
 $oTpl->display();
 
@@ -76,4 +66,4 @@ $oTpl->display();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

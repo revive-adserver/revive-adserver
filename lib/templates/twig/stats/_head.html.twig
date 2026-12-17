@@ -1,0 +1,51 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Top of the statistics pages: the page heading with the export button, the
+welcome text of advertisers, the period form ("View by" on history pages)
+and the time zone warning.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    {% if stats.export_url %}
+    <a class="btn btn-sm" href="{{ stats.export_url }}" accesskey="e" download>{{ icons.svg('download') }} {{ t('ExportStatisticsToExcel')|striptags }}</a>
+    {% else %}
+    <button type="button" class="btn btn-sm" disabled>{{ icons.svg('download') }} {{ t('ExportStatisticsToExcel')|striptags }}</button>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+
+{% if stats.welcome %}
+<div class="alert alert-info alert-soft mb-4" role="status">{{ icons.svg('info', 'size-5 shrink-0') }}<div>{{ stats.welcome|raw }}</div></div>
+{% endif %}
+
+{% set p = stats.period %}
+{% if p.show or p.breakdowns %}
+{% embed 'partials/period-form.html.twig' with {period: p} %}
+  {% block after %}
+    {% if p.breakdowns %}
+    <span class="mx-1 hidden w-px self-stretch bg-base-300 sm:block" aria-hidden="true"></span>
+    <div class="flex max-w-full flex-col gap-1">
+      <span class="text-sm text-base-content/70" id="rv-view-by">{{ t('ViewBreakdown') }}</span>
+      <div class="join overflow-x-auto" role="group" aria-labelledby="rv-view-by">
+        {% for b in p.breakdowns %}
+        <button type="submit" class="btn join-item whitespace-nowrap{{ b.current ? ' btn-primary' }}" name="statsBreakdown" value="{{ b.value }}" aria-pressed="{{ b.current ? 'true' : 'false' }}">{{ b.label }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+{% endif %}
+
+{% if stats.inaccurate_warning %}
+<div class="alert alert-warning alert-soft mb-4" role="status">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ t_html('WarningInaccurateStats')|raw }}</span></div>
+{% endif %}

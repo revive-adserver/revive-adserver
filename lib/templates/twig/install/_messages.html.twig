@@ -1,0 +1,19 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The errors of an installer step: messages, a list of plain-text messages.
+#}
+{% if messages %}
+<div class="alert alert-error alert-soft mb-6 items-start" role="alert">
+  <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  <div class="flex flex-col gap-1">
+    {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+  </div>
+</div>
+{% endif %}

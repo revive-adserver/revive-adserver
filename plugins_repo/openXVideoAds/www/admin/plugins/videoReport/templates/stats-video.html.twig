@@ -1,0 +1,81 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The video statistics of an advertiser, campaign, banner, website or zone
+(stats-video.php): the VAST events by day, week, … or by the campaigns,
+banners or zones in it.
+
+  period      RV\Admin\UI\PeriodPresenter, with the page's other parameters
+  dimensions  list of {label, url, current}: the "View by" choices
+  has_data    whether there are events in the period
+  no_data     the message saying there are none
+  columns     the column names, the first one for the rows' names
+  rows        list of {name, icon, url, toggle_url, expanded, level, values}:
+              toggle_url expands or collapses a row's own breakdown, level 1
+              for the rows of that breakdown
+  totals      the totals of the columns after the first
+  csv_url     the events as a CSV file
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    {% if has_data %}<a class="btn btn-sm" href="{{ csv_url }}" download>{{ icons.svg('download') }} Export as CSV</a>{% endif %}
+  {% endblock %}
+{% endembed %}
+
+{% embed 'partials/period-form.html.twig' with {period: period, dimensions: dimensions} %}
+  {% block after %}
+    <span class="mx-1 hidden w-px self-stretch bg-base-300 sm:block" aria-hidden="true"></span>
+    <div class="flex max-w-full flex-col gap-1">
+      <span class="text-sm text-base-content/70" id="rv-view-by">{{ t('ViewBreakdown') }}</span>
+      <div class="join overflow-x-auto" role="group" aria-labelledby="rv-view-by">
+        {% for d in dimensions %}
+        <a class="btn join-item whitespace-nowrap{{ d.current ? ' btn-primary' }}" href="{{ d.url }}"{% if d.current %} aria-current="true"{% endif %}>{{ d.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endblock %}
+{% endembed %}
+
+{% if not has_data %}
+<div class="card border border-base-300 bg-base-100 p-8 text-center text-base-content/60">{{ no_data }}</div>
+{% else %}
+<div class="card overflow-hidden border border-base-300 bg-base-100" id="video-table">
+  <div class="overflow-x-auto">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          {% for c in columns %}<th class="{{ loop.first ? 'min-w-56' : 'text-end whitespace-nowrap' }}">{{ c }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr class="hover:bg-base-200/50{{ r.level ? ' bg-base-200/30' }}">
+          <td class="{{ r.level ? 'ps-10' }}">
+            <span class="inline-flex items-center gap-1.5">
+              {% if r.toggle_url %}<a class="btn btn-ghost btn-xs btn-square" href="{{ r.toggle_url }}" aria-expanded="{{ r.expanded ? 'true' : 'false' }}" aria-label="{{ r.name }}">{{ icons.chevron('size-3.5' ~ (r.expanded ? '' : ' -rotate-90 rtl:rotate-90')) }}</a>{% endif %}
+              {{ icons.svg(r.icon, 'size-4 shrink-0 opacity-50') }}
+              {% if r.url %}<a class="hover:text-primary" href="{{ r.url }}"><bdi>{{ r.name }}</bdi></a>{% else %}<bdi>{{ r.name }}</bdi>{% endif %}
+            </span>
+          </td>
+          {% for v in r.values %}<td class="text-end tabular-nums">{{ v|number_format(0, number_separators().decimal, number_separators().thousands) }}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="font-semibold text-base-content">
+          <td>{{ t('Total') }}</td>
+          {% for v in totals %}<td class="text-end tabular-nums">{{ v|number_format(0, number_separators().decimal, number_separators().thousands) }}</td>{% endfor %}
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endif %}

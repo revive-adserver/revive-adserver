@@ -1,0 +1,17 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Shared delivery rule data template: checkboxes, posting the checked values
+as name[] (array data).
+
+vars.options  value => label (default: the plugin's res, e.g. countries)
+vars.links    optional value => URL, shown as a "View" link after the label
+#}
+{% import 'acl/widgets.html.twig' as w %}
+{{ w.checklist(name ~ '[]', vars.options ?? rule.res, data, vars.links ?? {}) }}

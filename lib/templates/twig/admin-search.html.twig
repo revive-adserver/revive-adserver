@@ -1,0 +1,96 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The inventory search (admin-search.php), in the window the search box of the
+layout opens: its links open in the window it was opened from, and a delete
+reloads the results (rv-admin.js, data-rv-opener).
+
+  keyword   the text searched
+  filters   {client, campaign, banner, affiliate, zone}: the kinds searched
+  compact   whether the children (campaigns, banners, zones) are left out
+  rows      list of {level (0: a match, 1-2: its children), icon, id, name,
+            url, actions: list of {label, icon, url, confirm (deletes)}}
+#}
+{% extends 'layout/base.html.twig' %}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+
+{% block body_class %}min-h-screen bg-base-200{% endblock %}
+
+{% block body %}
+{% set hidden %}
+  {% for name, on in filters %}<input type="hidden" name="{{ name }}" value="{{ on ? 't' : 'f' }}">{% endfor %}
+  <input type="hidden" name="compact" value="{{ compact ? 't' : 'f' }}">
+{% endset %}
+<header class="rv-topbar sticky top-0 z-10 flex items-center gap-4 border-b border-base-300 bg-base-100 px-4 py-2.5">
+  <img class="rv-logo-light h-6 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ product_name }}">
+  <img class="rv-logo-dark h-6 w-auto" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="{{ product_name }}">
+  <form class="ms-auto flex w-full max-w-sm items-center gap-2" role="search" action="admin-search.php" method="get">
+    {{ hidden }}
+    <label class="input input-sm w-full">
+      {{ icons.svg('search', 'size-4 shrink-0 opacity-60') }}
+      <input type="search" name="keyword" value="{{ keyword }}" aria-label="{{ t('Search')|striptags }}" autofocus>
+    </label>
+    <button class="btn btn-sm btn-primary" type="submit">{{ t('Search')|striptags }}</button>
+  </form>
+</header>
+
+<main class="p-4">
+  <form class="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" action="admin-search.php" method="get">
+    <input type="hidden" name="keyword" value="{{ keyword }}">
+    {% for name, label in {client: 'Clients', campaign: 'Campaign', banner: 'Banners', affiliate: 'Affiliates', zone: 'Zones'} %}
+    <label class="inline-flex cursor-pointer items-center gap-2"><input type="checkbox" class="checkbox checkbox-sm" name="{{ name }}" value="t"{{ filters[name] ? ' checked' }} data-rv-autosubmit> {{ t(label) }}</label>
+    {% endfor %}
+    <label class="ms-auto inline-flex cursor-pointer items-center gap-2 text-base-content/70"><input type="checkbox" class="toggle toggle-xs toggle-primary" name="compact" value="t"{{ compact ? ' checked' }} data-rv-autosubmit> {{ t('Compact') }}</label>
+  </form>
+
+  <div class="card overflow-hidden border border-base-300 bg-base-100">
+    {% if rows is empty %}
+    <div class="px-6 py-10 text-center text-base-content/70">
+      <div class="mx-auto flex max-w-md flex-col items-center gap-3">
+        <div class="grid size-12 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('search', 'size-6 shrink-0') }}</div>
+        <p>{{ t('NoMatchesFound') }}</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>{{ t('Name') }}</th>
+            <th class="w-20">{{ t('ID') }}</th>
+            <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+          <tr class="{{ row.level == 0 and not loop.first ? 'border-t-base-300' }}">
+            <td>
+              <div class="flex min-w-0 items-center gap-2" style="padding-inline-start: {{ row.level * 1.75 }}rem">
+                {{ list.ent_icon(row.icon) }}
+                <a class="link link-hover font-medium" href="{{ row.url }}" data-rv-opener>{{ row.name }}</a>
+              </div>
+            </td>
+            <td class="font-mono text-xs text-base-content/60">{{ row.id }}</td>
+            <td class="w-px whitespace-nowrap text-end">
+              <div class="inline-flex gap-1">
+                {% for a in row.actions %}
+                <a class="btn btn-ghost btn-xs" href="{{ a.url }}" title="{{ a.label }}"{% if a.confirm %} data-rv-confirm="{{ a.confirm|replace({'\\n': ' '}) }}" data-rv-opener="reload"{% else %} data-rv-opener{% endif %}>{{ icons.svg(a.icon, 'size-3.5') }}<span class="max-sm:sr-only">{{ a.label }}</span></a>
+                {% endfor %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

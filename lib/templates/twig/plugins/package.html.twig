@@ -1,0 +1,77 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A plugin (plugin-index.php?action=info&package=…): its details, component
+groups and read me, upgrading it and its tools.
+
+  package        {name, title, description, version, author, email, url,
+                 license, creationdate, enabled}
+  groups         see plugins/_macros.html.twig groups_table()
+  readme         the plugin's read me, plain text
+  config_locked  whether the configuration file can't be written: no changes
+  notices        list of {type: error|success, text}
+  token          the session token
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'plugins/_macros.html.twig' as m %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}<a class="btn btn-sm" href="plugin-index.php">{{ icons.svg('prev', 'size-4') }}{{ t('PluginBackToList') }}</a>{% endblock %}
+{% endembed %}
+
+{{ m.notices(notices, config_locked) }}
+
+<section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="plugin-title">
+  <div class="flex flex-wrap items-start gap-x-8 gap-y-4 p-5">
+    <div class="min-w-0 flex-1 basis-64">
+      <h2 class="flex items-center gap-2 text-lg font-semibold" id="plugin-title">{{ icons.svg('plugin', 'size-5 opacity-60') }}{{ package.title }} {{ m.status(package.enabled ? 'enabled' : 'disabled') }}</h2>
+      {% if package.title != package.name %}<div class="font-mono text-xs text-base-content/50">{{ package.name }}</div>{% endif %}
+      {% if package.description %}<p class="mt-2 text-sm text-base-content/80">{{ package.description }}</p>{% endif %}
+    </div>
+    <dl class="grid flex-1 basis-80 gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
+      {{ m.details(package) }}
+    </dl>
+  </div>
+</section>
+
+{% if not config_locked %}
+<div class="mb-4 grid gap-4 lg:grid-cols-[3fr_2fr]">
+  <form class="flex flex-wrap items-end gap-3 rounded-box border border-base-300 bg-base-100 p-4" method="post" action="plugin-index.php" enctype="multipart/form-data">
+    <input type="hidden" name="token" value="{{ token }}">
+    <input type="hidden" name="package" value="{{ package.name }}">
+    <div class="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+      <label class="text-sm font-semibold" for="plugin-file">{{ t('PluginUpgradeTitle') }}</label>
+      <input class="file-input w-full" type="file" id="plugin-file" name="filename" accept=".zip,application/zip" required aria-describedby="plugin-file-help">
+      <span class="text-[13px] text-base-content/60" id="plugin-file-help">{{ t('PluginUpgradeHelp') }}</span>
+    </div>
+    <button type="submit" class="btn mb-6" name="upgrade" value="1">{{ icons.svg('update', 'size-4') }}{{ t('Upgrade') }}</button>
+  </form>
+  <form class="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4" method="post" action="plugin-index.php">
+    <input type="hidden" name="token" value="{{ token }}">
+    <input type="hidden" name="package" value="{{ package.name }}">
+    <span class="text-sm font-semibold">{{ t('PluginTools') }}</span>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-sm" name="diagnose" value="1">{{ icons.svg('search', 'size-4') }}{{ t('PluginDiagnose') }}</button>
+      <button type="submit" class="btn btn-sm" name="export" value="1">{{ icons.svg('download', 'size-4') }}{{ t('PluginExportCode') }}</button>
+      <button type="submit" class="btn btn-sm" name="backup" value="1">{{ icons.svg('copy', 'size-4') }}{{ t('PluginBackupTables') }}</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<section class="card mb-4 overflow-hidden border border-base-300 bg-base-100" aria-labelledby="plugin-groups">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="plugin-groups">{{ t('PluginGroups') }}</h2>
+  {{ m.groups_table(groups) }}
+</section>
+
+{% if readme %}
+<section class="card overflow-hidden border border-base-300 bg-base-100" aria-labelledby="plugin-readme">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="plugin-readme">{{ t('PluginReadme') }}</h2>
+  <pre class="max-h-[32rem] overflow-auto whitespace-pre-wrap p-5 text-[13px] leading-relaxed">{{ readme }}</pre>
+</section>
+{% endif %}

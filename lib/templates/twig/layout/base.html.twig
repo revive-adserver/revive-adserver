@@ -1,0 +1,74 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Base document for the new admin layout. Rendered by RV\Admin\UI\Layout and
+split at content_marker: everything before it is the page header, everything
+after it is the page footer.
+
+Loads only the new stylesheet (built from scripts/admin-css) and scripts
+(assets/js/rv-admin*.js): nothing from the legacy Smarty layout.
+#}
+<!DOCTYPE html>
+<html lang="{{ language }}" dir="{{ text_direction }}"{% if theme %} data-theme="{{ theme == 'dark' ? 'revive-dark' : 'revive' }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="generator" content="{{ product_name }} v{{ version }}">
+<title>{{ page_title }}</title>
+<link rel="icon" href="{{ asset('images/favicon.ico') }}">
+<link rel="stylesheet" href="{{ asset('css/rv-admin.css') }}?v={{ version|url_encode }}">
+{% if branding.header_background_color or branding.header_foreground_color or branding.header_text_color %}
+<style>
+  .rv-topbar {
+    {% if branding.header_background_color %}--rv-header-bg: {{ branding.header_background_color|e('css') }};{% endif %}
+    {% if branding.header_foreground_color %}--rv-header-fg: {{ branding.header_foreground_color|e('css') }};{% endif %}
+    {% if branding.header_text_color %}--rv-header-text: {{ branding.header_text_color|e('css') }};{% endif %}
+  }
+</style>
+{% endif %}
+<script src="{{ asset('js/rv-admin.js') }}?v={{ version|url_encode }}" defer></script>
+{% if scripts.legacy %}
+{# A page that is not ported (see RV\Admin\UI\Layout::showLegacyHeader()): the legacy
+   scripts, loaded before the content, whose inline scripts use them straight away #}
+{% for stylesheet in scripts.legacy.stylesheets %}
+<link rel="stylesheet" href="{{ stylesheet }}">
+{% endfor %}
+<script>
+  var validatorPreferences = {{ scripts.legacy.validator|json_encode(constant('JSON_HEX_TAG'))|raw }};
+  var tablePreferences = {{ scripts.legacy.table|json_encode(constant('JSON_HEX_TAG'))|raw }};
+</script>
+{% for file in scripts.legacy.files %}
+<script src="{{ file }}{{ '?' in file ? '&' : '?' }}v={{ version|url_encode }}"></script>
+{% endfor %}
+{% for file in scripts.legacy.other_files %}
+<script src="{{ file }}"></script>
+{% endfor %}
+{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}"
+      {%- if scripts.warning_before_delete %} data-rv-warn-delete{% endif %}
+      {%- if scripts.run_mpe %} data-rv-run-mpe="{{ scripts.run_mpe }}"{% endif %}
+      {%- if scripts.security_check %} data-rv-security-check="{{ admin_url() }}"{% endif %}
+      {%- block body_attributes %}{% endblock %}>
+{% block body %}{% endblock %}
+
+{% block scripts %}{% endblock %}
+{% if scripts.product_updates_check %}
+<script src="{{ admin_url('maintenance-updates-js.php') }}"></script>
+{% endif %}
+{% if scripts.maintenance_alert %}
+<script>
+    alert("{{ t('MaintenanceNotActive')|e('js') }}");
+    location.replace("{{ admin_url('maintenance-maintenance.php')|e('js') }}");
+</script>
+{% endif %}
+</body>
+</html>

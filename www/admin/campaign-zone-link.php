@@ -24,7 +24,6 @@ require_once MAX_PATH . '/www/admin/config.php';
 // Send header with charset info
 header("Content-Type: text/html" . (isset($phpAds_CharSet) && $phpAds_CharSet != "" ? "; charset=" . $phpAds_CharSet : ""));
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/CampaignZoneLink.php';
 
 phpAds_registerGlobalUnslashed(
@@ -90,25 +89,11 @@ $oTpl = OA_Admin_UI_CampaignZoneLink::createTemplateWithModel('linked', false);
 $oTpl->assign('aZonesIdHash', $aZonesIdsHash);
 $oTpl->display();
 
-// We need to
-echo "<!--result-info-start-->";
-switch ($action) {
-    case "link":
-        if ($result == -1) {
-            echo $GLOBALS['strLinkingZonesProblem'];
-        } else {
-            echo $result . " " . $GLOBALS['strZonesLinked'];
-        }
-        break;
-    case "unlink":
-        if ($result == -1) {
-            echo $GLOBALS['strUnlinkingZonesProblem'];
-        } else {
-            echo $result . " " . $GLOBALS['strZonesUnlinked'];
-        }
-        break;
+// The result and the new CSRF token, read by rv-admin-campaign-zone.js
+$resultText = match ($action) {
+    'link' => $result == -1 ? $GLOBALS['strLinkingZonesProblem'] : $result . ' ' . $GLOBALS['strZonesLinked'],
+    'unlink' => $result == -1 ? $GLOBALS['strUnlinkingZonesProblem'] : $result . ' ' . $GLOBALS['strZonesUnlinked'],
+    default => '',
 };
-echo "<!--result-info-end-->";
-
-// CSRF Token
-echo "<!--token-value-start-->" . phpAds_SessionGetToken() . "<!--token-value-end-->";
+echo '<p data-rv-zone-result-text' . (isset($result) && $result == -1 ? ' data-rv-zone-failed' : '') . '>' . htmlspecialchars($resultText) . '</p>';
+echo '<input type="hidden" data-rv-zone-token value="' . htmlspecialchars(phpAds_SessionGetToken()) . '">';

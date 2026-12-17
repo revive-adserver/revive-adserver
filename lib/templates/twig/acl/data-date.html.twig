@@ -1,0 +1,18 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Shared delivery rule data template: a date, posted as ISO in name[date]
+(data: day, month, year; 0 for none). The picker of rv-admin-date.js shows it
+in the user's language.
+
+vars.first_weekday  0 for Sunday, 1 for Monday
+#}
+{% set iso = (data.year ?? 0) > 0 ? data.year ~ '-' ~ data.month ~ '-' ~ data.day : '' %}
+<input type="date" class="input input-sm w-44" name="{{ name }}[date]" id="{{ id }}_date" value="{{ iso }}"
+       aria-label="{{ rule.displayName }}" data-rv-date data-rv-first-weekday="{{ vars.first_weekday ?? 0 }}">

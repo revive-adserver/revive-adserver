@@ -37,14 +37,13 @@ $aAvailableLanguages = RV_Admin_Languages::getAvailableLanguages();
 $aErrormessage = [];
 
 // If the settings page is a submission, deal with the form data
-if (isset($_POST['submitok']) && $_POST['submitok'] == 'true') {
+if (OA_Admin_Option::isFormSubmitted()) {
     // Register input variables
     phpAds_registerGlobalUnslashed(
         'contact_name',
         'language',
     );
 
-    OA_Permission::checkSessionToken();
 
     // Get the DB_DataObject for the current user
     $doUsers = OA_Dal::factoryDO('users');
@@ -104,7 +103,7 @@ $title = $setPref[$prefSection]['name'];
 
 // Display the settings page's header and sections
 $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-user-index', $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader('account-user-index', $oHeaderModel);
 
 if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
     // Show all "Preferences" sections
@@ -178,4 +177,4 @@ $aSettings = [
 $oOptions->show($aSettings, $aErrormessage);
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

@@ -29,6 +29,12 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
     abstract public function getHelpAdTypeDescription();
     private $requiredElement = [];
 
+    /** The banner form, set by buildForm() */
+    private $form;
+
+    /** Whether the video is streamed (RTMP), set by addVastParametersToForm() */
+    private $isStreaming = false;
+
     /**
      * Return the media (content) type
      */
@@ -52,9 +58,10 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
 
     public function buildForm(&$form, &$bannerRow)
     {
-        if ($form->isSubmitted()) {
-            $form->addElement('html', 'video_form_error', VideoAdsHelper::getWarningMessage('Validation failed!'));
-        }
+        // Checked with the form's own rules, its errors shown under the fields,
+        // and in the browser (see setElementIsRequired())
+        $this->form = $form;
+        $form->addFormRule($this->checkVideoFields(...));
     }
     /**
      * This method is executed BEFORE the core banners table is written to
@@ -162,47 +169,37 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
     }
 
     /**
-     * Custom validation method
-     * This is executed AFTER form submit
-     * Main validation is handled by adding rules to the form in buildForm()
-     * which are processed prior to this method being called
+     * The fields that are required depending on others (see setElementIsRequired()),
+     * which QuickForm's "required" rule can't express: a form rule, added by
+     * buildForm(), run by the form's validate() with the other rules.
+     *
+     * @param array $aValues The submitted values
+     * @return true|array<string, string> True, or the errors by field
+     */
+    public function checkVideoFields($aValues)
+    {
+        $aErrors = [];
+        foreach ($this->requiredElement as [$fieldName, $fieldNameWhenRequired, $fieldValueWhenRequired]) {
+            if (($aValues[$fieldNameWhenRequired] ?? null) == $fieldValueWhenRequired && empty($aValues[$fieldName])) {
+                $aErrors[$fieldName] = $this->getRequiredMessage($fieldName, ($aValues['vast_video_delivery'] ?? null) == VAST_VIDEO_URL_STREAMING_FORMAT);
+            }
+        }
+
+        if (($aValues['vast_video_type'] ?? null) == 'video/webm' && ($aValues['vast_video_delivery'] ?? null) != 'progressive') {
+            $aErrors['vast_video_type'] ??= 'WEBM video type is not compatible with streaming delivery';
+        }
+
+        return [] === $aErrors ? true : $aErrors;
+    }
+
+    /**
+     * Validated with the form's rules: see checkVideoFields()
      *
      * @param object $form
      * @return boolean
      */
     public function validateForm(&$form)
     {
-        if ($form->isSubmitted()) {
-            $errors = [];
-            foreach ($this->requiredElement as $requiredElement) {
-                $fieldName = $requiredElement[0];
-                $fieldNameWhenRequired = $requiredElement[1];
-                $fieldValueWhenRequired = $requiredElement[2];
-                $fieldValueWhenRequiredSubmittedValue = $form->getSubmitValue($fieldNameWhenRequired);
-                if ($fieldValueWhenRequiredSubmittedValue == $fieldValueWhenRequired) {
-                    $submittedValue = $form->getSubmitValue($fieldName);
-                    if (empty($submittedValue)) {
-                        $errors[] = $this->getFieldLabel($fieldName);
-                    }
-                }
-            }
-
-            if (count($errors) == 0) {
-                if ($form->getSubmitValue('vast_video_type') != 'video/webm' || $form->getSubmitValue('vast_video_delivery') == 'progressive') {
-                    $form->removeElement('video_form_error');
-                    return true;
-                }
-                $errorString = 'WEBM video type is not compatible with streaming delivery';
-            } else {
-                $errorString = 'Please provide values for all required fields: <ul><li>';
-                $errorString .= implode('</li><li>', $errors);
-                $errorString .= '</li></ul>';
-            }
-
-            $form->getElement('video_form_error')->setText(VideoAdsHelper::getErrorMessage($errorString));
-            return false;
-        }
-
         return true;
     }
 
@@ -233,6 +230,19 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
             'vast_video_delivery' => 'Video delivery method',
         ];
         return $labels;
+    }
+
+    /**
+     * The error of an empty required field, naming it as its label does:
+     * the video filename is a URL unless the video is streamed.
+     */
+    private function getRequiredMessage(string $fieldName, bool $isStreaming): string
+    {
+        $label = 'vast_video_filename' === $fieldName && !$isStreaming
+            ? $this->getFieldLabel('vast_video_filename_http')
+            : $this->getFieldLabel($fieldName);
+
+        return (new OX_Translation())->translate($GLOBALS['strXRequiredField'], [$label]);
     }
 
     public function getFieldLabel($fieldName)
@@ -273,6 +283,18 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
     public function setElementIsRequired($fieldName, $fieldNameWhenRequired, $fieldValueWhenRequired)
     {
         $this->requiredElement[] = [ $fieldName, $fieldNameWhenRequired, $fieldValueWhenRequired];
+
+        // The same check in the browser, which skips the fields hidden for the options chosen
+        if ($this->form instanceof OA_Admin_UI_Component_Form) {
+            $this->form->addClientRule(
+                $fieldName,
+                $this->getRequiredMessage($fieldName, $this->isStreaming),
+                'required',
+                null,
+                $fieldNameWhenRequired,
+                $fieldValueWhenRequired,
+            );
+        }
     }
 
     public function addVastParametersToForm(&$form, &$bannerRow, $isNewBanner)
@@ -369,6 +391,7 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
             && !empty($bannerRow['vast_video_delivery'])) {
             $vastVideoDelivery = $bannerRow['vast_video_delivery'];
         }
+        $this->isStreaming = VAST_VIDEO_URL_STREAMING_FORMAT === $vastVideoDelivery;
 
         if (VAST_VIDEO_URL_STREAMING_FORMAT === $vastVideoDelivery) {
             $videoUrlFormatOptionToRunOnPageLoad = " phpAds_formRtmpStreamingVideoUrlMode();";
@@ -381,26 +404,27 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
         $httpVideoUrlString = $this->getLabelWithRequiredStar($this->getFieldLabel('vast_video_filename_http'));
         $videoFilenameString = $this->getLabelWithRequiredStar($this->getFieldLabel('vast_video_filename'));
 
+        // The RTMP server URL only applies to streaming: its row is shown for it alone
         $videoUrlFomatOptionJs = <<<VIDEO_FORMAT_OPTION_JS
-            <script type="text/javascript">
-            function phpAds_formRtmpStreamingVideoUrlMode()
+            <script>
+            function phpAds_formVideoUrlMode(streaming)
             {
-                $("#vast_video_delivery").attr('value', 'streaming');
-                $("label[for=vast_net_connection_url]").show();
-                $("#vast_net_connection_url").show();
-                $("label[for=vast_video_filename]").html('{$videoFilenameString}');
+                var delivery = document.querySelector('input[type=hidden][name=vast_video_delivery]');
+                var url = document.getElementById('vast_net_connection_url');
+                var label = document.querySelector('label[for=vast_video_filename]');
+                if (delivery) { delivery.value = streaming ? 'streaming' : 'progressive'; }
+                if (url) {
+                    if (!streaming) { url.value = ''; }
+                    (document.querySelector('label[for=vast_net_connection_url]') || url).parentElement.hidden = !streaming;
+                }
+                if (label) { label.innerHTML = streaming ? '{$videoFilenameString}' : '{$httpVideoUrlString}'; }
             }
-            function phpAds_formHttpProgressiveVideoUrlMode()
-            {
-                $("#vast_net_connection_url").attr('value', '');
-                $("#vast_video_delivery").attr('value', 'progressive');
-                $("label[for=vast_net_connection_url]").hide();
-                $("#vast_net_connection_url").hide();
-                $("label[for=vast_video_filename]").html('{$httpVideoUrlString}');
-            }
-            $(document).ready( function(){
-                {$videoUrlFormatOptionToRunOnPageLoad};
+            function phpAds_formRtmpStreamingVideoUrlMode() { phpAds_formVideoUrlMode(true); }
+            function phpAds_formHttpProgressiveVideoUrlMode() { phpAds_formVideoUrlMode(false); }
+            document.querySelectorAll('input[type=radio][name=vast_video_delivery]').forEach(function (radio) {
+                radio.addEventListener('change', function () { phpAds_formVideoUrlMode(radio.value === 'streaming'); });
             });
+            {$videoUrlFormatOptionToRunOnPageLoad}
             </script>
 VIDEO_FORMAT_OPTION_JS;
 

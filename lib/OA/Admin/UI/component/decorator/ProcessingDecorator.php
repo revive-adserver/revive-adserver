@@ -142,6 +142,30 @@ class OA_Admin_UI_ProcessingDecorator extends OA_Admin_UI_AbstractDecorator
     }
 
 
+    /**
+     * @return string|null the tag whose occurrences get the extra attributes
+     */
+    public function getTagName()
+    {
+        return $this->_tagName;
+    }
+
+    /**
+     * @return string|null the custom pattern, if one was given instead of a tag
+     */
+    public function getRegexp()
+    {
+        return $this->_regexp;
+    }
+
+    /**
+     * @return array the attributes added to each match ({numCall} is the match number)
+     */
+    public function getAddAttributes()
+    {
+        return $this->_aAddAttributes;
+    }
+
     private function getAttributesString($numCall)
     {
         foreach ($this->_aAddAttributes as $name => $value) {

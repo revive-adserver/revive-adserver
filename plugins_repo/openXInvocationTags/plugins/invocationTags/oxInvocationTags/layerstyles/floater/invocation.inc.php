@@ -27,15 +27,16 @@ MAX_commonRegisterGlobalsArray(['ltr', 'loop', 'speed', 'pause', 'shiftv', 'tran
  */
 class Plugins_oxInvocationTags_Adlayer_Layerstyles_Floater_Invocation extends Plugins_InvocationTags_OxInvocationTags_adlayer
 {
-    /*-------------------------------------------------------*/
-    /* Place ad-generator settings                           */
-    /*-------------------------------------------------------*/
-
+    /**
+     * The style's fields, for the invocation form (see
+     * Plugins_InvocationTagsOptions).
+     *
+     * @return list<array<string, mixed>>
+     */
     public function placeLayerSettings()
     {
         global $ltr, $loop, $speed, $pause, $shiftv, $transparent, $backcolor;
         global $limited, $lmargin, $rmargin;
-        global $tabindex;
 
         $ltr ??= 't';
         $loop ??= 'n';
@@ -53,94 +54,33 @@ class Plugins_oxInvocationTags_Adlayer_Layerstyles_Floater_Invocation extends Pl
             }
         }
 
-        $buffer = '';
-
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-        $buffer .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-el.gif' height='1' width='100%'></td></tr>";
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Direction") . "</td><td width='370'>";
-        $buffer .= "<select name='ltr' style='width:175px;' tabindex='" . ($tabindex++) . "'>";
-        $buffer .= "<option value='t'" . ($ltr == 't' ? ' selected' : '') . ">" . $this->translate("Left to right") . "</option>";
-        $buffer .= "<option value='f'" . ($ltr == 'f' ? ' selected' : '') . ">" . $this->translate("Right to left") . "</option>";
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Looping") . "</td><td width='370'>";
-        $buffer .= "<select name='loop' style='width:175px;' tabindex='" . ($tabindex++) . "'>";
-        $buffer .= "<option value='n'" . ($loop == 'n' ? ' selected' : '') . ">" . $this->translate("Always active") . "</option>";
-        for ($i = 1;$i <= 10;$i++) {
-            $buffer .= "<option value='" . $i . "'" . ($loop == $i ? ' selected' : '') . ">" . $i . "</option>";
+        $aLoop = ['n' => $this->translate("Always active")];
+        for ($i = 1; $i <= 10; $i++) {
+            $aLoop[$i] = (string) $i;
         }
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
 
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Speed") . "</td><td width='370'>";
-        $buffer .= "<select name='speed' style='width:60px;' tabindex='" . ($tabindex++) . "'>";
-        for ($i = 1;$i <= 5;$i++) {
-            $buffer .= "<option value='" . $i . "'" . ($speed == $i ? ' selected' : '') . ">" . $i . "</option>";
-        }
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
+        $lmarginField = Plugins_InvocationTagsOptions::text('lmargin', $this->translate("Left margin"), $lmargin ?? '', $GLOBALS['strAbbrPixels'], 'xs');
+        $rmarginField = Plugins_InvocationTagsOptions::text('rmargin', $this->translate("Right margin"), $rmargin ?? '', $GLOBALS['strAbbrPixels'], 'xs');
+        $lmarginField['disabled_when'] = $rmarginField['disabled_when'] = ['name' => 'limited', 'value' => 'f'];
+        $backcolorField = Plugins_InvocationTagsOptions::color('backcolor', $this->translate("Background color"), $backcolor);
+        $backcolorField['disabled_when'] = ['name' => 'transparent', 'value' => 't'];
 
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Pause") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='pause' size='' value='" . htmlspecialchars($pause, ENT_QUOTES) . "' style='width:60px;' tabindex='" . ($tabindex++) . "'> " . $GLOBALS['strSeconds'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Vertical shift") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='shiftv' size='' value='" . htmlspecialchars($shiftv, ENT_QUOTES) . "' style='width:60px;' tabindex='" . ($tabindex++) . "'> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Limited") . "</td><td width='370'>";
-        $buffer .= "<select name='limited' style='width:60px;' tabindex='" . ($tabindex++) . "' onChange='this.form.lmargin.disabled = this.selectedIndex ? true : false; this.form.rmargin.disabled = this.selectedIndex ? true : false'>";
-        $buffer .= "<option value='t'" . ($limited == 't' ? ' selected' : '') . ">" . $GLOBALS['strYes'] . "</option>";
-        $buffer .= "<option value='f'" . ($limited == 'f' ? ' selected' : '') . ">" . $GLOBALS['strNo'] . "</option>";
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Left margin") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='lmargin' size='' tabindex='" . ($tabindex++) . "' value='" . htmlspecialchars($lmargin, ENT_QUOTES) . "' style='width:60px;'" . ($limited == 'f' ? ' disabled' : '') . "> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Right margin") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='rmargin' size='' tabindex='" . ($tabindex++) . "' value='" . htmlspecialchars($rmargin, ENT_QUOTES) . "' style='width:60px;'" . ($limited == 'f' ? ' disabled' : '') . "> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Transparent background") . "</td><td width='370'>";
-        $buffer .= "<select name='transparent' style='width:60px;' onChange='this.form.backcolor.disabled = this.selectedIndex ? false : true' tabindex='" . ($tabindex++) . "'>";
-        $buffer .= "<option value='t'" . ($transparent == 't' ? ' selected' : '') . ">" . $GLOBALS['strYes'] . "</option>";
-        $buffer .= "<option value='f'" . ($transparent == 'f' ? ' selected' : '') . ">" . $GLOBALS['strNo'] . "</option>";
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $this->settings_cp_map();
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Background color") . "</td><td width='370'>";
-        $buffer .= "<table border='0' cellspacing='0' cellpadding='0'>";
-        $buffer .= "<tr><td width='22'>";
-        $buffer .= "<table border='0' cellspacing='1' cellpadding='0' bgcolor='#000000'><tr>";
-        $buffer .= "<td id='backcolor_box' bgcolor='" . htmlspecialchars($backcolor, ENT_QUOTES) . "'><img src='" . OX::assetPath() . "/images/spacer.gif' width='16' height='16'></td>";
-        $buffer .= "</tr></table></td><td>";
-        $buffer .= "<input type='text' class='flat' name='backcolor' size='10' maxlength='7' tabindex='" . ($tabindex++) . "' value='" . htmlspecialchars($backcolor, ENT_QUOTES) . "'" . ($transparent == 't' ? ' disabled' : '') . " onFocus='current_cp = this; current_cp_oldval = this.value; current_box = backcolor_box' onChange='c_update()'>";
-        $buffer .= "</td><td align='right' width='218'>";
-        $buffer .= "<div onMouseOver='current_cp = backcolor; current_box = backcolor_box' onMouseOut='current_cp = null'><img src='" . OX::assetPath() . "/images/colorpicker.png' width='193' height='18' align='absmiddle' usemap='#colorpicker' border='0'><img src='" . OX::assetPath() . "/images/spacer.gif' width='22' height='1'></div>";
-        $buffer .= "</td></tr></table>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        return $buffer;
+        return [
+            Plugins_InvocationTagsOptions::separator(),
+            Plugins_InvocationTagsOptions::select('ltr', $this->translate("Direction"), ['t' => $this->translate("Left to right"), 'f' => $this->translate("Right to left")], $ltr),
+            Plugins_InvocationTagsOptions::select('loop', $this->translate("Looping"), $aLoop, $loop),
+            Plugins_InvocationTagsOptions::select('speed', $this->translate("Speed"), array_combine(range(1, 5), range(1, 5)), $speed),
+            Plugins_InvocationTagsOptions::text('pause', $this->translate("Pause"), $pause, $GLOBALS['strSeconds'], 'xs'),
+            Plugins_InvocationTagsOptions::text('shiftv', $this->translate("Vertical shift"), $shiftv, $GLOBALS['strAbbrPixels'], 'xs'),
+            Plugins_InvocationTagsOptions::separator(),
+            Plugins_InvocationTagsOptions::yesNo('limited', $this->translate("Limited"), $limited, 't', 'f'),
+            $lmarginField,
+            $rmarginField,
+            Plugins_InvocationTagsOptions::separator(),
+            Plugins_InvocationTagsOptions::yesNo('transparent', $this->translate("Transparent background"), $transparent, 't', 'f'),
+            $backcolorField,
+        ];
     }
-
-
 
     /*-------------------------------------------------------*/
     /* Place ad-generator settings                           */
@@ -210,95 +150,4 @@ class Plugins_oxInvocationTags_Adlayer_Layerstyles_Floater_Invocation extends Pl
             'layercustom' => MAX_PLUGINS_INVOCATION_TAGS_CUSTOM,
         ];
     }
-
-
-
-    /*-------------------------------------------------------*/
-    /* Dec2Hex                                               */
-    /*-------------------------------------------------------*/
-
-    public function toHex($d)
-    {
-        return strtoupper(sprintf("%02x", $d));
-    }
-
-
-
-    /*-------------------------------------------------------*/
-    /* Add scripts and map for color pickers                 */
-    /*-------------------------------------------------------*/
-
-    public function settings_cp_map()
-    {
-        static $done = false;
-
-        if (!$done) {
-            $done = true; ?>
-    <script type="text/javascript">
-    <!--// <![CDATA[
-    var current_cp = null;
-    var current_cp_oldval = null;
-    var current_box = null;
-
-    function c_pick(value)
-    {
-    	if (current_cp)
-    	{
-    		current_cp.value = value;
-    		c_update();
-    	}
-    }
-
-    function c_update()
-    {
-    	if (!current_cp.value.match(/^#[0-9a-f]{6}$/gi))
-    	{
-    		current_cp.value = current_cp_oldval;
-    		return;
-    	}
-
-    	current_cp.value.toUpperCase();
-    	current_box.style.backgroundColor = current_cp.value;
-    }
-
-    // ]]> -->
-    </script>
-    <?php
-            echo "<map name=\"colorpicker\">\n";
-
-            $x = 2;
-
-            for ($i = 1; $i <= 255 * 6; $i += 8) {
-                if ($i > 0 && $i <= 255 * 1) {
-                    $incColor = '#FF' . $this->toHex($i) . '00';
-                } elseif ($i > 255 * 1 && $i <= 255 * 2) {
-                    $incColor = '#' . $this->toHex(255 - ($i - 255)) . 'FF00';
-                } elseif ($i > 255 * 2 && $i <= 255 * 3) {
-                    $incColor = '#00FF' . $this->toHex($i - (2 * 255));
-                } elseif ($i > 255 * 3 && $i <= 255 * 4) {
-                    $incColor = '#00' . $this->toHex(255 - ($i - (3 * 255))) . 'FF';
-                } elseif ($i > 255 * 4 && $i <= 255 * 5) {
-                    $incColor = '#' . $this->toHex($i - (4 * 255)) . '00FF';
-                } elseif ($i > 255 * 5 && $i < 255 * 6) {
-                    $incColor = '#FF00' . $this->toHex(255 - ($i - (5 * 255)));
-                }
-
-                echo "<area shape='rect' coords='$x,0," . ($x + 1) . ",9' href='javascript:c_pick(\"$incColor\")' />\n";
-                $x++;
-            }
-
-            $x = 2;
-
-            for ($j = 0; $j < 255; $j += 1.34) {
-                $i = round($j);
-                $incColor = '#' . $this->toHex($i) . $this->toHex($i) . $this->toHex($i);
-                echo "<area shape='rect' coords='$x,11," . ($x + 1) . ",20' href='javascript:c_pick(\"$incColor\")' />\n";
-                $x++;
-            }
-
-            echo "</map>";
-        }
-    }
 }
-
-?>

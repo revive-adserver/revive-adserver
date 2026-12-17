@@ -1,0 +1,126 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The audit trail (userlog-index.php): the events, filtered by advertiser or
+website and period, newest first by default, a page at a time.
+
+  audit_enabled   whether the audit trail records changes
+  period          RV\Admin\UI\PeriodPresenter, with the other filters hidden
+  filters         {advertisers, publishers: null when not shown, else map of
+                  id => name; campaigns, zones: of the advertiser or website
+                  chosen; advertiser_id, campaign_id, publisher_id, zone_id}
+  events          list of {auditid, updated, username, action, context, name,
+                  contextid, parentcontext, parentcontextid, has_children}
+  url             this page with the filters
+  orderdirection  "up" (newest first) or "down"
+  pager           {page, pages, total, from, to, per_page, url (ends with
+                  pageID=)}
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' %}
+
+{% if not audit_enabled %}
+<div class="alert alert-info alert-soft mb-4 items-start" role="status">{{ icons.svg('info', 'size-5 shrink-0') }}<span>{{ t('AuditTrailDisabled') }}</span></div>
+{% endif %}
+
+{% set f = filters %}
+{% embed 'partials/period-form.html.twig' with {period: period, f: f} %}
+  {% block before %}
+    {% if f.advertisers is not null %}
+    <div class="flex flex-col gap-1">
+      <label class="text-sm text-base-content/70" for="advertiserId">{{ t('Advertiser') }}</label>
+      <div class="flex gap-1.5">
+        <select class="select w-52" id="advertiserId" name="advertiserId" data-rv-autosubmit{{ f.publisher_id ? ' disabled' }}>
+          <option value="0">{{ t('SelectAdvertiser') }}</option>
+          {% for id, name in f.advertisers %}<option value="{{ id }}"{{ id == f.advertiser_id ? ' selected' }}>{{ name }}</option>{% endfor %}
+        </select>
+        {% if f.campaigns is not empty %}
+        <select class="select w-52" name="campaignId" aria-label="{{ t('SelectPlacement') }}" data-rv-autosubmit>
+          <option value="0">{{ t('SelectPlacement') }}</option>
+          {% for id, name in f.campaigns %}<option value="{{ id }}"{{ id == f.campaign_id ? ' selected' }}>{{ name }}</option>{% endfor %}
+        </select>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if f.publishers is not null %}
+    <div class="flex flex-col gap-1">
+      <label class="text-sm text-base-content/70" for="publisherId">{{ t('Publisher') }}</label>
+      <div class="flex gap-1.5">
+        <select class="select w-52" id="publisherId" name="publisherId" data-rv-autosubmit{{ f.advertiser_id ? ' disabled' }}>
+          <option value="0">{{ t('SelectPublisher') }}</option>
+          {% for id, name in f.publishers %}<option value="{{ id }}"{{ id == f.publisher_id ? ' selected' }}>{{ name }}</option>{% endfor %}
+        </select>
+        {% if f.zones is not empty %}
+        <select class="select w-52" name="zoneId" aria-label="{{ t('SelectZone') }}" data-rv-autosubmit>
+          <option value="0">{{ t('SelectZone') }}</option>
+          {% for id, name in f.zones %}<option value="{{ id }}"{{ id == f.zone_id ? ' selected' }}>{{ name }}</option>{% endfor %}
+        </select>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  {% endblock %}
+  {% block after %}
+    {% if f.advertiser_id or f.publisher_id or period.preset != 'all_events' %}
+    <a class="btn btn-ghost" href="userlog-index.php?advertiserId=0&amp;publisherId=0&amp;period_preset=all_events&amp;period_start=&amp;period_end=">{{ t('Clear') }}</a>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="w-48" aria-sort="{{ orderdirection == 'up' ? 'descending' : 'ascending' }}">
+            <a class="inline-flex items-center gap-1 text-inherit hover:text-base-content hover:no-underline" href="{{ url }}&amp;orderdirection={{ orderdirection == 'up' ? 'down' : 'up' }}">{{ t('Timestamp') }}
+              <svg class="size-3 shrink-0 opacity-70{{ orderdirection == 'up' ? ' rotate-180' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 5l4 5H6z"/></svg></a>
+          </th>
+          <th>{{ t('Event') }}</th>
+          <th class="w-20"><span class="sr-only">{{ t('Details') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+        <tr class="hover:bg-base-200/50">
+          <td class="whitespace-nowrap text-base-content/70 tabular-nums">{{ e.updated }}</td>
+          <td>
+            <span dir="auto"><bdi class="font-medium">{{ e.username }}</bdi> {{ t(e.action) }} {{ e.context|lower }}{% if e.name %} <bdi class="font-medium">{{ e.name }}</bdi>{% endif %}{% if e.contextid %} <span class="text-base-content/60" dir="ltr">(#{{ e.contextid }})</span>{% endif %}
+            {%- if e.parentcontext %} <span class="text-base-content/60">· {{ e.parentcontext }} <span dir="ltr">(#{{ e.parentcontextid }})</span></span>{% endif %}
+            {%- if e.has_children %} <span class="text-base-content/60">{{ t('AdditionalItems') }}</span>{% endif %}</span>
+          </td>
+          <td class="text-end"><a class="btn btn-ghost btn-xs" href="userlog-audit-detailed.php?auditId={{ e.auditid|url_encode }}">{{ icons.svg('search', 'size-3.5') }}{{ t('View') }}</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="py-8 text-center text-base-content/60">{{ t('AuditResultsNotFound') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
+    <form class="flex items-center gap-2" action="userlog-index.php" method="get">
+      <label for="setPerPage">{{ t('ItemsPerPage') }}</label>
+      <select class="select select-sm w-20" id="setPerPage" name="setPerPage" data-rv-autosubmit>
+        {% for n in 10..100 %}{% if n % 10 == 0 %}<option value="{{ n }}"{{ n == pager.per_page ? ' selected' }}>{{ n }}</option>{% endif %}{% endfor %}
+      </select>
+    </form>
+    {% if pager.total > 0 %}
+    <nav class="flex items-center gap-2" aria-label="{{ t('Event') }}">
+      <span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
+      <div class="join">
+        {% if pager.page > 1 %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page - 1 }}" aria-label="{{ t('Previous') }}">‹</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">‹</span>{% endif %}
+        <span class="btn btn-sm join-item pointer-events-none tabular-nums">{{ pager.page }} / {{ pager.pages }}</span>
+        {% if pager.page < pager.pages %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page + 1 }}" aria-label="{{ t('Next') }}">›</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">›</span>{% endif %}
+      </div>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+

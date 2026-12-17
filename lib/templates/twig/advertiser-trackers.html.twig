@@ -1,0 +1,85 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Trackers of an advertiser (advertiser-trackers.php). Same data, sorting and
+delete URL as admin/advertiser-trackers-list.html.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% set colspan = 3 + (canDelete ? 1 : 0) %}
+
+{% embed 'partials/page_head.html.twig' with {count: aTrackers|length, entity_id: clientId} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    {% if canAdd %}
+    <a class="btn btn-primary" href="tracker-edit.php?clientid={{ clientId }}">{{ icons.svg('plus') }} {{ t('AddTracker') }}</a>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  {% if canDelete %}
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+    <span class="text-[13px] text-base-content/60" data-rv-when-none>{{ t('Trackers') }}</span>
+    {{ list.bulk_delete('tracker-delete.php?clientid=' ~ clientId ~ '&' ~ session_token() ~ '&trackerid=', t('ConfirmDeleteTrackers')) }}
+  </div>
+  {% endif %}
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {% if canDelete %}{{ list.check_all(t('Trackers')) }}{% endif %}
+          {{ list.sort_header('name', t('Name'), url, listorder, orderdirection, true, 'min-w-48') }}
+          <th>{{ t('ConversionType') }}</th>
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for trackerId, tracker in aTrackers %}
+        <tr>
+          {% if canDelete %}{{ list.row_check(trackerId, tracker.trackername) }}{% endif %}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('tracker') }}
+              {% if canEdit %}
+                <a class="font-semibold text-base-content hover:text-primary" href="tracker-edit.php?clientid={{ clientId }}&amp;trackerid={{ trackerId }}"><bdi>{{ tracker.trackername }}</bdi></a>
+              {% else %}
+                <span class="font-semibold"><bdi>{{ tracker.trackername }}</bdi></span>
+              {% endif %}
+              {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50">[{{ trackerId }}]</span>{% endif %}
+            </div>
+            {% if tracker.description %}<div class="rv-row-meta"><span><bdi>{{ tracker.description }}</bdi></span></div>{% endif %}
+          </td>
+          <td><span class="badge badge-sm badge-ghost whitespace-nowrap">{{ tracker_type(tracker.type) }}</span></td>
+          <td class="w-px whitespace-nowrap text-end">
+            {% if canLink %}
+            {{ list.row_action('tracker-campaigns.php?clientid=' ~ clientId ~ '&trackerid=' ~ trackerId, 'link', t('LinkedCampaigns')) }}
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ colspan }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('tracker', 'size-7 shrink-0') }}</div>
+              <p>{{ t('NoTrackers') }}</p>
+              {% if canAdd %}
+              <a class="btn btn-primary" href="tracker-edit.php?clientid={{ clientId }}">{{ icons.svg('plus') }} {{ t('AddTracker') }}</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ view_after_content|raw }}

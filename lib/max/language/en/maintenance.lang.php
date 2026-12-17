@@ -50,6 +50,12 @@ $GLOBALS['strBannerCacheOK'] = "There were no errors detected. Your database ban
 $GLOBALS['strBannerCacheDifferencesFound'] = "The database banner cache check has found that your cache is not up to date and requires rebuilding. Click here to automatically  update your cache.";
 $GLOBALS['strBannerCacheRebuildButton'] = "Rebuild";
 $GLOBALS['strRebuildDeliveryCache'] = "Rebuild database banner cache";
+$GLOBALS['strDeliveryCacheExplanation'] = "The delivery cache keeps the banners, zones and settings the delivery engine needs, so that it doesn't query the database for each request. It is updated when you make changes; clear it if delivery doesn't reflect them.";
+$GLOBALS['strDeliveryCacheStoredWith'] = "The delivery cache is stored with: %s";
+$GLOBALS['strDeliveryCacheNoStore'] = "No delivery cache store is enabled: the delivery engine queries the database for each request.";
+$GLOBALS['strClearDeliveryCache'] = "Clear delivery cache";
+$GLOBALS['strDeliveryCacheCleared'] = "The delivery cache has been cleared.";
+$GLOBALS['strDeliveryCacheClearFailed'] = "The delivery cache could not be cleared.";
 $GLOBALS['strBannerCacheExplaination'] = "    The database banner cache is used to speed up delivery of banners during delivery<br />
     This cache needs to be updated when:
     <ul>
@@ -74,6 +80,7 @@ $GLOBALS['strSecurity'] = "Security";
 $GLOBALS['strSecurityExplanation'] = "Some directories in the {$PRODUCT_NAME} package are not supposed to be served by 
     your webserver directly, for security reasons. Leaving such files and directories accessible might disclose unwanted
     information and pose a security threat. A quick security check has been run and you will find the results below.";
+$GLOBALS['strSecurityChecking'] = "Checking whether your browser can fetch the protected files…";
 $GLOBALS['strSecurityOK'] = "Your browser was not able to fetch the protected files, that's great news!";
 $GLOBALS['strSecurityKO'] = "Your browser was able to fetch some files that should not be accessible. For example:";
 $GLOBALS['strSecurityReadMore'] = "Click here to find more information on how to secure your installation.";
@@ -85,6 +92,7 @@ $GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} now stores all data in th
     If after upgrading you find corrupt characters, and you know the encoding used, you may use this tool to convert the data from that format to UTF-8";
 $GLOBALS['strEncodingConvertFrom'] = "Convert from this encoding:";
 $GLOBALS['strEncodingConvertTest'] = "Test conversion";
+$GLOBALS['strEncodingNothingToConvert'] = "No data would change: there is nothing to convert from this encoding.";
 $GLOBALS['strConvertThese'] = "The following data will be changed if you continue";
 
 // Product Updates
@@ -148,9 +156,59 @@ $GLOBALS['strRepairAppenedCodes'] = "Some inconsistencies were found above, you 
 
 $GLOBALS['strPlugins'] = "Plugins";
 $GLOBALS['strPluginsPrecis'] = "Diagnose and repair problems with {$PRODUCT_NAME} plugins";
+$GLOBALS['strRebuildComponentHooks'] = "Rebuild Component Hooks Cache";
+$GLOBALS['strRebuildPreferencesList'] = "Rebuild Preferences List";
+$GLOBALS['strRebuildDeliveryHooks'] = "Rebuild Delivery Hooks Cache";
+$GLOBALS['strPluginReport'] = "Plugin Report";
+$GLOBALS['strExportAllPlugins'] = "Export All Plugins";
+$GLOBALS['strPluginReportWritten'] = "A detailed report has been written to var/plugins-report.log";
+$GLOBALS['strPluginVersion'] = "Version";
+$GLOBALS['strPluginErrors'] = "Errors";
+$GLOBALS['strPluginFile'] = "File";
+$GLOBALS['strPluginEnabled'] = "Enabled";
+$GLOBALS['strPluginDisabled'] = "Disabled";
+$GLOBALS['strNoPluginsInstalled'] = "No plugins installed.";
+$GLOBALS['strNoPluginsExported'] = "No plugins exported.";
+$GLOBALS['strPluginsDone'] = "Done.";
+
+// Plugins pages
+$GLOBALS['strPluginGroup'] = "Group";
+$GLOBALS['strPluginAuthor'] = "Author";
+$GLOBALS['strPluginCreationDate'] = "Creation date";
+$GLOBALS['strPluginLicense'] = "License";
+$GLOBALS['strPluginWebsite'] = "Website";
+$GLOBALS['strPluginExtends'] = "Extends";
+$GLOBALS['strPluginGroupSettings'] = "Settings";
+$GLOBALS['strPluginCompatibleWith'] = "Compatible with";
+$GLOBALS['strPluginSchema'] = "Database schema";
+$GLOBALS['strPluginExtension'] = "Extension";
+$GLOBALS['strPluginComponent'] = "Component";
+$GLOBALS['strPluginComponents'] = "Components";
+$GLOBALS['strPluginNotInstalled'] = "Not installed";
+$GLOBALS['strPluginEnable'] = "Enable";
+$GLOBALS['strPluginDisable'] = "Disable";
+$GLOBALS['strPluginUninstall'] = "Uninstall";
+$GLOBALS['strPluginUninstallTitle'] = "Uninstall %s";
+$GLOBALS['strPluginUninstallConfirm'] = "Uninstalling removes the plugin's code, settings and database tables. This cannot be undone.";
+$GLOBALS['strPluginInstallNew'] = "Install a new plugin";
+$GLOBALS['strPluginInstallHelp'] = "Upload the plugin package, a .zip file.";
+$GLOBALS['strPluginImport'] = "Import (code only)";
+$GLOBALS['strPluginUpgradeTitle'] = "Upgrade this plugin";
+$GLOBALS['strPluginUpgradeHelp'] = "Upload a newer package of the same plugin, a .zip file.";
+$GLOBALS['strPluginTools'] = "Tools";
+$GLOBALS['strPluginDiagnose'] = "Diagnose";
+$GLOBALS['strPluginExportCode'] = "Export code";
+$GLOBALS['strPluginBackupTables'] = "Back up tables";
+$GLOBALS['strPluginReadme'] = "Read me";
+$GLOBALS['strPluginBackToList'] = "Back to the plugins";
+$GLOBALS['strPluginBackTo'] = "Back to %s";
+$GLOBALS['strNoPluginGroups'] = "No component groups.";
+$GLOBALS['strPluginNoProblems'] = "No problems detected.";
+$GLOBALS['strPluginExported'] = "Plugin exported to %s";
 
 $GLOBALS['strMenus'] = "Menus";
 $GLOBALS['strMenusPrecis'] = "Rebuild the menu cache";
+$GLOBALS['strRebuildMenuCache'] = "Rebuild Menu Cache";
 $GLOBALS['strMenusCachedOk'] = "Menu cache has been rebuilt";
 
 // Users

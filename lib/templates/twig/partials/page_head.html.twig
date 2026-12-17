@@ -1,0 +1,134 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Page heading built from the legacy page header model (RV\Admin\UI\Layout::getPageHead()):
+entity breadcrumbs, each with a switcher replacing the legacy entity navigator, the title,
+the page tools (Shortcuts and Actions menus) and the section tabs.
+
+Use with embed, optionally passing "count" (lists) or "entity_id" (edit pages) and
+overriding the "actions" block:
+
+  {% embed 'partials/page_head.html.twig' with {count: 12} %}
+    {% block actions %}<a class="btn btn-primary" href="...">...</a>{% endblock %}
+  {% endembed %}
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+<div class="mb-4 flex flex-wrap items-end gap-4">
+  <div class="min-w-0 flex-1 basis-72">
+    {% if page_head and page_head.crumbs %}
+    <nav class="mb-1.5 flex flex-wrap items-center gap-1 text-[13px] text-base-content/70" aria-label="{{ page_head.title }}">
+      {% for crumb in page_head.crumbs %}
+        <span class="inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap">
+          {{ icons.svg(crumb.icon, 'size-[15px] shrink-0 opacity-50') }}
+          <span class="opacity-70">{{ crumb.label }}:</span>
+          {% if crumb.url %}<a class="min-w-0 truncate font-semibold text-base-content hover:text-primary" href="{{ crumb.url }}"><bdi>{{ crumb.name }}</bdi></a>{% else %}<bdi class="min-w-0 truncate font-semibold text-base-content">{{ crumb.name }}</bdi>{% endif %}
+          {% if crumb.entities|length > 1 %}
+          <details class="dropdown" data-rv-dropdown>
+            <summary class="btn btn-ghost btn-xs btn-square" aria-label="{{ crumb.label }}">{{ icons.chevron() }}</summary>
+            <div class="dropdown-content z-40 mt-1 w-72 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+              {% if crumb.entities|length > 8 %}
+              <input type="search" class="input input-sm mb-2 w-full" data-rv-filter-list placeholder="{{ crumb.label }}" aria-label="{{ crumb.label }}">
+              {% endif %}
+              <ul class="menu max-h-80 w-full flex-nowrap overflow-y-auto p-0" role="menu" data-rv-filter-items>
+                {% for entity in crumb.entities %}
+                  <li><a href="{{ entity.url }}" role="menuitem"{% if entity.current %} class="menu-active" aria-current="true"{% endif %}><bdi>{{ entity.name }}</bdi></a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </details>
+          {% endif %}
+        </span>
+        {% if not loop.last %}{{ icons.chevron('size-3.5 shrink-0 -rotate-90 opacity-50 rtl:rotate-90') }}{% endif %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+    {# Like the legacy title: the entity name whenever there is one (some callers pass odd page types) #}
+    {% set head_icon %}<span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-brand-navy">{{ icons.svg(page_head.icon|default('dot')) }}</span>{% endset %}
+    <h1 class="m-0 flex items-center gap-2.5 text-[22px] font-semibold tracking-tight">
+    {% if page_head and page_head.entity_name and page_head.type not in ['list', 'edit-new'] %}
+      {% if page_head.icon %}{{ head_icon }}{% endif %}<span class="sr-only">{{ page_head.title }}: </span><bdi>{{ page_head.entity_name }}</bdi>{% if entity_id is defined and entity_id and show_entity_ids() %} <span class="font-mono text-[13px] font-normal text-base-content/50">[{{ entity_id }}]</span>{% endif %}
+    {% else %}
+      {% if page_head and page_head.type == 'edit-new' and page_head.icon %}{{ head_icon }}{% endif %}{{ page_head ? page_head.title : '' }}{% if count is defined and count is not null %} <span class="badge badge-sm font-semibold">{{ count }}</span>{% endif %}
+    {% endif %}
+    </h1>
+  </div>
+  {% block actions %}{% endblock %}
+  {% if page_head and (page_head.shortcuts or page_head.tools) %}
+  <div class="flex flex-wrap items-center justify-end gap-2">
+    {% if page_head.shortcuts %}
+    <details class="dropdown dropdown-end" data-rv-dropdown>
+      <summary class="btn btn-sm">{{ t('Shortcuts') }} {{ icons.chevron() }}</summary>
+      <ul class="menu dropdown-content z-40 mt-1 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg" role="menu">
+        {% for tool in page_head.shortcuts %}
+          <li><a href="{{ tool.url }}" role="menuitem">{{ icons.svg(tool.icon, 'size-4 shrink-0 opacity-60') }}<span>{{ tool.title|raw }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    {% if page_head.tools %}
+    <details class="dropdown dropdown-end" data-rv-dropdown>
+      <summary class="btn btn-sm">{{ t('Actions') }} {{ icons.chevron() }}</summary>
+      <div class="dropdown-content z-40 mt-1 w-72 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+        <ul class="menu w-full p-0" role="menu">
+        {% for tool in page_head.tools %}
+          {% if tool.danger and not loop.first %}<li class="my-1 border-t border-base-300" aria-hidden="true"></li>{% endif %}
+          {% if tool.type == 'form' %}
+          <li class="px-3 py-1.5">
+            <form class="flex flex-col items-stretch gap-1.5 p-0 hover:bg-transparent" action="{{ tool.form.action }}" method="get">
+              <span class="flex items-center gap-2 text-sm">{{ icons.svg(tool.icon, 'size-4 shrink-0 opacity-60') }}{{ tool.title|raw }}</span>
+              {% for name, value in tool.form.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+              {# The legacy submit is an image input: handlers check its "<name>_x" coordinate, and its name may be the select's #}
+              {% if tool.form.submit %}<input type="hidden" name="{{ tool.form.submit }}_x" value="1">{% endif %}
+              <div class="join w-full">
+                {% if tool.form.select %}
+                <select class="select select-sm join-item min-w-0 flex-1" name="{{ tool.form.select.name }}" aria-label="{{ tool.title|striptags }}">
+                  {% for option in tool.form.select.options %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+                </select>
+                {% endif %}
+                <button class="btn btn-sm btn-primary join-item" type="submit" aria-label="{{ tool.title|striptags }}">{{ icons.svg('next', 'size-4 shrink-0 rv-flip') }}</button>
+              </div>
+            </form>
+          </li>
+          {% else %}
+          <li><a href="{{ tool.url }}" role="menuitem"{% if tool.danger %} class="text-error"{% endif %}{% if tool.accesskey %} accesskey="{{ tool.accesskey }}"{% endif %} {{ tool.extraAttr|raw }}>{{ icons.svg(tool.icon, 'size-4 shrink-0 opacity-60') }}<span>{{ tool.title|raw }}</span></a></li>
+          {% endif %}
+        {% endfor %}
+        </ul>
+      </div>
+    </details>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{# A lone tab (e.g. "Add new advertiser") would only repeat the title #}
+{% if page_head and page_head.section_tabs|length > 1 %}
+<nav class="tabs tabs-border mb-4 flex-nowrap overflow-x-auto border-b border-base-300" aria-label="{{ page_head.title }}">
+  {% for item in page_head.section_tabs %}
+    <a class="tab whitespace-nowrap{{ item.selected ? ' tab-active' }}" href="{{ admin_url(item.filename) }}"{% if item.selected %} aria-current="page"{% endif %}>{{ item.title }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{# Messages that stay until closed (OA_Admin_UI::queueMessage() without a timeout), see Layout::showHeader() #}
+{% if page_head and page_head.notices|default([]) %}
+{% set notice_class = {error: 'alert-error', confirm: 'alert-success', warning: 'alert-warning', info: 'alert-info'} %}
+{% set notice_icon = {error: 'warning', confirm: 'check', warning: 'warning', info: 'info'} %}
+<div class="mb-4 flex flex-col gap-2">
+  {% for m in page_head.notices %}
+  <div class="alert {{ notice_class[m.type|default('info')]|default('alert-info') }} alert-soft" role="{{ m.type|default('') in ['error', 'warning'] ? 'alert' : 'status' }}">
+    {{ icons.svg(notice_icon[m.type|default('info')]|default('info'), 'size-5 shrink-0') }}
+    <span>{{ m.text|raw }}</span>
+    <button type="button" class="btn btn-ghost btn-xs btn-square" data-rv-dismiss aria-label="{{ t('Close')|default('Close') }}">&times;</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{# The banner preview of banner pages (MAX_displayNavigationBanner()), in a pane like the form sections #}
+{% if page_head and page_head.extra|striptags('<iframe><img><object><embed><video>')|trim %}
+<div class="rv-page-extra card mb-4 overflow-x-auto border border-base-300 bg-base-100 px-5 py-4">{{ page_head.extra|raw }}</div>
+{% endif %}

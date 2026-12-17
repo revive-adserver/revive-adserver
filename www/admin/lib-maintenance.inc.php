@@ -16,71 +16,87 @@ require_once MAX_PATH . '/lib/max/language/Loader.php';
 // Load the required language files
 Language_Loader::load('maintenance');
 
-function phpAds_MaintenanceSelection($subSection, $mainSection = 'maintenance')
+/**
+ * The sections of the maintenance (or product updates) pages, for the
+ * administrator: a map of section to title. Each is the page
+ * {$mainSection}-{$section}.php.
+ *
+ * @param string $mainSection "maintenance" or "updates"
+ * @return array<string, string>
+ */
+function phpAds_MaintenanceSections($mainSection = 'maintenance')
 {
-    ?>
-<script language="JavaScript">
-<!--
-function maintenance_goto_section()
-{
-    s = document.maintenance_selection.section.selectedIndex;
+    $conf = $GLOBALS['_MAX']['CONF'];
 
-    s = document.maintenance_selection.section.options[s].value;
-    document.location = '<?php echo $mainSection; ?>-' + s + '.php';
-}
-// -->
-</script>
-<?php
-    $conf = &$GLOBALS['_MAX']['CONF'];
-    $pref = &$GLOBALS['_MAX']['PREF'];
-
-    echo "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-    echo "<tr><form name='maintenance_selection'><td height='35'>";
-    echo "<b>" . $GLOBALS['strChooseSection'] . ":&nbsp;</b>";
-    echo "<select name='section' onChange='maintenance_goto_section();'>";
-
-    if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
-        if ($mainSection == 'updates') {
-            echo "<option value='product'" . ($subSection == 'product' ? ' selected' : '') . ">" . $GLOBALS['strCheckForUpdates'] . "</option>";
-            echo "<option value='history'" . ($subSection == 'history' ? ' selected' : '') . ">" . $GLOBALS['strViewPastUpdates'] . "</option>";
-        } else {
-            echo "<option value='maintenance'" . ($subSection == 'maintenance' ? ' selected' : '') . ">" . $GLOBALS['strMaintenance'] . "</option>";
-            echo "<option value='banners'" . ($subSection == 'banners' ? ' selected' : '') . ">" . $GLOBALS['strBanners'] . "</option>";
-            echo "<option value='priority'" . ($subSection == 'priority' ? ' selected' : '') . ">" . $GLOBALS['strPriority'] . "</option>";
-
-            $login = 'ftp://' . $conf['store']['ftpUsername'] . ':' . $conf['store']['ftpPassword'] . '@' .
-                     $conf['store']['ftpHost'] . '/' . $conf['store']['ftpPath'];
-            if ($conf['allowedBanners']['web'] == true && (($conf['store']['mode'] == 0 &&
-                $conf['store']['webDir'] != '') || ($conf['store']['mode'] == 1 &&
-                $login != '')) && $conf['webpath']['images'] != '') {
-                echo "<option value='storage'" . ($subSection == 'storage' ? ' selected' : '') . ">" . $GLOBALS['strStorage'] . "</option>";
-            }
-
-            //            if (!isset($conf['delivery']['cache']) || $conf['delivery']['cache'] != 'none')
-            //                echo "<option value='cache'".($subSection == 'zones' ? ' selected' : '').">".$GLOBALS['strCache']."</option>";
-
-            if ($conf['delivery']['acls']) {
-                echo "<option value='acls'" . ($subSection == 'acls' ? ' selected' : '') . ">" . $GLOBALS['strDeliveryLimitations'] . "</option>";
-            }
-
-            echo "<option value='appendcodes'" . ($subSection == 'appendcodes' ? ' selected' : '') . ">" . $GLOBALS['strAppendCodes'] . "</option>";
-            echo "<option value='encoding'" . ($subSection == 'encoding' ? ' selected' : '') . ">" . $GLOBALS['strEncoding'] . "</option>";
-            echo "<option value='menus'" . ($subSection == 'menus' ? ' selected' : '') . ">" . $GLOBALS['strMenus'] . "</option>";
-            echo "<option value='plugins'" . ($subSection == 'plugins' ? ' selected' : '') . ">" . $GLOBALS['strPlugins'] . "</option>";
-            echo "<option value='security'" . ($subSection == 'security' ? ' selected' : '') . ">" . $GLOBALS['strSecurity'] . "</option>";
-            echo "<option value='user-passwords'" . ($subSection == 'user-passwords' ? ' selected' : '') . ">" . $GLOBALS['strUserPasswords'] . "</option>";
-        }
+    if (!OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
+        return [];
     }
 
-    // Switched off
-    // echo "<option value='finance'".($subSection == 'finance' ? ' selected' : '').">Finance</option>";
+    if ($mainSection == 'updates') {
+        return [
+            'product' => $GLOBALS['strCheckForUpdates'],
+            'history' => $GLOBALS['strViewPastUpdates'],
+        ];
+    }
 
-    echo "</select>&nbsp;<a href='javascript:void(0)' onClick='maintenance_goto_section();'>";
-    echo "<img src='" . OX::assetPath() . "/images/" . $GLOBALS['phpAds_TextDirection'] . "/go_blue.gif' border='0'></a>";
-    echo "</td></form></tr>";
-    echo "</table>";
+    $aSections = [
+        'maintenance' => $GLOBALS['strMaintenance'],
+        'banners' => $GLOBALS['strBanners'],
+        'priority' => $GLOBALS['strPriority'],
+        'cache' => $GLOBALS['strCache'],
+    ];
 
-    phpAds_ShowBreak();
+    $login = 'ftp://' . $conf['store']['ftpUsername'] . ':' . $conf['store']['ftpPassword'] . '@' .
+             $conf['store']['ftpHost'] . '/' . $conf['store']['ftpPath'];
+    if ($conf['allowedBanners']['web'] == true && (($conf['store']['mode'] == 0 &&
+        $conf['store']['webDir'] != '') || ($conf['store']['mode'] == 1 &&
+        $login != '')) && $conf['webpath']['images'] != '') {
+        $aSections['storage'] = $GLOBALS['strStorage'];
+    }
+
+    if ($conf['delivery']['acls']) {
+        $aSections['acls'] = $GLOBALS['strDeliveryLimitations'];
+    }
+
+    $aSections['appendcodes'] = $GLOBALS['strAppendCodes'];
+    $aSections['encoding'] = $GLOBALS['strEncoding'];
+    $aSections['menus'] = $GLOBALS['strMenus'];
+    $aSections['plugins'] = $GLOBALS['strPlugins'];
+    $aSections['security'] = $GLOBALS['strSecurity'];
+    $aSections['user-passwords'] = $GLOBALS['strUserPasswords'];
+
+    return $aSections;
 }
 
-?>
+/**
+ * The sections of the maintenance (or product updates) pages as sub-pages of
+ * the left menu, for the Twig layout: to call before
+ * RV\Admin\UI\Layout::showHeader().
+ *
+ * @param string $subSection The current section
+ * @param string $mainSection "maintenance" or "updates"
+ */
+function phpAds_MaintenanceSubMenu($subSection, $mainSection = 'maintenance')
+{
+    foreach (phpAds_MaintenanceSections($mainSection) as $section => $title) {
+        addLeftMenuSubItem($section, $title, "{$mainSection}-{$section}.php");
+    }
+    setCurrentLeftMenuSubItem($subSection);
+}
+
+/**
+ * The header of a maintenance (or product updates) page in the Twig layout:
+ * the sections in the left menu and the current one as the title.
+ *
+ * @param string $subSection The current section
+ * @param string $mainSection "maintenance" or "updates"
+ */
+function phpAds_MaintenanceHeader($subSection, $mainSection = 'maintenance')
+{
+    phpAds_MaintenanceSubMenu($subSection, $mainSection);
+
+    $aSections = phpAds_MaintenanceSections($mainSection);
+    $oHeaderModel = isset($aSections[$subSection]) ? new OA_Admin_UI_Model_PageHeaderModel($aSections[$subSection]) : null;
+
+    \RV\Admin\UI\Layout::showHeader($mainSection . '-index', $oHeaderModel);
+}

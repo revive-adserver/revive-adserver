@@ -1,0 +1,111 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Delivery rules editor: messages, "Add delivery rule", one card per rule with
+the AND/OR select between cards, and "Remove all". Inside the form of
+acl-edit.html.twig; data from RV\Admin\UI\Acl\AclPresenter.
+
+Field and button names are the legacy ones (acl[n][…], type, action[…]):
+every button posts back, MAX_AclAdjust() applies it.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% set group_badge = {Client: 'badge-neutral', Geo: 'badge-success', Site: 'badge-info', Time: 'badge-warning'} %}
+{% set m = acl.messages %}
+
+<div class="alert alert-warning alert-soft" role="status" data-rv-acl-unsaved{% if not m.unsaved %} hidden{% endif %}>
+  {{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ t_html('UnsavedChanges') }}</span>
+</div>
+{% if m.disagree %}
+<div class="alert alert-warning alert-soft" role="alert">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ t_html('DeliveryLimitationsDisagree') }}</span></div>
+{% endif %}
+{% if m.db_error or m.truncation %}
+<div class="alert alert-error alert-soft" role="alert">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ t_html(m.db_error ? 'DeliveryRulesDbError' : 'DeliveryRulesTruncation') }}</span></div>
+{% endif %}
+{% if m.errors %}
+<div class="alert alert-error alert-soft items-start" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div>{{ t_html('DeliveryLimitationsInputErrors') }}
+    <ul class="mt-1 list-disc ps-5">{% for error in m.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endif %}
+
+<section class="card border border-base-300 bg-base-100" aria-labelledby="h_rules">
+  <header class="flex flex-wrap items-center gap-2 border-b border-base-300 px-5 py-2.5">
+    <h2 class="me-auto text-[15px] font-semibold" id="h_rules">{{ t('DeliveryLimitations') }}{% if acl.rules %} <span class="font-medium text-base-content/50">({{ acl.rules|length }})</span>{% endif %}</h2>
+    <div class="flex w-full items-center gap-2 sm:w-auto">
+      <label class="hidden whitespace-nowrap text-xs text-base-content/60 sm:block" for="acl_type">{{ t('ACLAdd') }}</label>
+      <select class="select select-sm flex-1 sm:w-64 sm:flex-none" id="acl_type" name="type" aria-label="{{ t('ACLAdd') }}" accesskey="{{ t('keyAddNew') }}">
+        {% for group in acl.types %}
+        <optgroup label="{{ group.label }}">
+          {% for option in group.options %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary btn-soft" name="action[new]" value="1" data-rv-acl-action="new">{{ icons.svg('plus') }}{{ t('Add') }}</button>
+    </div>
+  </header>
+
+  <div class="p-5">
+    {% if acl.rules %}
+    <p class="mb-3 text-base-content/60">{{ t('OnlyDisplayWhen') }}</p>
+    <ol class="flex flex-col">
+      {% for rule in acl.rules %}
+      {% set n = rule.index %}
+      {% if loop.first %}
+        <input type="hidden" name="acl[{{ n }}][logical]" value="and">
+      {% else %}
+        <li class="rv-joiner">
+          <select name="acl[{{ n }}][logical]" data-logical="{{ rule.logical }}" aria-label="{{ t('AND') }} / {{ t('OR') }}">
+            <option value="and"{% if rule.logical == 'and' %} selected{% endif %}>{{ t('AND') }}</option>
+            <option value="or"{% if rule.logical == 'or' %} selected{% endif %}>{{ t('OR') }}</option>
+          </select>
+        </li>
+      {% endif %}
+      <li class="rv-rule-card rounded-box border border-base-300 bg-base-100 shadow-xs" id="rule_{{ n }}" data-rv-acl-rule="{{ n }}">
+        <input type="hidden" name="acl[{{ n }}][type]" value="{{ rule.type }}">
+        <input type="hidden" name="acl[{{ n }}][executionorder]" value="{{ n }}">
+        <div class="flex flex-wrap items-center gap-2.5 py-2 ps-4 pe-2">
+          <span class="flex w-full items-center gap-2 font-semibold sm:w-auto sm:min-w-52">
+            <span class="badge badge-sm badge-soft text-[10.5px] font-semibold tracking-wide uppercase {{ group_badge[rule.group]|default('badge-ghost') }}">{{ rule.group }}</span>{{ rule.name }}
+          </span>
+          {% if rule.operations %}
+          <select class="select select-sm w-auto max-w-full" name="acl[{{ n }}][comparison]" aria-label="{{ rule.name }}">
+            {% for op, label in rule.operations %}<option value="{{ op }}"{% if op == rule.comparison %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          {% endif %}
+          <div class="join ms-auto">
+            <button type="submit" class="btn btn-sm btn-square join-item" name="action[up][{{ n }}]" value="1" data-rv-acl-action="up" title="{{ t('Up') }}" aria-label="{{ t('Up') }}"{% if loop.first %} disabled{% endif %}>{{ icons.svg('up') }}</button>
+            <button type="submit" class="btn btn-sm btn-square join-item" name="action[down][{{ n }}]" value="1" data-rv-acl-action="down" title="{{ t('Down') }}" aria-label="{{ t('Down') }}"{% if loop.last %} disabled{% endif %}>{{ icons.svg('down') }}</button>
+            <button type="submit" class="btn btn-sm btn-square join-item hover:text-error" name="action[del][{{ n }}]" value="1" data-rv-acl-action="del" title="{{ t('Delete') }}" aria-label="{{ t('Delete') }}">{{ icons.svg('trash') }}</button>
+          </div>
+        </div>
+        <div class="flex flex-col items-start gap-2 px-4 pt-1 pb-4">
+          {% if rule.template %}
+            {% include rule.template with rule.vars only %}
+          {% else %}
+            <div class="rv-acl-legacy">{{ rule.html|raw }}</div>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="rounded-box border border-dashed border-base-300 px-4 py-7 text-center text-base-content/60">
+      {{ t('NoLimitations') }}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if acl.rules %}
+  <div class="rounded-b-box border-t border-base-300 bg-base-200/50 px-4 py-2">
+    <button type="submit" class="btn btn-ghost btn-sm text-error" name="action[clear]" value="true" data-rv-acl-action="clear">{{ icons.svg('trash') }}{{ t('RemoveAllLimitations') }}</button>
+  </div>
+  {% endif %}
+</section>

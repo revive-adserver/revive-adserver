@@ -12,12 +12,10 @@
 
 require_once 'demoUI-common.php';
 
-phpAds_PageHeader("demo-menu-i", '', '../../');
+\RV\Admin\UI\Layout::showHeader('demo-menu-i');
 
-$oTpl = new OA_Plugin_Template('demoUI.html', 'demoUserInterface');
+(new \RV\Admin\Template('@demoUserInterface/demoUI.html.twig'))
+    ->assign('message', 'User Interface Demonstration')
+    ->display();
 
-$message = 'OpenX User Interface Demonstration';
-$oTpl->assign('message', $message);
-$oTpl->display();
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

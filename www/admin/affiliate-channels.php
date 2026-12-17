@@ -62,16 +62,14 @@ if (empty($affiliateid)) {
 /*-------------------------------------------------------*/
 
 $oHeaderModel = buildAffiliateChannelsHeaderModel($affiliateid);
-phpAds_PageHeader(null, $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('channel-index.html');
+$oTpl = new \RV\Admin\Template('channel-index.html.twig');
 
 $channels = Admin_DA::getChannels(['publisher_id' => $affiliateid], true);
 $aChannels = [];
@@ -98,7 +96,7 @@ phpAds_SessionDataStore();
 /*-------------------------------------------------------*/
 
 $oTpl->display();
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();
 
 
 function buildAffiliateChannelsHeaderModel($websiteId)

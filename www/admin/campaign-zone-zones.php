@@ -28,7 +28,6 @@ OA_Permission::enforceAccessToObject('campaigns', $campaignid);
 // Send header with charset info
 header("Content-Type: text/html" . (isset($phpAds_CharSet) && $phpAds_CharSet != "" ? "; charset=" . $phpAds_CharSet : ""));
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/CampaignZoneLink.php';
 
 $oTpl = OA_Admin_UI_CampaignZoneLink::createTemplateWithModel($status);

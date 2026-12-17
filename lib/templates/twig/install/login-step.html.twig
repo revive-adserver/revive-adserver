@@ -1,0 +1,20 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: an administrator logs in before an upgrade (InstallController::loginAction()).
+#}
+{% extends 'install/_step.html.twig' %}
+
+{% block title %}{{ t('AdminLoginTitle') }}{% endblock %}
+
+{% block intro %}<p class="mt-2 text-base-content/80">{{ t('AdminLoginIntro') }}</p>{% endblock %}
+
+{% block content %}
+{% include 'form/form.html.twig' with {form: form} only %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The demo user interface pages (demoUI-index.php, demoUI-page.php).
+
+  message  the text shown
+  colour   optional: its hex colour, from the account's preferences
+#}
+{% include 'partials/page_head.html.twig' %}
+
+<section class="card max-w-3xl border border-base-300 bg-base-100">
+  <div class="flex flex-col items-center gap-4 p-6 text-center">
+    <img class="rv-logo-light h-10 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ product_name }}">
+    <img class="rv-logo-dark h-10 w-auto" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="">
+    <p class="text-2xl font-semibold"{% if colour %} style="color: {{ colour }}"{% endif %}>{{ message }}</p>
+  </div>
+</section>

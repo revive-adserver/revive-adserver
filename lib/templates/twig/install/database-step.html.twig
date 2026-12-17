@@ -1,0 +1,25 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: the database settings, or the database being upgraded
+(InstallController::databaseAction()). rv-admin-install.js shows the
+advanced settings and keeps the socket and port fields in step with the
+database type (data-rv-install-db).
+#}
+{% extends 'install/_step.html.twig' %}
+
+{% block title %}{{ t(isUpgrade ? 'DbUpgradeTitle' : 'DbSetupTitle') }}{% endblock %}
+
+{% block intro %}<p class="mt-2 text-base-content/80">{{ t_html(isUpgrade ? 'DbUpgradeIntro' : 'DbSetupIntro') }}</p>{% endblock %}
+
+{% block content %}
+<div data-rv-install-db{% if form.frozen or isUpgrade %} data-rv-install-frozen{% endif %}>
+{% include 'form/form.html.twig' with {form: form} only %}
+</div>
+{% endblock %}

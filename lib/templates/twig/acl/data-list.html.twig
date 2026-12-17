@@ -1,0 +1,34 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Shared delivery rule data template: a long list, one entry per line, with a
+second list of entries to take out of it (rv-admin-acl.js; only the main list
+is posted).
+
+vars.remove_label   the label of the list of entries to remove
+vars.remove_button  the text of the button removing them
+vars.removed, vars.not_removed  headings of the outcome
+vars.warning        optional: shown instead of the list (HTML)
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% if vars.warning is defined %}
+<div class="alert alert-warning alert-soft" role="alert">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ vars.warning|raw }}</span></div>
+{% else %}
+<div class="flex w-full flex-wrap items-start gap-4" data-rv-acl-removelist>
+  <textarea class="textarea textarea-sm h-56 w-full max-w-[440px] font-mono" name="{{ name }}" aria-label="{{ rule.displayName }}" data-rv-acl-list>{{ data }}</textarea>
+  <div class="flex w-full max-w-[280px] flex-col gap-2">
+    <label class="flex flex-col gap-1 text-xs font-medium">{{ vars.remove_label }}
+      <textarea class="textarea textarea-sm h-32 w-full font-mono" data-rv-acl-remove></textarea>
+    </label>
+    <button type="button" class="btn btn-sm self-start" data-rv-acl-remove-button>{{ vars.remove_button }}</button>
+    <div class="text-sm" aria-live="polite" data-rv-acl-remove-result
+         data-removed="{{ vars.removed }}" data-not-removed="{{ vars.not_removed }}"></div>
+  </div>
+</div>
+{% endif %}

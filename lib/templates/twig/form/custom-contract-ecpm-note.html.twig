@@ -1,0 +1,13 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Campaign form: eCPM note for contract campaigns.
+#}
+{% import 'form/_help.html.twig' as help %}
+{{ help.desc(t('ContractEcpmDescription', [constant('DataObjects_Campaigns::PRIORITY_ECPM_FROM'), constant('DataObjects_Campaigns::PRIORITY_ECPM_TO')])) }}

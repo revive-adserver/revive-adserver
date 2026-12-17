@@ -261,24 +261,38 @@ class MAX_Admin_Invocation
     }
 
     /**
-     * Place invocation form - generate form with group of options for every plugin,
-     * look into max/docs/developer/plugins.zuml for more details
+     * The invocation form, with the code generated for the options chosen,
+     * for invocation/_form.html.twig (see presentInvocationForm()).
      *
-     * @param array $extra
-     * @param boolean $zone_invocation
-     * @param array  $aParams          Input parameters, if null globals will be fetched
+     * @param array|string $extra The zone (zone-invocation.php), or '' for
+     *                            direct selection (admin-generate.php)
+     * @param bool $zone_invocation
+     * @param array|null $aParams Input parameters, if null globals will be fetched
      *
      * @return string  Generated invocation form
      */
     public function placeInvocationForm($extra = '', $zone_invocation = false, $aParams = null)
     {
+        return (new \RV\Admin\Template('invocation/_form.html.twig'))
+            ->assign('invocation', $this->presentInvocationForm($extra, $zone_invocation, $aParams))
+            ->render();
+    }
+
+    /**
+     * The invocation form's data: the tag types to choose from, the code
+     * generated and the options of the chosen type (see
+     * Plugins_InvocationTags::presentOptions()).
+     *
+     * @param array|string $extra The zone (zone-invocation.php), or '' for
+     *                            direct selection (admin-generate.php)
+     * @param bool $zone_invocation
+     * @param array|null $aParams Input parameters, if null globals will be fetched
+     *
+     * @return array<string, mixed>
+     */
+    public function presentInvocationForm($extra = '', $zone_invocation = false, $aParams = null): array
+    {
         $this->tabindex = 1;
-        global $phpAds_TextDirection;
-
-        $conf = $GLOBALS['_MAX']['CONF'];
-        $pref = $GLOBALS['_MAX']['PREF'];
-
-        $buffer = '';
         $this->zone_invocation = $zone_invocation;
 
         // register all the variables
@@ -287,60 +301,42 @@ class MAX_Admin_Invocation
             $this->assignVariables($extra);
         }
 
-        // Hide when integrated in zone-advanced.php
-        if (!is_array($extra) || !isset($extra['zoneadvanced']) || !$extra['zoneadvanced']) {
-            $buffer .= "<form id='generate' name='generate' method='POST' onSubmit='return max_formValidate(this) && disableTextarea();'>\n";
-        }
+        $aForm = [
+            'codetypes' => [],
+            'codetype' => '',
+            'header_html' => '',
+            'show_options' => false,
+            'generated' => false,
+            'code' => null,
+            'code_html' => null,
+            'options' => [],
+            'hidden' => is_array($extra) ? array_map(strval(...), $extra) : [],
+        ];
 
-        // Invocation type selection
-        if (!is_array($extra) || (isset($extra['delivery']) && ($extra['delivery'] != phpAds_ZoneInterstitial) && ($extra['delivery'] != phpAds_ZonePopup)) && ($extra['delivery'] != MAX_ZoneEmail)) {
-            $invocationTags = OX_Component::getComponents('invocationTags');
+        $invocationTags = OX_Component::getComponents('invocationTags');
 
-            $allowed = [];
+        // Pop-up, interstitial and email zones have a tag type of their own, the others a choice
+        if (!is_array($extra) || !in_array($extra['delivery'] ?? null, [phpAds_ZoneInterstitial, phpAds_ZonePopup, MAX_ZoneEmail], false)) {
+            $aOrderedComponents = [];
             foreach ($invocationTags as $pluginKey => $invocationTag) {
                 if ($invocationTag->isAllowed($extra)) {
-                    $aOrderedComponents[$invocationTag->getOrder()] =
-                        [
-                            'pluginKey' => $pluginKey,
-                            'isAllowed' => true,
-                            'name' => $invocationTag->getName(),
-                        ];
+                    $aOrderedComponents[$invocationTag->getOrder()] = [
+                        'pluginKey' => $pluginKey,
+                        'name' => $invocationTag->getName(),
+                    ];
                 }
             }
-
             ksort($aOrderedComponents);
-            foreach ($aOrderedComponents as $order => $aComponent) {
-                $allowed[$aComponent['pluginKey']] = $aComponent['isAllowed'];
+
+            foreach ($aOrderedComponents as $aComponent) {
+                $aForm['codetypes'][] = ['value' => $aComponent['pluginKey'], 'label' => $aComponent['name']];
             }
 
-            if (!isset($this->codetype) || $allowed[$this->codetype] == false) {
-                foreach (array_keys($allowed) as $codetype) {
-                    $this->codetype = $codetype;
-                    break;
-                }
+            $allowed = array_column($aForm['codetypes'], 'value');
+            if (!isset($this->codetype) || !in_array($this->codetype, $allowed, true)) {
+                $this->codetype = $allowed[0] ?? '';
             }
-            $bannerUrl ??= 'http://www.example.com/INSERT_BANNER_URL.gif';
-
-            $buffer .= "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-            $buffer .= "<tr><td height='25' width='350'><b>" . $GLOBALS['strChooseTypeOfBannerInvocation'] . "</b>";
-            if ($this->codetype == "invocationTags:oxInvocationTags:adview") {
-                $buffer .= "";
-            }
-
-            $buffer .= "</td></tr><tr><td height='35' valign='top'>";
-            $buffer .= "<select name='codetype' onChange=\"disableTextarea();this.form.submit()\" accesskey=" . $GLOBALS['keyList'] . " tabindex='" . ($this->tabindex++) . "'>";
-
-            $invocationTagsNames = [];
-            foreach ($aOrderedComponents as $order => $aComponent) {
-                $invocationTagsNames[$aComponent['pluginKey']] = $aComponent['name'];
-            }
-            foreach ($invocationTagsNames as $pluginKey => $invocationTagName) {
-                $buffer .= "<option value='" . $pluginKey . "'" . ($this->codetype == $pluginKey ? ' selected' : '') . ">" . $invocationTagName . "</option>";
-            }
-            $buffer .= "</select>";
-            $buffer .= "&nbsp;<input type='image' src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/go_blue.gif' border='0'></td>";
         } else {
-            $invocationTags = OX_Component::getComponents('invocationTags');
             foreach ($invocationTags as $invocationCode => $invocationTag) {
                 if (isset($invocationTag->defaultZone) && $extra['delivery'] == $invocationTag->defaultZone) {
                     $this->codetype = $invocationCode;
@@ -349,137 +345,42 @@ class MAX_Admin_Invocation
             }
             $this->codetype ??= '';
         }
-        if ($this->codetype != '') {
-            // factory plugin for this $codetype
-            $invocationTag = OX_Component::factoryByComponentIdentifier($this->codetype);
-            if ($invocationTag === false) {
-                OA::debug('Error while factory invocationTag plugin');
-                exit();
-            }
-            $invocationTag->setInvocation($this);
 
-            $buffer .= "</td></tr></table>";
+        $aForm['codetype'] = (string) $this->codetype;
 
-            $buffer .= $invocationTag->getHeaderHtml($this, $extra);
-            $buffer .= $this->getTextAreaAndOptions($invocationTag, $extra);
-        }
-        // Put extra hidden fields
-        if (is_array($extra)) {
-            reset($extra);
-            foreach ($extra as $k => $v) {
-                $buffer .= "<input type='hidden' value='" . htmlspecialchars($v, ENT_QUOTES) . "' name='$k'>";
-            }
-        }
-        // Hide when integrated in zone-advanced.php
-        if (!is_array($extra) || !isset($extra['zoneadvanced']) || !$extra['zoneadvanced']) {
-            $buffer .= "</form><br /><br />";
+        if ('' === $aForm['codetype']) {
+            return $aForm;
         }
 
-        // Disable bannercode before submitting the form (causes problems with mod_security)
-        $buffer .= "<script type='text/javascript'>
-            function disableTextarea() {
-                var form = findObj('generate');
-                if (typeof(form.bannercode) != 'undefined') {
-                    form.bannercode.disabled = true;
-                }
-                form.submit();
-            }
-            </script>
-        ";
+        $invocationTag = OX_Component::factoryByComponentIdentifier($this->codetype);
+        if ($invocationTag === false) {
+            OA::debug('Error while factory invocationTag plugin');
+            exit();
+        }
+        $invocationTag->setInvocation($this);
 
-        return $buffer;
-    }
+        $aForm['header_html'] = (string) $invocationTag->getHeaderHtml($this, $extra);
 
-    public function getTextAreaAndOptions($invocationTag, $extra)
-    {
         if (!$invocationTag->displayTextAreaAndOptions) {
-            return '';
+            return $aForm;
         }
-        $buffer = "<hr />";
 
-        $buffer .= "<div id='div-zone-invocation'>";
-        $buffer .= "<table width='100%' border='0' cellspacing='0' cellpadding='0'><tr>";
-        $buffer .= "<td width='40'>&nbsp;</td><td><br />";
-
-        $buffer .= "<br />";
+        $aForm['show_options'] = true;
 
         // Generate tag if the plugin agrees that it's ok to proceed
         if ($invocationTag->canGenerate()) {
-            $buffer .= "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-            $buffer .= "<tr><td height='25'>";
-
-            // Supress the textarea if required by this plugin
+            $aForm['generated'] = true;
+            // Plugins can print their own output instead of the textarea
             if (empty($invocationTag->suppressTextarea)) {
-                $buffer .= "<img src='" . OX::assetPath() . "/images/icon-generatecode.gif' align='absmiddle'>&nbsp;<b>" . $GLOBALS['strBannercode'] . "</b></td>";
-
-                // Show clipboard button only on IE
-                if (strpos($_SERVER['HTTP_USER_AGENT'], 'MSIE') > 0 &&
-                    strpos($_SERVER['HTTP_USER_AGENT'], 'Opera') < 1) {
-                    $buffer .= "<td height='25' align='right'><img src='" . OX::assetPath() . "/images/icon-clipboard.gif' align='absmiddle'>&nbsp;";
-                    $buffer .= "<a href='javascript:max_CopyClipboard(\"bannercode\");'>" . $GLOBALS['strCopyToClipboard'] . "</a></td></tr>";
-                } else {
-                    $buffer .= "<td>&nbsp;</td>";
-                }
-                $buffer .= "<tr height='1'><td colspan='2' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-                $buffer .= "<tr><td colspan='2'>";
-
-                $buffer .= "<textarea id='bannercode' name='bannercode' class='code-gray' rows='15' cols='80' style='width:95%; border: 1px solid black' readonly>";
-                $buffer .= htmlspecialchars($this->generateInvocationCode($invocationTag));
-                $buffer .= "</textarea>";
-
-                $buffer .= "
-                    <script type='text/javascript'>
-                    <!--
-                    $(document).ready(function() {
-                        $('#bannercode').selectText();
-                    });
-                    //-->
-                    </script>";
+                $aForm['code'] = (string) $this->generateInvocationCode($invocationTag);
             } else {
-                $buffer .= $this->generateInvocationCode($invocationTag);
-            }
-            $buffer .= "</td></tr>";
-            $buffer .= "</table><br />";
-            $buffer .= phpAds_ShowBreak($print = false);
-            $buffer .= "<br />";
-
-
-            $generated = true;
-        } else {
-            $generated = false;
-        }
-
-        // Hide when integrated in zone-advanced.php
-        if (!(is_array($extra) && isset($extra['zoneadvanced']) && $extra['zoneadvanced'])) {
-            // Header
-            // Parameters Section
-            $buffer .= "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-            $buffer .= "<tr><td height='25' colspan='3'><img src='" . OX::assetPath() . "/images/icon-overview.gif' align='absmiddle'>&nbsp;<b>" . $GLOBALS['strParameters'] . "</b></td></tr>";
-            $buffer .= "<tr height='1'><td width='30'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='30'></td>";
-            $buffer .= "<td width='200'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='200'></td>";
-            $buffer .= "<td width='100%'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-        }
-
-        $buffer .= $invocationTag->generateOptions($this);
-
-        // Hide when integrated in zone-advanced.php
-        if (!(is_array($extra) && isset($extra['zoneadvanced']) && $extra['zoneadvanced'])) {
-            // Footer
-            $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-            $buffer .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-            $buffer .= "</table>";
-            $buffer .= "<br /><br />";
-            $buffer .= "<input type='hidden' value='" . ($generated ? 1 : 0) . "' name='generate'>";
-            if ($generated) {
-                $buffer .= "<input type='submit' value='" . $GLOBALS['strRefresh'] . "' name='submitbutton' tabindex='" . ($this->tabindex++) . "'>";
-            } else {
-                $buffer .= "<input type='submit' value='" . $GLOBALS['strGenerate'] . "' name='submitbutton' tabindex='" . ($this->tabindex++) . "'>";
+                $aForm['code_html'] = (string) $this->generateInvocationCode($invocationTag);
             }
         }
 
-        $buffer .= "</td></tr></table>";
-        $buffer .= "</div>";
-        return $buffer;
+        $aForm['options'] = $invocationTag->presentOptions($this);
+
+        return $aForm;
     }
 
     /**

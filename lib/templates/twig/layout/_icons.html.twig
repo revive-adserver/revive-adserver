@@ -1,0 +1,115 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Inline SVG icons (no icon font, no external requests).
+#}
+{% macro svg(name, class = 'size-4 shrink-0', fallback = 'dot') %}
+{%- set paths = {
+    advertiser: '<path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/>',
+    campaign: '<path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5h3v-4"/>',
+    banner: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',
+    website: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+    zone: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/>',
+    code: '<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c2 .6 3.5 2.4 3.5 5.5"/>',
+    stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    report: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+    log: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    plugin: '<path d="M9 3v4M15 3v4M6 7h12v5a6 6 0 01-12 0zM12 18v3"/>',
+    tracker: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    dot: '<circle cx="12" cy="12" r="3"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>',
+    logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+    prev: '<path d="M15 18l-6-6 6-6"/>',
+    next: '<path d="M9 18l6-6-6-6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    'eye-off': '<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.4 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.3M6.3 6.3C3.6 8.1 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.2-.9"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.8-3.8a6 6 0 01-7.9 7.9l-6.9 6.9a2.1 2.1 0 01-3-3l6.9-6.9a6 6 0 017.9-7.9z"/>',
+    update: '<path d="M21 12a9 9 0 01-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0115.5-6.2L21 8"/><path d="M21 3v5h-5"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+    rules: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    play: '<path d="M7 5l12 7-12 7z"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
+    move: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    switch: '<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',
+    warning: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+    up: '<path d="M6 15l6-6 6 6"/>',
+    support: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    dashboard: '<path d="M4.5 17a8.5 8.5 0 1115 0"/><path d="M12 13l3.5-4"/><circle cx="12" cy="13.5" r="1.5"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/>',
+    monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+} -%}
+<svg class="{{ class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ (paths[name] ?? paths[fallback] ?? paths.dot)|raw }}</svg>
+{%- endmacro %}
+
+{% macro chevron(class = 'size-3.5 shrink-0 opacity-60') -%}
+<svg class="{{ class }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
+{%- endmacro %}
+
+{# Picks an icon for a menu entry from the page it links to #}
+{% macro for_link(filename, class = 'size-4 shrink-0') %}
+{%- import _self as icons -%}
+{{- icons.svg(icons.link_icon(filename)|trim, class) -}}
+{%- endmacro %}
+
+{# The icon of a sidebar entry: the one its menu section sets (plugins: the icon
+   attribute of <menu>), else one picked from the page it links to. A section icon is
+   the name of an icon above, or the path of an image relative to www/admin, drawn
+   in the text colour through a CSS mask: only its shape counts, as with the icons
+   above, so that it follows the theme. #}
+{% macro for_item(item, class = 'size-4 shrink-0') %}
+{%- import _self as icons -%}
+{%- set icon = item.icon ?? '' -%}
+{%- if icon matches '/^[a-z0-9-]+$/' -%}
+  {{- icons.svg(icon, class, icons.link_icon(item.filename)|trim) -}}
+{%- elseif icon matches '#^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9_./-]*\\.(svg|png|webp|gif)$#' -%}
+  {%- set mask = "url('" ~ admin_url(icon) ~ "') center / contain no-repeat" -%}
+  <span class="{{ class }} inline-block" style="background-color: currentColor; -webkit-mask: {{ mask }}; mask: {{ mask }}" aria-hidden="true"></span>
+{%- else -%}
+  {{- icons.for_link(item.filename, class) -}}
+{%- endif -%}
+{%- endmacro %}
+
+{# The name of the icon for the page a menu entry links to #}
+{% macro link_icon(filename) %}
+{%- set f = filename|split('?')|first|split('/')|last -%}
+{%- set map = [
+    ['advertiser-trackers', 'tracker'], ['tracker-', 'tracker'], ['advertiser-campaigns', 'campaign'], ['campaign-banners', 'banner'],
+    ['advertiser-', 'advertiser'], ['campaign-', 'campaign'], ['banner-', 'banner'],
+    ['website-', 'website'], ['affiliate-zones', 'zone'], ['affiliate-channels', 'rules'], ['affiliate-', 'website'], ['zone-', 'zone'],
+    ['admin-generate', 'code'], ['-access', 'users'], ['agency-', 'advertiser'],
+    ['report-', 'report'], ['stats', 'stats'], ['userlog-', 'log'], ['channel-', 'rules'],
+    ['plugin-', 'plugin'], ['account-user-', 'user'], ['account-', 'settings'], ['maintenance-', 'wrench'], ['updates-', 'update'],
+] -%}
+{%- set match = map|filter(m => m[0] in f)|first -%}
+{#- Statistics by entity: the icon of the entities listed (stats.php?1=1 lists advertisers) -#}
+{%- if f == 'stats.php' -%}
+  {%- set query = filename|split('?')|last -%}
+  {%- set match = 'breakdown=affiliates' in query ? ['', 'website'] : ('breakdown=agency' in query ? ['', 'users'] : ('breakdown=advertiser' in query or query == '1=1' ? ['', 'advertiser'] : match)) -%}
+{%- endif -%}
+{{- match ? match[1] : 'dot' -}}
+{%- endmacro %}

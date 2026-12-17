@@ -18,6 +18,7 @@ require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 require_once MAX_PATH . '/lib/max/Admin/Invocation.php';
+require_once MAX_PATH . '/lib/max/other/html.php';
 
 
 // Security check
@@ -28,7 +29,7 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN, OA_ACCOUNT_MANAGER);
 /*-------------------------------------------------------*/
 
 $oHeader = new OA_Admin_UI_Model_PageHeaderModel($GLOBALS['strGenerateBannercode'], 'iconDirectSelectionLarge');
-phpAds_PageHeader(null, $oHeader);
+MAX_showPageHeader(null, $oHeader, \RV\Admin\UI\Layout::CONTENT_TWIG);
 if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
     $sections = ["4.1", "4.3"];
 } else {
@@ -46,9 +47,11 @@ phpAds_ShowSections($sections);
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-$tabindex = 1;
 $maxInvocation = new MAX_Admin_Invocation();
-echo $maxInvocation->placeInvocationForm();
+
+(new \RV\Admin\Template('invocation/admin-generate.html.twig'))->assign([
+    'invocation' => $maxInvocation->presentInvocationForm(),
+])->display();
 
 
 
@@ -56,4 +59,4 @@ echo $maxInvocation->placeInvocationForm();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

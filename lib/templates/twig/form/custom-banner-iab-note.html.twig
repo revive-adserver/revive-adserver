@@ -1,0 +1,16 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Banner form: IAB note for rich media, shown by rv-admin-banner.js.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+<div class="alert alert-warning alert-soft" id="iab_rmedia_note" hidden>
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span><b>Note:</b> If you are adding rich media, you will need to add a backup image to comply with IAB guidelines.</span>
+</div>

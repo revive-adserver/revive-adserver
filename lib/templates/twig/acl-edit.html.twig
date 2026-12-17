@@ -1,0 +1,45 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Delivery options of a banner (banner-acl.php) and delivery rules of a rule
+set (channel-acl.php), rendered inside layout/app.html.twig.
+
+The rules editor (acl/rules.html.twig, data from RV\Admin\UI\Acl\AclPresenter)
+posts back to the page for every change;
+the banner page adds the delivery capping fields (acl/capping.html.twig).
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: entityId} %}
+
+<form class="flex max-w-[920px] flex-col gap-4" action="{{ acl.action }}" method="post" novalidate
+      data-rv-acl data-rv-busy>
+  {# Enter in a field saves, rather than adding a rule (the first submit button) #}
+  <button type="submit" name="submit" value="1" class="sr-only" tabindex="-1" aria-hidden="true"></button>
+  <input type="hidden" name="token" value="{{ token }}">
+  {% for name, value in acl.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+
+  {% include 'acl/rules.html.twig' with {acl: acl} only %}
+
+  {% if capping %}
+    {% include 'acl/capping.html.twig' with {capping: capping} only %}
+  {% endif %}
+
+  <div class="rv-action-bar">
+    <button type="submit" class="btn btn-primary min-w-36" name="submit" value="1">
+      <span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}
+    </button>
+  </div>
+</form>
+
+<script src="{{ asset('vanilla-calendar-pro/vanilla-calendar-pro.js') }}?v=3.4.2" defer></script>
+<script src="{{ asset('js/rv-admin-date.js') }}?v={{ version|url_encode }}" defer></script>
+<script src="{{ asset('js/rv-admin-acl.js') }}?v={{ version|url_encode }}" defer></script>
+{% if capping %}
+<script src="{{ asset('js/rv-admin-capping.js') }}?v={{ version|url_encode }}" defer></script>
+{% endif %}

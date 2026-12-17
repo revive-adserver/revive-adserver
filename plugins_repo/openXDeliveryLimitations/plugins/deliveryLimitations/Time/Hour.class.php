@@ -50,28 +50,19 @@ class Plugins_DeliveryLimitations_Time_Hour extends Plugins_DeliveryLimitations_
         return ($page != 'channel-acl.php');
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayArrayData()
+    public function getTemplate(): ?string
     {
-        $tabindex = &$GLOBALS['tabindex'];
-        echo "<table width='500' cellpadding='0' cellspacing='0' border='0'>";
+        return 'acl/data-chips.html.twig';
+    }
+
+    public function getTemplateVars(): array
+    {
+        $options = [];
         for ($i = 0; $i < 24; $i++) {
-            if ($i % 4 == 0) {
-                echo "<tr>";
-            }
-            echo "<td><input type='checkbox' name='acl[{$this->executionorder}][data][]' value='$i'" . (in_array($i, $this->data) ? ' CHECKED' : '') . " tabindex='" . ($tabindex++) . "'>&nbsp;{$i}:00-{$i}:59&nbsp;&nbsp;</td>";
-            if (($i + 1) % 4 == 0) {
-                echo "</tr>";
-            }
+            $options[$i] = "{$i}:00-{$i}:59";
         }
-        if (($i + 1) % 4 != 0) {
-            echo "</tr>";
-        }
-        echo "</table>";
+
+        return ['options' => $options, 'compact' => true];
     }
 
     /**

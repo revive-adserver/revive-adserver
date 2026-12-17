@@ -257,13 +257,13 @@ function displayBannerEditPage($bannerid, $campaignid, $clientid, $bannerTypes, 
     }
 
     // Display banner preview
-    MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities);
+    MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
     //actual page content - type chooser and form
     /*-------------------------------------------------------*/
     /* Main code                                             */
     /*-------------------------------------------------------*/
-    $oTpl = new OA_Admin_Template('banner-edit.html');
+    $oTpl = new \RV\Admin\Template('banner-edit.html.twig');
 
     $oTpl->assign('clientId', $clientid);
     $oTpl->assign('campaignId', $campaignid);
@@ -273,7 +273,7 @@ function displayBannerEditPage($bannerid, $campaignid, $clientid, $bannerTypes, 
     $oTpl->assign('bannerHeight', $aBanner["height"]);
     $oTpl->assign('bannerWidth', $aBanner["width"]);
     $oTpl->assign('disabled', $formDisabled);
-    $oTpl->assign('form', $form->serialize());
+    $oTpl->assignForm('form', $form);
 
 
     $oTpl->display();
@@ -281,7 +281,7 @@ function displayBannerEditPage($bannerid, $campaignid, $clientid, $bannerTypes, 
     /*********************************************************/
     /* HTML framework                                        */
     /*********************************************************/
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }
 
 
@@ -355,11 +355,9 @@ function buildBannerForm($type, $aBanner, &$oComponent = null, $formDisabled = f
 
         if (!empty($aBanner['bannerid'])) {
             $sizeG['width'] = $form->createElement('text', 'width', $GLOBALS['strWidth'] . ":");
-            $sizeG['width']->setAttribute('onChange', 'oa_sizeChangeUpdateMessage("warning_change_banner_size");');
             $sizeG['width']->setSize(5);
 
             $sizeG['height'] = $form->createElement('text', 'height', $GLOBALS['strHeight'] . ":");
-            $sizeG['height']->setAttribute('onChange', 'oa_sizeChangeUpdateMessage("warning_change_banner_size");');
             $sizeG['height']->setSize(5);
             $form->addGroup($sizeG, 'size', $GLOBALS['strSize'], "&nbsp;", false);
 
@@ -400,11 +398,9 @@ function buildBannerForm($type, $aBanner, &$oComponent = null, $formDisabled = f
         $form->addElement('text', 'bannertext', $GLOBALS['strTextBelow']);
 
         $sizeG['width'] = $form->createElement('text', 'width', $GLOBALS['strWidth'] . ":");
-        $sizeG['width']->setAttribute('onChange', 'oa_sizeChangeUpdateMessage("warning_change_banner_size");');
         $sizeG['width']->setSize(5);
 
         $sizeG['height'] = $form->createElement('text', 'height', $GLOBALS['strHeight'] . ":");
-        $sizeG['height']->setAttribute('onChange', 'oa_sizeChangeUpdateMessage("warning_change_banner_size");');
         $sizeG['height']->setSize(5);
         $form->addGroup($sizeG, 'size', $GLOBALS['strSize'], "&nbsp;", false);
 
@@ -713,7 +709,7 @@ function bannerEditProcessForm($bannerid, $form, &$oComponent, $formDisabled = f
 function checkForErrorFileUploaded($oFile)
 {
     if (PEAR::isError($oFile)) {
-        phpAds_PageHeader(1);
+        \RV\Admin\UI\Layout::showHeader(1);
         phpAds_Die($GLOBALS['strErrorOccurred'], htmlspecialchars($oFile->getMessage()) . "<br>Please make sure you selected a valid file.");
     }
 }
@@ -721,7 +717,7 @@ function checkForErrorFileUploaded($oFile)
 function checkForErrorFileStored($oFile)
 {
     if (empty($oFile->fileName)) {
-        phpAds_PageHeader(1);
+        \RV\Admin\UI\Layout::showHeader(1);
         phpAds_Die($GLOBALS['strErrorOccurred'], $GLOBALS['strErrorStoringFile']);
     }
 }

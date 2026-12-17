@@ -195,13 +195,12 @@ class Plugins_InvocationTags_OxInvocationTags_adlayer extends Plugins_Invocation
      */
 
     /**
-     * Generate the HTML option
+     * The layer style, whose change reloads the form with its settings
      *
-     * @return string    A string containing html for option
+     * @return array    The field (see Plugins_InvocationTagsOptions)
      */
     public function layerstyle()
     {
-        $option = '';
         $layerstyles = [];
 
         $layerStylesFolder = __DIR__ . '/layerstyles';
@@ -221,24 +220,14 @@ class Plugins_InvocationTags_OxInvocationTags_adlayer extends Plugins_Invocation
         }
         closedir($stylesdir);
         asort($layerstyles, SORT_STRING);
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $this->translate("Style") . "</td><td width='370'>";
-        $option .= "<select name='layerstyle' onChange='this.form.submit()' style='width:175px;' tabindex='" . ($this->maxInvocation->tabindex++) . "'>";
-        reset($layerstyles);
-        foreach ($layerstyles as $k => $v) {
-            $option .= "<option value='$k'" . ($this->maxInvocation->layerstyle == $k ? ' selected' : '') . ">$v</option>";
-        }
-        $option .= "</select>";
-        $option .= "</td></tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='1' width='100%'></td></tr>";
 
-        return $option;
+        return Plugins_InvocationTagsOptions::select('layerstyle', $this->translate("Style"), $layerstyles, $this->maxInvocation->layerstyle ?? PLUGINS_INVOCATIONS_TAGS_ADLAYER_DEFAULT_LAYERSTYLE, true);
     }
 
     /**
-     * Generate the HTML option
+     * The settings of the layer style
      *
-     * @return string    A string containing html for option
+     * @return array|false    The fields (see Plugins_InvocationTagsOptions)
      */
     public function layercustom()
     {
@@ -247,7 +236,8 @@ class Plugins_InvocationTags_OxInvocationTags_adlayer extends Plugins_Invocation
         }
         $invocation = $this->getInvocationLayer($this->maxInvocation->layerstyle);
         if ($invocation !== false) {
-            return $invocation->placeLayerSettings();
+            // The options common to the tags in a card of their own
+            return [...$invocation->placeLayerSettings(), Plugins_InvocationTagsOptions::separator()];
         }
         return false;
     }

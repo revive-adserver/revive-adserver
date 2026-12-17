@@ -24,6 +24,7 @@ class demoUserInterface_processPreferences
      */
     public function validate(&$aErrorMessage)
     {
+        $myErrorCondition = false;
         if (isset($GLOBALS['demopref_Admin'])) {
             if (!$GLOBALS['demopref_Admin']) {
                 $myErrorCondition = true;

@@ -19,12 +19,12 @@ require_once MAX_PATH . '/lib/OA/ServiceLocator.php';
 
 require_once OX_PATH . '/lib/OX.php';
 require_once LIB_PATH . '/Admin/Redirect.php';
-require_once OX_PATH . '/lib/pear/HTML/Template/Flexy.php';
 
 
 
 /**
- * A class for determining the available geotargeting modes.
+ * The append codes of a tracker (tracker-append.php): the list of codes is
+ * edited in the form, each change posted back, until saved.
  *
  * @package    Max
  */
@@ -33,16 +33,10 @@ class MAX_Admin_Inventory_TrackerAppend
     /** @var MAX_Dal_Inventory_Trackers */
     public $_dal;
 
-    public $_cycle = 0;
-
     public $advertiser_id;
     public $tracker_id;
     public $codes;
     public $showReminder = false;
-    public $assetPath;
-
-    /** @var string */
-    public $csrf_token;
 
     /**
      * PHP5-style constructor
@@ -53,7 +47,6 @@ class MAX_Admin_Inventory_TrackerAppend
 
         $this->advertiser_id = MAX_getValue('clientid', 0);
         $this->tracker_id = MAX_getValue('trackerid', 0);
-        $this->assetPath = OX::assetPath();
     }
 
     public function _useDefaultDal()
@@ -66,15 +59,10 @@ class MAX_Admin_Inventory_TrackerAppend
         $this->_dal = &$dal;
     }
 
-    public function cycleRow($class)
-    {
-        return trim($class . (($this->_cycle++ % 2) ? ' light' : ' dark'));
-    }
-
     public function getPausedCodes()
     {
         $paused = [];
-        foreach ($this->codes as $k => $v) {
+        foreach ($this->codes ?: [] as $k => $v) {
             if ($v['paused']) {
                 $paused[] = $k;
             }
@@ -100,6 +88,11 @@ class MAX_Admin_Inventory_TrackerAppend
                     $codes[$k]['paused'] = true;
                 }
             }
+        }
+
+        // The row buttons of the Twig template send "<action>:<id>"
+        if (isset($vars['t_button']) && str_contains((string) $vars['t_button'], ':')) {
+            [$vars['t_action'], $vars['t_id']] = explode(':', (string) $vars['t_button'], 2);
         }
 
         if (isset($vars['t_action'])) {
@@ -167,33 +160,28 @@ class MAX_Admin_Inventory_TrackerAppend
 
     public function display()
     {
-        $output = new HTML_Template_Flexy([
-            'templateDir' => MAX_PATH . '/lib/max/Admin/Inventory/themes',
-            'compileDir' => MAX_PATH . '/var/templates_compiled',
-            'flexyIgnore' => true,
-        ]);
-
-        // Load token now
-        $this->csrf_token = phpAds_SessionGetToken();
-
-        $codes = $this->codes;
-        $this->codes = [];
-        if (is_array($codes)) {
-            foreach ($codes as $v) {
-                $k = count($this->codes);
-                $v['id'] = "tag_{$k}";
-                $v['name'] = "tag[{$k}]";
-                $v['autotrackname'] = "autotrack[{$k}]";
-                $v['autotrack'] ??= false;
-                $v['rank'] = $k + 1;
-                $v['move_up'] = $k > 0;
-                $v['move_down'] = $k < count($codes) - 1;
-                $this->codes[] = $v;
-            }
+        $codes = [];
+        foreach (is_array($this->codes) ? array_values($this->codes) : [] as $k => $v) {
+            $codes[] = [
+                'id' => $k,
+                'tagcode' => $v['tagcode'] ?? '',
+                'paused' => !empty($v['paused']),
+                'autotrack' => !empty($v['autotrack']),
+                'move_up' => $k > 0,
+                'move_down' => $k < count($this->codes) - 1,
+            ];
         }
 
-        // Display page content
-        $output->compile('TrackerAppend.html');
-        $output->outputObject($this);
+        $oTpl = new \RV\Admin\Template('tracker-append.html.twig');
+        $oTpl->assign([
+            'clientid' => $this->advertiser_id,
+            'trackerid' => $this->tracker_id,
+            'token' => phpAds_SessionGetToken(),
+            'codes' => $codes,
+            // By position, as the codes are numbered again
+            'pausedCodes' => implode(',', array_keys(array_filter(array_column($codes, 'paused')))),
+            'showReminder' => $this->showReminder,
+        ]);
+        $oTpl->display();
     }
 }

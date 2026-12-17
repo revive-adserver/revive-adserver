@@ -1,0 +1,45 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The invocation form of a website
+(MAX_Admin_Invocation_Publisher::presentInvocationForm()): the tag type and
+its options, whose code affiliate-preview.php shows in a new window.
+
+  invocation  affiliateid, codetypes (list of {value, label}, none when
+              there is a single type), codetype, options (see
+              invocation/_options.html.twig) and preview_url
+#}
+{% import 'invocation/_options.html.twig' as options %}
+{% set inv = invocation %}
+{% if inv.codetypes|length %}
+<form class="card mb-4 border border-base-300 bg-base-100" method="post">
+  <input type="hidden" name="affiliateid" value="{{ inv.affiliateid }}">
+  <div class="grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+    <label class="pt-2 text-sm font-medium" for="codetype">{{ t('ChooseTypeOfInvocation') }}</label>
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+      <select class="select w-auto max-w-full" id="codetype" name="codetype" data-rv-autosubmit>
+        {% for c in inv.codetypes %}<option value="{{ c.value }}"{% if c.value == inv.codetype %} selected{% endif %}>{{ c.label }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn" type="submit">{{ t('Refresh') }}</button></noscript>
+    </div>
+  </div>
+</form>
+{% endif %}
+
+{% if inv.codetype %}
+{# The code opens in a new window: no busy state #}
+<form class="rv-form" action="{{ inv.preview_url }}" method="get" target="_blank">
+  <input type="hidden" name="affiliateid" value="{{ inv.affiliateid }}">
+  <input type="hidden" name="codetype" value="{{ inv.codetype }}">
+  {{ options.sections(inv.options, t('Parameters')) }}
+  <div class="rv-action-bar mt-2">
+    <button class="btn btn-primary" type="submit" name="submitbutton" value="1">{{ t('Generate') }}</button>
+  </div>
+</form>
+{% endif %}

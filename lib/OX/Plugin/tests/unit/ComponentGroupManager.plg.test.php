@@ -1246,6 +1246,30 @@ class Test_OX_Plugin_ComponentGroupManager extends UnitTestCase
         $this->assertFalse(isset($manager->aMenuObjects['checkers']));
     }
 
+    public function test_checkMenusSetsTheIcons()
+    {
+        $manager = $this->createManagerWithEmptyMenus();
+        $menus = [
+            OA_ACCOUNT_ADMIN => [
+                ['add' => 'test-top', 'value' => 'Top', 'link' => 'top.php'],
+                ['index' => 'test-named', 'addto' => 'test-top', 'value' => 'Named', 'link' => 'named.php', 'icon' => 'calendar'],
+                ['index' => 'test-image', 'addto' => 'test-top', 'value' => 'Image', 'link' => 'image.php', 'icon' => 'plugins/testPlugin/icon.svg'],
+                ['index' => 'test-none', 'addto' => 'test-top', 'value' => 'None', 'link' => 'none.php'],
+                ['replace' => 'test-none', 'icon' => 'report'],
+            ],
+            OA_ACCOUNT_MANAGER => [],
+        ];
+
+        $this->assertTrue($manager->_checkMenus('testPlugin', $menus));
+
+        $oMenu = $manager->aMenuObjects[OA_ACCOUNT_ADMIN];
+        $this->assertNull($oMenu->get('test-top', false)->getIcon());
+        $this->assertIdentical('calendar', $oMenu->get('test-named', false)->getIcon());
+        $this->assertIdentical('plugins/testPlugin/icon.svg', $oMenu->get('test-image', false)->getIcon());
+        // Replacing a section can set its icon too
+        $this->assertIdentical('report', $oMenu->get('test-none', false)->getIcon());
+    }
+
     public function test_checkMenusWithoutAccountMenusReturnsTrue()
     {
         $manager = $this->createManagerWithEmptyMenus();

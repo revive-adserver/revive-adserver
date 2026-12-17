@@ -11,11 +11,12 @@
     <license>LICENSE.txt</license>
     <description>Plugin that provides the ability to target delivery of ads by geographic location.</description>
     <version>6.0.15</version>
-    <oxversion>5.0.0-dev</oxversion>
+    <oxversion>6.2.0-dev</oxversion>
     <extends>deliveryLimitations</extends>
 
     <install>
         <files>
+            <file path="{ADMINPATH}/templates/deliveryLimitations/">Latlong.html.twig</file>
             <file path="{MODULEPATH}deliveryLimitations/Geo/">City.class.php</file>
             <file path="{MODULEPATH}deliveryLimitations/Geo/">City.delivery.php</file>
             <file path="{MODULEPATH}deliveryLimitations/Geo/">City.res.inc.php</file>

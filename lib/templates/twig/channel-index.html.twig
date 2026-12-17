@@ -1,0 +1,91 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Delivery rule sets (channels) list, rendered inside layout/app.html.twig.
+Same data, links, row action and delete URL as admin/channel-index-list.html:
+
+  entityUrl   page listing the rule sets: affiliate-channels.php (a website's)
+              or channel-index.php (the manager's global ones)
+  entityId    query string of the owner, e.g. "affiliateid=1" or "agencyid=1"
+  affiliateId the website, -1 when there are no websites (website lists only)
+  aChannels   the rule sets, by id
+  keyAddNew   optional access key for "Add new"
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% set isWebsite = entityUrl == 'affiliate-channels.php' %}
+{% set noWebsite = isWebsite and affiliateId == -1 %}
+{% set colspan = 4 %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: aChannels|length} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    <a class="btn btn-primary{{ noWebsite ? ' btn-disabled' }}" href="channel-edit.php?{{ entityId }}"{% if noWebsite %} aria-disabled="true" tabindex="-1"{% elseif keyAddNew|default %} accesskey="{{ keyAddNew }}"{% endif %}>{{ icons.svg('plus') }} {{ t('AddNewChannel') }}</a>
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5" data-rv-when-selected hidden>
+    {{ list.bulk_delete('channel-delete.php?' ~ (entityId) ~ '&' ~ (session_token()) ~ '&channelid=', t('ConfirmDeleteChannels')) }}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {{ list.check_all(t('Channels')) }}
+          <th class="min-w-48">{{ t('Name') }}</th>
+          <th>{{ t('Description') }}</th>
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for channelId, channel in aChannels %}
+        {% set channelUrl = entityId ~ '&channelid=' ~ channelId %}
+        <tr>
+          {{ list.row_check(channelId, channel.name) }}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('rules') }}
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <a class="font-semibold text-base-content hover:text-primary" href="channel-edit.php?{{ channelUrl }}"><bdi>{{ channel.name }}</bdi></a>
+                {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Channel') }} {{ t('ID') }}: {{ channelId }}">[{{ channelId }}]</span>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td>{{ channel.description }}</td>
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {{ list.row_action('channel-acl.php?' ~ (channelUrl), 'rules', t('DeliveryLimitations'), (t('EditChannelLimitations'))) }}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ colspan }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('rules', 'size-7 shrink-0') }}</div>
+              {% if noWebsite %}
+                <p>{{ t_html('NoChannelsAddWebsite') }}</p>
+              {% else %}
+                <p>{{ t('NoChannels') }}</p>
+                <a class="btn btn-primary" href="channel-edit.php?{{ entityId }}">{{ icons.svg('plus') }} {{ t('AddNewChannel') }}</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ view_after_content|raw }}

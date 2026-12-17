@@ -1,0 +1,79 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Linked Zones tab of a campaign (campaign-zone.php): the available and the
+linked zones side by side, each with a search, a list loaded from
+campaign-zone-zones.php (campaign-zone/panel.html.twig) and a button that
+links or unlinks the selected zones through campaign-zone-link.php. Same
+requests and parameters as admin/campaign-zone.html; rv-admin-campaign-
+zone.js replaces its jQuery.
+
+Variables:
+  advertiserId, campaignId, csrfToken
+  mpeUrl      run-mpe.php with its token, to run after linking (instant update), or null
+  showStats   whether the lists show statistics
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: campaignId} %}
+
+{{ view_before_content|raw }}
+
+<div id="rv-campaign-zone" data-rv-advertiser="{{ advertiserId }}" data-rv-campaign="{{ campaignId }}" data-rv-token="{{ csrfToken }}"
+     {%- if mpeUrl %} data-rv-mpe="{{ mpeUrl }}"{% endif %}>
+  <div class="grid items-start gap-4 xl:grid-cols-2">
+  {% for panel in ['available', 'linked'] %}
+    {% set linking = panel == 'available' %}
+    <section class="card overflow-hidden border border-base-300 bg-base-100" aria-labelledby="h_zones_{{ panel }}">
+      <div class="flex flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+        <h2 class="text-[15px] font-semibold" id="h_zones_{{ panel }}">{{ linking ? t('AvailableZones') : t('LinkedZones') }}</h2>
+        <span class="text-[13px] text-base-content/60" data-rv-zone-counts="{{ panel }}" aria-live="polite"></span>
+        <label class="input input-sm ms-auto w-56 max-w-full">
+          {{ icons.svg('search', 'size-4 shrink-0 opacity-50') }}
+          <span class="sr-only">{{ t('ZonesSearch') }}</span>
+          <input type="search" data-rv-zone-search="{{ panel }}" title="{{ t('ZonesSearchTitle') }}" placeholder="zone name, website name" autocomplete="off">
+        </label>
+      </div>
+      <div class="relative min-h-24 overflow-x-auto">
+        <div class="absolute inset-0 z-10 grid place-items-center bg-base-100/70" data-rv-zone-loading="{{ panel }}">
+          <span class="loading loading-spinner loading-md text-primary"></span>
+        </div>
+        <div data-rv-zone-container="{{ panel }}"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 border-t border-base-300 px-4 py-2.5">
+        <span class="me-auto text-[13px] text-base-content/70" data-rv-zone-selected="{{ panel }}"></span>
+        {% if linking %}
+        <button type="button" class="btn btn-sm btn-primary" accesskey="l" data-rv-zone-action="link" disabled>{{ icons.svg('link') }} <span><u>L</u>ink</span> {{ icons.svg('next', 'size-4 shrink-0 rv-flip') }}</button>
+        {% else %}
+        <button type="button" class="btn btn-sm" accesskey="u" data-rv-zone-action="unlink" disabled>{{ icons.svg('prev', 'size-4 shrink-0 rv-flip') }} <span><u>U</u>nlink</span></button>
+        {% endif %}
+      </div>
+    </section>
+  {% endfor %}
+  </div>
+
+  <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-base-content/70">
+    <span class="alert alert-success alert-soft px-3 py-1.5" role="status" data-rv-zone-result hidden></span>
+    <span class="alert alert-error alert-soft px-3 py-1.5" role="alert" data-rv-zone-error hidden>{{ icons.svg('warning', 'size-4 shrink-0') }} {{ t('LinkingNotSuccess') }}</span>
+    {% if showStats %}
+    <span class="ms-auto">{{ t('CalculatedForThisCampaign') }}</span>
+    <span class="italic text-base-content/50">{{ t('CalculatedForAllCampaigns') }}</span>
+    {% endif %}
+  </div>
+</div>
+
+{{ view_after_content|raw }}
+
+<script type="application/json" id="rv-campaign-zone-strings">
+{{ {
+    available: t('Available'),
+    linked: t('Linked'),
+    showing: t('Showing')
+}|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}
+</script>
+<script src="{{ asset('js/rv-admin-campaign-zone.js') }}?v={{ version|url_encode }}" defer></script>

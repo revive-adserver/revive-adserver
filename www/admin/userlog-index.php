@@ -17,12 +17,9 @@ require_once '../../init.php';
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
 require_once MAX_PATH . '/lib/max/other/lib-userlog.inc.php';
 require_once MAX_PATH . '/lib/OA/Dal.php';
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
 require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/lib/OA/Dll/Audit.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/Field/AuditDaySpanField.php';
-require_once 'Pager/Pager.php';
-require_once MAX_PATH . '/lib/OX/Translation.php';
 
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN, OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADVERTISER, OA_ACCOUNT_TRAFFICKER);
@@ -37,6 +34,10 @@ $zoneId = MAX_getValue('zoneId', 0);
 $startDate = MAX_getStoredValue('period_start', null);
 $endDate = MAX_getStoredValue('period_end', null);
 $periodPreset = MAX_getValue('period_preset', 'all_events');
+// All events: no dates, not even ones stored in the session
+if ('all_events' === $periodPreset) {
+    $startDate = $endDate = null;
+}
 
 if (!empty($advertiserId)) {
     OA_Permission::enforceAccessToObject('clients', $advertiserId);
@@ -52,110 +53,59 @@ if (!empty($zoneId)) {
 }
 
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+// Paging and sorting (only by date, newest first by default)
+$listorder = 'updated';
+$orderdirection = MAX_getStoredValue('orderdirection', 'up') === 'down' ? 'down' : 'up';
+$setPerPage = max(10, min(100, (int) MAX_getSetPerPageValue(10)));
+$pageID = max(1, (int) MAX_getStoredValue('pageID', 1));
 
-phpAds_PageHeader("5.4");
-if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
-    // Show all "Preferences" sections
-    phpAds_ShowSections(["5.1", "5.2", "5.3", "5.5", "5.6", "5.4"]);
-    phpAds_UserlogSelection("index");
-} elseif (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-    // Show the "Account Preferences", "User Log" and "Channel Management" sections of the "Preferences" sections
-    phpAds_ShowSections(["5.1", "5.2", "5.4", "5.7"]);
-} elseif (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER) || OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)) {
-    phpAds_ShowSections(["5.1", "5.2", "5.4"]);
-}
-
-
-// Paging related input variables
-$listorder = htmlspecialchars(MAX_getStoredValue('listorder', 'updated'));
-$oAudit = OA_Dal::factoryDO('audit');
-$aAuditColumns = $oAudit->table();
-if (!array_key_exists($listorder, $aAuditColumns)) {
-    // Invalid column name to order by, set to default
-    $listorder = 'updated';
-}
-$orderdirection = htmlspecialchars(MAX_getStoredValue('orderdirection', 'up'));
-if ($orderdirection != 'up' && $orderdirection != 'down') {
-    if (stristr($orderdirection, 'down')) {
-        $orderdirection = 'down';
-    } else {
-        $orderdirection = 'up';
-    }
-}
-
-$setPerPage = MAX_getSetPerPageValue(10);
-$pageID = (int) MAX_getStoredValue('pageID', 1);
-
-// Setup date selector
-$aPeriod = [
-    'period_preset' => $periodPreset,
-    'period_start' => $startDate,
-    'period_end' => $endDate,
-];
-$daySpan = new OA_Admin_UI_Audit_DaySpanField('period');
-$daySpan->setValueFromArray($aPeriod);
-$daySpan->enableAutoSubmit();
-
-// Initialize parameters
 $pageName = basename($_SERVER['SCRIPT_NAME']);
 
-// Load template
-$oTpl = new OA_Admin_Template('userlog-index.html');
-
-// Get advertisers & publishers for filters
+// Advertisers & websites to filter by
 $showAdvertisers = OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER, OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADMIN);
 $showPublishers = OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER, OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADMIN);
 
 $agencyId = OA_Permission::getAgencyId();
 
-// Get advertisers if we show them
-$aAdvertiser = $aPublisher = [];
+$aAdvertiser = $aCampaign = $aPublisher = $aZone = [];
 if ($showAdvertisers) {
     if (OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)) {
-        $tempAdvertiserId = OA_Permission::getEntityId();
-        $aAdvertiserList = Admin_DA::getAdvertisers(['advertiser_id' => $tempAdvertiserId]);
+        $aAdvertiserList = Admin_DA::getAdvertisers(['advertiser_id' => OA_Permission::getEntityId()]);
     } else {
         $aAdvertiserList = Admin_DA::getAdvertisers(['agency_id' => $agencyId]);
     }
-    $aAdvertiser[0] = $GLOBALS['strSelectAdvertiser'];
-    foreach ($aAdvertiserList as $key => $aValue) {
+    foreach ($aAdvertiserList as $aValue) {
         $aAdvertiser[$aValue['advertiser_id']] = $aValue['name'];
     }
-    $aCampaign = [];
     if (!empty($advertiserId)) {
-        $campaign = Admin_DA::getCampaigns(['client_id' => $advertiserId]);
-        $aCampaign[0] = $GLOBALS['strSelectPlacement'];
-        foreach ($campaign as $key => $aValue) {
+        foreach (Admin_DA::getCampaigns(['client_id' => $advertiserId]) as $aValue) {
             $aCampaign[$aValue['campaign_id']] = $aValue['campaignname'];
         }
     }
 }
-
-// Get publishers if we show them
 if ($showPublishers) {
     if (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER)) {
-        $tempPublisherId = OA_Permission::getEntityId();
-        $aPublisherList = Admin_DA::getPublishers(['publisher_id' => $tempPublisherId]);
+        $aPublisherList = Admin_DA::getPublishers(['publisher_id' => OA_Permission::getEntityId()]);
     } else {
         $aPublisherList = Admin_DA::getPublishers(['agency_id' => $agencyId]);
     }
-    $aPublisher[0] = $GLOBALS['strSelectPublisher'];
-    foreach ($aPublisherList as $key => $aValue) {
+    foreach ($aPublisherList as $aValue) {
         $aPublisher[$aValue['publisher_id']] = $aValue['name'];
     }
     if (!empty($publisherId)) {
-        $zone = Admin_DA::getZones(['publisher_id' => $publisherId]);
-        $aZone[0] = $GLOBALS['strSelectZone'];
-        foreach ($zone as $key => $aValue) {
+        foreach (Admin_DA::getZones(['publisher_id' => $publisherId]) as $aValue) {
             $aZone[$aValue['zone_id']] = $aValue['name'];
         }
     }
 }
 
-$oTrans = new OX_Translation();
+// A campaign or zone kept from another advertiser or website no longer applies
+if (!isset($aCampaign[$campaignId])) {
+    $campaignId = 0;
+}
+if (!isset($aZone[$zoneId])) {
+    $zoneId = 0;
+}
 
 $aParams = [
     'perPage' => $setPerPage,
@@ -163,20 +113,17 @@ $aParams = [
     'listorder' => $listorder,
     'start_date' => $startDate,
     'end_date' => $endDate,
-    'prevImg' => '<< ' . $oTrans->translate('Back'),
-    'nextImg' => $oTrans->translate('Next') . ' >>',
 ];
 
-// Only pass advertiser or website props if we show related checkboxes
-if ($showAdvertisers) {
+// The advertiser and the website filters exclude each other
+if ($showAdvertisers && empty($publisherId)) {
     $aParams['advertiser_id'] = $advertiserId;
     $aParams['campaign_id'] = $campaignId;
 }
-if ($showPublishers) {
+if ($showPublishers && empty($advertiserId)) {
     $aParams['publisher_id'] = $publisherId;
     $aParams['zone_id'] = $zoneId;
 }
-
 
 // Account security
 if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
@@ -190,87 +137,82 @@ if (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER)) {
 }
 
 $oUserlog = new OA_Dll_Audit();
-$aParams['totalItems'] = $oUserlog->countAuditLog($aParams);
+$totalItems = (int) $oUserlog->countAuditLog($aParams);
+$pages = max(1, (int) ceil($totalItems / $setPerPage));
+$pageID = min($pageID, $pages);
+$aParams['startRecord'] = ($pageID - 1) * $setPerPage;
 
-if (!isset($pageID) || $pageID == 1) {
-    $aParams['startRecord'] = 0;
-} else {
-    $aParams['startRecord'] = ($pageID * $setPerPage) - $setPerPage;
+$aEvents = [];
+foreach ($oUserlog->getAuditLog($aParams) as $aValue) {
+    // The translated context, e.g. "Banner"
+    $k = 'str' . str_replace(' ', '', (string) $aValue['context']);
+    $aEvents[] = [
+        'auditid' => $aValue['auditid'],
+        'updated' => $aValue['updated'],
+        'username' => $aValue['username'],
+        'action' => $aValue['action'],
+        'context' => empty($GLOBALS[$k]) ? $aValue['contextDescription'] : $GLOBALS[$k],
+        'name' => $aValue['details']['key_desc'] ?? '',
+        'contextid' => $aValue['contextid'],
+        'parentcontext' => $aValue['parentcontext'] ?? '',
+        'parentcontextid' => $aValue['parentcontextid'] ?? '',
+        'has_children' => !empty($aValue['hasChildren']),
+    ];
 }
 
-if ($aParams['startRecord'] > $aParams['totalItems']) {
-    $aParams['startRecord'] = $setPerPage * (int) floor($aParams['totalItems'] / $setPerPage);
-}
+// The filters, kept by the links of the pager and the sorting
+$aFilters = array_filter([
+    'advertiserId' => $advertiserId,
+    'campaignId' => $campaignId,
+    'publisherId' => $publisherId,
+    'zoneId' => $zoneId,
+    'period_preset' => $periodPreset,
+    'period_start' => $startDate,
+    'period_end' => $endDate,
+    'setPerPage' => $setPerPage,
+]);
+$url = 'userlog-index.php?' . http_build_query($aFilters);
 
-// Retrieve audit details
-$aAuditData = $oUserlog->getAuditLog($aParams);
+$aPresets = (new OA_Admin_UI_Audit_DaySpanField('period'))->getDefaultSelectionNames();
 
-$pager = Pager::factory($aParams);
-$pager->history = $pager->getPageData();
-$pager->pagerLinks = $pager->getLinks();
+phpAds_UserlogHeader('index');
 
-$pager->pagerLinks = $pager->pagerLinks['all'];
-$pager->pagerSelect = preg_replace('/(<select.*?)(>)/i', '$1 onchange="submitForm()" id="setPerPage"$2', $pager->getPerPageSelectBox(10, 100, 10));
+(new \RV\Admin\Template('userlog/index.html.twig'))
+    ->assign([
+        'audit_enabled' => !empty($GLOBALS['_MAX']['CONF']['audit']['enabled']),
+        'period' => \RV\Admin\UI\PeriodPresenter::present('userlog-index.php', $aPresets, $periodPreset, $startDate, $endDate, array_filter([
+            'advertiserId' => $advertiserId,
+            'campaignId' => $campaignId,
+            'publisherId' => $publisherId,
+            'zoneId' => $zoneId,
+            'setPerPage' => $setPerPage,
+        ])),
+        'filters' => [
+            'advertisers' => $showAdvertisers ? $aAdvertiser : null,
+            'campaigns' => $aCampaign,
+            'publishers' => $showPublishers ? $aPublisher : null,
+            'zones' => $aZone,
+            'advertiser_id' => (int) $advertiserId,
+            'campaign_id' => (int) $campaignId,
+            'publisher_id' => (int) $publisherId,
+            'zone_id' => (int) $zoneId,
+        ],
+        'events' => $aEvents,
+        'url' => $url,
+        'orderdirection' => $orderdirection,
+        'pager' => [
+            'page' => $pageID,
+            'pages' => $pages,
+            'total' => $totalItems,
+            'from' => $totalItems > 0 ? ($pageID - 1) * $setPerPage + 1 : 0,
+            'to' => min($totalItems, $pageID * $setPerPage),
+            'per_page' => $setPerPage,
+            'url' => $url . '&orderdirection=' . $orderdirection . '&pageID=',
+        ],
+    ])
+    ->display();
 
-// Build column header link params
-$aAllowdParams = ['advertiserId', 'campaignId', 'publisherId', 'zoneId'];
-foreach ($aAllowdParams as $key) {
-    if (!empty(${$key})) {
-        $aUrlParam[$key] = "$key=" . ${$key};
-    }
-}
-
-$aUrlParam['listorder'] = "listorder=$listorder";
-$aUrlParam['$orderdirection'] = ($orderdirection == 'down') ? "orderdirection=up" : "orderdirection=down";
-
-$urlParam = implode('&', $aUrlParam);
-
-// Replace context with translation
-foreach ($aAuditData as $key => $aValue) {
-    $k = 'str' . str_replace(' ', '', $aValue['context']);
-    if (!empty($GLOBALS[$k])) {
-        $aAuditData[$key]['context'] = $GLOBALS[$k];
-    }
-}
-
-// Assign vars to template
-$oTpl->assign('showAdvertisers', $showAdvertisers);
-$oTpl->assign('showPublishers', $showPublishers);
-
-if ($showAdvertisers) {
-    $oTpl->assign('aAdvertiser', $aAdvertiser);
-    $oTpl->assign('aCampaign', $aCampaign);
-}
-if ($showPublishers) {
-    $oTpl->assign('aPublisher', $aPublisher);
-    $oTpl->assign('aZone', $aZone);
-}
-
-$audit = false;
-if (isset($GLOBALS['_MAX']['CONF']['audit']['enabled'])) {
-    $audit = $GLOBALS['_MAX']['CONF']['audit']['enabled'];
-}
-
-$oTpl->assign('aAuditEnabled', $audit);
-$oTpl->assign('aAuditData', $aAuditData);
-$oTpl->assign('aPeriodPreset', $aPeriodPreset);
-$oTpl->assign('context', $context);
-$oTpl->assign('advertiserId', $advertiserId);
-$oTpl->assign('campaignId', $campaignId);
-$oTpl->assign('publisherId', $publisherId);
-$oTpl->assign('zoneId', $zoneId);
-$oTpl->assign('urlParam', $urlParam);
-$oTpl->assign('listorder', $listorder);
-$oTpl->assign('orderdirection', $orderdirection);
-$oTpl->assign('setPerPage', $setPerPage);
-$oTpl->assign('pager', $pager);
-$oTpl->assign('daySpan', $daySpan);
-
-// Display page
-$oTpl->display();
-
-//  display footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();
 
 // Store filter variables in session
 $session['prefs'][$pageName]['advertiserId'] = $advertiserId;

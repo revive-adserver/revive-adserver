@@ -34,19 +34,18 @@ $tabindex = 1;
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageHeader("5.7");
+\RV\Admin\UI\Layout::showHeader("5.7");
 
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-echo "<img src='" . OX::assetPath() . "/images/icon-channel-add.gif' border='0' align='absmiddle'>&nbsp;";
-echo "<a href='channel-edit.php?agencyid={$agencyId}' accesskey='" . $keyAddNew . "'>{$GLOBALS['strAddNewChannel_Key']}</a>&nbsp;&nbsp;";
-phpAds_ShowBreak();
+$oTpl = new \RV\Admin\Template('channel-index.html.twig');
+$oTpl->assign('aChannels', Admin_DA::getChannels(['agency_id' => $agencyId], true));
+$oTpl->assign('entityUrl', 'channel-index.php');
+$oTpl->assign('entityId', 'agencyid=' . $agencyId);
+$oTpl->assign('keyAddNew', $GLOBALS['keyAddNew']);
+$oTpl->display();
 
-$channels = Admin_DA::getChannels(['agency_id' => $agencyId], true);
-
-MAX_displayChannels($channels, ['agencyid' => $agencyId]);
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

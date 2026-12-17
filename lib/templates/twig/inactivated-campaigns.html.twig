@@ -1,0 +1,21 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The campaigns inactivated by the last change of the campaign preferences
+(account-preferences-campaign.php), below the form:
+  campaigns  list of {url, name}
+#}
+<section class="card mt-4 border border-base-300 bg-base-100" aria-labelledby="inactivated-campaigns">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="inactivated-campaigns">{{ t('InactivatedCampaigns') }}</h2>
+  <ul class="list-disc space-y-1 py-3 pe-5 ps-10 text-sm">
+    {% for campaign in campaigns %}
+    <li><a class="link link-primary" href="{{ campaign.url }}" target="_blank">{{ campaign.name }}</a></li>
+    {% endfor %}
+  </ul>
+</section>

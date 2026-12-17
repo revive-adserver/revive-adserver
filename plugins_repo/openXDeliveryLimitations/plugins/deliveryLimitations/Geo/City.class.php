@@ -58,43 +58,18 @@ class Plugins_DeliveryLimitations_Geo_City extends Plugins_DeliveryLimitations
         return $this->hasCapability('city');
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayData()
+    public function getTemplate(): ?string
     {
-        $this->data = $this->_expandData($this->data);
-        $tabindex = &$GLOBALS['tabindex'];
+        return 'acl/data-country.html.twig';
+    }
 
-        // The city plugin is slightly different since we need to allow for multiple city names in different countries
-        echo "
-            <table border='0' cellpadding='2'>
-                <tr>
-                    <th>" . $this->translate('Country') . "</th>
-                    <td>
-                        <select name='acl[{$this->executionorder}][data][]'>";
-        foreach ($this->res as $countryCode => $countryName) {
-            $selected = ($this->data[0] == $countryCode) ? 'selected="selected"' : '';
-            echo "<option value='{$countryCode}' {$selected}>{$countryName}</option>";
-        }
-        echo "
-                        </select>
-                    &nbsp;<input type='image' name='action[none]' src='" . OX::assetPath() . "/images/{$GLOBALS['phpAds_TextDirection']}/go_blue.gif' border='0' align='absmiddle' alt='{$GLOBALS['strSave']}'></td>
-                </tr>";
-
-        if (isset($this->data[0])) {
-            // A country has been selected, show city list for this country...
-            // Note: Since a disabled field does not pass it's value through, we need to pass the selected country in...
-            echo "<tr><th>" . $this->translate('City(s)') . "</th><td>";
-            echo "<input type='text' name='acl[{$this->executionorder}][data][]' value='" . htmlspecialchars($this->data[1], ENT_QUOTES) . "' tabindex='" . ($tabindex++) . "' />";
-            echo "</td></tr>";
-        }
-        echo "
-            </table>
-        ";
-        $this->data = $this->_flattenData($this->data);
+    public function getTemplateVars(): array
+    {
+        return [
+            'countries' => $this->res,
+            'country_label' => $this->translate('Country'),
+            'label' => $this->translate('City(s)'),
+        ];
     }
 
     /**

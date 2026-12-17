@@ -1,0 +1,97 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The options of an invocation tag, as described by the options themselves
+(see Plugins_InvocationTagsOptions), laid out like the ported HTML_QuickForm
+forms (form/form.html.twig): cards of labelled rows, a separator starting a
+new card.
+#}
+{% macro sections(options, title) %}
+{% import _self as m %}
+{% set groups = [[]] %}
+{% for o in options %}
+  {% if o.type == 'separator' %}
+    {% if groups|last|length %}{% set groups = groups|merge([[]]) %}{% endif %}
+  {% else %}
+    {% set groups = groups|slice(0, -1)|merge([(groups|last)|merge([o])]) %}
+  {% endif %}
+{% endfor %}
+{% for g in groups|filter(g => g|length) %}
+<section class="card mb-4 border border-base-300 bg-base-100"{% if loop.first and title %} aria-labelledby="h_options"{% endif %}>
+  {% if loop.first and title %}<h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_options">{{ title }}</h2>{% endif %}
+  <div class="divide-y divide-base-200">
+  {% for o in g %}{{ m.row(o) }}{% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endmacro %}
+
+{% macro row(o) %}
+{% import _self as m %}
+{% set grid = 'grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]' %}
+{% set id = 'inv_' ~ (o.name|default('')|replace({'[': '_', ']': ''})) %}
+{% if o.type == 'hidden' %}
+  <input type="hidden" name="{{ o.name }}" value="{{ o.value }}">
+{% elseif o.type == 'html' %}
+  {# A plugin's own markup: legacy table rows #}
+  <div class="rv-legacy px-5 py-3"><table class="w-full">{{ o.html|raw }}</table></div>
+{% elseif o.type == 'checkbox' %}
+  <div class="{{ grid }}"><div class="md:col-start-2">{{ m.field(o, id) }}</div></div>
+{% elseif o.type in ['radio', 'fields'] %}
+  <div class="{{ grid }}" role="group" aria-labelledby="{{ id }}_label">
+    <span class="pt-2 text-sm font-medium" id="{{ id }}_label">{{ o.label|raw }}</span>
+    <div class="min-w-0 pt-2">{{ m.field(o, id) }}</div>
+  </div>
+{% else %}
+  <div class="{{ grid }}">
+    <label class="pt-2 text-sm font-medium" for="{{ id }}">{{ o.label|raw }}</label>
+    <div class="min-w-0"><div class="flex flex-wrap items-center gap-2">{{ m.field(o, id) }}</div></div>
+  </div>
+{% endif %}
+{% endmacro %}
+
+{# The control, with its suffix. The sizes are those of TwigFormPresenter #}
+{% macro field(o, id) %}
+{% import _self as m %}
+{% set widths = {xs: 'w-20', sm: 'w-36', md: 'w-64'} %}
+{% set when %}{% if o.disabled_when %} data-rv-disabled-when="{{ o.disabled_when.name }}={{ o.disabled_when.value }}"{% endif %}{% endset %}
+{% if o.type == 'text' %}
+  <input class="input {{ widths[o.size|default('md')] ?? widths.md }}" type="text" id="{{ id }}" name="{{ o.name }}" value="{{ o.value }}"{{ when }}>
+  {%- if o.suffix %} <span class="text-sm text-base-content/70">{{ o.suffix }}</span>{% endif %}
+{% elseif o.type == 'textarea' %}
+  <textarea class="textarea w-full max-w-2xl" id="{{ id }}" name="{{ o.name }}" rows="3"{{ when }}>{{ o.value }}</textarea>
+{% elseif o.type == 'select' %}
+  <select class="select w-auto max-w-full" id="{{ id }}" name="{{ o.name }}"{% if o.submit %} data-rv-autosubmit{% endif %}{{ when }}>
+    {% for opt in o.options %}<option value="{{ opt.value }}"{% if opt.value == o.value %} selected{% endif %}>{{ opt.label }}</option>{% endfor %}
+  </select>
+{% elseif o.type == 'radio' %}
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+  {% for opt in o.options %}
+    <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
+      <label class="inline-flex cursor-pointer items-center gap-2 text-sm"><input type="radio" class="radio radio-sm" name="{{ o.name }}" value="{{ opt.value }}"{% if opt.value == o.value %} checked{% endif %}{{ when }}><span>{{ opt.label|raw }}</span></label>
+      {% if opt.input %}{{ m.field(opt.input, id ~ '_' ~ opt.input.name) }}{% endif %}
+    </span>
+  {% endfor %}
+  </div>
+{% elseif o.type == 'checkbox' %}
+  <label class="inline-flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" class="checkbox checkbox-sm" id="{{ id }}" name="{{ o.name }}" value="{{ o.value }}"{% if o.checked %} checked{% endif %}{{ when }}><span>{{ o.label|raw }}</span></label>
+{% elseif o.type == 'color' %}
+  <input class="h-10 w-20 cursor-pointer rounded-field border border-base-300 bg-base-100 p-1" type="color" id="{{ id }}" name="{{ o.name }}" value="{{ o.value|lower }}"{{ when }}>
+{% elseif o.type == 'fields' %}
+  <div class="flex {{ o.stacked ? 'flex-col items-start gap-2' : 'flex-wrap items-center gap-x-3 gap-y-2' }}">
+    {% for f in o.fields %}
+      {% set fid = id ~ '_' ~ (f.name|replace({'[': '_', ']': ''})) %}
+      <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
+        {% if f.type == 'radio' %}<span class="w-44 text-sm">{{ f.label|raw }}</span>{% else %}<label class="text-sm" for="{{ fid }}">{{ f.label|raw }}</label>{% endif %}
+        {{ m.field(f, fid) }}
+      </span>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endmacro %}

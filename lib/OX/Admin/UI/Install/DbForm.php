@@ -70,10 +70,8 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
 
         $this->addElement('static', 'moreFields', '<a href="#" id="showMoreFields">' . $GLOBALS['strDbSeeMoreFields'] . '</a>');
 
-        //Form validation rules
-        if (!isset($_POST['dbLocal']) || $_POST['dbLocal'] == 0) {
-            $this->addRequiredRule('dbHost', $GLOBALS['strDbHost']); //hostname required if localsocet is not used
-        }
+        //Form validation rules: the host only without a socket, see validate()
+        $this->addRequiredRule('dbHost', $GLOBALS['strDbHost']);
         $this->addRequiredRule('dbName', $GLOBALS['strDbName']);
         $this->addRequiredRule('dbUser', $GLOBALS['strDbUser']);
     }
@@ -86,8 +84,19 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
 
         $this->addElement('advcheckbox', 'dbLocal', null, $GLOBALS['strDbLocal'], ['id' => 'dbLocal'], [0, 1]);
 
-        $this->addElement('text', 'dbSocket', $GLOBALS['strDbSocket'], ['class' => 'small', 'id' => 'dbSocket']);
-        $this->addElement('text', 'dbPort', $GLOBALS['strDbPort'], ['class' => 'small', 'id' => 'dbPort']);
+        // What the socket and port are depends on the database: the installer
+        // shows the hint of the type selected (data-rv-db-hint)
+        $this->addElement('text', 'dbSocket', $GLOBALS['strDbSocket'], [
+            'class' => 'medium',
+            'id' => 'dbSocket',
+            'data-rv-db-placeholder' => json_encode(['mysqli' => '/var/run/mysqld/mysqld.sock', 'pgsql' => '/var/run/postgresql']),
+            'suffix' => ' ' . $this->dbHint('mysqli', $GLOBALS['strDbSocketHintMysql']) . $this->dbHint('pgsql', $GLOBALS['strDbSocketHintPgsql']),
+        ]);
+        $this->addElement('text', 'dbPort', $GLOBALS['strDbPort'], [
+            'class' => 'small',
+            'id' => 'dbPort',
+            'suffix' => ' ' . $this->dbHint('pgsql', $GLOBALS['strDbPortHintPgsql'], true),
+        ]);
 
         //db/table types
         $this->addElement('select', 'dbTableType', $GLOBALS['strTablesType'], $this->aTableTypes, ['class' => 'small', 'id' => 'dbTableType']);
@@ -97,15 +106,43 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
         $this->addDecorator('h_db_add', 'tag', ['tag' => 'div',
             'attributes' => ['id' => 'moreFields', 'class' => 'hide']]);
 
-        //validation rules
-        if ($_POST['dbLocal'] == 1) {
-            $this->addRequiredRule('dbSocket', $GLOBALS['strDbSocket']);
-        }
-        if ($_POST['dbLocal'] == 0) {
-            if ($_POST['dbType'] == 'mysqli') {
-                $this->addRequiredRule('dbPort', $GLOBALS['strDbPort']);
+        //validation rules: which ones apply depends on the type and on the
+        //socket, see validate()
+        $this->addRequiredRule('dbSocket', $GLOBALS['strDbSocket']);
+        $this->addRequiredRule('dbPort', $GLOBALS['strDbPort']);
+    }
+
+    /**
+     * The host, socket and port are required depending on what was posted:
+     * the host without a socket, the socket with one, the port unless MySQL
+     * uses a socket (PostgreSQL needs it for the name of the socket file).
+     * The browser checks them all, but only while they are enabled, as
+     * rv-admin-install.js does following the same logic.
+     */
+    public function validate()
+    {
+        if ($this->isSubmitted()) {
+            $useSocket = $this->getSubmitValue('dbLocal') == 1;
+            $isMysql = $this->getSubmitValue('dbType') != 'pgsql';
+            foreach (['dbHost' => !$useSocket, 'dbSocket' => $useSocket, 'dbPort' => !$useSocket || !$isMysql] as $name => $isRequired) {
+                if (!$isRequired) {
+                    unset($this->_rules[$name]);
+                    $this->_required = array_values(array_diff($this->_required, [$name]));
+                }
             }
         }
+
+        return parent::validate();
+    }
+
+    /**
+     * A hint for one database type: rv-admin-install.js shows the one(s) of
+     * the type selected, and those for sockets only while a socket is used.
+     */
+    private function dbHint(string $dbType, string $text, bool $socketOnly = false): string
+    {
+        return '<span data-rv-db-hint="' . $dbType . '"' . ($socketOnly ? ' data-rv-db-hint-socket' : '') . ' hidden>'
+            . htmlspecialchars($text) . '</span>';
     }
 
 
@@ -142,29 +179,10 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
 
     protected function buildTimeZoneSection()
     {
-        //we want a nice checkbox in warning message, still we want it be a field
-        //here's a workaround...
         $warningMessage = $this->oTranslation->translate('DbTimeZoneWarning', ['http://www.openx.org/en/docs/2.8/adminguide/Upgrade+Time+Zones']);
-        $prefix = '<div class="messagePlaceholder messagePlaceholderForm" >
-            <div class="message localMessage">
-                <div class="panel warning">
-                <div class="icon"></div>' . $warningMessage . '<p>';
-        $suffix = '</p><div class="topleft"></div>
-                <div class="topright"></div>
-                <div class="bottomleft"></div>
-                <div class="bottomright"></div>
-                </div>
-            </div>
-            </div>';
-
-        $this->addElement(
-            'advcheckbox',
-            'noTzAlert',
-            null,
-            $GLOBALS['strDbTimeZoneNoWarnings'],
-            ['prefix' => $prefix, 'suffix' => $suffix],
-            [0, 1],
-        );
+        $this->addElement('header', 'h_timezone', $GLOBALS['strTimezone']);
+        $this->addElement('static', 'timezoneWarning', null, '<div class="alert alert-warning alert-soft block" role="alert">' . $warningMessage . '</div>');
+        $this->addElement('advcheckbox', 'noTzAlert', null, $GLOBALS['strDbTimeZoneNoWarnings'], null, [0, 1]);
     }
 
 

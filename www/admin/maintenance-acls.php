@@ -17,26 +17,13 @@ require_once MAX_PATH . '/www/admin/lib-maintenance.inc.php';
 
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+phpAds_MaintenanceHeader('acls');
 
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("acls");
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign([
+        'intro' => [$GLOBALS['strDeliveryEngineDisagreeNotice']],
+        'actions' => [['url' => 'maintenance-acl-check.php', 'label' => $GLOBALS['strCheckACLs']]],
+    ])
+    ->display();
 
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-echo "<br />";
-
-echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/icon-undo.gif' border='0' align='absmiddle'>" . $GLOBALS['strDeliveryEngineDisagreeNotice'] . "<br /><br />";
-echo "&nbsp;<a href='maintenance-acl-check.php'>" . $GLOBALS['strCheckACLs'] . "</a>&nbsp;&nbsp;";
-echo "<br /><br />";
-phpAds_ShowBreak();
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

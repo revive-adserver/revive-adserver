@@ -1,0 +1,73 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A component group (plugin-index.php?action=info&group=…): its details and
+components.
+
+  group          see plugins/_macros.html.twig groups_table(), with
+                 description, url, license, creationdate, oxversion,
+                 schema_name, schema_version
+  components     list of {extension, group, component}
+  parent         the plugin it was reached from, or ""
+  parent_title   that plugin's name
+  config_locked  whether the configuration file can't be written
+  notices        list of {type: error|success, text}
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'plugins/_macros.html.twig' as m %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}
+  {% if parent %}
+  <a class="btn btn-sm" href="plugin-index.php?action=info&amp;package={{ parent|url_encode }}">{{ icons.svg('prev', 'size-4') }}{{ t('PluginBackTo', [parent_title]) }}</a>
+  {% else %}
+  <a class="btn btn-sm" href="plugin-index.php?selection=groups">{{ icons.svg('prev', 'size-4') }}{{ t('PluginGroups') }}</a>
+  {% endif %}
+  {% endblock %}
+{% endembed %}
+
+{{ m.notices(notices, config_locked) }}
+
+{% set query = 'group=' ~ group.name|url_encode ~ (parent ? '&parent=' ~ parent|url_encode) %}
+<section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="group-title">
+  <div class="flex flex-wrap items-start gap-x-8 gap-y-4 p-5">
+    <div class="min-w-0 flex-1 basis-64">
+      <h2 class="flex items-center gap-2 text-lg font-semibold" id="group-title">{{ group.title }} {{ m.status(group.status) }}</h2>
+      {% if group.title != group.name %}<div class="font-mono text-xs text-base-content/50">{{ group.name }}</div>{% endif %}
+      {% if group.description %}<p class="mt-2 text-sm text-base-content/80">{{ group.description }}</p>{% endif %}
+      {% if group.settings or group.preferences %}
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% if group.settings %}<a class="btn btn-sm" href="plugin-settings.php?{{ query }}">{{ icons.svg('settings', 'size-4') }}{{ t('PluginSettings') }}</a>{% endif %}
+        {% if group.preferences %}<a class="btn btn-sm" href="plugin-preferences.php?{{ query }}">{{ icons.svg('user', 'size-4') }}{{ t('PluginPreferences') }}</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <dl class="grid flex-1 basis-80 gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
+      {{ m.details(group) }}
+      <dt class="text-base-content/60">{{ t('PluginCompatibleWith') }}</dt><dd class="tabular-nums">{{ group.oxversion ?: '—' }}</dd>
+      <dt class="text-base-content/60">{{ t('PluginExtends') }}</dt><dd class="font-mono text-[13px]">{{ group.extends ?: '—' }}</dd>
+      <dt class="text-base-content/60">{{ t('PluginSchema') }}</dt><dd class="font-mono text-[13px]">{% if group.schema_name %}{{ group.schema_name }}{% if group.schema_version %} ({{ group.schema_version }}){% endif %}{% else %}—{% endif %}</dd>
+    </dl>
+  </div>
+</section>
+
+{% if components is not empty %}
+<section class="card overflow-hidden border border-base-300 bg-base-100" aria-labelledby="group-components">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="group-components">{{ t('PluginComponents') }}</h2>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>{{ t('PluginExtension') }}</th><th>{{ t('PluginGroup') }}</th><th>{{ t('PluginComponent') }}</th></tr></thead>
+      <tbody>
+        {% for c in components %}
+        <tr class="font-mono text-[13px]"><td>{{ c.extension }}</td><td>{{ c.group }}</td><td>{{ c.component }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,54 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Base of the installer steps (install.php): the wizard's steps, the step's
+title and introduction, its messages and content.
+
+  steps     list of {name, current, done} (OX_UI_WizardSteps::build()), if
+            the step is one of the wizard's
+  aMessages {error: list of messages} from the controller
+  loaderMessage  what the busy overlay says while the step's form is sent
+                 (rv-admin-install.js, data-rv-install-busy)
+#}
+{% block steps %}
+{% if steps|default([]) %}
+<ol class="steps steps-vertical mb-8 w-full sm:steps-horizontal">
+  {% for step in steps %}
+  <li class="step text-sm{{ step.done or step.current ? ' step-primary' }}"{% if step.current %} aria-current="step"{% endif %}{% if step.done %} data-content="✓"{% endif %}>
+    <span class="{{ step.current ? 'font-semibold' : 'text-base-content/70' }}">{{ step.name }}</span>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% endblock %}
+
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold">{% block title %}{% endblock %}</h1>
+  {% block intro %}{% endblock %}
+</div>
+
+{% block messages %}
+{% include 'install/_messages.html.twig' with {messages: aMessages.error|default([])} only %}
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+<div class="fixed inset-0 z-50 hidden place-items-center bg-neutral/60 backdrop-blur-sm" data-rv-install-overlay>
+  <div class="card w-full max-w-sm bg-base-100 shadow-xl">
+    <div class="card-body items-center gap-4 text-center">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+      <p class="text-sm whitespace-pre-line" data-rv-install-overlay-message>{{ loaderMessage|default('') }}</p>
+      <progress class="progress progress-primary hidden w-full" max="1" value="0" data-rv-install-progress></progress>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script src="{{ asset('js/rv-admin-install.js') }}?v={{ version|url_encode }}" defer></script>
+{% endblock %}

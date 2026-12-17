@@ -1,0 +1,90 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Websites list (website-index.php), rendered inside layout/app.html.twig.
+Same data, sorting, pager and delete URL as admin/website-index-list.html.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% set colspan = 3 + (canDelete ? 1 : 0) + (showAdDirect ? 1 : 0) %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: pager.numItems()} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    <a class="btn btn-primary" href="affiliate-edit.php">{{ icons.svg('plus') }} {{ t('AddNewAffiliate') }}</a>
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5"{% if not topPager.links %} data-rv-when-selected hidden{% endif %}>
+    {% if canDelete %}
+    {{ list.bulk_delete('affiliate-delete.php?' ~ (session_token()) ~ '&affiliateid=', t('ConfirmDeleteAffiliates')) }}
+    {% endif %}
+
+    {{ list.pager_top(topPager) }}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {% if canDelete %}
+          {{ list.check_all(t('Affiliates')) }}
+          {% endif %}
+          {{ list.sort_header('name', t('Name'), 'website-index.php', listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('updated', t('Updated'), 'website-index.php', listorder, orderdirection, false, 'w-48 max-md:hidden') }}
+          {% if showAdDirect %}<th>{{ t('AdvertiserSignup') }}</th>{% endif %}
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for affiliateId, affiliate in affiliates %}
+        <tr>
+          {% if canDelete %}
+          {{ list.row_check(affiliateId, affiliate.name) }}
+          {% endif %}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('website') }}
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <a class="font-semibold text-base-content hover:text-primary" href="affiliate-edit.php?affiliateid={{ affiliateId }}"><bdi>{{ affiliate.name }}</bdi></a>
+                {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Website') }} {{ t('ID') }}: {{ affiliateId }}">[{{ affiliateId }}]</span>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ affiliate.updated|utc_to_local }}</td>
+          {% if showAdDirect %}<td>{{ affiliate.adv_signup|default('')|raw }}</td>{% endif %}
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {{ list.row_action('zone-edit.php?affiliateid=' ~ (affiliateId), 'plus', t('AddNewZone')) }}
+              {{ list.row_action('affiliate-zones.php?affiliateid=' ~ (affiliateId), 'zone', t('Zones')) }}
+              {{ list.row_action('affiliate-channels.php?affiliateid=' ~ (affiliateId), 'rules', t('Channels')) }}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ colspan }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('website', 'size-7 shrink-0') }}</div>
+              <p>{{ t_html('NoAffiliates') }}</p>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ list.pager_foot(pager) }}
+</div>
+
+{{ view_after_content|raw }}

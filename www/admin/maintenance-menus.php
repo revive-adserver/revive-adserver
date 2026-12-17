@@ -22,43 +22,28 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
 phpAds_registerGlobal('action', 'returnurl');
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("menus");
-
-
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-echo "<br />";
-echo $strMenusPrecis;
-echo "<br /><br />";
-
+$aNotice = null;
 if (!empty($action)) {
     OA_Permission::checkSessionToken();
-
     switch ($action) {
         case 'build':
             require_once(LIB_PATH . '/Extension/admin.php');
             $oExtensionManager = new OX_Extension_admin();
             $oExtensionManager->runTasksOnDemand();
+            $aNotice = ['type' => 'success', 'html' => htmlspecialchars($strMenusCachedOk)];
             break;
         default:
     }
-    echo $strMenusCachedOk . '</br>';
 }
 
-phpAds_ShowBreak();
-echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/icon-undo.gif' border='0' align='absmiddle'>&nbsp;<a href='maintenance-menus.php?action=build&amp;token=" . urlencode(phpAds_SessionGetToken()) . "'>Rebuild Menu Cache</a>&nbsp;&nbsp;";
-phpAds_ShowBreak();
+phpAds_MaintenanceHeader('menus');
 
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign([
+        'notice' => $aNotice,
+        'intro' => [$strMenusPrecis],
+        'actions' => [['url' => 'maintenance-menus.php?action=build&token=' . urlencode(phpAds_SessionGetToken()), 'label' => $strRebuildMenuCache]],
+    ])
+    ->display();
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

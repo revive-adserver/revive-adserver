@@ -1,0 +1,131 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Campaigns of an advertiser (advertiser-campaigns.php), rendered inside layout/app.html.twig.
+Same data, filters, sorting and delete URL as admin/campaign-index-list.html; the
+booked/date/priority details of the legacy hover panel are shown under the name.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% set noAdvertiser = clientId == -1 %}
+{% set baseUrl = 'advertiser-campaigns.php?clientid=' ~ clientId %}
+{% set colspan = 6 + (canDelete ? 1 : 0) %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: aCount.campaigns} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    {% if not isAdvertiser %}
+      <a class="btn btn-primary{{ noAdvertiser ? ' btn-disabled' }}" href="campaign-edit.php?clientid={{ clientId }}"{% if noAdvertiser %} aria-disabled="true" tabindex="-1"{% endif %}>{{ icons.svg('plus') }} {{ t('AddCampaign') }}</a>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+    {{ list.show_filter(baseUrl ~ '&', hideinactive, aCount.campaigns_hidden, t('InactiveCampaignsHidden')) }}
+
+    {% if canDelete %}
+    {{ list.bulk_delete('campaign-delete.php?clientid=' ~ (clientId) ~ '&' ~ (session_token()) ~ '&campaignid=', t('ConfirmDeleteCampaigns')) }}
+    {% endif %}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {% if canDelete %}
+          {{ list.check_all(t('Campaigns')) }}
+          {% endif %}
+          {{ list.sort_header('name', t('Name'), baseUrl, listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('status', t('Status'), baseUrl, listorder, orderdirection) }}
+          {{ list.sort_header('type', t('Type'), baseUrl, listorder, orderdirection) }}
+          <th>{{ t('Priority') }}</th>
+          {{ list.sort_header('updated', t('Updated'), baseUrl, listorder, orderdirection, false, 'w-48 max-md:hidden') }}
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for campaignId, campaign in aCampaigns %}
+        {% set status = campaign_status(campaign.status) %}
+        <tr>
+          {% if canDelete %}
+          {{ list.row_check(campaignId, campaign.campaignname) }}
+          {% endif %}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('campaign', status.key == 'running') }}
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                {% if isAdvertiser %}
+                  <span class="font-semibold"><bdi>{{ campaign.campaignname }}</bdi></span>
+                {% else %}
+                  <a class="font-semibold text-base-content hover:text-primary" href="campaign-edit.php?clientid={{ clientId }}&amp;campaignid={{ campaignId }}"><bdi>{{ campaign.campaignname }}</bdi></a>
+                {% endif %}
+                {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Campaign') }} {{ t('ID') }}: {{ campaignId }}">[{{ campaignId }}]</span>{% endif %}
+              </div>
+            </div>
+            {# Booked figures are only shown when limited; "Unlimited" is the default #}
+            <div class="rv-row-meta">
+              <span title="{{ t('ActivationDate') }} – {{ t('ExpirationDate') }}"><b>{{ campaign.activate }}</b> → <b>{{ campaign.expire }}</b></span>
+              {% if campaign.impressions >= 0 %}<span>{{ t('ImpressionsBooked') }}: <b>{{ campaign.impressions }}</b></span>{% endif %}
+              {% if campaign.clicks >= 0 %}<span>{{ t('ClicksBooked') }}: <b>{{ campaign.clicks }}</b></span>{% endif %}
+              {% if showconversions and campaign.conversions >= 0 %}<span>{{ t('ConversionsBooked') }}: <b>{{ campaign.conversions }}</b></span>{% endif %}
+            </div>
+          </td>
+          <td>
+            {% set statusText %}
+              {%- if status.key == 'approval' and not isAdvertiser -%}
+                <a class="text-inherit underline" href="campaign-edit.php?clientid={{ clientId }}&amp;campaignid={{ campaignId }}">{{ status.text }}</a>
+              {%- else -%}
+                {{ status.text }}
+              {%- endif -%}
+            {% endset %}
+            {{ list.status_badge(status.key, statusText) }}
+          </td>
+          <td class="whitespace-nowrap text-xs text-base-content/70">{{ campaign_type(campaign.type) }}</td>
+          <td class="whitespace-nowrap">{{ campaign.priority }}</td>
+          <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ campaign.updated|utc_to_local }}</td>
+          <td class="w-px whitespace-nowrap text-end">
+            {% if not campaign.system %}
+            <div class="inline-flex gap-1.5">
+              {% if canAddBanner %}
+              {{ list.row_action('banner-edit.php?clientid=' ~ (clientId) ~ '&campaignid=' ~ (campaignId), 'plus', t('AddBanner')) }}
+              {% endif %}
+              {{ list.row_action('campaign-banners.php?clientid=' ~ (clientId) ~ '&campaignid=' ~ (campaignId), 'banner', t('Banners')) }}
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ colspan }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('campaign', 'size-7 shrink-0') }}</div>
+              {% if noAdvertiser %}
+                <p>{{ t_html('NoCampaignsAddAdvertiser') }}</p>
+              {% elseif hideinactive and aCount.campaigns_hidden %}
+                <p>{{ aCount.campaigns_hidden }} {{ t('InactiveCampaignsHidden') }}</p>
+                <a class="btn btn-sm" href="{{ baseUrl }}&amp;hideinactive=0">{{ t('AllCampaigns') }}</a>
+              {% else %}
+                <p>{{ t('NoCampaigns') }}</p>
+                {% if not isAdvertiser %}
+                <a class="btn btn-primary" href="campaign-edit.php?clientid={{ clientId }}">{{ icons.svg('plus') }} {{ t('AddCampaign') }}</a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ view_after_content|raw }}

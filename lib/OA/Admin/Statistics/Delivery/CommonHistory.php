@@ -11,7 +11,6 @@
 */
 
 require_once MAX_PATH . '/lib/OA/Admin/Statistics/Delivery/Common.php';
-require_once 'Pager.php';
 
 /**
  * A common class that defines a common "interface" and common methods for
@@ -23,14 +22,13 @@ require_once 'Pager.php';
 abstract class OA_Admin_Statistics_Delivery_CommonHistory extends OA_Admin_Statistics_Delivery_Common
 {
     /**
-     * @var array
+     * The pager of the rows, or null when all the rows are shown: the
+     * current page, the number of pages, the rows per page and the
+     * choices for the rows per page
+     *
+     * @var array{page: int, pages: int, per_page: int, total: int, options: list<int>}|null
      */
-    public $pagerLinks;
-
-    /**
-     * @var string|false
-     */
-    public $pagerSelect;
+    public $aPager;
 
     /**
      * The starting day of the page's report span.
@@ -178,48 +176,33 @@ abstract class OA_Admin_Statistics_Delivery_CommonHistory extends OA_Admin_Stati
             $use_pager = count($aStats) > $per_page;
         }
 
-        if ($use_pager) {
-            $params = [
-                'itemData' => $aStats,
-                'perPage' => MAX_getSetPerPageValue($per_page),
-                'delta' => 8,
-                'append' => true,
-                'clearIfVoid' => false,
-                'urlVar' => 'page',
-                'useSessions' => false,
-                'mode' => 'Jumping',
-            ];
+        $this->aStatsData = $aStats;
+        $this->aPager = null;
 
-            if ($params['perPage'] % $per_page || $params['perPage'] > $per_page * 4) {
-                // Reset the perPage and the request parameters when not matching the available values
-                $params['perPage'] = $per_page;
+        if ($use_pager) {
+            // The rows per page are a multiple of the default, up to four times it
+            $options = range($per_page, $per_page * 4, $per_page);
+            $perPage = (int) MAX_getStoredValue('setPerPage', $per_page);
+            if (!in_array($perPage, $options, true)) {
+                $perPage = $per_page;
             }
 
-            $pager = Pager::factory($params);
-            $this->aStatsData = $pager->getPageData();
-            $this->pagerLinks = $pager->getLinks();
-            $this->pagerLinks = $this->pagerLinks['all'];
+            $pages = (int) ceil(count($aStats) / $perPage);
+            $page = min(max(1, (int) MAX_getValue('page', 1)), $pages);
 
-            $this->pagerSelect = preg_replace(
-                '/(<select.*?)(>)/i',
-                '$1 onchange="this.form.submit()"$2',
-                $pager->getPerPageSelectBox($per_page, $per_page * 4, $per_page),
-            );
-        } else {
-            $this->aStatsData = $aStats;
-            $this->pagerLinks = false;
-            $this->pagerSelect = false;
+            $this->aStatsData = array_slice($aStats, ($page - 1) * $perPage, $perPage, true);
+            $this->aPager = [
+                'page' => $page,
+                'pages' => $pages,
+                'per_page' => $perPage,
+                'total' => count($aStats),
+                'options' => $options,
+            ];
+            $this->aPagePrefs['setPerPage'] = $perPage;
         }
-
-        $this->aPagePrefs['setPerPage'] = $params['perPage'];
 
         // Format the rows appropriately for output
         $this->oHistory->formatRows($this->aStatsData, $this);
-    }
-
-    public function getColspan()
-    {
-        return count($this->aColumns) + 1;
     }
 
     /**

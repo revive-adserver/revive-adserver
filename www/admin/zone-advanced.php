@@ -24,7 +24,6 @@ require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/www/admin/lib-size.inc.php';
 require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/component/Form.php';
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
 
 
 // Register input variables
@@ -161,7 +160,7 @@ function buildChainSettingsFormSection($form, $aZone)
         $chainGroup[] = $form->createElement(
             'select',
             'chainzone',
-            _getChainZonesImage($aZone),
+            null,
             $chainZones,
             ['id' => 'chainzone', 'class' => 'medium'],
         );
@@ -337,18 +336,14 @@ function displayZoneAdvancedPage($aZone, $form)
 
     $aOtherPublishers = Admin_DA::getPublishers(['agency_id' => $agencyId]);
     $aOtherZones = Admin_DA::getZones(['publisher_id' => $aZone['affiliateid']]);
-    MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities);
+    MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
-
-    //get template and display form
-    $oTpl = new OA_Admin_Template('zone-advanced.html');
-    $oTpl->assign('form', $form->serialize());
+    $oTpl = new \RV\Admin\Template('zone-advanced.html.twig');
+    $oTpl->assign('zoneid', $aZone['zoneid']);
+    $oTpl->assignForm('form', $form);
     $oTpl->display();
 
-
-    _echoDeliveryCappingJs();
-    //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }
 
 
@@ -383,24 +378,6 @@ function _getChainZones($aZone)
     }
 
     return $aChainZones;
-}
-
-
-function _getChainZonesImage($aZone)
-{
-    $imageName = match ($aZone['delivery']) {
-        phpAds_ZoneBanner => '/images/icon-zone.gif',
-        phpAds_ZoneInterstitial => '/images/icon-interstitial.gif',
-        phpAds_ZonePopup => '/images/icon-popup.gif',
-        phpAds_ZoneText => '/images/icon-textzone.gif',
-        default => '',
-    };
-
-    if ($imageName) {
-        return "<img src='" . OX::assetPath() . "$imageName' align='absmiddle'>";
-    }
-
-    return '';
 }
 
 

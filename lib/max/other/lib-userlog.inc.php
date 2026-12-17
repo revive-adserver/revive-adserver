@@ -82,58 +82,47 @@ function phpAds_userlogSetUser($usertype)
     $phpAds_Usertype = $usertype;
 }
 
-function phpAds_UserlogSelection($subSection, $mainSection = 'userlog')
+/**
+ * An entry of the maintenance log, for userlog/maintenance*.html.twig.
+ *
+ * @param array $row A row of the userlog table
+ *
+ * @return array{userlogid: int, date: string, user: string, user_icon: string, action: string, details: string}
+ */
+function phpAds_UserlogEntry($row)
 {
-    global $phpAds_TextDirection
-    ,$strBanners
-    ,$strCache
-    ,$strChooseSection
-    ,$strPriority
-    ,$strSourceEdit
-    ,$strStats
-    ,$strStorage
-    ,$strMaintenance
-    ,$strCheckForUpdates
-    ,$strViewPastUpdates
-    ;
+    [$user, $icon] = match ((int) $row['usertype']) {
+        phpAds_userDeliveryEngine => [$GLOBALS['strDeliveryEngine'], 'code'],
+        phpAds_userMaintenance => [$GLOBALS['strMaintenance'], 'wrench'],
+        phpAds_userAdministrator => [$GLOBALS['strAdministrator'], 'user'],
+        default => ['', ''],
+    };
 
+    return [
+        'userlogid' => (int) $row['userlogid'],
+        // The admin pages run in the user's time zone
+        'date' => RV_Admin_DateTimeFormat::formatLocalDateTime(date('Y-m-d H:i:s', (int) $row['timestamp'])),
+        'user' => $user,
+        'user_icon' => $icon,
+        'action' => str_replace('{id}', (string) $row['object'], (string) ($GLOBALS['strUserlog'][$row['action']] ?? '')),
+        'details' => (string) $row['details'],
+    ];
+}
+
+/**
+ * The header of the user log pages: for the administrator, the audit trail
+ * and the maintenance log are items of the "User log" section.
+ *
+ * @param string  $subSection "index" (audit trail) or "maintenance"
+ * @param ?string $title      The page title, the section's by default
+ */
+function phpAds_UserlogHeader($subSection, $title = null)
+{
     require_once MAX_PATH . '/lib/max/language/Loader.php';
+    Language_Loader::load('userlog');
 
-    Language_Loader::load('settings');
-    Language_Loader::load('default');
-    Language_Loader::load('userlog'); ?>
-<script language="JavaScript">
-<!--
-function audit_goto_section()
-{
-    s = document.audit_selection.section.selectedIndex;
+    $ID = OA_Permission::isAccount(OA_ACCOUNT_ADMIN) ? "userlog-{$subSection}" : 'userlog-index';
+    $title ??= 'maintenance' === $subSection ? $GLOBALS['strMaintenanceLog'] : $GLOBALS['strAuditTrail'];
 
-    s = document.audit_selection.section.options[s].value;
-    document.location = '<?php echo $mainSection; ?>-' + s + '.php';
+    \RV\Admin\UI\Layout::showHeader($ID, new OA_Admin_UI_Model_PageHeaderModel($title));
 }
-// -->
-</script>
-<?php
-    $conf = &$GLOBALS['_MAX']['CONF'];
-    $pref = &$GLOBALS['_MAX']['PREF'];
-
-    echo "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-    echo "<tr><form name='audit_selection'><td height='35'>";
-    echo "<b>" . $strChooseSection . ":&nbsp;</b>";
-    echo "<select name='section' onChange='audit_goto_section();'>";
-
-    if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
-        echo "<option value='index'" . ($subSection == 'index' ? ' selected' : '') . ">" . $GLOBALS['strAuditTrail'] . "</option>";
-        echo "<option value='maintenance'" . ($subSection == 'maintenance' ? ' selected' : '') . ">" . $GLOBALS['strMaintenanceLog'] . "</option>";
-    }
-
-    echo "</select>&nbsp;<a href='javascript:void(0)' onClick='audit_goto_section();'>";
-    echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/go_blue.gif' border='0'></a>";
-    echo "</td></form></tr>";
-    echo "</table>";
-
-    phpAds_ShowBreak();
-}
-
-
-?>

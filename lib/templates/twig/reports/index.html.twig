@@ -1,0 +1,34 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The reports the user can run (report-index.php), by category.
+
+  groups  list of {name, reports: list of {id, name, description, export}}
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' %}
+
+{% for g in groups %}
+<section class="mb-6" aria-labelledby="report-group-{{ loop.index }}">
+  <h2 class="mb-2.5 text-[15px] font-semibold" id="report-group-{{ loop.index }}">{{ g.name }}</h2>
+  <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    {% for r in g.reports %}
+    <a class="card group border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary/40 hover:bg-base-200/40" href="report-generation.php?report={{ r.id|url_encode }}">
+      <span class="flex items-center gap-2.5 font-semibold text-base-content group-hover:text-primary">
+        <span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-brand-navy">{{ icons.svg('report', 'size-4') }}</span>
+        {{ r.name }}
+      </span>
+      {% if r.description %}<span class="mt-2 text-[13px] leading-relaxed text-base-content/70">{{ r.description|nl2br }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<div class="card border border-base-300 bg-base-100 p-8 text-center text-base-content/60">{{ t('NoReports') }}</div>
+{% endfor %}

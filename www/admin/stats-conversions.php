@@ -20,8 +20,10 @@ require_once MAX_PATH . '/lib/max/other/common.php';
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
 require_once MAX_PATH . '/lib/max/other/html.php';
 require_once MAX_PATH . '/lib/max/other/stats.php';
-require_once 'Pager/Pager.php';
 require_once MAX_PATH . '/lib/pear/Date.php';
+
+// strPagerRange
+Language_Loader::load('userlog');
 
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADVERTISER, OA_ACCOUNT_TRAFFICKER);
@@ -127,26 +129,20 @@ if (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER)) {
     $conf['logging']['adRequests'] = false;
     $affiliateid = OA_Permission::getEntityId();
 
-    phpAds_PageHeader("1.1");
-    echo '<br><br>';
+    MAX_showPageHeader("1.1", null, \RV\Admin\UI\Layout::CONTENT_TWIG);
 } elseif (OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)) {
     // Navigation for advertiser
     $clientid = OA_Permission::getEntityId();
 
-    phpAds_PageHeader("1.1");
-    echo '<br><br>';
+    MAX_showPageHeader("1.1", null, \RV\Admin\UI\Layout::CONTENT_TWIG);
 } else {
     // Navigation for admin and agency
-
-    phpAds_PageHeader("2.1");
-    echo '<br><br>';
+    MAX_showPageHeader("2.1", null, \RV\Admin\UI\Layout::CONTENT_TWIG);
 }
 // Initialise some parameters
 $pageName = basename($_SERVER['SCRIPT_NAME']);
-$tabindex = 1;
-$advertisersHidden = 0;
 
-// Display date filter form
+// The dates of the period, or of the day chosen in the statistics
 if (empty($day)) {
     $aDates = MAX_getDatesByPeriod($period_preset, $period_start, $period_end);
 } else {
@@ -175,26 +171,6 @@ if (empty($day)) {
     }
 }
 
-$hiddenValues = [
-    'entity' => 'conversions',
-    'clientid' => $clientid,
-    'campaignid' => $campaignid,
-    'bannerid' => $bannerid,
-    'affiliateid' => $affiliateid,
-    'zoneid' => $zoneid,
-];
-if (!empty($period_preset)) {
-    MAX_displayDateSelectionForm($period_preset, $period_start, $period_end, $pageName, $tabindex, $hiddenValues);
-} else {
-    $comma = '';
-    foreach ($aDates as $dateValue) {
-        echo $comma . $dateValue;
-        $comma = ' - ';
-    }
-}
-
-phpAds_ShowBreak();
-
 $aParams = [];
 $aParams['agency_id'] = OA_Permission::getAgencyId();
 
@@ -210,302 +186,149 @@ if (!empty($zoneid)) {
 }
 $aParams['zonesIds'] = $aZonesIds;
 
-
-
-// Get conversions...
-
-
-
+// Get conversions: all of them first, to count them, then those of the page
 $aParams['perPage'] = '999999';
+$totalItems = count(Admin_DA::fromCache('getConversions', $aParams + $aDates));
+
+$pages = max(1, (int) ceil($totalItems / $setPerPage));
+$pageID = min(max(1, $pageID), $pages);
+$aParams['totalItems'] = $totalItems;
+$aParams['perPage'] = $setPerPage;
+$aParams['startRecord'] = ($pageID - 1) * $setPerPage;
+
 $aConversions = Admin_DA::fromCache('getConversions', $aParams + $aDates);
 
+// The page with its parameters, without those the links set
+$baseUrl = 'stats.php?' . $addUrl;
+$listUrl = 'stats.php?' . http_build_query(array_filter(
+    ['listorder' => $listorder, 'orderdirection' => $orderdirection] + $entityIds,
+    fn($v) => null !== $v && '' !== $v,
+));
 
-$aParams['totalItems'] = count($aConversions);
-$aParams['perPage'] = $setPerPage;
-
-if (!isset($pageID) || $pageID == 1) {
-    $aParams['startRecord'] = 0;
-} else {
-    $aParams['startRecord'] = (MAX_getStoredValue('pageID', 1) * $aParams['perPage']) - $aParams['perPage'];
+$statusKeys = [
+    MAX_CONNECTION_STATUS_IGNORE => 'ignore',
+    MAX_CONNECTION_STATUS_PENDING => 'pending',
+    MAX_CONNECTION_STATUS_ONHOLD => 'onhold',
+    MAX_CONNECTION_STATUS_APPROVED => 'approved',
+    MAX_CONNECTION_STATUS_DISAPPROVED => 'disapproved',
+    MAX_CONNECTION_STATUS_DUPLICATE => 'duplicate',
+];
+$aStatuses = [];
+foreach ($GLOBALS['_MAX']['STATUSES'] as $statusId => $statusStr) {
+    $aStatuses[] = ['id' => $statusId, 'label' => $GLOBALS[$statusStr], 'key' => $statusKeys[$statusId] ?? ''];
 }
 
+$rows = [];
+MAX_sortArray($aConversions, ($listorder == 'id' ? 'date_time' : $listorder), $orderdirection == 'up');
+foreach ($aConversions as $conversionId => $conversion) {
+    $conversionExpanded = MAX_isExpanded($conversionId, $expand, $aNodes, 'a');
 
-
-$aConversions = Admin_DA::fromCache('getConversions', $aParams + $aDates);
-
-$pager = Pager::factory($aParams);
-$per_page = $pager->_perPage;
-$pager->history = $pager->getPageData();
-$pager->pagerLinks = $pager->getLinks();
-
-$pager->pagerLinks = $pager->pagerLinks['all'];
-$pager->pagerSelect = preg_replace('/(<select.*?)(>)/i', '$1 id="setPerPageSelect"$2', $pager->getPerPageSelectBox(15, 120, 15));
-
-// Build the conversions array
-if (!empty($aConversions)) {
-    if ($editStatuses) {
-        echo "<form id='connections-modify' action='connections-modify.php' name='connectionsmodify' id='connectionsmodify' method='POST'>" . "\n";
-        echo "<input type='hidden' name='clientid' value='$clientid'>" . "\n";
-        echo "<input type='hidden' name='campaignid' value='$campaignid'>" . "\n";
-        echo "<input type='hidden' name='bannerid' value='$bannerid'>" . "\n";
-        echo "<input type='hidden' name='affiliateid' value='$affiliateid'>" . "\n";
-        echo "<input type='hidden' name='zoneid' value='$zoneid'>" . "\n";
-        echo "<input type='hidden' name='day' value='" . htmlspecialchars($day, ENT_QUOTES) . "'>" . "\n";
-        echo "<input type='hidden' name='hour' value='" . htmlspecialchars($hour, ENT_QUOTES) . "'>" . "\n";
-        echo "<input type='hidden' name='howLong' value='" . htmlspecialchars($howLong, ENT_QUOTES) . "'>" . "\n";
-        echo "<input type='hidden' name='period_preset' value='" . htmlspecialchars($period_preset, ENT_QUOTES) . "'>" . "\n";
-        if ($period_preset == 'specific') {
-            echo "<input type='hidden' name='period_start' value='" . htmlspecialchars($period_start, ENT_QUOTES) . "'>" . "\n";
-            echo "<input type='hidden' name='period_end' value='" . htmlspecialchars($period_end, ENT_QUOTES) . "'>" . "\n";
-        }
-        echo "<input type='hidden' name='returnurl' value='stats.php'>" . "\n";
-        echo "<input type='hidden' name='token' value='" . phpAds_SessionGetToken() . "'>" . "\n";
-        echo "<input type='hidden' name='entity' value='conversions'>" . "\n";
-        echo "<input type='hidden' name='setPerPage' value='" . htmlspecialchars($setPerPage, ENT_QUOTES) . "'>" . "\n";
-        echo "<input type='hidden' name='pageID' value='" . htmlspecialchars($pageID, ENT_QUOTES) . "'>" . "\n";
-    }
-
-    echo "
-        <br /><br />
-        <table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-
-    $column1 = _getHtmlHeaderColumn($GLOBALS['strDateTime'], 'date_time', $pageName, $entityIds, $listorder, $orderdirection);
-    $column2 = _getHtmlHeaderColumn($GLOBALS['strStatus'], 'connection_status', $pageName, $entityIds, $listorder, $orderdirection);
-    $column3 = _getHtmlHeaderColumn($GLOBALS['strTrackerID'], 'tracker_id', $pageName, $entityIds, $listorder, $orderdirection);
-    $column4 = _getHtmlHeaderColumn($GLOBALS['strTrackerName'], 'trackername', $pageName, $entityIds, $listorder, $orderdirection);
-    $column5 = _getHtmlHeaderColumn($GLOBALS['strCampaignID'], 'campaignid', $pageName, $entityIds, $listorder, $orderdirection);
-    $column6 = _getHtmlHeaderColumn($GLOBALS['strCampaignName'], 'campaignname', $pageName, $entityIds, $listorder, $orderdirection);
-
-    echo "
-        <tr height='1'>
-            <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='150' height='1' border='0' alt='' title=''></td>
-            <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='80' height='1' border='0' alt='' title=''></td>
-            <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='60' height='1' border='0' alt='' title=''></td>
-            <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='80' height='1' border='0' alt='' title=''></td>
-            <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='60' height='1' border='0' alt='' title=''></td>
-            <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='80' height='1' border='0' alt='' title=''></td>
-        </tr>
-        <tr height='25'>
-            <td width='150' style='padding-left: 16px'>&nbsp;&nbsp;$column1</td>
-            <td align='center' style='padding: 0 4px'>$column2</td>
-            <td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>$column3</td>
-            <td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>$column4</td>
-            <td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>$column5</td>
-            <td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>$column6</td>
-        </tr>
-        <tr height='1'><td colspan='6' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-
-    // Variable to determine if the row should be grey or white...
-    $i = 0;
-
-    $statusesColors = [
-        MAX_CONNECTION_STATUS_IGNORE => 'grey',
-        MAX_CONNECTION_STATUS_PENDING => 'darkblue',
-        MAX_CONNECTION_STATUS_ONHOLD => 'blue',
-        MAX_CONNECTION_STATUS_APPROVED => 'green',
-        MAX_CONNECTION_STATUS_DISAPPROVED => 'red',
-        MAX_CONNECTION_STATUS_DUPLICATE => 'grey',
+    $row = [
+        'id' => $conversionId,
+        'date_time' => $conversion['date_time'],
+        'status' => (int) $conversion['connection_status'],
+        'status_label' => $GLOBALS[$GLOBALS['_MAX']['STATUSES'][$conversion['connection_status']]],
+        'status_key' => $statusKeys[$conversion['connection_status']] ?? '',
+        'tracker_id' => $conversion['tracker_id'],
+        'tracker_name' => $conversion['trackername'],
+        'campaign_id' => $conversion['campaignid'],
+        'campaign_name' => $conversion['campaignname'],
+        'expanded' => $conversionExpanded,
+        'toggle_url' => "$baseUrl&" . ($conversionExpanded ? 'collapse' : 'expand') . "=a$conversionId",
+        'details' => null,
     ];
 
-    $totalRequests = 0;
-    $totalViews = 0;
-    $totalClicks = 0;
-    $totalConversions = 0;
+    if ($conversionExpanded) {
+        $secondsLeft = strtotime($conversion['date_time']) - strtotime($conversion['connection_date_time']);
+        $days = (int) ($secondsLeft / 86400);  // 86400 seconds in a day
+        $partDay = $secondsLeft - ($days * 86400);
+        $hours = (int) ($partDay / 3600);  // 3600 seconds in an hour
+        $partHour = $partDay - ($hours * 3600);
+        $minutes = (int) ($partHour / 60);  // 60 seconds in a minute
+        $seconds = $partHour - ($minutes * 60);
 
-    // Loop through advertisers
-    MAX_sortArray($aConversions, ($listorder == 'id' ? 'date_time' : $listorder), $orderdirection == 'up');
-    foreach ($aConversions as $conversionId => $conversion) {
-        $conversionExpanded = MAX_isExpanded($conversionId, $expand, $aNodes, 'a');
-
-        $bgcolor = ($i++ % 2 == 0) ? " bgcolor='#F6F6F6'" : '';
-
-        $connectionStatus = $GLOBALS['_MAX']['STATUSES'][$conversion['connection_status']];
-        $translatedStatus = $GLOBALS[$connectionStatus];
-
-        $conversion['trackername'] = htmlspecialchars($conversion['trackername']);
-        $conversion['campaignname'] = htmlspecialchars($conversion['campaignname']);
-
-        echo "
-        <tr height='25'$bgcolor>
-            <td>";
-        if ($conversionExpanded) {
-            echo "&nbsp;<a href='" . htmlspecialchars("$pageName?collapse=a$conversionId&$addUrl", ENT_QUOTES) . "'><img src='" . OX::assetPath() . "/images/triangle-d.gif' align='absmiddle' border='0'></a>&nbsp;";
-        } else {
-            echo "&nbsp;<a href='" . htmlspecialchars("$pageName?expand=a$conversionId&$addUrl", ENT_QUOTES) . "'><img src='" . OX::assetPath() . "/images/$phpAds_TextDirection/triangle-l.gif' align='absmiddle' border='0'></a>&nbsp;";
-        }
-
-        $aConversionStatuses = [
-            MAX_CONNECTION_STATUS_IGNORE,
-            MAX_CONNECTION_STATUS_PENDING,
-            MAX_CONNECTION_STATUS_ONHOLD,
-            MAX_CONNECTION_STATUS_APPROVED,
-            MAX_CONNECTION_STATUS_DISAPPROVED,
-            MAX_CONNECTION_STATUS_DUPLICATE,
-        ];
-
-        echo "{$conversion['date_time']}</td>";
-        if ($editStatuses) {
-            // Only managers can edit statuses. No constraint to the type of changes since OX-4138.
-            echo "<td align='center' style='padding: 0 4px'><nobr>";
-            foreach ($GLOBALS['_MAX']['STATUSES'] as $statusId => $statusStr) {
-                echo "&nbsp;<label><input type='radio' name='statusIds[$conversionId]' value='$statusId' " . ($conversion['connection_status'] == $statusId ? ' checked' : '') . " tabindex='" . ($tabindex++) . "'>{$GLOBALS[$statusStr]}</label>";
+        $variables = [];
+        foreach (Admin_DA::fromCache('getConnectionVariables', $conversionId) as $conVariable) {
+            // Do not show hidden variables to publishers
+            if (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER) && $conVariable['hidden'] == 't') {
+                continue;
             }
-            echo "</nobr></td>";
-        } else {
-            echo "<td align='center' style='padding: 0 4px'><span style='color: {$statusesColors[$conversion['connection_status']]}'>{$translatedStatus}</span></td>";
+            $variables[] = [
+                'name' => empty($conVariable['description']) ? $conVariable['name'] : $conVariable['description'],
+                'value' => $conVariable['value'],
+            ];
         }
-        echo "<td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>{$conversion['tracker_id']}</td>
-            <td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>{$conversion['trackername']}</td>
-            <td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>{$conversion['campaignid']}</td>
-            <td align='$phpAds_TextAlignLeft' style='padding: 0 4px'>{$conversion['campaignname']}</td>
-        </tr>";
 
-        if ($conversionExpanded) {
-            $aConVariables = Admin_DA::fromCache('getConnectionVariables', $conversionId);
-
-            echo "
-            <tr height='1'>
-                <td$bgcolor><img src='" . OX::assetPath() . "/images/spacer.gif' width='1' height='1'></td>
-                <td colspan='5' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-l.gif' height='1' width='100%'></td>
-            </tr>";
-
-            $action = match ($conversion['connection_action']) {
+        $row['details'] = [
+            'ip_address' => $conversion['tracker_ip_address'],
+            'country' => $conversion['tracker_country'],
+            'action' => match ((int) $conversion['connection_action']) {
                 MAX_CONNECTION_AD_CLICK => 'Click',
                 MAX_CONNECTION_AD_ARRIVAL => 'Arrival',
                 MAX_CONNECTION_MANUAL => 'Manual',
                 default => 'View',
-            };
-
-            $connectionType = $GLOBALS[$GLOBALS['_MAX']['CONN_TYPES'][$conversion['connection_type']]];
-
-            $eventDateStamp = strtotime($conversion['date_time']);
-
-            $secondsLeft = $eventDateStamp - strtotime($conversion['connection_date_time']);
-
-            $days = (int) ($secondsLeft / 86400);  // 86400 seconds in a day
-            $partDay = $secondsLeft - ($days * 86400);
-            $hours = (int) ($partDay / 3600);  // 3600 seconds in an hour
-            $partHour = $partDay - ($hours * 3600);
-            $minutes = (int) ($partHour / 60);  // 60 seconds in a minute
-            $seconds = $partHour - ($minutes * 60);
-
-            $windowDelay = $days . "d " . $hours . "h " . $minutes . "m " . $seconds . "s";
-
-            echo "
-            <tr height='25'$bgcolor>
-                <td></td>
-                <td colspan='5'>
-                    <table width='100%' border='0' cellspacing='' cellpadding='4'>
-                        <tr valign='top'>
-                            <td width='40%'>
-                                <table border='0' cellspacing='0' cellpadding='0'>
-                                    <tr><th scope='row' style='text-align: $phpAds_TextAlignLeft'>{$GLOBALS['strIPAddress']}:</th><td style='padding-left: 8px'>{$conversion['tracker_ip_address']}</td></tr>
-                                    <tr><th scope='row' style='text-align: $phpAds_TextAlignLeft'>{$GLOBALS['strCountry']}:</th><td style='padding-left: 8px'>{$conversion['tracker_country']}</td></tr>
-                                    <tr><th scope='row' style='text-align: $phpAds_TextAlignLeft'>{$GLOBALS['strStatsAction']}:</th><td style='padding-left: 8px'>{$action}</td></tr>
-                                    <tr><th scope='row' style='text-align: $phpAds_TextAlignLeft'>{$GLOBALS['strConnectionType']}:</th><td style='padding-left: 8px'>{$connectionType}</td></tr>
-                                    <tr><th scope='row' style='text-align: $phpAds_TextAlignLeft'>{$GLOBALS['strWindowDelay']}:</th><td style='padding-left: 8px'>{$windowDelay}</td></tr>";
-            if (!is_null($conversion['comments'])) {
-                echo "
-                                    <tr><th scope='row' style='text-align: $phpAds_TextAlignLeft'>{$GLOBALS['strComments']}:</th><td style='padding-left: 8px'>" . htmlspecialchars($conversion['comments']) . "</td></tr>";
-            }
-            echo "
-                                </table>
-                            </td>
-                            <td width='60%'>
-                                <table border='0' cellspacing='0' cellpadding='0'>
-                                    <tr><th scope='col' style='text-align: $phpAds_TextAlignLeft'>{$GLOBALS['strStatsVariables']}:</th><td></td></tr>";
-            foreach ($aConVariables as $conVariable) {
-                // Do not show hidden variables to publishers
-                if (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER) && $conVariable['hidden'] == 't') {
-                    continue;
-                }
-                echo "<tr><th scope='row' style='text-align: $phpAds_TextAlignLeft; color: darkgrey'>" .
-                        htmlspecialchars(empty($conVariable['description']) ? $conVariable['name'] : $conVariable['description']) .
-                        "</th><td style='padding-left: 8px'>" . htmlspecialchars($conVariable['value']) . "</td></tr>";
-            }
-            echo "
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-                ";
-            echo "
-                </td>
-            </tr>";
-        }
-        echo "
-        <tr height='1'><td colspan='6' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
+            },
+            'connection_type' => $GLOBALS[$GLOBALS['_MAX']['CONN_TYPES'][$conversion['connection_type']]],
+            'window_delay' => "{$days}d {$hours}h {$minutes}m {$seconds}s",
+            'comments' => $conversion['comments'],
+            'variables' => $variables,
+        ];
     }
-
-    echo "
-        <tr>
-            <td colspan='4' align='$phpAds_TextAlignLeft' nowrap>";
-    echo "
-            </td>
-            <td colspan='2' align='$phpAds_TextAlignRight' nowrap><img src='" . OX::assetPath() . "/images/triangle-d.gif' align='absmiddle' border='0'>&nbsp;<a href='" . htmlspecialchars("$pageName?$addUrl&expand=all", ENT_QUOTES) . "' accesskey='$keyExpandAll'>$strExpandAll</a>&nbsp;&nbsp;|&nbsp;&nbsp;<img src='" . OX::assetPath() . "/images/$phpAds_TextDirection/triangle-l.gif' align='absmiddle' border='0'>&nbsp;<a href='$pageName?$addUrl&amp;expand=none' accesskey='$keyCollapseAll'>$strCollapseAll</a>&nbsp;&nbsp;</td>
-
-        </tr>";
-    echo "<tr>
-
-            <td colspan='4' align='$phpAds_TextAlignLeft' nowrap> ";
-    if ($editStatuses) {
-        echo "<input type='submit' name='submit' value='$strSaveChanges' tabindex='" . ($tabindex++) . "' onClick='document.connectionsmodify.submit()'>" . "\n";
-    }
-
-    echo "
-            </td>
-
-            <td colspan='2' align='$phpAds_TextAlignRight' nowrap> $strItemsPerPage $pager->pagerSelect &nbsp; $pager->pagerLinks &nbsp;&nbsp;</td>
-
-        </tr>
-
-        </table>
-        <br /><br />
-        ";
-
-    if ($editStatuses) {
-        echo "</form>" . "\n";
-    }
-
-    echo "<form id='setPager' method='get' action='stats.php?" . htmlspecialchars($_SERVER['QUERY_STRING'], ENT_QUOTES) . "'>";
-
-    $getValues = preg_split('/&/D', $_SERVER['QUERY_STRING']);
-    foreach ($getValues as $record) {
-        $filed = explode('=', $record);
-        if ($filed[0] != 'setPerPage' && $filed[0] != 'pageID') {
-            echo "<input type='hidden' name='" . $filed[0] . "' value='" . $filed[1] . "'>";
-        }
-    }
-
-    echo "<input type='hidden' name='pageID'  value='1'>";
-    echo "<input type='hidden' name='setPerPage' id='setPerPage'>";
-
-    echo "</form>";
-
-    echo '
-<script type=\'text/javascript\'>
-<!--
-
-$(document).ready(function() {
-    $("#setPerPageSelect").change(updatePerPage);
-});
-
-function updatePerPage()
-{
-    perPage = $("#setPerPageSelect").val();
-    $form = $("#setPager");
-
-    $("#setPerPage", $form).attr(\'value\', perPage);
-
-    $form.get(0).submit();
+    $rows[] = $row;
 }
 
--->
-</script>';
-} else {
-    echo "
-        <br /><br /><div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/info.gif' width='16' height='16' border='0' align='absmiddle'>$strNoStats</div>";
-}
+$aPresets = array_map(static fn(string $label): string => $GLOBALS['str' . $label], \RV\Admin\UI\Stats\StatsPresenter::PERIOD_PRESETS);
+
+(new \RV\Admin\Template('stats/conversions.html.twig'))->assign([
+    'period' => empty($day) ? \RV\Admin\UI\PeriodPresenter::present('stats.php', $aPresets, (string) $period_preset, $period_start, $period_end, array_filter([
+        'entity' => 'conversions',
+        'clientid' => $clientid,
+        'campaignid' => $campaignid,
+        'bannerid' => $bannerid,
+        'affiliateid' => $affiliateid,
+        'zoneid' => $zoneid,
+    ])) : null,
+    'dates' => empty($day) ? null : implode(' - ', $aDates),
+    'rows' => $rows,
+    'statuses' => $aStatuses,
+    'edit' => (bool) $editStatuses,
+    'list_url' => $listUrl,
+    'base_url' => $baseUrl,
+    'listorder' => $listorder,
+    'orderdirection' => $orderdirection,
+    'hidden' => array_filter([
+        'clientid' => $clientid,
+        'campaignid' => $campaignid,
+        'bannerid' => $bannerid,
+        'affiliateid' => $affiliateid,
+        'zoneid' => $zoneid,
+        'day' => $day,
+        'hour' => $hour,
+        'howLong' => $howLong,
+        'period_preset' => $period_preset,
+        'period_start' => $period_preset == 'specific' ? $period_start : null,
+        'period_end' => $period_preset == 'specific' ? $period_end : null,
+        'returnurl' => 'stats.php',
+        'token' => phpAds_SessionGetToken(),
+        'entity' => 'conversions',
+        'setPerPage' => $setPerPage,
+        'pageID' => $pageID,
+    ], fn($v) => null !== $v && '' !== $v),
+    'pager' => [
+        'page' => $pageID,
+        'pages' => $pages,
+        'total' => $totalItems,
+        'from' => $totalItems > 0 ? ($pageID - 1) * $setPerPage + 1 : 0,
+        'to' => min($totalItems, $pageID * $setPerPage),
+        'per_page' => $setPerPage,
+        'url' => preg_replace('/&pageID=\d*/', '', $listUrl) . '&pageID=',
+        'hidden' => array_filter(
+            ['listorder' => $listorder, 'orderdirection' => $orderdirection, 'pageID' => 1] + $entityIds,
+            fn($v, $k) => null !== $v && '' !== $v && 'setPerPage' !== $k,
+            ARRAY_FILTER_USE_BOTH,
+        ),
+    ],
+])->display();
 
 // Store preferences
 $session['prefs'][$pageName]['hideinactive'] = $hideinactive;
@@ -521,5 +344,4 @@ $session['prefs']['GLOBALS']['period_start'] = $period_start;
 $session['prefs']['GLOBALS']['period_end'] = $period_end;
 phpAds_SessionDataStore();
 
-// Display page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

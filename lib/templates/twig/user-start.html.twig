@@ -1,0 +1,60 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+First step of adding a user to an account (admin-, agency-, advertiser- and
+affiliate-user-start.php): the username (or email) of the user to add, with
+suggestions from user-search.php. Same fields and texts as
+admin/user-link-start.html; rv-admin-user.js runs the suggestions.
+
+Variables:
+  action           e.g. agency-user.php
+  entityIdName / entityIdValue  the account's entity (optional)
+  fields           set by the authentication plugin: [{fields: [{name, label, value, id}]}]
+  sso              set by authentication plugins that identify users by email
+  strLinkUserHelp  the help text (HTML)
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: entityIdValue|default(null)} %}
+
+<form class="rv-form" action="{{ action }}" method="get" data-rv-busy>
+  {% if entityIdName %}<input type="hidden" name="{{ entityIdName }}" value="{{ entityIdValue }}">{% endif %}
+  <input type="hidden" name="link" value="1">
+
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_link_user">
+    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_link_user">{{ t('LinkUser') }}</h2>
+    <div class="flex gap-3 border-b border-base-200 px-5 py-3 text-sm text-base-content/80">
+      {{ icons.svg('info', 'size-5 shrink-0 text-info') }}
+      <p>{{ strLinkUserHelp|raw }}</p>
+    </div>
+    <div class="divide-y divide-base-200">
+    {% for section in fields %}
+      {% for field in section.fields %}
+      {% set id = field.id|default(field.name) %}
+      <div class="grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+        <label class="pt-2 text-sm font-medium" for="{{ id }}">{{ field.label|raw }}</label>
+        <div class="min-w-0">
+          <input class="input w-full max-w-md" type="{{ field.type|default('text') in ['text', 'email'] ? field.type|default('text') : 'text' }}"
+                 name="{{ field.name }}" id="{{ id }}" value="{{ field.value }}" autocomplete="off" spellcheck="false"
+                 {%- if loop.first %} data-rv-autofocus{% endif %}
+                 {%- if field.id|default('') == 'user-key' %} data-rv-user-search="{{ admin_url('user-search.php') }}"{% if sso %} data-rv-user-search-email{% endif %} list="user-key-suggestions"{% endif %}>
+          {% if field.id|default('') == 'user-key' %}<datalist id="user-key-suggestions"></datalist>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% endfor %}
+    </div>
+  </section>
+
+  <div class="rv-action-bar mt-2">
+    <span class="me-auto text-[13px] text-base-content/60" id="link-user-hint">{{ sso ? t('ToLinkProvideEmail') : t('ToLinkProvideUsername') }}</span>
+    <button class="btn btn-primary" type="submit" id="link-user-button" data-rv-requires="user-key"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ icons.svg('plus') }} {{ t('LinkUser') }}</button>
+  </div>
+</form>
+
+<script src="{{ asset('js/rv-admin-user.js') }}?v={{ version|url_encode }}" defer></script>

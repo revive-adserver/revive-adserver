@@ -1,0 +1,117 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Statistics by entity (stats.php: advertisers → campaigns → banners, websites
+→ zones…), rendered inside layout/app.html.twig. Data from
+RV\Admin\UI\Stats\StatsPresenter; the links are the legacy ones (expand,
+collapse, hideinactive, startlevel, listorder, orderdirection).
+
+Under the impressions of each row, a bar shows its share of the impressions
+of its parent (of the total, for the top rows).
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'stats/_macros.html.twig' as m %}
+
+{% include 'stats/_head.html.twig' %}
+
+{% if stats.no_stats %}
+  {{ m.empty(stats) }}
+{% else %}
+
+{% if stats.show_totals %}
+<section class="mb-4 overflow-x-auto" aria-label="{{ t('Total') }}">
+  <div class="stats stats-vertical w-full border border-base-300 bg-base-100 sm:stats-horizontal">
+    {% for column in stats.columns %}
+    <div class="stat min-w-36 px-5 py-3">
+      <div class="stat-title text-xs font-semibold uppercase tracking-wide">{{ column.label }}</div>
+      <div class="stat-value text-2xl tabular-nums">{{ m.value(stats.total[loop.index0]) }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100">
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
+    {% if stats.hide_inactive %}
+    <label class="flex cursor-pointer items-center gap-2">
+      <input type="checkbox" class="toggle toggle-xs toggle-primary" data-rv-href="{{ stats.hide_inactive.url }}"{{ stats.hide_inactive.checked ? ' checked' }}>
+      {{ t('HideInactive') }}
+    </label>
+    {% if stats.hide_inactive.hidden %}<span class="text-xs text-base-content/60">{{ stats.hide_inactive.hidden }}</span>{% endif %}
+    {% endif %}
+    {% for level in stats.levels %}
+    <label class="flex cursor-pointer items-center gap-2">
+      <input type="checkbox" class="toggle toggle-xs toggle-primary" data-rv-href="{{ level.url }}"{{ level.checked ? ' checked' }}>
+      {{ level.label }}
+    </label>
+    {% endfor %}
+    <div class="ms-auto flex gap-1">
+      <a class="btn btn-ghost btn-xs" href="{{ stats.expand_all_url }}" accesskey="{{ stats.expand_all_key }}">{{ t('ExpandAll')|striptags }}</a>
+      <a class="btn btn-ghost btn-xs" href="{{ stats.collapse_all_url }}" accesskey="{{ stats.collapse_all_key }}">{{ t('CollapseAll')|striptags }}</a>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead class="bg-base-200/60">
+        <tr>
+          {{ m.sort_th(t('Name'), stats.name_sort, 'min-w-64') }}
+          {% for column in stats.columns %}
+          {{ m.sort_th(column.label, column.sort, 'text-end') }}
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in stats.rows %}
+        <tr class="hover:bg-base-200{{ row.level ? ' bg-base-200/30' }}">
+          <td class="h-11">
+            <div class="flex min-w-0 items-center gap-1.5" style="padding-inline-start: {{ row.level * 26 }}px">
+              {% if row.children %}
+              <a class="btn btn-ghost btn-xs btn-square rv-twisty" href="{{ row.toggle_url }}" aria-expanded="{{ row.expanded ? 'true' : 'false' }}" aria-label="{{ (row.expanded ? t('CollapseAll') : t('ExpandAll'))|striptags }}: {{ row.name }}">
+                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+              {% else %}
+              <span class="inline-block size-6 shrink-0" aria-hidden="true"></span>
+              {% endif %}
+              <span class="grid size-[22px] shrink-0 place-items-center rounded-md {{ row.active ? 'bg-primary/10 text-brand-navy' : 'bg-base-200 text-base-content/40' }}">{{ icons.svg(row.icon, 'size-3.5 shrink-0') }}</span>
+              {% if row.url %}
+              <a class="link link-hover truncate {{ row.level ? 'font-medium' : 'font-semibold' }}" href="{{ row.url }}"><bdi>{{ row.name }}</bdi></a>
+              {% else %}
+              <bdi class="truncate {{ row.level ? 'font-medium' : 'font-semibold' }}">{{ row.name }}</bdi>
+              {% endif %}
+              {% if not row.active %}<span class="badge badge-ghost badge-sm">{{ t('CampaignStatusInactive') }}</span>{% endif %}
+            </div>
+          </td>
+          {% for cell in row.cells %}
+          <td class="whitespace-nowrap text-end tabular-nums{{ loop.index0 == row.share_column and row.share is not null ? ' relative pb-3' }}">
+            {{ m.value(cell) }}
+            {% if loop.index0 == row.share_column and row.share is not null %}
+            {% set pct = (row.share * 100)|number_format(1) %}
+            <progress class="rv-share progress progress-primary absolute bottom-1.5 end-3 h-1 w-16" value="{{ max(2, row.share * 100)|number_format(1, '.', '') }}" max="100" title="{{ pct }}%" aria-label="{{ pct }}%"></progress>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+      {% if stats.show_totals %}
+      <tfoot>
+        <tr class="border-t border-base-300 text-sm font-semibold text-base-content">
+          <td>{{ t('Total') }}</td>
+          {% for cell in stats.total %}<td class="whitespace-nowrap text-end tabular-nums">{{ m.value(cell) }}</td>{% endfor %}
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<script src="{{ asset('js/rv-admin-stats.js') }}?v={{ version|url_encode }}" defer></script>

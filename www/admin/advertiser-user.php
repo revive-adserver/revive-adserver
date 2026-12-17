@@ -18,6 +18,7 @@ require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/lib/OA/Session.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/UserAccess.php';
+require_once MAX_PATH . '/lib/OA/Admin/Menu.php';
 require_once MAX_PATH . '/lib/max/other/html.php';
 
 
@@ -44,18 +45,9 @@ function OA_headerNavigation()
     $oHeaderModel = buildAdvertiserHeaderModel($GLOBALS['clientid']);
 
     if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-        phpAds_PageHeader("advertiser-access", $oHeaderModel);
-        phpAds_ShowSections(["4.1.2", "4.1.3", "4.1.5", "4.1.5.2"]);
-    } else {
-        $sections = [];
-        if (OA_Permission::hasPermission(OA_PERM_BANNER_ACTIVATE) || OA_Permission::hasPermission(OA_PERM_BANNER_EDIT)) {
-            $sections[] = '2.2';
-        }
-        $sections[] = '2.3';
-        $sections[] = '2.3.2';
-        phpAds_PageHeader('advertiser-access', $oHeaderModel);
-        phpAds_ShowSections($sections);
+        OA_Admin_Menu::setAdvertiserPageContext($GLOBALS['clientid'], 'advertiser-access.php');
     }
+    \RV\Admin\UI\Layout::showHeader('advertiser-access', $oHeaderModel);
 }
 $userAccess->setNavigationHeaderCallback('OA_headerNavigation');
 

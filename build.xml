@@ -65,6 +65,76 @@
   </target>
 
 
+  <!-- ******************************************************************** -->
+  <!-- ADMIN UI STYLESHEET                                                  -->
+  <!-- ******************************************************************** -->
+
+  <!--
+    Builds www/admin/assets/css/rv-admin.css, the stylesheet of the Twig admin
+    screens, from scripts/admin-css/rv-admin.css with the Tailwind CSS standalone
+    CLI (no Node.js needed) and the daisyUI plugin vendored in scripts/admin-css/vendor.
+    The CLI is downloaded once into tools/ and checked against its SHA-256 sum.
+    Use -Dtailwind.bin=/path/to/tailwindcss to run a CLI of your own instead.
+  -->
+  <property name="tailwind.version" value="4.3.5"/>
+
+  <target name="init-tailwind" unless="tailwind.bin">
+    <condition property="tailwind.platform" value="macos-arm64">
+      <and><os family="mac"/><os arch="aarch64"/></and>
+    </condition>
+    <condition property="tailwind.platform" value="macos-x64">
+      <os family="mac"/>
+    </condition>
+    <condition property="tailwind.platform" value="windows-x64.exe">
+      <os family="windows"/>
+    </condition>
+    <condition property="tailwind.platform" value="linux-arm64">
+      <or><os arch="aarch64"/><os arch="arm64"/></or>
+    </condition>
+    <property name="tailwind.platform" value="linux-x64"/>
+    <condition property="tailwind.sha256" value="e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc">
+      <equals arg1="${tailwind.platform}" arg2="linux-x64"/>
+    </condition>
+    <condition property="tailwind.sha256" value="ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96ecad">
+      <equals arg1="${tailwind.platform}" arg2="linux-arm64"/>
+    </condition>
+    <condition property="tailwind.sha256" value="a63702686a3ed048b3135d84a73be49ea9d47f880c9b20e54b3ef60934ad8cdf">
+      <equals arg1="${tailwind.platform}" arg2="macos-x64"/>
+    </condition>
+    <condition property="tailwind.sha256" value="f3f4f5d1727e2b693b8f1c9a1492b5dd87008c86ea286bee1589cb458e6235fc">
+      <equals arg1="${tailwind.platform}" arg2="macos-arm64"/>
+    </condition>
+    <condition property="tailwind.sha256" value="2803583268c53f4713e89943e211081fddb186c0a4a7d07b5c342c6ae853ec95">
+      <equals arg1="${tailwind.platform}" arg2="windows-x64.exe"/>
+    </condition>
+    <property name="tailwind.file" location="${basedir}/tools/tailwindcss-${tailwind.version}-${tailwind.platform}"/>
+    <available property="tailwind.present" file="${tailwind.file}"/>
+    <antcall target="download-tailwind"/>
+    <checksum file="${tailwind.file}" algorithm="SHA-256" property="${tailwind.sha256}" verifyProperty="tailwind.verified"/>
+    <fail message="Checksum mismatch for ${tailwind.file}: delete it and run the target again.">
+      <condition><isfalse value="${tailwind.verified}"/></condition>
+    </fail>
+    <chmod file="${tailwind.file}" perm="755"/>
+    <property name="tailwind.bin" value="${tailwind.file}"/>
+  </target>
+
+  <target name="download-tailwind" unless="tailwind.present">
+    <mkdir dir="${basedir}/tools"/>
+    <get src="https://github.com/tailwindlabs/tailwindcss/releases/download/v${tailwind.version}/tailwindcss-${tailwind.platform}"
+         dest="${tailwind.file}" usetimestamp="false"/>
+  </target>
+
+  <target name="build-admin-css" depends="init-tailwind"
+    description="Build the Twig admin stylesheet (www/admin/assets/css/rv-admin.css) with Tailwind CSS and daisyUI.">
+    <exec dir="${basedir}/scripts/admin-css" executable="${tailwind.bin}" failonerror="true">
+      <arg value="--input"/>
+      <arg value="rv-admin.css"/>
+      <arg value="--output"/>
+      <arg value="${basedir}/www/admin/assets/css/rv-admin.css"/>
+      <arg value="--minify"/>
+    </exec>
+  </target>
+
   <target name="generate-xml-cache" depends="install-deps" description="Generate XML Cache from MDB2 Schema XML files">
     <exec dir="${basedir}/scripts/upgrade" executable="php" failonerror="true">
       <arg value="buildXmlCache.php" />

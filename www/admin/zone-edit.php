@@ -514,19 +514,19 @@ function displayZoneEditPage($zone, $form, $zoneErrors = null)
 
     $aOtherPublishers = Admin_DA::getPublishers(['agency_id' => $agencyId]);
     $aOtherZones = Admin_DA::getZones(['publisher_id' => $zone['affiliateid']]);
-    MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities);
+    MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
     //get template and display form
-    $oTpl = new OA_Admin_Template('zone-edit.html');
+    $oTpl = new \RV\Admin\Template('zone-edit.html.twig');
     $oTpl->assign('zoneid', $zone['zoneid']);
     $oTpl->assign('zoneHeight', $zone["height"]);
     $oTpl->assign('zoneWidth', $zone["width"]);
 
     $oTpl->assign('zoneErrors', $zoneErrors);
-    $oTpl->assign('form', $form->serialize());
+    $oTpl->assignForm('form', $form);
 
     $oTpl->display();
 
     //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }

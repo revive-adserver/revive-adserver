@@ -41,30 +41,13 @@ $oxpJs = [
     'js/ox.bannerpreview.js',
 ];
 
+// The legacy layout's own stylesheets are gone: pages, ported or not, are
+// styled by css/rv-admin.css. What is left styles the legacy widgets, for
+// plugins that still use them
 $commonCss = [
-    'css/chrome.css',
-    'css/jquery.jqmodal.css',
-    'css/jquery.autocomplete.css',
-    'css/oa.help.css',
-    'css/table.css',
-    'css/message.css',
     'js/jscalendar/calendar-openads.css',
     'css/icons.css',
-    'css/freeze-ui.css',
 ];
-
-
-$oxpCssLtr = [
-    'css/interface-ltr.css',
-];
-
-$oxpCssRtl = array_merge($oxpCssLtr, [
-    'css/chrome-rtl.css',
-    'css/interface-rtl.css',
-]);
-
-$oxpCssInstallLtr = array_merge($oxpCssLtr, ['css/install.css']);
-$oxpCssInstallRtl = array_merge($oxpCssRtl, ['css/install.css']);
 
 $oxpJsInstall = ['js/jquery.simplemodal.min.js', 'js/ox.install.js'];
 
@@ -76,8 +59,8 @@ $MINIFY_JS_GROUPS = [
 ];
 
 $MINIFY_CSS_GROUPS = [
-    'oxp-css-ltr' => array_merge($commonCss, $oxpCssLtr),
-    'oxp-css-rtl' => array_merge($commonCss, $oxpCssRtl),
-    'oxp-css-install-ltr' => array_merge($commonCss, $oxpCssInstallLtr),
-    'oxp-css-install-rtl' => array_merge($commonCss, $oxpCssInstallRtl),
+    'oxp-css-ltr' => $commonCss,
+    'oxp-css-rtl' => $commonCss,
+    'oxp-css-install-ltr' => $commonCss,
+    'oxp-css-install-rtl' => $commonCss,
 ];

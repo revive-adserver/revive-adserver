@@ -1,0 +1,17 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Shared delivery rule data template: toggle chips (checkboxes), posting the
+checked values as name[] (array data). For short lists such as days or hours.
+
+vars.options  value => label (default: the plugin's res)
+vars.compact  true for a dense grid of many small chips (hours)
+#}
+{% import 'acl/widgets.html.twig' as w %}
+{{ w.chips(name ~ '[]', vars.options ?? rule.res, data, rule.displayName, vars.compact ?? false) }}

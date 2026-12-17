@@ -298,7 +298,7 @@ class OA_Admin_UI
     // if the section "link" is different from the current URL, it means that you are accessing a page for which the Section's "link" has been overwritten.
     // You may be clicking on a link in the UI pointing to the old page URL.
     // we redirect the request to the URL that has been overwritten in the menu definition.
-    private function redirectSectionToCorrectUrlIfOldUrlDetected($oCurrentSection)
+    public function redirectSectionToCorrectUrlIfOldUrlDetected($oCurrentSection)
     {
         if (!$oCurrentSection) {
             return;
@@ -358,13 +358,9 @@ class OA_Admin_UI
 
     public static function showUIDisabledScreen()
     {
-        $ui = self::getInstance();
-        $ui->showHeader(phpAds_UIDisabled);
-
-        $oTpl = new OA_Admin_Template('ui-disabled.html');
-        $oTpl->display();
-
-        $ui->showFooter();
+        \RV\Admin\UI\Layout::showHeader(phpAds_UIDisabled);
+        (new \RV\Admin\Template('ui-disabled.html.twig'))->display();
+        \RV\Admin\UI\Layout::showFooter();
     }
 
     public function _assignInstalling()
@@ -466,6 +462,7 @@ class OA_Admin_UI
                 $aLeftMenuNav[] = [
                     'title' => $aSecondLevelSections[$i]->getName(),
                     'filename' => $aSecondLevelSections[$i]->getLink($this->getLinkParams()),
+                    'icon' => $aSecondLevelSections[$i]->getIcon(),
                     'first' => $first,
                     'last' => $last,
                     'single' => $single,

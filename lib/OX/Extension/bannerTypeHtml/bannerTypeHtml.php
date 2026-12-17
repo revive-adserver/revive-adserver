@@ -68,7 +68,6 @@ abstract class Plugins_BannerTypeHTML extends OX_Component
             '' => $GLOBALS['strAdserverTypeGeneric'],
         ];
 
-        $imgUrlPrefixJs = json_encode(_adRenderBuildImageUrlPrefix());
 
         $useTinyMCE = !empty($GLOBALS['_MAX']['PREF']['ui_html_wyswyg_enabled']) &&
             !preg_match('#<(?:script|iframe)#i', $row['htmltemplate']);
@@ -84,25 +83,18 @@ abstract class Plugins_BannerTypeHTML extends OX_Component
         );
         $aSelectAttributes = ['id' => 'adserver', 'style' => 'margin-left: 15px;width:230px'];
         $aSelectLabel = sprintf(
-            '%1$s <a href="%3$s" title="%2$s""><img src="%4$s" alt="%2$s"></a>',
+            '%1$s (<a href="%3$s">%2$s</a>)',
             $GLOBALS['strUseWyswygHtmlEditor'],
             $GLOBALS['strChangeDefault'],
             htmlspecialchars(MAX::constructURL(MAX_URL_ADMIN, 'account-preferences-user-interface.php')),
-            htmlspecialchars(MAX::constructURL(MAX_URL_ADMIN, 'assets/images/help-book.gif')),
         );
-        $htmlG['tinyMCE'] = $form->createElement('checkbox', 'tinymce', $aSelectLabel, '', ['id' => 'tinymce', 'onclick' => "rv_tinymce('#htmltemplate', this.checked, {$imgUrlPrefixJs})"]);
+        // The banner page's script (rv-admin-banner.js) turns the editor on and off
+        $htmlG['tinyMCE'] = $form->createElement('checkbox', 'tinymce', $aSelectLabel, '', [
+            'id' => 'tinymce',
+            'data-rv-tinymce' => '#htmltemplate',
+            'data-rv-img-url' => (string) _adRenderBuildImageUrlPrefix(),
+        ]);
         $htmlG['select'] = $form->createElement('select', 'adserver', $GLOBALS['strAlterHTML'], $adPluginsList, $aSelectAttributes);
-        $htmlG['js'] = $form->createElement(
-            'html',
-            '',
-            <<<EOF
-<script>
-jQuery(function() {
-    rv_tinymce("#htmltemplate", jQuery('#tinymce')[0].checked, {$imgUrlPrefixJs});
-});
-</script>
-EOF,
-        );
         $form->addGroup($htmlG, 'html_banner_g', null, ["<br>", "<br><br>", ''], false);
 
         $form->addElement('advcheckbox', 'iframe_friendly', $GLOBALS['strIframeFriendly']);
@@ -123,8 +115,6 @@ EOF,
         $sizeG['height']->setSize(5);
 
         if (!empty($row['bannerid'])) {
-            $sizeG['height']->setAttribute('onChange', 'oa_sizeChangeUpdateMessage("warning_change_banner_size");');
-            $sizeG['width']->setAttribute('onChange', 'oa_sizeChangeUpdateMessage("warning_change_banner_size");');
         }
         $form->addGroup($sizeG, 'size', $GLOBALS['strSize'], "&nbsp;", false);
 

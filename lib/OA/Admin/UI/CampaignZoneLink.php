@@ -11,14 +11,23 @@
 */
 
 /**
- * Helper methods for campaign zone linking
+ * Helper methods for campaign zone linking (campaign-zone.php and the
+ * campaign-zone-zones.php and campaign-zone-link.php requests of its page).
  */
 class OA_Admin_UI_CampaignZoneLink
 {
     public const WEBSITES_PER_PAGE = 10;
 
 
-    public static function createTemplateWithModel($panel, $single = true)
+    /**
+     * The zones of one panel ("available" or "linked") of the campaign zone
+     * linking page, as campaign-zone/panel.html.twig renders them.
+     *
+     * @param bool $single Whether the request is about this panel only
+     *                     (parameters "text" and "p") or both (parameters
+     *                     "text-<panel>" and "page-<panel>")
+     */
+    public static function createTemplateWithModel($panel, $single = true): \RV\Admin\Template
     {
         $agencyId = OA_Permission::getAgencyId();
         $oDalZones = OA_Dal::factoryDAL('zones');
@@ -38,7 +47,7 @@ class OA_Admin_UI_CampaignZoneLink
         }
 
         $aZonesCounts = [
-            'all' => $oDalZones->countZones($agencyId, null, $campaignId, $linked),
+            'all' => $oDalZones->countZones($agencyId, $campaignId, $linked),
             'matching' => $matchingZones,
         ];
 
@@ -55,7 +64,7 @@ class OA_Admin_UI_CampaignZoneLink
             $currentPage = $GLOBALS["page$infix"];
         }
 
-        $oTpl = new OA_Admin_Template('campaign-zone-zones.html');
+        $oTpl = new \RV\Admin\Template('campaign-zone/panel.html.twig');
         $oPager = OX_buildPager(
             $websites,
             self::WEBSITES_PER_PAGE,
@@ -95,6 +104,16 @@ class OA_Admin_UI_CampaignZoneLink
         $oTpl->assign('pager', $oPager);
         $oTpl->assign('topPager', $oTopPager);
 
+        // Names with the searched text in bold, as {boldSearchPhrase}
+        foreach ($websites as &$website) {
+            $website['name_html'] = self::boldSearchPhrase($website['name'], $text);
+            foreach ($website['zones'] as &$zone) {
+                $zone['name_html'] = self::boldSearchPhrase($zone['name'], $text);
+            }
+            unset($zone);
+        }
+        unset($website);
+
         $oTpl->assign('websites', $websites);
         $oTpl->assign('zonescounts', $aZonesCounts);
         $oTpl->assign('text', $text);
@@ -102,8 +121,25 @@ class OA_Admin_UI_CampaignZoneLink
         $oTpl->assign('page', $oTopPager->getCurrentPageID());
 
         $oTpl->assign('showStats', $showStats);
-        $oTpl->assign('colspan', ($showStats ? 6 : 3));
+        $oTpl->assign('colspan', ($showStats ? 5 : 2));
 
         return $oTpl;
+    }
+
+    /**
+     * The text, escaped, with the first match of the search phrase in bold.
+     */
+    public static function boldSearchPhrase(?string $text, ?string $search): string
+    {
+        $text = (string) $text;
+        $pos = '' === (string) $search ? false : stripos($text, (string) $search);
+        if (false === $pos) {
+            return htmlspecialchars($text);
+        }
+        $len = strlen((string) $search);
+
+        return htmlspecialchars(substr($text, 0, $pos))
+            . '<b class="font-semibold text-primary">' . htmlspecialchars(substr($text, $pos, $len)) . '</b>'
+            . htmlspecialchars(substr($text, $pos + $len));
     }
 }

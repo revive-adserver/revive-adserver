@@ -1,0 +1,84 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The pieces shared by the plugins pages (plugin-index.php).
+#}
+
+{# The notices of the plugin manager: list of {type: error|success, text},
+   and the warning that the configuration file can't be written #}
+{% macro notices(notices, config_locked) %}
+{% import 'layout/_icons.html.twig' as icons %}
+{% if config_locked %}
+<div class="alert alert-warning alert-soft mb-4 items-start" role="status">{{ icons.svg('lock', 'size-5 shrink-0') }}<span>{{ t('EditConfigNotPossible') }}</span></div>
+{% endif %}
+{% for n in notices %}
+<div class="alert {{ n.type == 'error' ? 'alert-error' : 'alert-success' }} alert-soft mb-4 items-start" role="{{ n.type == 'error' ? 'alert' : 'status' }}">{{ icons.svg(n.type == 'error' ? 'warning' : 'check', 'size-5 shrink-0') }}<span class="break-words">{{ n.text }}</span></div>
+{% endfor %}
+{% endmacro %}
+
+{# The author, with a link to write them when there is an address #}
+{% macro author(info) %}
+{%- if info.email %}<a class="link link-hover" href="mailto:{{ info.email }}">{{ info.author ?: info.email }}</a>{% else %}{{ info.author }}{% endif -%}
+{% endmacro %}
+
+{# The status of a plugin or a group: enabled, disabled or not_installed #}
+{% macro status(status) %}
+{%- if status == 'enabled' %}<span class="badge badge-sm badge-success badge-soft">{{ t('PluginEnabled') }}</span>
+{%- elseif status == 'disabled' %}<span class="badge badge-sm badge-ghost">{{ t('PluginDisabled') }}</span>
+{%- else %}<span class="badge badge-sm badge-warning badge-soft">{{ t('PluginNotInstalled') }}</span>{% endif -%}
+{% endmacro %}
+
+{# The details of a plugin or a group, as rows of a description list #}
+{% macro details(info) %}
+{% import _self as m %}
+<dt class="text-base-content/60">{{ t('PluginVersion') }}</dt><dd class="tabular-nums">{{ info.version ?: '—' }}</dd>
+<dt class="text-base-content/60">{{ t('PluginAuthor') }}</dt><dd>{{ m.author(info) ?: '—' }}</dd>
+<dt class="text-base-content/60">{{ t('PluginWebsite') }}</dt><dd class="break-all">{% if info.url %}<a class="link link-hover" href="{{ info.url }}" target="_blank" rel="noopener noreferrer">{{ info.url }}</a>{% else %}—{% endif %}</dd>
+<dt class="text-base-content/60">{{ t('PluginLicense') }}</dt><dd>{{ info.license ?: '—' }}</dd>
+<dt class="text-base-content/60">{{ t('PluginCreationDate') }}</dt><dd class="tabular-nums">{{ info.creationdate ?: '—' }}</dd>
+{% endmacro %}
+
+{# The component groups: list of {name, title, version, author, email,
+   extends, status, settings, preferences, parent} #}
+{% macro groups_table(groups) %}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import _self as m %}
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ t('PluginGroup') }}</th>
+        <th>{{ t('PluginVersion') }}</th>
+        <th>{{ t('PluginAuthor') }}</th>
+        <th>{{ t('PluginExtends') }}</th>
+        <th>{{ t('Status') }}</th>
+        <th class="text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for g in groups %}
+      {% set query = 'group=' ~ g.name|url_encode ~ (g.parent ? '&parent=' ~ g.parent|url_encode) %}
+      <tr class="hover:bg-base-200/50">
+        <td><a class="font-medium hover:text-primary" href="plugin-index.php?action=info&amp;{{ query }}">{{ g.title }}</a>{% if g.title != g.name %}<div class="font-mono text-xs text-base-content/50">{{ g.name }}</div>{% endif %}</td>
+        <td class="tabular-nums">{{ g.version }}</td>
+        <td>{{ m.author(g) }}</td>
+        <td class="font-mono text-[13px]">{{ g.extends }}</td>
+        <td>{{ m.status(g.status) }}</td>
+        <td class="whitespace-nowrap text-end">
+          {% if g.settings %}<a class="btn btn-ghost btn-xs" href="plugin-settings.php?{{ query }}">{{ icons.svg('settings', 'size-3.5') }}{{ t('PluginGroupSettings') }}</a>{% endif %}
+          {% if g.preferences %}<a class="btn btn-ghost btn-xs" href="plugin-preferences.php?{{ query }}">{{ icons.svg('user', 'size-3.5') }}{{ t('Preferences') }}</a>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="py-8 text-center text-base-content/60">{{ t('NoPluginGroups') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

@@ -1,0 +1,43 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A settings, preferences or user preferences page (OA_Admin_Option::show()),
+inside layout/app.html.twig:
+  form          the form, from RV\Admin\UI\Form\OptionFormPresenter
+  config_notice null, or "locked" / "unlocked": whether the configuration
+                file can be written, on the administrator's settings pages
+  back          null, or {url, label}: a link back to where the page was
+                reached from
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}{% if back|default(null) %}<a class="btn btn-sm" href="{{ back.url }}">{{ icons.svg('prev', 'size-4') }}{{ back.label }}</a>{% endif %}{% endblock %}
+{% endembed %}
+
+{% if config_notice == 'locked' %}
+<div class="alert alert-warning alert-soft mb-4 items-start" role="status">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span>{{ t('EditConfigNotPossible') }}</span>
+</div>
+{% elseif config_notice == 'unlocked' %}
+<div class="alert alert-info alert-soft mb-4 items-start" role="status">
+  {{ icons.svg('info', 'size-5 shrink-0') }}
+  <span>{{ t('EditConfigPossible') }}</span>
+</div>
+{% endif %}
+
+{% include 'form/form.html.twig' with {form: form} only %}
+
+<script src="{{ asset('js/rv-admin-options.js') }}?v={{ version|url_encode }}" defer></script>
+{% if form.has_statscolumns %}
+<script src="{{ asset('js/rv-admin-statscolumns.js') }}?v={{ version|url_encode }}" defer></script>
+{% endif %}
+{% if form.has_strength %}
+{% include 'layout/_password-strength.html.twig' %}
+{% endif %}

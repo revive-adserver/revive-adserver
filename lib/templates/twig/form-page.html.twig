@@ -1,0 +1,18 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A page that is only a form (e.g. plugin tabs), inside layout/app.html.twig:
+
+  $oTpl = new \RV\Admin\Template('form-page.html.twig');
+  $oTpl->assignForm('form', $form);
+  $oTpl->assign('entity_id', $id); // optional, shown with the title
+#}
+{% include 'partials/page_head.html.twig' with {entity_id: entity_id|default(null)} %}
+
+{% include 'form/form.html.twig' with {form: form} only %}

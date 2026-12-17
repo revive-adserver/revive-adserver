@@ -49,11 +49,19 @@ class OA_Admin_PasswordRecovery
      */
     public function pageHeader(bool $isWelcomePage = false)
     {
-        $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel(null, null, $isWelcomePage ? 'welcome' : 'recovery');
+        $this->showHeader(
+            $isWelcomePage ? $GLOBALS['strWelcomePage'] : $GLOBALS['strPasswordRecovery'],
+            $isWelcomePage ? 'welcome' : 'recovery',
+        );
+    }
 
-        phpAds_PageHeader(phpAds_PasswordRecovery, $oHeaderModel);
+    private function showHeader(string $title, string $context): void
+    {
+        $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel(null, null, $context);
 
-        echo "<br><br>";
+        \RV\Admin\UI\Layout::showHeader(phpAds_PasswordRecovery, $oHeaderModel);
+
+        $this->render('head', ['title' => $title]);
     }
 
     /**
@@ -65,7 +73,17 @@ class OA_Admin_PasswordRecovery
         // Remove session
         unset($GLOBALS['session']);
 
-        phpAds_PageFooter();
+        \RV\Admin\UI\Layout::showFooter();
+    }
+
+    /**
+     * Display one part of password-recovery.html.twig
+     */
+    private function render(string $part, array $vars = []): void
+    {
+        (new \RV\Admin\Template('password-recovery.html.twig'))
+            ->assign(['part' => $part, 'token' => phpAds_SessionGetToken()] + $vars)
+            ->display();
     }
 
     /**
@@ -102,8 +120,7 @@ class OA_Admin_PasswordRecovery
         $this->pageHeader($isWelcomePage);
 
         if ($isWelcomePage) {
-            $this->displayMessage($GLOBALS['strWelcomePageText']);
-            echo "<br><br>";
+            $this->displayMessage($GLOBALS['strWelcomeSetPassword']);
         }
 
         $this->displayRecoveryResetForm($vars['id'], $doUser);
@@ -131,7 +148,7 @@ class OA_Admin_PasswordRecovery
                 $this->sendRecoveryEmail($vars['email']);
 
                 // Always pretend an email was sent, even if not to avoid information disclosure
-                $this->displayMessage($GLOBALS['strNotifyPageMessage']);
+                $this->displayEmailSentMessage();
             }
         } elseif ($doUser = $this->_dal->getUserFromRecoveryId($vars['id'])) {
             $auth = new Plugins_Authentication();
@@ -156,16 +173,29 @@ class OA_Admin_PasswordRecovery
     /**
      * Display a message
      *
-     * @param string message to be displayed
+     * @param string message to be displayed, a language string which may contain markup
+     */
+    /**
+     * @param string $message Plain text, one paragraph per line
      */
     public function displayMessage($message)
     {
-        phpAds_showBreak();
+        $this->render('message', ['paragraphs' => preg_split('/\s*\n\s*/', trim($message))]);
+    }
 
-        echo "<br /><span class='install' >{$message}</span><br /><br />";
-        echo "<td width='40%'>&nbsp;</td><td><br />";
-
-        phpAds_showBreak();
+    /**
+     * Tell that the recovery email is on its way, with a link back to the login page
+     */
+    public function displayEmailSentMessage()
+    {
+        $this->render('message', [
+            'paragraphs' => [
+                $GLOBALS['strPwdRecEmailSent'],
+                $GLOBALS['strPwdRecEmailWait'],
+                $GLOBALS['strPwdRecEmailSpam'],
+            ],
+            'login_link' => true,
+        ]);
     }
 
     /**
@@ -175,24 +205,7 @@ class OA_Admin_PasswordRecovery
      */
     public function displayRecoveryRequestForm($errormessage = '')
     {
-        if (!empty($errormessage)) {
-            echo "<div class='errormessage' style='width: 400px;'><img class='errormessage' src='" . OX::assetPath() . "/images/errormessage.gif' align='absmiddle'>&nbsp;";
-            echo "<span class='tab-r'>{$errormessage}</span></div>";
-        }
-
-        echo "<form method='post' action='password-recovery.php'>\n";
-
-        echo "<input type='hidden' name='token' value='" . phpAds_SessionGetToken() . "'/>\n";
-
-        echo "<div class='install'>" . $GLOBALS['strPwdRecEnterEmail'] . "</div>";
-        echo "<table cellpadding='0' cellspacing='0' border='0'>";
-        echo "<tr><td colspan='2'><img src='" . OX::assetPath() . "/images/break-el.gif' width='400' height='1' vspace='8'></td></tr>";
-        echo "<tr height='24'><td>" . $GLOBALS['strEMail'] . ":&nbsp;</td><td><input type='text' name='email' /></td></tr>";
-        echo "<tr height='24'><td>&nbsp;</td><td><input type='submit' value='" . $GLOBALS['strProceed'] . "' /></td></tr>";
-        echo "<tr><td colspan='2'><img src='" . OX::assetPath() . "/images/break-el.gif' width='400' height='1' vspace='8'></td></tr>";
-        echo "</table>";
-
-        echo "</form>\n";
+        $this->render('request', ['error' => $errormessage]);
     }
 
     /**
@@ -202,45 +215,36 @@ class OA_Admin_PasswordRecovery
      */
     public function displayRecoveryResetForm($id, DataObjects_Users $doUser, $errormessage = '')
     {
-        $aConf = $GLOBALS['_MAX']['CONF'];
+        $minLength = (int) ($GLOBALS['_MAX']['CONF']['security']['passwordMinLength'] ?? OA_Auth::DEFAULT_MIN_PASSWORD_LENGTH);
 
-        if (!empty($errormessage)) {
-            echo "<div class='errormessage' style='width: 400px;'><img class='errormessage' src='" . OX::assetPath() . "/images/errormessage.gif' align='absmiddle'>&nbsp;";
-            echo "<span class='tab-r'>{$errormessage}</span></div>";
-        }
-
-        echo "<script src='assets/js/zxcvbn.js'></script>";
-
-        echo "<form method='post' action='password-recovery.php' onsubmit='return max_formValidate(this)'>\n";
-        echo "<input type='hidden' name='id' value=\"" . htmlspecialchars($id) . "\" />\n";
-        echo "<input type='hidden' name='token' value='" . phpAds_SessionGetToken() . "'/>\n";
-
-        echo "<div class='install'>" . $GLOBALS['strPwdRecEnterPassword'] . "</div>";
-        echo "<table cellpadding='0' cellspacing='0' border='0'>";
-        echo "<tr><td colspan='2'><img src='" . OX::assetPath() . "/images/break-el.gif' width='400' height='1' vspace='8'></td></tr>";
-        echo "<tr height='24'><td>" . $GLOBALS['strUsername'] . ":&nbsp;</td><td><input type='text' name='username' autocomplete='username' value=\"" . htmlspecialchars($doUser->username) . "\" class='medium flat' disabled /></td></tr>";
-        echo "<tr height='24'><td>" . $GLOBALS['strChooseNewPassword'] . ":&nbsp;</td><td><input type='password' name='newpassword' autocomplete='new-password' class='medium flat zxcvbn-check' onblur='max_formValidateElement(this)'/></td></tr>";
-        echo "<tr height='24'><td>" . $GLOBALS['strReenterNewPassword'] . ":&nbsp;</td><td><input type='password' name='newpassword2' autocomplete='new-password' class='medium flat' onblur='max_formValidateElement(this)' /></td></tr>";
-        echo "<tr height='24'><td>&nbsp;</td><td><input type='submit' value='" . $GLOBALS['strProceed'] . "' /></td></tr>";
-        echo "<tr><td colspan='2'><img src='" . OX::assetPath() . "/images/break-el.gif' width='400' height='1' vspace='8'></td></tr>";
-        echo "</table>";
-
-        echo "</form>\n";
-
-        echo "<script>\n";
-        echo "max_formSetRequirements('newpassword', '" . addcslashes($GLOBALS['strChooseNewPassword'], "\0..\37'\\") . "', true, 'string+" . ($aConf['security']['passwordMinLength'] ?? OA_Auth::DEFAULT_MIN_PASSWORD_LENGTH) . "');";
-        echo "max_formSetRequirements('newpassword2', '" . addcslashes($GLOBALS['strReenterNewPassword'], "\0..\37'\\") . "', true, 'compare:newpassword');";
-        echo "</script>\n";
+        $this->render('reset', [
+            'error' => $errormessage,
+            'id' => $id,
+            'username' => $doUser->username,
+            // The welcome page already says so
+            'prompt' => '' !== $doUser->password,
+            'minLength' => $minLength,
+            'strings' => [
+                'minLength' => sprintf($GLOBALS['strPasswordMinLength'], $minLength),
+                'tooShort' => $GLOBALS['strPasswordTooShort'],
+                'scores' => array_values($GLOBALS['strPasswordScore']),
+            ],
+        ]);
     }
 
     public function displayResetRequiredUponLogin()
     {
-        $this->pageHeader();
+        $this->showHeader($GLOBALS['strPwdResetRequiredTitle'], 'recovery');
 
-        $this->displayMessage("
-        <h2>" . htmlspecialchars($GLOBALS['strPasswordResetRequiredTitle']) . "</h2><br>
-        <p>" . str_replace("\n", '</p><p>', htmlspecialchars(trim($GLOBALS['strPasswordResetRequired']))) . "</p>
-        ");
+        $this->render('message', [
+            'paragraphs' => [
+                $GLOBALS['strPwdResetRequiredReason'],
+                $GLOBALS['strPwdResetRequiredEmail'],
+                $GLOBALS['strPwdRecEmailWait'],
+                $GLOBALS['strPwdRecEmailSpam'],
+            ],
+            'login_link' => true,
+        ]);
 
         $this->pageFooter();
     }

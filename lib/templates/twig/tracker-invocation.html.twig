@@ -1,0 +1,64 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Invocation code of a tracker (tracker-invocation.php): the type of tag,
+the always append option of the JavaScript tag and the generated code.
+
+Variables:
+  clientid, trackerid
+  invtype        'img' or 'js'
+  append         the always append option, for the JavaScript tag
+  appendWarning  the image tag ignores the append code of the tracker
+  code           the generated tracker code
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: trackerid} %}
+
+<form method="post" action="tracker-invocation.php">
+  <input type="hidden" name="trackerid" value="{{ trackerid }}">
+  <input type="hidden" name="clientid" value="{{ clientid }}">
+
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_invtype">
+    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_invtype">{{ t('ChooseInvocationType') }}</h2>
+    <div class="divide-y divide-base-200">
+      <div class="px-5 py-3">
+        <select class="select w-full max-w-sm" name="invtype" aria-labelledby="h_invtype" data-rv-autosubmit>
+          <option value="img"{% if invtype != 'js' %} selected{% endif %}>{{ t('TrackerImageTag') }}</option>
+          <option value="js"{% if invtype == 'js' %} selected{% endif %}>{{ t('TrackerJsTag') }}</option>
+        </select>
+        {% if appendWarning %}
+        <div class="alert alert-warning alert-soft mt-3" role="status">
+          {{ icons.svg('warning', 'size-5 shrink-0') }}
+          <span><strong>{{ t('Warning') }}</strong> – {{ t('ImgWithAppendWarning') }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% if invtype == 'js' %}
+      <fieldset class="grid items-center gap-x-6 gap-y-2 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+        <legend class="contents"><span class="text-sm font-medium">{{ t('TrackerAlwaysAppend') }}</span></legend>
+        <div class="flex flex-wrap items-center gap-5">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-sm"><input type="radio" class="radio radio-sm" name="append" value="1"{% if append %} checked{% endif %} data-rv-autosubmit> {{ t('Yes') }}</label>
+          <label class="inline-flex cursor-pointer items-center gap-2 text-sm"><input type="radio" class="radio radio-sm" name="append" value="0"{% if not append %} checked{% endif %} data-rv-autosubmit> {{ t('No') }}</label>
+          <noscript><button class="btn btn-sm" type="submit">{{ t('Refresh') }}</button></noscript>
+        </div>
+      </fieldset>
+      {% endif %}
+    </div>
+  </section>
+</form>
+
+<section class="card border border-base-300 bg-base-100" aria-labelledby="h_code">
+  <div class="flex items-center gap-3 border-b border-base-300 px-5 py-2.5">
+    <h2 class="me-auto text-[15px] font-semibold" id="h_code">{{ t('Trackercode') }}</h2>
+    <button class="btn btn-sm" type="button" data-rv-copy="trackercode">{{ icons.svg('copy') }} <span>{{ t('CopyToClipboard') }}</span></button>
+  </div>
+  <div class="p-4">
+    <textarea class="textarea w-full font-mono text-[13px]" id="trackercode" rows="15" dir="ltr" wrap="off" spellcheck="false" readonly aria-labelledby="h_code" data-rv-select>{{ code }}</textarea>
+  </div>
+</section>

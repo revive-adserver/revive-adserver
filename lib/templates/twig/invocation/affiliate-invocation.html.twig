@@ -1,0 +1,16 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Website invocation code (affiliate-invocation.php).
+
+  affiliateid  the website
+  invocation   the form (see invocation/_website-form.html.twig)
+#}
+{% include 'partials/page_head.html.twig' with {entity_id: affiliateid} %}
+{% include 'invocation/_website-form.html.twig' %}

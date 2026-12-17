@@ -1,0 +1,67 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The invocation form of a zone or of direct selection
+(MAX_Admin_Invocation::presentInvocationForm()): the tag type, the code
+generated and the tag's options.
+
+  invocation  codetypes (list of {value, label}, none for the zones that
+              have a tag type of their own), codetype, header_html (a
+              plugin's markup above the code), show_options, generated, code
+              (or code_html: a plugin's own markup instead of the code),
+              options (see invocation/_options.html.twig) and hidden (the
+              zone's fields)
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'invocation/_options.html.twig' as options %}
+{% set inv = invocation %}
+<form class="rv-form" method="post" id="generate" name="generate" data-rv-busy>
+  {% for name, value in inv.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+
+  {% if inv.codetypes|length %}
+  <section class="card mb-4 border border-base-300 bg-base-100">
+    <div class="grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <label class="pt-2 text-sm font-medium" for="codetype">{{ t('ChooseTypeOfBannerInvocation') }}</label>
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
+        <select class="select w-auto max-w-full" id="codetype" name="codetype" data-rv-autosubmit>
+          {% for c in inv.codetypes %}<option value="{{ c.value }}"{% if c.value == inv.codetype %} selected{% endif %}>{{ c.label }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn" type="submit">{{ t('Refresh') }}</button></noscript>
+      </div>
+    </div>
+  </section>
+  {% else %}
+  <input type="hidden" name="codetype" value="{{ inv.codetype }}">
+  {% endif %}
+
+  {% if inv.header_html %}<div class="rv-legacy mb-4">{{ inv.header_html|raw }}</div>{% endif %}
+
+  {% if inv.show_options %}
+    {% if inv.code is not null %}
+    <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_code">
+      <div class="flex items-center gap-3 border-b border-base-300 px-5 py-2.5">
+        <h2 class="me-auto text-[15px] font-semibold" id="h_code">{{ t('Bannercode') }}</h2>
+        <button class="btn btn-sm" type="button" data-rv-copy="bannercode">{{ icons.svg('copy') }} <span>{{ t('CopyToClipboard') }}</span></button>
+      </div>
+      <div class="p-4">
+        {# No name: the code is not sent back with the options (mod_security) #}
+        <textarea class="textarea w-full font-mono text-[13px]" id="bannercode" rows="12" dir="ltr" wrap="off" spellcheck="false" readonly aria-labelledby="h_code" data-rv-select>{{ inv.code }}</textarea>
+      </div>
+    </section>
+    {% elseif inv.code_html is not null %}
+    <div class="rv-legacy mb-4">{{ inv.code_html|raw }}</div>
+    {% endif %}
+
+    {{ options.sections(inv.options, t('Parameters')) }}
+
+    <div class="rv-action-bar mt-2">
+      <button class="btn btn-primary" type="submit" name="submitbutton" value="1"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ inv.generated ? t('Refresh') : t('Generate') }}</button>
+    </div>
+  {% endif %}
+</form>

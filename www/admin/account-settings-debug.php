@@ -109,7 +109,7 @@ $title = $setPref[$prefSection]['name'];
 
 // Display the settings page's header and sections
 $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-settings-index', $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader('account-settings-index', $oHeaderModel);
 
 // Set the correct value of Debug Priority Level
 $GLOBALS['_MAX']['CONF']['log']['priority'] = $oOptions->pearLogPriorityToConstrantName($GLOBALS['_MAX']['CONF']['log']['priority']);
@@ -256,4 +256,4 @@ $aSettings = [
 $oOptions->show($aSettings, $aErrormessage);
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

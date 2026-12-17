@@ -1,0 +1,63 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Banner properties (banner-edit.php), rendered inside layout/app.html.twig.
+Same banner type chooser, notices and form as admin/banner-edit.html;
+rv-admin-banner.js handles the chooser, uploads, size notice and the HTML
+editor (TinyMCE, the editor library also used by the legacy page).
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: bannerId} %}
+
+<script src="assets/tinymce/tinymce.min.js"></script>
+
+{% if not bannerId %}
+<form class="card mb-4 border border-base-300 bg-base-100" action="banner-edit.php" method="POST">
+  <input type="hidden" name="clientid" value="{{ clientId }}">
+  <input type="hidden" name="campaignid" value="{{ campaignId }}">
+  <input type="hidden" name="bannerid" value="{{ bannerId }}">
+  <div class="grid gap-x-6 gap-y-1.5 px-5 py-4 md:grid-cols-[13rem_minmax(0,1fr)]">
+    <label class="pt-2 text-sm font-medium" for="banner-type">{{ t('ChooseBanner') }}</label>
+    <div>
+      <select class="select w-auto max-w-full" id="banner-type" name="type">
+        {% for value, label in bannerTypes %}
+          {% if label is iterable %}
+          <optgroup label="{{ value }}">
+            {% for v, l in label %}<option value="{{ v }}"{% if v == bannerType %} selected{% endif %}>{{ l }}</option>{% endfor %}
+          </optgroup>
+          {% else %}
+          <option value="{{ value }}"{% if value == bannerType %} selected{% endif %}>{{ label }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</form>
+{% else %}
+{# Only when changing a banner size, not for new banners; shown by rv-admin-banner.js #}
+<div class="alert alert-warning alert-soft mb-4" id="warning_change_banner_size" role="status" hidden>
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span><b>{{ t('Notice') }}:</b> {{ t_html('WarnChangeBannerSize') }}</span>
+</div>
+{% endif %}
+
+{% if disabled %}
+<div class="alert alert-warning alert-soft mb-4" id="warning_banner_readonly" role="status">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span><b>{{ t('Notice') }}:</b> {{ t_html('WarnBannerReadonly') }}</span>
+</div>
+{% endif %}
+
+<span id="rv-banner-config" hidden
+      data-rv-upload-url="banner-async-upload.php?clientid={{ clientId|url_encode }}&amp;campaignid={{ campaignId|url_encode }}&amp;bannerid={{ bannerId|url_encode }}"
+      {%- if bannerId %} data-rv-banner-width="{{ bannerWidth }}" data-rv-banner-height="{{ bannerHeight }}"{% endif %}></span>
+
+{% include 'form/form.html.twig' with {form: form} only %}
+
+<script src="{{ asset('js/rv-admin-banner.js') }}?v={{ version|url_encode }}" defer></script>

@@ -18,9 +18,8 @@ require_once MAX_PATH . '/www/admin/config.php';
 require_once LIB_PATH . '/Admin/Redirect.php';
 
 /**
- * A class for displaying the list of report plugins that a user can run,
- * as well as for displaying the report generation pages for the report
- * plugins.
+ * The report plugins that a user can run, and the generation form of
+ * each, for the report pages.
  *
  * @package    OpenXAdmin
  * @subpackage Reports
@@ -47,34 +46,82 @@ class OA_Admin_Reports_Index
     }
 
     /**
-     * A method to display all reports that the user has permissions
-     * to run to the UI.
+     * The reports that the user can run, by category, for
+     * reports/index.html.twig.
+     *
+     * @return list<array{name: string, reports: list<array{id: string, name: string, description: string, export: string}>}>
      */
-    public function displayReports()
+    public function getReportGroups(): array
     {
-        $aDisplayablePlugins = $this->_findDisplayableReports();
-        $aGroupedPlugins = $this->_groupReportPlugins($aDisplayablePlugins);
-        if (!empty($aDisplayablePlugins)) {
-            $this->_displayPluginList($aGroupedPlugins);
+        $aGroups = [];
+        foreach ($this->_groupReportPlugins($this->_findDisplayableReports()) as $groupName => $aPluginsInGroup) {
+            $aReports = [];
+            foreach ($aPluginsInGroup as $pluginType => $oPlugin) {
+                $aInfo = $oPlugin->info();
+                $aReports[] = [
+                    'id' => (string) $pluginType,
+                    'name' => (string) $aInfo['plugin-name'],
+                    'description' => (string) $aInfo['plugin-description'],
+                    'export' => (string) ($aInfo['plugin-export'] ?? ''),
+                ];
+            }
+            $aGroups[] = ['name' => (string) $groupName, 'reports' => $aReports];
         }
+
+        return $aGroups;
     }
 
     /**
-     * A method to display a report's generation screen to the UI.
+     * A report's generation form, for reports/generation.html.twig, or null
+     * when the user can't run it.
      *
-     * @param string $report_identifier
-     * @param int $errorCode error code given by last report generation
+     * @param string $reportIdentifier The string identifying the report.
+     * @param int|string|null $errorCode The error code of the last generation
+     *
+     * @return array{id: string, name: string, description: string, export: string, error: string, fields: list<array>}|null
      */
-    public function displayReportGeneration($reportIdentifier, $errorCode = null)
+    public function getReportForm($reportIdentifier, $errorCode = null): ?array
     {
-        $aDisplayablePlugins = $this->_findDisplayableReports();
-        $oPlugin = $aDisplayablePlugins[$reportIdentifier];
-        if (is_null($oPlugin)) {
-            // Cannot use this plugin! display the reports instead
-            $this->displayReports();
-            return;
+        $oPlugin = $this->_findDisplayableReports()[$reportIdentifier] ?? null;
+        if (null === $oPlugin) {
+            return null;
         }
-        $this->_groupReportPluginGeneration($oPlugin, $reportIdentifier, $errorCode);
+
+        $aInfo = $oPlugin->info();
+        $aFields = [];
+        foreach ((array) ($aInfo['plugin-import'] ?? []) as $key => $aParameters) {
+            $oField = $this->oFieldFactory->newField($aParameters['type']);
+            $oField->_name = $key;
+            if (isset($aParameters['default'])) {
+                $oField->setValue($aParameters['default']);
+            }
+            $oField->setValueFromArray($aParameters);
+            if (isset($aParameters['field_selection_names']) && property_exists($oField, '_fieldSelectionNames')) {
+                $oField->_fieldSelectionNames = $aParameters['field_selection_names'];
+            }
+            if (isset($aParameters['size']) && property_exists($oField, '_size')) {
+                $oField->_size = $aParameters['size'];
+            }
+            if (isset($aParameters['filter'])) {
+                $oField->setFilter($aParameters['filter']);
+            }
+            $oField->_tabIndex = $this->tabindex;
+            $aField = $oField->present();
+            // The reports title the advertiser and website choice "Limitations",
+            // a string that now names the delivery rules
+            $title = 'scope' === $aField['kind'] ? $GLOBALS['strReportScope'] : (string) $aParameters['title'];
+            $aFields[] = ['key' => (string) $key, 'title' => $title] + $aField;
+            $this->tabindex = $oField->_tabIndex;
+        }
+
+        return [
+            'id' => (string) $reportIdentifier,
+            'name' => (string) $aInfo['plugin-name'],
+            'description' => (string) $aInfo['plugin-description'],
+            'export' => (string) ($aInfo['plugin-export'] ?? ''),
+            'error' => empty($errorCode) ? '' : (string) $oPlugin->getErrorMessage($errorCode),
+            'fields' => $aFields,
+        ];
     }
 
     /**
@@ -120,238 +167,5 @@ class OA_Admin_Reports_Index
             $aGroupedPlugins[$groupName][$pluginType] = $oPlugin;
         }
         return $aGroupedPlugins;
-    }
-
-    /**
-     * A private method to display a groupd array of plugins reports
-     * to the UI.
-     *
-     * @access private
-     * @param array An array plugins that the user has access to excute,
-     *              indexed by category, then plugin type.
-     */
-    public function _displayPluginList($aGroupedPlugins)
-    {
-        // Print the table start
-        echo "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-        foreach ($aGroupedPlugins as $groupName => $aPluginsInGroup) {
-            // Print the plugin category
-            $this->_printCategoryTitle($groupName);
-            // Print all the plugins in the category
-            foreach ($aPluginsInGroup as $pluginType => $oPlugin) {
-                $this->_printPluginSummary($oPlugin, $pluginType);
-            }
-            // Print a spacer row
-            echo "<tr><td colspan='3'>&nbsp;</td></tr>";
-        }
-        // Print the table end
-        echo "</table>";
-    }
-
-    /**
-     * A private method to print the table row required for a report
-     * category heading.
-     *
-     * @access private
-     * @param string $pluginCategoryName The report plugin category name.
-     */
-    public function _printCategoryTitle($groupName)
-    {
-        echo "<tr><td height='25' colspan='3'><b>{$groupName}</b></td></tr>
-              <tr height='1'>
-                <td width='30'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='30'></td>
-                <td width='200'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='200'></td>
-                <td width='100%'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td>
-              </tr>";
-    }
-
-    /**
-     * A private method to print the table row required for a
-     * report plugin.
-     *
-     * @access private
-     * @param Plugins_Reports $oPlugin A report plugin.
-     * @param string $pluginType The report plugin type.
-     */
-    public function _printPluginSummary($oPlugin, $pluginType)
-    {
-        $aInfo = $oPlugin->info();
-        echo "<tr><td height='10' colspan='3'>&nbsp;</td></tr>
-              <tr>
-                <td width='30'>&nbsp;</td>
-                <td width='200'><a href='report-generation.php?report=$pluginType'>{$aInfo['plugin-name']}</a></td>
-                <td width='100%'>{$aInfo['plugin-description']}</td>
-              </tr>";
-    }
-
-    /**
-     * A private method to display the report generation screen for a
-     * report plugin to the UI.
-     *
-     * @access private
-     * @param Plugins_Reports $oPlugin The plugin to display.
-     * @param string $reportIdentifier The string identifying the report.
-     * @param int $errorCode error code given by last report generation
-     */
-    public function _groupReportPluginGeneration($oPlugin, $reportIdentifier, $errorCode = null)
-    {
-        $aInfo = $oPlugin->info();
-        if (!empty($errorCode)) {
-            $errorMessage = $oPlugin->getErrorMessage($errorCode);
-        }
-        // Print the report introduction
-        $this->_displayReportIntroduction($aInfo['plugin-export'], $aInfo['plugin-name'], $aInfo['plugin-description'], $errorMessage);
-        // Get the plugins generation parameter details
-        if ($aPluginInfo = $aInfo['plugin-import']) {
-            // Print the start of the report execution submission form
-            $this->_displayParameterListHeader();
-            foreach ($aPluginInfo as $key => $aParameters) {
-                // Print the report generation parameter
-                $oField = $this->oFieldFactory->newField($aParameters['type']);
-                $oField->_name = $key;
-                if (!is_null($aParameters['default'])) {
-                    $oField->setValue($aParameters['default']);
-                }
-                $oField->setValueFromArray($aParameters);
-                if (!is_null($aParameters['field_selection_names'])) {
-                    $oField->_fieldSelectionNames = $aParameters['field_selection_names'];
-                }
-                if (!is_null($aParameters['size'])) {
-                    $oField->_size = $aParameters['size'];
-                }
-                if (!is_null($aParameters['filter'])) {
-                    $oField->setFilter($aParameters['filter']);
-                }
-                $this->_displayParameterBreak();
-                echo "<tr><td width='30'>&nbsp;</td><td>{$aParameters['title']}</td><td>";
-                $oField->_tabIndex = $this->tabindex;
-                $oField->display();
-                $this->tabindex = $oField->_tabIndex;
-                echo "</td></tr>";
-            }
-            // Print a parameter break line
-            $this->_displayParameterBreak();
-            // Print the end of the report execution submission form
-            $this->_displayParameterListFooter($reportIdentifier);
-        }
-        // Print the closing table info
-        $this->_displayReportInformationFooter();
-    }
-
-    /**
-     * A private method to display the introduction part of a report generation
-     * page.
-     *
-     * @access private
-     * @param string $export The export type of the report (eg. "csv").
-     * @param string $name   The name of the report.
-     * @param string $desc   The report's description.
-     * @param string $errorMessage The error message of last report generation
-     */
-    public function _displayReportIntroduction($export, $name, $desc, $errorMessage)
-    {
-        echo "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-        echo "<tr><td height='25' colspan='3'>";
-        if ($export == 'xls') {
-            echo "<img src='" . OX::assetPath() . "/images/excel.gif' align='absmiddle'>&nbsp;&nbsp;";
-        }
-        echo "<b>" . $name . "</b></td></tr>";
-        echo "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-        echo "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-        echo "<tr><td width='30'>&nbsp;</td>";
-        echo "<td height='25' colspan='2'>";
-        echo nl2br($desc);
-        echo "</td></tr>";
-        if (!empty($errorMessage)) {
-            echo "<tr><td width='30'>&nbsp;</td>";
-            echo "<td height='25' colspan='2'>";
-            echo "<img src='" . OX::assetPath() . "/images/error.gif' width='16' height='16'>&nbsp;";
-            echo "<font color='#AA0000'><b>{$errorMessage}</b></font>";
-            echo "</td></tr>";
-        }
-        echo "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-    }
-
-    /**
-     * A private method to close off the table started by the
-     * _displayReportIntroduction() method.
-     *
-     * @access private
-     */
-    public function _displayReportInformationFooter()
-    {
-        echo "</table>";
-    }
-
-    /**
-     * A private method to display the start of the form item required
-     * for executing a report plugin.
-     *
-     * @access private
-     */
-    public function _displayParameterListHeader()
-    {
-        echo "
-        <form action='report-generate.php' method='get'>";
-    }
-
-    /**
-     * A private method to display the end of the form item required
-     * for executing a report plugin.
-     *
-     * @param string $reportIdentifier The string identifying the report.
-     */
-    public function _displayParameterListFooter($reportIdentifier)
-    {
-        $generateTabIndex = $this->tabindex++;
-
-        echo "
-        <tr>
-          <td height='25' colspan='3'>
-            <br /><br />
-            <input type='hidden' name='plugin' value='$reportIdentifier'>
-            <input type='button' value='{$GLOBALS['strBackToTheList']}' onclick='document.location.href=\"report-index.php\"' tabindex='" . ($this->tabindex++) . "'>
-            &nbsp;&nbsp;
-            <script>
-            function RV_generateAdvancedReport(form)
-            {
-                var data = $(form).serializeArray();
-                var formcopy = {
-                    'period_start': form.period_start.cloneNode(),
-                    'period_end': form.period_end.cloneNode(),
-                };
-
-                checkDates(formcopy);
-
-                for (i = 0; i < data.length; i++) {
-                    if (data[i].name === 'period_start') {
-                        data[i].value = formcopy.period_start.value;
-                    } else if (data[i].name === 'period_end') {
-                        data[i].value = formcopy.period_end.value;
-                    }
-                }
-
-                RV_downloadReport(form.action + '?' + \$.param(data));
-            }
-            </script>
-            <input type='button' value='{$GLOBALS['strGenerate']}' tabindex='" . ($generateTabIndex) . "' onclick='RV_generateAdvancedReport(this.form)'>
-          </td>
-        </tr>
-        </form>";
-    }
-
-    /**
-     * A private method to display a break line between parameters
-     * in the report plugins generation page.
-     *
-     * @access private
-     */
-    public function _displayParameterBreak()
-    {
-        echo "
-        <tr height='10'>
-            <td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='1' width='100%'></td>
-            <td><img src='" . OX::assetPath() . "/images/break-l.gif' height='1' width='200' vspace='6'></td>
-        </tr>";
     }
 }

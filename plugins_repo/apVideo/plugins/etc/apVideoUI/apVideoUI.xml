@@ -10,12 +10,13 @@
     <license>LICENSE.txt</license>
     <description>Enhanced Video Ads Plugin UI</description>
     <version>1.7.12</version>
-    <oxversion>2.8.4</oxversion>
+    <oxversion>6.2.0-dev</oxversion>
     <extends>admin</extends>
 
     <install>
 
         <files>
+            <file path="{ADMINPATH}/templates/">zone-invocation.html.twig</file>
             <file path="{ADMINPATH}/">banner-alt-media.php</file>
             <file path="{ADMINPATH}/">banner-trackers.php</file>
             <file path="{ADMINPATH}/">zone-invocation.php</file>

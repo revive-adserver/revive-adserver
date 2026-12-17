@@ -16,6 +16,7 @@ require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/lib/OA/Session.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/UserAccess.php';
+require_once MAX_PATH . '/lib/OA/Admin/Menu.php';
 
 
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
@@ -25,8 +26,7 @@ $userAccess->init();
 
 function OA_headerUserNavigation()
 {
-    phpAds_PageHeader("4.4.2");
-    phpAds_ShowSections(["4.1", "4.3", "4.4", "4.4.2"]);
+    \RV\Admin\UI\Layout::showHeader('admin-access');
 }
 $userAccess->setNavigationHeaderCallback('OA_headerUserNavigation');
 

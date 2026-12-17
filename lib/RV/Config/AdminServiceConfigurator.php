@@ -18,6 +18,7 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
 use League\Flysystem\Filesystem;
+use RV\Admin\Twig\EnvironmentFactory;
 use RV\DependencyInjection\Compiler\Html5ZipManagerPass;
 use RV\Manager\Html5ZipManager;
 use RV\Parser\DomainParser;
@@ -130,6 +131,12 @@ class AdminServiceConfigurator
             ->register('domain.parser', DomainParser::class)
             ->setPublic(true)
             ->addArgument(new Reference('cache.psr16'))
+        ;
+
+        $container
+            ->register('twig', \Twig\Environment::class)
+            ->setFactory([EnvironmentFactory::class, 'create'])
+            ->setPublic(true)
         ;
 
         $container

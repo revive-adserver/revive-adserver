@@ -1,0 +1,104 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Details and permissions of a user linked to an account, or about to be
+(admin-, agency-, advertiser- and affiliate-user.php, see
+OA_Admin_UI_UserAccess::display()). Same fields and texts as
+admin/user-link.html.
+
+Variables:
+  action, method   the form target
+  hiddenFields     [{name, value}]
+  fields           [{title, fields: [field]}]; a field is {name, label, value,
+                   type (text, password, select, checkbox), options, id,
+                   freezed (shown as text), disabled, checked, indent}
+  aErrors          list of error messages
+  showLinkButton   adding the user (Back and Add user) rather than editing it
+  existingUser     the user exists already
+  backUrl          the previous step, when adding
+
+An indented checkbox depends on the one above it that is not indented: it is
+disabled and cleared while that one is not checked (e.g. the zone permissions
+of website users), see rv-admin-user.js.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' %}
+
+{% if aErrors %}
+<div class="alert alert-error alert-soft mb-4 items-start" role="alert" id="errors">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div>
+    <p class="font-semibold">{{ t('FormContainsErrors') }}</p>
+    <ul class="mt-1 list-disc ps-5">{% for error in aErrors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endif %}
+
+<form class="rv-form" action="{{ action }}" method="{{ method|default('post')|lower }}" data-rv-busy data-rv-user-form>
+  {% for field in hiddenFields %}<input type="hidden" name="{{ field.name }}" value="{{ field.value }}">{% endfor %}
+
+  {% for section in fields %}
+  <section class="card mb-4 border border-base-300 bg-base-100"{% if section.title %} aria-labelledby="h_user_{{ loop.index }}"{% endif %}>
+    {% if section.title %}<h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_user_{{ loop.index }}">{{ section.title }}</h2>{% endif %}
+    <div class="divide-y divide-base-200">
+    {% set parent = null %}
+    {% for field in section.fields|filter(f => not f.hidden|default(false)) %}
+      {% set id = field.id|default(field.name ~ '_' ~ loop.index) %}
+      {% set type = field.type|default('text') %}
+      {% if type == 'checkbox' %}
+        {% if not field.indent %}{% set parent = id %}{% endif %}
+      <div class="px-5 py-2.5{{ field.indent ? ' ps-12' }}">
+        {% if field.old is defined and field.old is not null %}<input type="hidden" name="{{ field.name }}_old" value="{{ field.old }}">{% endif %}
+        <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm">
+          <input type="checkbox" class="checkbox checkbox-sm" name="{{ field.name }}" id="{{ id }}" value="{{ field.value }}"
+            {%- if field.checked %} checked{% endif %}{% if field.disabled %} disabled{% endif %}
+            {%- if field.indent and parent %} data-rv-depends-on="{{ parent }}"{% endif %}>
+          <span>{{ field.label|raw }}</span>
+        </label>
+      </div>
+      {% else %}
+      <div class="grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+        {% if field.freezed %}
+        <span class="text-sm font-medium md:pt-0.5">{{ field.label|raw }}</span>
+        <div class="min-w-0 text-sm font-semibold md:pt-0.5"><bdi>{{ field.value }}</bdi></div>
+        {% else %}
+        <label class="pt-2 text-sm font-medium" for="{{ id }}">{{ field.label|raw }}</label>
+        <div class="min-w-0">
+          {% if type == 'select' %}
+          <select class="select w-full max-w-md" name="{{ field.name }}" id="{{ id }}"{% if field.disabled %} disabled{% endif %}>
+            {% for value, label in field.options %}<option value="{{ value }}"{% if (value ~ '') == (field.value ~ '') %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          {% elseif type == 'textarea' %}
+          <textarea class="textarea w-full max-w-md" name="{{ field.name }}" id="{{ id }}" rows="6"{% if field.disabled %} disabled{% endif %}>{{ field.value }}</textarea>
+          {% else %}
+          <input class="input w-full max-w-md" type="{{ type == 'password' ? 'password' : 'text' }}" name="{{ field.name }}" id="{{ id }}" value="{{ field.value }}"
+            {%- if field.disabled %} disabled{% endif %}{% if field.maxlength|default(false) %} maxlength="{{ field.maxlength }}"{% endif %}
+            {%- if field.title|default(false) %} title="{{ field.title }}"{% endif %}{% if type == 'password' %} autocomplete="new-password"{% endif %}>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="rv-action-bar mt-2">
+    {% if showLinkButton %}
+      {% if not existingUser %}<span class="me-auto inline-flex items-center gap-2 text-[13px] text-base-content/70">{{ icons.svg('info', 'size-4 shrink-0 text-info') }}{{ t('NewUserWillBeCreated') }}</span>{% endif %}
+      <a class="btn" href="{{ backUrl }}">{{ icons.svg('prev', 'size-4 shrink-0 rv-flip') }} {{ t('Back') }}</a>
+      <button class="btn btn-primary" type="submit"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('LinkUser') }}</button>
+    {% else %}
+      <button class="btn btn-primary" type="submit"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}</button>
+    {% endif %}
+  </div>
+</form>
+
+<script src="{{ asset('js/rv-admin-user.js') }}?v={{ version|url_encode }}" defer></script>

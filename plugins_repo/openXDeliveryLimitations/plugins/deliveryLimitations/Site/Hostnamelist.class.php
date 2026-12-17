@@ -43,39 +43,19 @@ class Plugins_DeliveryLimitations_Site_Hostnamelist extends Plugins_DeliveryLimi
         $this->nameEnglish = 'Site - Hostname List';
     }
 
-    /**
-     * Override the parent method to display the UI for the delivery rule.
-     */
-    public function displayData()
+    public function getTemplate(): ?string
     {
-        $this->_displayMainUI();
+        return 'acl/data-list.html.twig';
     }
 
-    /**
-     * A private method for displaying the UI for the delivery rule when
-     * the PHP intl extension is loaded, and the delivery rule is able to
-     * be used.
-     */
-    public function _displayMainUI()
+    public function getTemplateVars(): array
     {
-        global $tabindex;
-        // require_once is used here so that the JavaScript that updates lists
-        // is only included once in the HTML, no matter times the plugin is
-        // used for a single banner
-        require_once RV_PATH . '/www/admin/plugins/Site/lib/updateList.php';
-        echo "<div style=\"float: left;\">" .
-            "<textarea rows='40' cols='70' name='acl[{$this->executionorder}][data]' tabindex='" . ($tabindex++) . "'>" .
-            htmlspecialchars($this->data ?? "") .
-            "</textarea>" .
-            "</div>" .
-            "<div style=\"margin-left: 15px; float: left;\">" .
-            "<p>" . $this->translate('Enter hostnames below to remove matching entries from the list') . "</p>" .
-            "<textarea rows='10' cols='50' name='removelist[{$this->executionorder}][data]' tabindex='" . ($tabindex++) . "'></textarea>" .
-            "<br /><br />" .
-            "<input id='removeDomains' type='button' value='" . $this->translate('Remove Hostnames') . "' onclick='deliveryRules_Site_UpdateList(\"acl[{$this->executionorder}][data]\", \"removelist[{$this->executionorder}][data]\", \"removeMessage{$this->executionorder}\");' />" .
-            "<br /><br />" .
-            "<div id='removeMessage{$this->executionorder}'></div>" .
-            "</div>";
+        return [
+            'remove_label' => $this->translate('Enter hostnames below to remove matching entries from the list'),
+            'remove_button' => $this->translate('Remove Hostnames'),
+            'removed' => 'Removed',
+            'not_removed' => 'Not Removed',
+        ];
     }
 
     /**

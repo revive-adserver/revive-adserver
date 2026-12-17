@@ -16,7 +16,7 @@ require_once '../../init.php';
 // Required files
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/Dll/Audit.php';
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
+require_once MAX_PATH . '/lib/max/other/lib-userlog.inc.php';
 require_once MAX_PATH . '/www/admin/config.php';
 
 // Register input variables
@@ -28,33 +28,52 @@ OA_Permission::enforceAccountPermission(OA_ACCOUNT_ADVERTISER, OA_PERM_USER_LOG_
 OA_Permission::enforceAccountPermission(OA_ACCOUNT_TRAFFICKER, OA_PERM_USER_LOG_ACCESS);
 OA_Permission::enforceAccessToObject('audit', $auditId);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+$oAudit = new OA_Dll_Audit();
+$aAudit = $oAudit->getAuditDetail($auditId);
 
-phpAds_PageHeader('userlog-index');
-if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
-    // Show all "Preferences" sections
-    phpAds_ShowSections(["5.1", "5.2", "5.3", "5.5", "5.6", "5.4"]);
-    phpAds_UserlogSelection("index");
-} elseif (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-    // Show the "Account Preferences", "User Log" and "Channel Management" sections of the "Preferences" sections
-    phpAds_ShowSections(["5.1", "5.2", "5.4", "5.7"]);
-} elseif (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER) || OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)) {
-    phpAds_ShowSections(["5.1", "5.2", "5.4"]);
+// The changed values: either a value, or what it was and what it is now
+$aDetails = [];
+foreach ((array) $aAudit['details'] as $key => $value) {
+    $aDetails[] = is_array($value)
+        ? ['name' => (string) $key, 'was' => (string) ($value['was'] ?? ''), 'is' => (string) ($value['is'] ?? ''), 'changed' => true]
+        : ['name' => (string) $key, 'value' => (string) $value, 'changed' => false];
 }
 
+// The events recorded with it (e.g. the zones linked to a banner), and theirs
+$aRelated = [];
+$addRelated = static function ($aChildren, int $depth) use (&$addRelated, &$aRelated): void {
+    foreach ((array) $aChildren as $aChild) {
+        $aRelated[] = [
+            'auditid' => $aChild['auditid'],
+            'updated' => RV_Admin_DateTimeFormat::formatUTCDateTime($aChild['updated']),
+            'username' => $aChild['username'],
+            'action' => $aChild['action'],
+            'context' => $aChild['contextDescription'],
+            'contextid' => $aChild['contextid'],
+            'depth' => $depth,
+        ];
+        if (!empty($aChild['children'])) {
+            $addRelated($aChild['children'], $depth + 1);
+        }
+    }
+};
+$addRelated($aAudit['children'] ?? [], 0);
 
-//  initialize parameters
-$pageName = basename($_SERVER['SCRIPT_NAME']);
+phpAds_UserlogHeader('index', $GLOBALS['strUserLogDetails']);
 
-$oTpl = new OA_Admin_Template('userlog-audit-detailed.html');
+(new \RV\Admin\Template('userlog/event.html.twig'))
+    ->assign([
+        'event' => [
+            'updated' => RV_Admin_DateTimeFormat::formatUTCDateTime($aAudit['updated']),
+            'name' => (string) $aAudit['name'],
+            'context' => $aAudit['contextDescription'],
+            'contextid' => $aAudit['contextid'],
+            'action' => $aAudit['action'],
+            'username' => $aAudit['username'],
+        ],
+        'details' => $aDetails,
+        'related' => $aRelated,
+    ])
+    ->display();
 
-$oAudit = new OA_Dll_Audit();
-$aAuditDetail = $oAudit->getAuditDetail($auditId);
-
-$oTpl->assign('aAuditDetail', $aAuditDetail);
-
-$oTpl->display();
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

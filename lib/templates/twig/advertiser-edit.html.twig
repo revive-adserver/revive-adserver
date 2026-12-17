@@ -1,0 +1,14 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Advertiser properties (advertiser-edit.php), rendered inside layout/app.html.twig.
+#}
+{% include 'partials/page_head.html.twig' with {entity_id: clientid} %}
+
+{% include 'form/form.html.twig' with {form: form} only %}

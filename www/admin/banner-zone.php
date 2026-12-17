@@ -54,7 +54,6 @@ $zoneFilterZone = MAX_commonGetValueUnslashed('filterZone');
 
 // Initialise some parameters
 $pageName = basename($_SERVER['SCRIPT_NAME']);
-$tabindex = 1;
 $agencyId = OA_Permission::getAgencyId();
 $aEntities = ['clientid' => $advertiserId, 'campaignid' => $campaignId, 'bannerid' => $bannerId];
 
@@ -65,6 +64,8 @@ if (isset($submit)) {
     $dalZones = OA_Dal::factoryDAL('zones');
     $prioritise = false;
     $error = false;
+    $linked = $unlinked = 0;
+    $linked_message = $unlinked_message = '';
     $aPreviousZones = Admin_DA::getAdZones(['ad_id' => $bannerId]);
 
     // Filter out the previous zones array to account for filters
@@ -158,7 +159,7 @@ if (isset($submit)) {
 // Display navigation
 $aOtherCampaigns = Admin_DA::getPlacements(['agency_id' => $agencyId]);
 $aOtherBanners = Admin_DA::getAds(['placement_id' => $campaignId], false);
-MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities);
+MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
 // Main code
 $aAd = Admin_DA::getAd($bannerId);
@@ -193,84 +194,11 @@ $aLinkedZones = Admin_DA::getAdZones(['ad_id' => $bannerId], false, 'zone_id');
 
 if (!empty($aPublishers)) {
     MAX_sortArray($aPublishers, ($listorder == 'id' ? 'publisher_id' : $listorder), $orderdirection == 'up');
-    $i = 0;
-
-    //select all checkboxes
-    $publisherIdList = '';
-    foreach ($aPublishers as $publisherId => $aPublisher) {
-        $publisherIdList .= $publisherId . '|';
-    }
-}
-
-if (!$error) {
-    echo "<br/><br/>";
-}
-
-?>
-
-<section style="display: flex; gap: 10px; justify-content: space-between">
-
-    <span style="display: flex; gap: 5px; align-items: center;">
-        <input type='checkbox' id='selectAllField' onClick='toggleAllZones(<?= "\"" . $publisherIdList . "\"" ?>);'>
-        <label for='selectAllField'><?= $GLOBALS["strSelectUnselectAll"] ?></label>
-    </span>
-
-    <form action="<?= $pageName; ?>" method="get" style="display: flex; justify-content: left; gap: 10px;">
-        <input type='hidden' name='clientid' value='<?=$advertiserId ?>'>
-        <input type='hidden' name='campaignid' value='<?= $campaignId ?>'>
-        <input type='hidden' name='bannerid' value='<?= $bannerId ?>'>
-
-        <div>
-            <label for="filter-website" class="inlineIcon iconWebsiteFilter"><?= $GLOBALS["strWebsite"] ?>:&nbsp;</label>
-            <input type="text" name="filterWebsite" id="filter-website" placeholder="website.com" value="<?= htmlspecialchars($zoneFilterWebsite) ?>">
-        </div>
-
-       <div>
-           <label for="filter-zone" class="inlineIcon iconZoneFilter"><?= $GLOBALS["strZone"] ?>:&nbsp;</label>
-           <input type="text" name="filterZone" id="filter-zone" placeholder="Homepage" value="<?= htmlspecialchars($zoneFilterZone) ?>">
-       </div>
-
-        <div>
-            <input type="submit" value="<?= $GLOBALS["strZonesSearch"] ?>">
-        </div>
-    </form>
-</section>
-
-<?php
-
-echo "
-<table border='0' width='100%' cellpadding='0' cellspacing='0'>
-<form name='zones' action='$pageName' method='post'>
-<input type='hidden' name='clientid' value='$advertiserId'>
-<input type='hidden' name='campaignid' value='$campaignId'>
-<input type='hidden' name='bannerid' value='$bannerId'>
-<input type='hidden' name='token' value='" . htmlspecialchars(phpAds_SessionGetToken(), ENT_QUOTES) . "'>";
-
-// Include filter parameters
-?>
-
-<input type='hidden' name='filterWebsite' value="<?= htmlspecialchars($zoneFilterWebsite) ?>">
-<input type='hidden' name='filterZone' value="<?= htmlspecialchars($zoneFilterZone) ?>">
-
-<?php
-
-MAX_displayZoneHeader($pageName, $listorder, $orderdirection, $aEntities);
-
-if ($error) {
-    $errorMoreInformation = '';
-    if (PEAR::isError($error)) {
-        $errorMoreInformation = $error->getMessage();
-    }
-    // Message
-    echo "<br>";
-    echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/errormessage.gif' align='absmiddle'>";
-    echo "<span class='tab-r'> {$GLOBALS['strUnableToLinkBanner']}</span><br /><br />";
-    echo "{$GLOBALS['strErrorLinkingBanner']} <br />" . $errorMoreInformation . "</div><br />";
 }
 
 // Filter out websites by name
 $aPublishers = array_filter(
-    $aPublishers,
+    $aPublishers ?: [],
     function ($aPublisher) use ($zoneFilterWebsite) {
         if (!empty($zoneFilterWebsite)) {
             return strstr($aPublisher['name'], (string) $zoneFilterWebsite);
@@ -280,187 +208,54 @@ $aPublishers = array_filter(
     },
 );
 
-$zoneToSelect = false;
-if (!empty($aPublishers)) {
-    foreach ($aPublishers as $publisherId => $aPublisher) {
-        $publisherName = $aPublisher['name'];
-        $aZones = Admin_DA::getZones($aParams + $aExtraParams + ['publisher_id' => $publisherId], true);
+$aWebsites = [];
+foreach ($aPublishers as $publisherId => $aPublisher) {
+    $aZones = Admin_DA::getZones($aParams + $aExtraParams + ['publisher_id' => $publisherId], true);
 
-        // Filter out zones by name
-        $aZones = array_filter(
-            $aZones,
-            function ($aZone) use ($zoneFilterZone) {
-                if (!empty($zoneFilterZone)) {
-                    return strstr($aZone['name'], (string) $zoneFilterZone);
-                }
-
-                return true;
-            },
-        );
-
-        if (!empty($aZones)) {
-            $zoneToSelect = true;
-            $bgcolor = ($i % 2 == 0) ? " bgcolor='#F6F6F6'" : '';
-            $bgcolorSave = $bgcolor;
-
-            $allchecked = true;
-            foreach ($aZones as $zoneId => $aZone) {
-                if (!isset($aLinkedZones[$zoneId])) {
-                    $allchecked = false;
-                    break;
-                }
+    // Filter out zones by name
+    $aZones = array_filter(
+        $aZones,
+        function ($aZone) use ($zoneFilterZone) {
+            if (!empty($zoneFilterZone)) {
+                return strstr($aZone['name'], (string) $zoneFilterZone);
             }
-            $checked = $allchecked ? ' checked' : '';
-            if ($i > 0) {
-                echo "
-<tr height='1'>
-    <td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td>
-</tr>";
-            }
-            echo "
-<tr height='25'$bgcolor>
-    <td>
-        <table>
-            <tr>
-                <td>&nbsp;</td>
-                <td valign='top'><input id='affiliate$publisherId' name='affiliate[$publisherId]' type='checkbox' value='t'$checked onClick='toggleZones($publisherId);' tabindex='$tabindex'>&nbsp;&nbsp;</td>
-                <td valign='top'><img src='" . OX::assetPath() . "/images/icon-affiliate.gif' align='absmiddle'>&nbsp;</td>
-                <td><a href='affiliate-edit.php?affiliateid=$publisherId'>" . htmlspecialchars($publisherName) . "</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
-            </tr>
-        </table>
-    </td>
-    <td>$publisherId</td>
-    <td height='25'>&nbsp;</td>
-</tr>";
 
-            $tabindex++;
-            if (!empty($aZones)) {
-                MAX_sortArray($aZones, ($listorder == 'id' ? 'zone_id' : $listorder), $orderdirection == 'up');
-                foreach ($aZones as $zoneId => $aZone) {
-                    $zoneName = $aZone['name'];
-                    $zoneDescription = $aZone['description'];
-                    $zoneIsActive = isset($aZone['active']) && $aZone['active'] == 't';
-                    $zoneIcon = MAX_getEntityIcon('zone', $zoneIsActive, $aZone['type']);
-                    $checked = isset($aLinkedZones[$zoneId]) ? ' checked' : '';
-                    $bgcolor = ($checked == ' checked') ? " bgcolor='#d8d8ff'" : $bgcolorSave;
+            return true;
+        },
+    );
 
-                    echo "
-<tr height='25'$bgcolor>
-    <td>
-        <table>
-            <tr>
-                <td width='28'>&nbsp;</td>
-                <td valign='top'><input name='includezone[$zoneId]' id='a$publisherId' type='checkbox' value='t'$checked onClick='toggleAffiliate($publisherId);' tabindex='$tabindex'>&nbsp;&nbsp;</td>
-                <td valign='top'><img src='$zoneIcon' align='absmiddle'>&nbsp;</td>
-                <td><a href='zone-edit.php?affiliateid=$publisherId&zoneid=$zoneId'>" . htmlspecialchars($zoneName) . "</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
-            </tr>
-        </table>
-    </td>
-    <td>$zoneId</td>
-    <td>" . htmlspecialchars($zoneDescription) . "</td>
-</tr>";
-                }
-            }
-            $i++;
-        }
+    if (empty($aZones)) {
+        continue;
     }
-    echo "
-<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-}
-if (!$zoneToSelect) {
-    echo "
-<tr height='25' bgcolor='#F6F6F6'>
-    <td colspan='4'>&nbsp;&nbsp;{$GLOBALS['strNoZonesToLinkToCampaign']}</td>
-</tr>
-<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
+
+    MAX_sortArray($aZones, ($listorder == 'id' ? 'zone_id' : $listorder), $orderdirection == 'up');
+    $zones = [];
+    foreach ($aZones as $zoneId => $aZone) {
+        $zones[] = [
+            'id' => $zoneId,
+            'name' => $aZone['name'],
+            'description' => $aZone['description'],
+            'active' => isset($aZone['active']) && $aZone['active'] == 't',
+            'linked' => isset($aLinkedZones[$zoneId]),
+        ];
+    }
+    $aWebsites[] = ['id' => $publisherId, 'name' => $aPublisher['name'], 'zones' => $zones];
 }
 
-echo "
-</table>";
-
-echo "
-<br /><br />
-<input type='submit' name='submit' value='{$GLOBALS['strSaveChanges']}' tabindex='$tabindex'>";
-$tabindex++;
-
-echo "
-</form>";
-
-/*-------------------------------------------------------*/
-/* Form requirements                                     */
-/*-------------------------------------------------------*/
-
-?>
-
-    <script language='Javascript'>
-    <!--
-        affiliates = new Array();
-    <?php
-    if (!empty($aPublishersZones)) {
-        foreach ($aPublishersZones as $publisherId => $aPublishersZone) {
-            if (!empty($aPublishersZone['children'])) {
-                $num = count($aPublishersZone['children']);
-                echo "
-affiliates[$publisherId] = $num;";
-            }
-        }
-    }
-?>
-
-        function toggleAffiliate(affiliateid)
-        {
-            var count = 0;
-            var affiliate;
-
-            for (var i=0; i<document.zones.elements.length; i++)
-            {
-                if (document.zones.elements[i].name == 'affiliate[' + affiliateid + ']')
-                    affiliate = i;
-
-                if (document.zones.elements[i].id == 'a' + affiliateid + '' &&
-                    document.zones.elements[i].checked)
-                    count++;
-            }
-
-            document.zones.elements[affiliate].checked = (count == affiliates[affiliateid]);
-        }
-
-        function toggleZones(affiliateid)
-        {
-            var checked
-
-            for (var i=0; i<document.zones.elements.length; i++)
-            {
-                if (document.zones.elements[i].name == 'affiliate[' + affiliateid + ']')
-                    checked = document.zones.elements[i].checked;
-
-                if (document.zones.elements[i].id == 'a' + affiliateid + '')
-                    document.zones.elements[i].checked = checked;
-            }
-        }
-
-        function toggleAllZones(zonesList)
-        {
-            var zonesArray, checked, selectAllField;
-
-            selectAllField = document.getElementById('selectAllField');
-
-            zonesArray = zonesList.split('|');
-
-            for (var i=0; i<document.zones.elements.length; i++) {
-
-                if (selectAllField.checked == true) {
-                    document.zones.elements[i].checked = true;
-                } else {
-                    document.zones.elements[i].checked = false;
-                }
-            }
-        }
-
-    //-->
-    </script>
-
-<?php
+$oTpl = new \RV\Admin\Template('banner-zone.html.twig');
+$oTpl->assign([
+    'clientid' => $advertiserId,
+    'campaignid' => $campaignId,
+    'bannerid' => $bannerId,
+    'token' => phpAds_SessionGetToken(),
+    'filterWebsite' => (string) $zoneFilterWebsite,
+    'filterZone' => (string) $zoneFilterZone,
+    'websites' => $aWebsites,
+    'listorder' => $listorder,
+    'orderdirection' => $orderdirection,
+    'error' => empty($error) ? null : (PEAR::isError($error) ? $error->getMessage() : ''),
+]);
+$oTpl->display();
 
 /*-------------------------------------------------------*/
 /* Store preferences                                     */
@@ -475,6 +270,4 @@ phpAds_SessionDataStore();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
-
-?>
+\RV\Admin\UI\Layout::showFooter();

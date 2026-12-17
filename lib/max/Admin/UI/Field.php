@@ -71,6 +71,25 @@ abstract class Admin_UI_Field
             default => FILTER_NONE,
         };
     }
+    /**
+     * Prints the field's legacy HTML.
+     */
+    abstract public function display();
+
+    /**
+     * The field for the Twig report pages (reports/generation.html.twig): by
+     * default the legacy HTML of display(), for fields not converted yet.
+     *
+     * @return array{kind: string, html?: string}
+     */
+    public function present(): array
+    {
+        ob_start();
+        $this->display();
+
+        return ['kind' => 'html', 'html' => (string) ob_get_clean()];
+    }
+
     public function setValueFromArray($aFieldValues)
     {
         $name = $this->_name;

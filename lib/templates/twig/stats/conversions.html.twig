@@ -1,0 +1,143 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Conversion statistics (stats.php?entity=conversions, stats-conversions.php).
+
+  period          RV\Admin\UI\PeriodPresenter, null for the day, week or
+                  month picked in the statistics (shown as "dates")
+  rows            {id, date_time, status, status_label, status_key,
+                  tracker_id, tracker_name, campaign_id, campaign_name,
+                  expanded, toggle_url, details (null when collapsed:
+                  ip_address, country, action, connection_type,
+                  window_delay, comments, variables: list of {name, value})}
+  statuses        list of {id, label, key}, for editing them
+  edit            whether the statuses are edited (managers)
+  hidden          the fields of the form saving the statuses
+  list_url        this page with its parameters; base_url without sorting
+  listorder, orderdirection
+  pager           {page, pages, total, from, to, per_page, url (ends with
+                  pageID=), hidden (the parameters kept by "Items per page")}
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% include 'partials/page_head.html.twig' %}
+
+{% if period %}
+  {% include 'partials/period-form.html.twig' with {period: period} %}
+{% else %}
+  <p class="mb-4 text-sm text-base-content/70">{{ dates }}</p>
+{% endif %}
+
+{% macro status(row) %}
+  {%- set color = {approved: 'badge-success', disapproved: 'badge-error', pending: 'badge-warning', onhold: 'badge-info'}[row.status_key] ?? 'badge-ghost' -%}
+  <span class="badge badge-sm badge-soft whitespace-nowrap {{ color }}">{{ row.status_label }}</span>
+{%- endmacro %}
+{% import _self as c %}
+
+{% if rows is empty %}
+<div class="card border border-base-300 bg-base-100 px-6 py-14 text-center text-base-content/70">
+  <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+    <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('stats', 'size-7 shrink-0') }}</div>
+    <p>{{ t('NoStats') }}</p>
+  </div>
+</div>
+{% else %}
+{% if edit %}<form action="connections-modify.php" method="post" data-rv-busy>
+  {% for name, value in hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+{% endif %}
+<div class="card mb-4 overflow-hidden border border-base-300 bg-base-100">
+  <div class="flex flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5 text-[13px]">
+    <a class="link link-hover inline-flex items-center gap-1" href="{{ base_url }}&expand=all">{{ icons.svg('down', 'size-3.5') }}{{ t('ExpandAll')|striptags }}</a>
+    <a class="link link-hover inline-flex items-center gap-1" href="{{ base_url }}&expand=none">{{ icons.svg('up', 'size-3.5') }}{{ t('CollapseAll')|striptags }}</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="w-8"><span class="sr-only">{{ t('Details') }}</span></th>
+          {{ list.sort_header('date_time', t('DateTime'), list_url, listorder, orderdirection, true) }}
+          {{ list.sort_header('connection_status', t('Status'), list_url, listorder, orderdirection) }}
+          {{ list.sort_header('tracker_id', t('TrackerID'), list_url, listorder, orderdirection, false, 'max-md:hidden') }}
+          {{ list.sort_header('trackername', t('TrackerName'), list_url, listorder, orderdirection) }}
+          {{ list.sort_header('campaignid', t('CampaignID'), list_url, listorder, orderdirection, false, 'max-md:hidden') }}
+          {{ list.sort_header('campaignname', t('CampaignName'), list_url, listorder, orderdirection) }}
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td class="w-8 pe-0">
+            <a class="btn btn-ghost btn-xs btn-square" href="{{ row.toggle_url }}" aria-expanded="{{ row.expanded ? 'true' : 'false' }}" aria-label="{{ row.expanded ? t('CollapseAll')|striptags : t('ExpandAll')|striptags }}">{{ icons.svg(row.expanded ? 'down' : 'next', 'size-3.5') }}</a>
+          </td>
+          <td class="whitespace-nowrap tabular-nums">{{ row.date_time }}</td>
+          <td>
+            {% if edit %}
+            <select class="select select-sm w-auto" name="statusIds[{{ row.id }}]" aria-label="{{ t('Status') }}">
+              {% for s in statuses %}<option value="{{ s.id }}"{{ s.id == row.status ? ' selected' }}>{{ s.label }}</option>{% endfor %}
+            </select>
+            {% else %}{{ c.status(row) }}{% endif %}
+          </td>
+          <td class="font-mono text-xs text-base-content/60 max-md:hidden">{{ row.tracker_id }}</td>
+          <td>{{ row.tracker_name }}</td>
+          <td class="font-mono text-xs text-base-content/60 max-md:hidden">{{ row.campaign_id }}</td>
+          <td>{{ row.campaign_name }}</td>
+        </tr>
+        {% if row.details %}
+        {% set d = row.details %}
+        <tr class="bg-base-200/40">
+          <td></td>
+          <td colspan="6">
+            <div class="grid gap-x-10 gap-y-3 py-1 text-[13px] md:grid-cols-2">
+              <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+                <dt class="font-medium">{{ t('IPAddress') }}</dt><dd class="font-mono">{{ d.ip_address }}</dd>
+                <dt class="font-medium">{{ t('Country') }}</dt><dd>{{ d.country }}</dd>
+                <dt class="font-medium">{{ t('StatsAction') }}</dt><dd>{{ d.action }}</dd>
+                <dt class="font-medium">{{ t('ConnectionType') }}</dt><dd>{{ d.connection_type }}</dd>
+                <dt class="font-medium">{{ t('WindowDelay') }}</dt><dd class="tabular-nums">{{ d.window_delay }}</dd>
+                {% if d.comments is not null %}<dt class="font-medium">{{ t('Comments') }}</dt><dd>{{ d.comments }}</dd>{% endif %}
+              </dl>
+              <div>
+                <div class="mb-1 font-medium">{{ t('StatsVariables') }}</div>
+                <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+                  {% for v in d.variables %}<dt class="text-base-content/60">{{ v.name }}</dt><dd class="break-all">{{ v.value }}</dd>{% endfor %}
+                </dl>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
+    <form class="flex items-center gap-2" action="stats.php" method="get">
+      {% for name, value in pager.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label for="setPerPage">{{ t('ItemsPerPage') }}</label>
+      <select class="select select-sm w-20" id="setPerPage" name="setPerPage" data-rv-autosubmit>
+        {% for n in 15..120 %}{% if n % 15 == 0 %}<option value="{{ n }}"{{ n == pager.per_page ? ' selected' }}>{{ n }}</option>{% endif %}{% endfor %}
+      </select>
+    </form>
+    <nav class="flex items-center gap-2" aria-label="{{ t('Conversions') }}">
+      <span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
+      <div class="join">
+        {% if pager.page > 1 %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page - 1 }}" aria-label="{{ t('Previous') }}">‹</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">‹</span>{% endif %}
+        <span class="btn btn-sm join-item pointer-events-none tabular-nums">{{ pager.page }} / {{ pager.pages }}</span>
+        {% if pager.page < pager.pages %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page + 1 }}" aria-label="{{ t('Next') }}">›</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">›</span>{% endif %}
+      </div>
+    </nav>
+  </div>
+</div>
+{% if edit %}
+<div class="rv-action-bar mt-2">
+  <button class="btn btn-primary" type="submit" name="submit" value="1"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}</button>
+</div>
+</form>
+{% endif %}
+{% endif %}

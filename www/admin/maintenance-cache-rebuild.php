@@ -25,8 +25,5 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-// Rebuild cache
-// include_once MAX_PATH . '/lib/max/deliverycache/cache-'.$conf['delivery']['cache'].'.inc.php';
-// phpAds_cacheDelete();
-
+// The delivery cache is now cleared by maintenance-cache.php
 OX_Admin_Redirect::redirect('maintenance-cache.php');

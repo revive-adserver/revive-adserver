@@ -1068,7 +1068,7 @@ jQuery(document).ready(function () {
     }
 
     if (typeof zxcvbn !== 'function') {
-        console.error('Please load zxcvbn.js');
+        console.error('Please load rv-zxcvbn.js');
 
         return;
     }

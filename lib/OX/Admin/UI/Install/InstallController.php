@@ -20,11 +20,8 @@ require_once MAX_PATH . '/lib/OX/Admin/UI/Install/SystemCheckModelBuilder.php';
 require_once MAX_PATH . '/lib/OX/Admin/UI/Install/InstallStatus.php';
 require_once MAX_PATH . '/lib/OX/Admin/UI/SessionStorage.php';
 require_once MAX_PATH . '/lib/OX/Admin/Redirect.php';
-require_once MAX_PATH . '/lib/OX/Upgrade/InstallPlugin/Controller.php';
-require_once MAX_PATH . '/lib/OX/Upgrade/PostUpgradeTask/Controller.php';
 
 // required files for header & nav
-require_once MAX_PATH . '/lib/JSON/JSON.php';
 require_once MAX_PATH . '/lib/RV/Admin/Languages.php';
 require_once MAX_PATH . '/lib/max/language/Loader.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/Upgrade.php';
@@ -293,7 +290,7 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
         $this->setModelProperty('oWizard', $oWizard);
         $this->setModelProperty('loaderMessage', $GLOBALS['strSyscheckProgressMessage']);
         $this->setModelProperty('oxVersion', VERSION);
-        $this->setModelProperty('LICENSE', file_get_contents(RV_PATH . '/LICENSE.txt'));
+        $this->setModelProperty('aLicense', \RV\Admin\Install\LicenseText::blocks((string) file_get_contents(RV_PATH . '/LICENSE.txt')));
     }
 
 
@@ -317,7 +314,7 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
             }
         }
 
-        $this->setModelProperty('form', $oForm->serialize());
+        $this->setModelProperty('form', $oForm);
         $this->setModelProperty('oWizard', $oWizard);
         $this->setModelProperty('loaderMessage', $GLOBALS['strLoginProgressMessage']);
         $this->setModelProperty('isUpgrade', $this->getInstallStatus()->isUpgrade());
@@ -375,7 +372,7 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
 
         $this->setModelProperty('isUpgrade', $isUpgrade);
         $this->setModelProperty('loaderMessage', $loaderMessage);
-        $this->setModelProperty('form', $oForm->serialize());
+        $this->setModelProperty('form', $oForm);
         $this->setModelProperty('oWizard', $oWizard);
     }
 
@@ -433,7 +430,7 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
         }
 
 
-        $this->setModelProperty('form', $oForm->serialize());
+        $this->setModelProperty('form', $oForm);
         $this->setModelProperty('oWizard', $oWizard);
         $this->setModelProperty('isUpgrade', $isUpgrade);
         $this->setModelProperty('loaderMessage', $GLOBALS['strConfigureProgressMessage']);
@@ -481,27 +478,18 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
         }
 
 
-        // Perform auto-login at this stage, so that the install-plugin can verify
+        // Log in at this stage, for install-job.php to accept the jobs
         if ($this->getInstallStatus()->isInstall()) {
             OA_Upgrade_Login::autoLogin();
         }
 
-        // Use current url as base path for calling install-plugin
-        $baseInstallUrl = $this->getRequest()->getBaseUrl();
-
-        //collect tasks
-        $aUrls = OX_Upgrade_InstallPlugin_Controller::getTasksUrls($baseInstallUrl);
-        $aUrls = array_merge(
-            $aUrls,
-            OX_Upgrade_PostUpgradeTask_Controller::getTasksUrls($baseInstallUrl, $oUpgrader),
-        );
-
-        $json = new Services_JSON();
-        $jsonJobs = $json->encode($aUrls);
+        // Run one by one by install-job.php, which only accepts the jobs listed here
+        $aJobs = \RV\Upgrade\InstallJobs::all($oUpgrader);
+        $oStorage->set('aInstallJobs', array_column($aJobs, null, 'id'));
 
         $this->setModelProperty('oWizard', $oWizard);
         $this->setModelProperty('isUpgrade', $isUpgrade);
-        $this->setModelProperty('jobs', $jsonJobs);
+        $this->setModelProperty('jobs', $aJobs);
     }
 
 
@@ -634,7 +622,8 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
     {
         $oUpgrader = $this->getUpgrader();
         $oUpgrader->setOpenadsInstalledOn();
-        OX_Upgrade_PostUpgradeTask_Controller::cleanUpTaskListFile($oUpgrader);
+        // Not to run the post-upgrade tasks again in another upgrade
+        $oUpgrader->pickupPostUpgradeTasksFile();
 
         $upgradeFileRemoved = $oUpgrader->removeUpgradeTriggerFile();
         if (!$upgradeFileRemoved) {

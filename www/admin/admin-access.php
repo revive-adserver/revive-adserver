@@ -29,17 +29,13 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 /*-------------------------------------------------------*/
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
-addAdminPageTools();
-phpAds_PageHeader("4.4");
-phpAds_ShowSections(["4.1", "4.3", "4.4"]);
+\RV\Admin\UI\Layout::showHeader();
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('admin-access.html');
+$oTpl = new \RV\Admin\Template('user-access.html.twig');
 
 // Ensure that any template variables for the authentication plugin are set
 $oPlugin = OA_Auth::staticGetAuthPlugin();
@@ -49,6 +45,8 @@ $oTpl->assign('infomessage', OA_Session::getMessage());
 
 $oTpl->assign('editPage', 'admin-user.php');
 $oTpl->assign('unlinkPage', 'admin-user-unlink.php');
+$oTpl->assign('linkUrl', 'admin-user-start.php');
+$oTpl->assign('keyLinkUser', $GLOBALS['keyLinkUser']);
 
 $doUsers = OA_Dal::factoryDO('users');
 $oTpl->assign('users', ['aUsers' => $doUsers->getAdminUsers()]);
@@ -58,9 +56,4 @@ $oTpl->display();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
-
-function addAdminPageTools()
-{
-    addPageLinkTool($GLOBALS['strLinkUser_Key'], "admin-user-start.php", "iconAdvertiserAdd", $GLOBALS["keyLinkUser"]);
-}
+\RV\Admin\UI\Layout::showFooter();

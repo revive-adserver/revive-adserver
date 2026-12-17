@@ -32,7 +32,7 @@ $oOptions = new OA_Admin_Option('user');
 $aErrormessage = [];
 
 // If the settings page is a submission, deal with the form data
-if (isset($_POST['submitok']) && $_POST['submitok'] == 'true') {
+if (OA_Admin_Option::isFormSubmitted()) {
     // Register input variables
     phpAds_registerGlobalUnslashed(
         'pwold',
@@ -40,7 +40,6 @@ if (isset($_POST['submitok']) && $_POST['submitok'] == 'true') {
         'pw2',
     );
 
-    OA_Permission::checkSessionToken();
 
     // Get the current authentication plugin instance
     $oPlugin = OA_Auth::staticGetAuthPlugin();
@@ -83,7 +82,7 @@ $title = $setPref[$prefSection]['name'];
 
 // Display the settings page's header and sections
 $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-user-index', $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader('account-user-index', $oHeaderModel);
 
 
 // Get the current logged in user details
@@ -132,6 +131,7 @@ $aSettings = [
                 'name' => 'pwold',
                 'text' => $strCurrentPassword,
                 'disabled' => '',
+                'req' => true,
                 'autocomplete' => 'current-password',
             ],
             [
@@ -142,6 +142,7 @@ $aSettings = [
                 'name' => 'pw',
                 'text' => $strChooseNewPassword,
                 'strengthIndicator' => true,
+                'req' => true,
                 'check' => 'string+' . ($conf['security']['passwordMinLength'] ?? OA_Auth::DEFAULT_MIN_PASSWORD_LENGTH),
                 'autocomplete' => 'new-password',
             ],
@@ -152,6 +153,7 @@ $aSettings = [
                 'type' => 'password',
                 'name' => 'pw2',
                 'text' => $strReenterNewPassword,
+                'req' => true,
                 'check' => 'compare:pw',
                 'autocomplete' => 'new-password',
             ],
@@ -162,4 +164,4 @@ $aSettings = [
 $oOptions->show($aSettings, $aErrormessage);
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

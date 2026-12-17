@@ -131,7 +131,7 @@ class Test_OA_Admin_PasswordRecovery extends UnitTestCase
         }
 
         $this->assertEqual(
-            [['header', true], ['message', $GLOBALS['strWelcomePageText']], ['reset', 'welcome', $user], ['footer']],
+            [['header', true], ['message', $GLOBALS['strWelcomeSetPassword']], ['reset', 'welcome', $user], ['footer']],
             $this->page->events,
         );
     }

@@ -15,7 +15,6 @@ require_once '../../init.php';
 
 // Required files
 require_once MAX_PATH . '/lib/OA/Dal.php';
-require_once MAX_PATH . '/lib/OA/Admin/UI/Search.php';
 require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/www/admin/lib-gui.inc.php';
@@ -179,29 +178,102 @@ if ($zone) {
     }
 }
 
-$matchesFound = !(empty($aZones) && empty($aAffiliates) && empty($aClients) && empty($aBanners) && empty($aCampaigns));
+/*
+ * The results as rows of one list, each entity followed by its children (the
+ * campaigns and banners of an advertiser, the zones of a website), with the
+ * links of the legacy search window, which open in the window it was opened
+ * from (rv-admin.js, data-rv-opener).
+ */
+$token = phpAds_SessionGetToken();
+$action = static fn(string $label, string $icon, string $url, ?string $confirm = null): array => ['label' => $label, 'icon' => $icon, 'url' => $url, 'confirm' => $confirm];
 
-$oTpl = new OA_Admin_Template('admin-search.html');
+$clientRow = static fn(array $c): array => [
+    'level' => 0, 'icon' => 'advertiser', 'id' => $c['clientid'], 'name' => $c['clientname'],
+    'url' => "advertiser-edit.php?clientid={$c['clientid']}",
+    'actions' => [
+        $action($GLOBALS['strOverview'], 'campaign', "advertiser-campaigns.php?clientid={$c['clientid']}"),
+        $action($GLOBALS['strStats'], 'stats', "stats.php?entity=advertiser&breakdown=history&clientid={$c['clientid']}"),
+        $action($GLOBALS['strDelete'], 'trash', "advertiser-delete.php?token={$token}&clientid={$c['clientid']}", $GLOBALS['strConfirmDeleteClient']),
+    ],
+];
+$campaignRow = static fn(array $m, int $clientId, int $level): array => [
+    'level' => $level, 'icon' => 'campaign', 'id' => $m['campaignid'], 'name' => $m['campaignname'],
+    'url' => "campaign-edit.php?clientid={$clientId}&campaignid={$m['campaignid']}",
+    'actions' => [
+        $action($GLOBALS['strOverview'], 'banner', "campaign-banners.php?clientid={$clientId}&campaignid={$m['campaignid']}"),
+        $action($GLOBALS['strStats'], 'stats', "stats.php?entity=campaign&breakdown=history&clientid={$clientId}&campaignid={$m['campaignid']}"),
+        $action($GLOBALS['strDelete'], 'trash', "campaign-delete.php?token={$token}&clientid={$clientId}&campaignid={$m['campaignid']}", $GLOBALS['strConfirmDeleteCampaign']),
+    ],
+];
+$bannerRow = static fn(array $b, int $clientId, int $level): array => [
+    'level' => $level, 'icon' => 'banner', 'id' => $b['bannerid'], 'name' => $b['name'],
+    'url' => "banner-edit.php?clientid={$clientId}&campaignid={$b['campaignid']}&bannerid={$b['bannerid']}",
+    'actions' => [
+        $action($GLOBALS['strACL'], 'rules', "banner-acl.php?clientid={$clientId}&campaignid={$b['campaignid']}&bannerid={$b['bannerid']}"),
+        $action($GLOBALS['strStats'], 'stats', "stats.php?entity=banner&breakdown=history&clientid={$clientId}&campaignid={$b['campaignid']}&bannerid={$b['bannerid']}"),
+        $action($GLOBALS['strDelete'], 'trash', "banner-delete.php?token={$token}&clientid={$clientId}&campaignid={$b['campaignid']}&bannerid={$b['bannerid']}", $GLOBALS['strConfirmDeleteBanner']),
+    ],
+];
+$affiliateRow = static fn(array $a): array => [
+    'level' => 0, 'icon' => 'website', 'id' => $a['affiliateid'], 'name' => $a['name'],
+    'url' => "affiliate-edit.php?affiliateid={$a['affiliateid']}",
+    'actions' => [
+        $action($GLOBALS['strOverview'], 'zone', "affiliate-zones.php?affiliateid={$a['affiliateid']}"),
+        $action($GLOBALS['strStats'], 'stats', "stats.php?entity=affiliate&breakdown=history&affiliateid={$a['affiliateid']}"),
+        $action($GLOBALS['strDelete'], 'trash', "affiliate-delete.php?token={$token}&affiliateid={$a['affiliateid']}", $GLOBALS['strConfirmDeleteAffiliate']),
+    ],
+];
+$zoneRow = static fn(array $z, int $level): array => [
+    'level' => $level, 'icon' => 'zone', 'id' => $z['zoneid'], 'name' => $z['zonename'],
+    'url' => "zone-edit.php?affiliateid={$z['affiliateid']}&zoneid={$z['zoneid']}",
+    'actions' => [
+        $action($GLOBALS['strIncludedBanners'], 'link', "zone-include.php?affiliateid={$z['affiliateid']}&zoneid={$z['zoneid']}"),
+        $action($GLOBALS['strStats'], 'stats', "stats.php?entity=zone&breakdown=history&affiliateid={$z['affiliateid']}&zoneid={$z['zoneid']}"),
+        $action($GLOBALS['strDelete'], 'trash', "zone-delete.php?token={$token}&affiliateid={$z['affiliateid']}&zoneid={$z['zoneid']}", $GLOBALS['strConfirmDeleteZone']),
+    ],
+];
 
-$oTpl->assign('matchesFound', $matchesFound);
+$rows = [];
+foreach ($aClients as $aClient) {
+    $rows[] = $clientRow($aClient);
+    foreach ($aClient['campaigns'] as $aCampaign) {
+        $rows[] = $campaignRow($aCampaign, (int) $aClient['clientid'], 1);
+        foreach ($aCampaign['banners'] as $aBanner) {
+            $rows[] = $bannerRow($aBanner, (int) $aClient['clientid'], 2);
+        }
+    }
+}
+foreach ($aCampaigns as $aCampaign) {
+    $rows[] = $campaignRow($aCampaign, (int) $aCampaign['clientid'], 0);
+    foreach ($aCampaign['banners'] as $aBanner) {
+        $rows[] = $bannerRow($aBanner, (int) $aCampaign['clientid'], 1);
+    }
+}
+foreach ($aBanners as $aBanner) {
+    $rows[] = $bannerRow($aBanner, (int) $aBanner['clientid'], 0);
+}
+foreach ($aAffiliates as $aAffiliate) {
+    $rows[] = $affiliateRow($aAffiliate);
+    foreach ($aAffiliate['zones'] ?? [] as $aZone) {
+        $rows[] = $zoneRow($aZone, 1);
+    }
+}
+foreach ($aZones as $aZone) {
+    $rows[] = $zoneRow($aZone, 0);
+}
 
-$oTpl->assign('keyword', $keyword);
-$oTpl->assign('compact', $compact);
-
-$oTpl->assign('client', $client);
-$oTpl->assign('campaign', $campaign);
-$oTpl->assign('banner', $banner);
-$oTpl->assign('affiliate', $affiliate);
-$oTpl->assign('zone', $zone);
-
-$oTpl->assign('aClients', $aClients);
-$oTpl->assign('aCampaigns', $aCampaigns);
-$oTpl->assign('aBanners', $aBanners);
-$oTpl->assign('aAffiliates', $aAffiliates);
-$oTpl->assign('aZones', $aZones);
-
-$oUI = new OA_Admin_UI_Search();
-
-$oUI->showSearchHeader($oTpl);
-$oTpl->display();
-$oUI->showFooter();
+$conf = $GLOBALS['_MAX']['CONF'];
+(new \RV\Admin\Template('admin-search.html.twig'))->assign([
+    'page_title' => (empty($conf['ui']['applicationName']) ? PRODUCT_NAME : $conf['ui']['applicationName']) . ' - ' . strip_tags($GLOBALS['strSearch']),
+    'scripts' => ['warning_before_delete' => !empty($GLOBALS['_MAX']['PREF']['ui_novice_user'])],
+    'keyword' => $keyword,
+    'filters' => [
+        'client' => $client,
+        'campaign' => $campaign,
+        'banner' => $banner,
+        'affiliate' => $affiliate,
+        'zone' => $zone,
+    ],
+    'compact' => $compact,
+    'rows' => $rows,
+])->display();

@@ -403,4 +403,24 @@ class Test_OA_Admin_Menu_Section extends Test_OA_Admin_MenuTestCase
     {
         //TODO
     }
+
+
+    public function testIcon()
+    {
+        $section = new OA_Admin_Menu_Section('test', 'Test', 'test.php');
+        $this->assertNull($section->getIcon());
+
+        $section->setIcon('calendar');
+        $this->assertIdentical('calendar', $section->getIcon());
+
+        $section->setIcon('plugins/test/icon.svg');
+        $this->assertIdentical('plugins/test/icon.svg', $section->getIcon());
+
+        // The menu cache keeps it
+        $cached = unserialize(serialize($section));
+        $this->assertIdentical('plugins/test/icon.svg', $cached->getIcon());
+
+        $section->setIcon('');
+        $this->assertNull($section->getIcon());
+    }
 }

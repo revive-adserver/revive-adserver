@@ -117,7 +117,7 @@ class OX_Admin_UI_Hooks
      *
      * @param string $pageId
      * @param array $pageData
-     * @param OA_Admin_Template $oTpl
+     * @param OA_Admin_Template|\RV\Admin\Template $oTpl
      * @return string HTML content to be injected before page content
      */
     public static function beforePageContent($pageId, $pageData, &$oTpl)
@@ -146,7 +146,8 @@ class OX_Admin_UI_Hooks
      * data:
      * 'pageId' - string menu section id of page being rendered
      * 'pageData' => menu links parameter values (eg. clientid, campaignid etc.),
-     * 'oTpl'     => instance of OA_Admin_Template being used to render page content
+     * 'oTpl'     => template rendering the page content: OA_Admin_Template, or
+     *              RV\Admin\Template on pages using the new layout (both have assign())
      *
      * @param PHP callback $callback
      */
@@ -164,7 +165,7 @@ class OX_Admin_UI_Hooks
      *
      * @param string $pageId
      * @param array $pageData
-     * @param OA_Admin_Template $oTpl
+     * @param OA_Admin_Template|\RV\Admin\Template $oTpl
      * @return string HTML content to be injected before page content
      */
     public static function afterPageContent($pageId, $pageData, &$oTpl)
@@ -193,7 +194,8 @@ class OX_Admin_UI_Hooks
      * data:
      * 'pageId' - string menu section id of page being rendered
      * 'pageData' => menu links parameter values (eg. clientid, campaignid etc.),
-     * 'oTpl'     => instance of OA_Admin_Template being used to render page content
+     * 'oTpl'     => template rendering the page content: OA_Admin_Template, or
+     *              RV\Admin\Template on pages using the new layout (both have assign())
      *
      * @param PHP callback $callback
      */

@@ -13,6 +13,7 @@
 // Required files
 require_once MAX_PATH . '/lib/max/other/lib-io.inc.php';
 require_once MAX_PATH . '/lib/pear/Config.php';
+require_once MAX_PATH . '/lib/OA/Admin/Option.php';
 
 /**
  * A class for managing the OpenX settings configuration file(s).
@@ -621,12 +622,6 @@ class OA_Admin_Settings
 
     public function isFormSubmitted(): bool
     {
-        if (!isset($_POST['submitok']) || $_POST['submitok'] !== 'true') {
-            return false;
-        }
-
-        OA_Permission::checkSessionToken();
-
-        return true;
+        return OA_Admin_Option::isFormSubmitted();
     }
 }

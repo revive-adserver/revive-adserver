@@ -1,0 +1,130 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Banners of a campaign (campaign-banners.php), rendered inside layout/app.html.twig.
+Same data, filters, sorting, row actions and delete URL as admin/banner-index-list.html;
+the size/URL/weight details of the legacy hover panel are shown under the name.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% set noParent = clientId == -1 or campaignId == -1 %}
+{% set ids = 'clientid=' ~ clientId ~ '&campaignid=' ~ campaignId %}
+{% set baseUrl = 'campaign-banners.php?' ~ ids %}
+{% set hasPreview = aBanners|filter(b => b.preview)|length > 0 %}
+{% set colspan = 3 + (canDelete ? 1 : 0) + (hasPreview ? 1 : 0) %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: aCount.banners} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    {% if canAdd %}
+      <a class="btn btn-primary{{ noParent ? ' btn-disabled' }}" href="banner-edit.php?{{ ids }}"{% if noParent %} aria-disabled="true" tabindex="-1"{% endif %}>{{ icons.svg('plus') }} {{ t('AddBanner') }}</a>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+    {{ list.show_filter(baseUrl ~ '&', hideinactive, aCount.banners_hidden, t('InactiveBannersHidden')) }}
+
+    {% if canDelete %}
+    {{ list.bulk_delete('banner-delete.php?' ~ (ids) ~ '&' ~ (session_token()) ~ '&bannerid=', t('ConfirmDeleteBanners')) }}
+    {% endif %}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {% if canDelete %}
+          {{ list.check_all(t('Banners')) }}
+          {% endif %}
+          {{ list.sort_header('name', t('Name'), baseUrl, listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('updated', t('Updated'), baseUrl, listorder, orderdirection, false, 'w-48 max-md:hidden') }}
+          {% if hasPreview %}<th><span class="sr-only">{{ t('ShowBanner') }}</span></th>{% endif %}
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for bannerId, banner in aBanners %}
+        {% set editUrl = 'banner-edit.php?' ~ ids ~ '&bannerid=' ~ bannerId %}
+        <tr>
+          {% if canDelete %}
+          {{ list.row_check(bannerId, banner.description) }}
+          {% endif %}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('banner', banner.active) }}
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                {% if canEdit %}
+                  <a class="font-semibold text-base-content hover:text-primary" href="{{ editUrl }}"><bdi>{{ banner.description }}</bdi></a>
+                {% else %}
+                  <span class="font-semibold"><bdi>{{ banner.description }}</bdi></span>
+                {% endif %}
+                {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Banner') }} {{ t('ID') }}: {{ bannerId }}">[{{ bannerId }}]</span>{% endif %}
+                {% if not banner.active %}<span class="badge badge-sm badge-ghost">{{ campaign_status(banner.status).text }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="rv-row-meta">
+              {% if banner.width > 0 %}<span>{{ t('Size') }}: <b>{{ banner_size(banner.width, banner.height) }}</b></span>{% endif %}
+              {% if banner.url %}<span><b class="inline-block max-w-90 truncate align-bottom" dir="ltr" title="{{ banner.url }}">{{ banner.url_trimmed ?: banner.url }}</b></span>{% endif %}
+              <span>{{ t('Weight') }}: <b>{{ banner.weight }}</b></span>
+            </div>
+          </td>
+          <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ banner.updated|utc_to_local }}</td>
+          {% if hasPreview %}
+          <td class="max-w-65 overflow-hidden [&_iframe]:max-w-full [&_img]:h-auto [&_img]:max-w-full">{{ banner.preview|raw }}</td>
+          {% endif %}
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {% if banner.previewWidth %}
+              {{ list.row_action('banner-htmlpreview.php?bannerid=' ~ bannerId, 'eye', t('ShowBanner'), null,
+                   'target="_new" data-rv-popup="width=' ~ banner.previewWidth ~ ',height=' ~ banner.previewHeight ~ '"') }}
+              {% endif %}
+              {% if canACL %}
+              {{ list.row_action('banner-acl.php?' ~ (ids) ~ '&bannerid=' ~ (bannerId), 'rules', t('ACL')) }}
+              {% endif %}
+              {% if not banner.active and canActivate %}
+              {{ list.row_action('banner-activate.php?' ~ (session_token()) ~ '&' ~ (ids) ~ '&bannerid=' ~ (bannerId) ~ '&value=1', 'play', t('Activate')) }}
+              {% endif %}
+              {% if banner.active and canDeactivate %}
+              {{ list.row_action('banner-activate.php?' ~ (session_token()) ~ '&' ~ (ids) ~ '&bannerid=' ~ (bannerId) ~ '&value=0', 'pause', t('Deactivate')) }}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ colspan }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('banner', 'size-7 shrink-0') }}</div>
+              {% if clientId == -1 %}
+                <p>{{ t_html('NoBannersAddAdvertiser') }}</p>
+              {% elseif campaignId == -1 %}
+                <p>{{ t_html('NoBannersAddCampaign', [clientId]) }}</p>
+              {% elseif hideinactive and aCount.banners_hidden %}
+                <p>{{ aCount.banners_hidden }} {{ t('InactiveBannersHidden') }}</p>
+                <a class="btn btn-sm" href="{{ baseUrl }}&amp;hideinactive=0">{{ t('AllBanners') }}</a>
+              {% else %}
+                <p>{{ t('NoBanners') }}</p>
+                {% if canAdd %}
+                <a class="btn btn-primary" href="banner-edit.php?{{ ids }}">{{ icons.svg('plus') }} {{ t('AddBanner') }}</a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ view_after_content|raw }}

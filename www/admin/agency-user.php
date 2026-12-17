@@ -18,7 +18,9 @@ require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/lib/OA/Session.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/UserAccess.php';
+require_once MAX_PATH . '/lib/OA/Admin/Menu.php';
 require_once MAX_PATH . '/lib/max/other/html.php';
+require_once MAX_PATH . '/lib/OA/Admin/UI/model/InventoryPageHeaderModelBuilder.php';
 
 
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN, OA_ACCOUNT_MANAGER);
@@ -33,11 +35,12 @@ function OA_HeaderNavigation()
     global $agencyid;
 
     if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
-        phpAds_PageHeader("agency-access");
+        OA_Admin_Menu::setAgencyPageContext($agencyid, 'agency-edit.php');
         $doAgency = OA_Dal::staticGetDO('agency', $agencyid);
-        MAX_displayInventoryBreadcrumbs([["name" => $doAgency->name]], "agency");
+        $builder = new OA_Admin_UI_Model_InventoryPageHeaderModelBuilder();
+        \RV\Admin\UI\Layout::showHeader('agency-access', $builder->buildEntityHeader([["name" => $doAgency->name]], 'agency', 'edit'));
     } else {
-        phpAds_PageHeader("agency-user");
+        \RV\Admin\UI\Layout::showHeader('agency-user');
     }
 }
 $userAccess->setNavigationHeaderCallback('OA_HeaderNavigation');

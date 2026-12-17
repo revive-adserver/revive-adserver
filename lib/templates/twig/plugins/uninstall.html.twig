@@ -1,0 +1,37 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Confirming the uninstallation of a plugin (plugin-index.php?action=uninstall).
+
+  package        {name, title, description, …}
+  readme         what the plugin says about its uninstallation, plain text
+  config_locked  whether the configuration file can't be written
+  notices        list of {type: error|success, text}
+  token          the session token
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'plugins/_macros.html.twig' as m %}
+{% include 'partials/page_head.html.twig' %}
+
+{{ m.notices(notices, config_locked) }}
+
+<form class="card max-w-2xl border border-base-300 bg-base-100" method="post" action="plugin-index.php">
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="package" value="{{ package.name }}">
+  <div class="flex flex-col gap-3 p-5">
+    <h2 class="text-lg font-semibold">{{ t('PluginUninstallTitle', [package.title]) }}</h2>
+    {% if package.description %}<p class="text-sm text-base-content/80">{{ package.description }}</p>{% endif %}
+    <div class="alert alert-warning alert-soft items-start" role="status">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ t('PluginUninstallConfirm') }}</span></div>
+    {% if readme %}<pre class="max-h-64 overflow-auto whitespace-pre-wrap rounded-box bg-base-200 p-4 text-[13px]">{{ readme }}</pre>{% endif %}
+  </div>
+  <div class="flex justify-end gap-2 border-t border-base-300 px-5 py-3">
+    <a class="btn" href="plugin-index.php">{{ t('Cancel') }}</a>
+    <button type="submit" class="btn btn-error" name="uninstallConfirmed" value="1">{{ icons.svg('trash', 'size-4') }}{{ t('PluginUninstall') }}</button>
+  </div>
+</form>

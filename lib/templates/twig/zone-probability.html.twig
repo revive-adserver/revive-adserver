@@ -1,0 +1,90 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The banners a zone can deliver and their probability (zone-probability.php).
+
+  zoneid    the zone
+  sections  by kind ("override", "contract", "ecpm", "remnant"): title and
+            rows, each with id, name, url, campaign, campaign_url, acl_url,
+            limitations (null: none), preview_width, preview_height and,
+            but for override, probability and exact; contract has priority,
+            remnant share, campaign_weight and weight
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% include 'partials/page_head.html.twig' with {entity_id: zoneid} %}
+
+{% for section in sections %}
+{% set kind = section.kind %}
+<section class="card mb-4 overflow-hidden border border-base-300 bg-base-100" aria-labelledby="h_{{ kind }}">
+  <h2 class="border-b border-base-300 px-4 py-2.5 text-[15px] font-semibold" id="h_{{ kind }}">{{ section.title }}</h2>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ t('Name') }}</th>
+          <th class="max-md:hidden">{{ t('CampaignName') }}</th>
+          <th class="w-20">{{ t('ID') }}</th>
+          {% if kind != 'override' %}<th class="text-end">{{ t('Probability') }}</th>{% endif %}
+          {% if kind == 'contract' %}<th class="text-end">{{ t('Priority') }}</th>{% endif %}
+          {% if kind == 'remnant' %}
+            <th class="text-end max-lg:hidden">{{ t('CampaignsWeight') }}</th>
+            <th class="text-end max-lg:hidden">{{ t('BannersWeight') }}</th>
+          {% endif %}
+          <th class="max-md:hidden">{{ t('Limitations') }}</th>
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in section.rows %}
+        <tr>
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('banner') }}
+              {% if row.url %}<a class="link link-hover font-medium" href="{{ row.url }}">{{ row.name }}</a>{% else %}<span class="font-medium">{{ row.name }}</span>{% endif %}
+            </div>
+          </td>
+          <td class="max-md:hidden">{% if row.campaign_url %}<a class="link link-hover" href="{{ row.campaign_url }}">{{ row.campaign }}</a>{% else %}{{ row.campaign }}{% endif %}</td>
+          <td class="font-mono text-xs text-base-content/60">{{ row.id }}</td>
+          {% if kind != 'override' %}
+          <td class="whitespace-nowrap text-end tabular-nums">
+            <span title="{{ row.exact }}">{{ row.probability }}</span>
+            {% if row.share %}<div class="text-xs text-base-content/60">{{ row.share }}</div>{% endif %}
+          </td>
+          {% endif %}
+          {% if kind == 'contract' %}<td class="text-end tabular-nums">{{ row.priority }}</td>{% endif %}
+          {% if kind == 'remnant' %}
+            <td class="text-end tabular-nums max-lg:hidden">{{ row.campaign_weight }}</td>
+            <td class="text-end tabular-nums max-lg:hidden">{{ row.weight }}</td>
+          {% endif %}
+          <td class="max-md:hidden">
+            {% set label = row.limitations ?? t('NoLimitations') %}
+            <span class="inline-flex items-center gap-1.5 text-sm{{ row.limitations ? '' : ' text-base-content/60' }}">
+              {{ icons.svg('rules', 'size-4 shrink-0') }}
+              {% if row.acl_url %}<a class="link link-hover" href="{{ row.acl_url }}">{{ label }}</a>{% else %}{{ label }}{% endif %}
+            </span>
+          </td>
+          <td class="w-px whitespace-nowrap text-end">
+            {{ list.row_action('banner-htmlpreview.php?bannerid=' ~ row.id, 'eye', t('ShowBanner'), null,
+                 'target="_new" data-rv-popup="width=' ~ row.preview_width ~ ',height=' ~ row.preview_height ~ '"') }}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<div class="card border border-base-300 bg-base-100 px-6 py-10 text-center text-base-content/70">
+  <div class="mx-auto flex max-w-md flex-col items-center gap-3">
+    <div class="grid size-12 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('banner', 'size-6 shrink-0') }}</div>
+    <p>{{ t('ZoneProbNullPri') }}</p>
+  </div>
+</div>
+{% endfor %}

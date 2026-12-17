@@ -1,0 +1,135 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Links between trackers and campaigns, with the status of the conversions:
+  - campaign-trackers.php: the trackers of a campaign, after the editable
+    conversion windows of the campaign (windows);
+  - tracker-campaigns.php: the campaigns of a tracker, each with its
+    conversion windows (read only, as in the legacy page) and the inactive
+    filter (filter).
+
+Variables:
+  page          the script, for the form and the sort links
+  hidden        hidden fields of the form, {name: value}
+  token
+  windows       null or {view: {days, hours, minutes, seconds}, click: {...}}
+  heading       title of the list
+  entityIcon    icon of the rows
+  idName        name of the checkboxes, posted as idName[]
+  statusLabel   heading of the status column
+  statuses      {id: label}
+  rows          [{id, name, url, active, linked, status, view, click}],
+                view and click as in windows, only with filter
+  emptyText
+  filter        null or {hideinactive, hidden}
+  url, listorder, orderdirection
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% set windowUnits = {days: t('Days'), hours: t('Hours'), minutes: t('Minutes'), seconds: t('Seconds')} %}
+{% macro window_text(w, units) -%}
+  {%- set parts = [] -%}
+  {%- for unit, label in units -%}{%- if w[unit] -%}{%- set parts = parts|merge([w[unit] ~ ' ' ~ label|lower]) -%}{%- endif -%}{%- endfor -%}
+  {{- parts ? parts|join(', ') : '–' -}}
+{%- endmacro %}
+
+{% include 'partials/page_head.html.twig' %}
+
+<form method="post" action="{{ page }}" data-rv-busy>
+  <input type="hidden" name="action" value="set">
+  <input type="hidden" name="token" value="{{ token }}">
+  {% for name, value in hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+
+  {% if windows %}
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_windows">
+    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_windows">{{ t('ConversionWindow') }}</h2>
+    <div class="divide-y divide-base-200">
+      {% for event, label in {viewwindow: t('View'), clickwindow: t('Click')} %}
+      {% set w = windows[event == 'viewwindow' ? 'view' : 'click'] %}
+      <fieldset class="grid items-center gap-x-6 gap-y-2 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+        <legend class="contents"><span class="text-sm font-medium">{{ label }}</span></legend>
+        <div class="flex flex-wrap gap-2">
+          {% for unit, unitLabel in windowUnits %}
+          {% set field = event ~ unit|slice(0, -1) %}
+          <label class="input input-sm w-32">
+            <input type="number" name="{{ field }}" id="{{ field }}" min="0" step="1" value="{{ w[unit] }}" class="text-end" inputmode="numeric">
+            <span class="label">{{ unitLabel|lower }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+    <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+      <h2 class="me-auto text-[15px] font-semibold">{{ heading }}</h2>
+      {% if filter %}
+      {{ list.show_filter(url ~ '&', filter.hideinactive, filter.hidden, t('InactiveCampaignsHidden')) }}
+      {% endif %}
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            {% if rows %}{{ list.check_all(t('CheckAllNone')) }}{% else %}<th class="w-10 pe-0"></th>{% endif %}
+            {{ list.sort_header('name', t('Name'), url, listorder, orderdirection, true, 'min-w-48') }}
+            {{ list.sort_header('id', t('ID'), url, listorder, orderdirection, false, 'w-20') }}
+            <th class="w-44">{{ statusLabel }}</th>
+            {% if filter %}<th>{{ t('ConversionWindow') }}</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+          <tr>
+            <td class="w-10 pe-0">
+              <input type="checkbox" class="checkbox checkbox-sm" name="{{ idName }}[]" value="{{ row.id }}" id="link_{{ row.id }}" aria-label="{{ row.name }}" data-rv-row-check{% if row.linked %} checked{% endif %}>
+            </td>
+            <td>
+              <div class="flex min-w-0 items-center gap-2">
+                {{ list.ent_icon(entityIcon, row.active) }}
+                {% if row.url %}
+                <a class="font-semibold text-base-content hover:text-primary" href="{{ row.url }}"><bdi>{{ row.name }}</bdi></a>
+                {% else %}
+                <span class="font-semibold"><bdi>{{ row.name }}</bdi></span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="font-mono text-xs text-base-content/60">{{ row.id }}</td>
+            <td>
+              <select class="select select-sm w-40" name="statusids[{{ row.id }}]" aria-label="{{ statusLabel }}: {{ row.name }}" data-rv-enabled-by="link_{{ row.id }}">
+                {% for statusId, statusName in statuses %}
+                <option value="{{ statusId }}"{% if statusId == row.status %} selected{% endif %}>{{ statusName }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            {% if filter %}
+            <td class="text-[13px] leading-relaxed text-base-content/70">
+              <div><span class="inline-block w-12 text-base-content/50">{{ t('View') }}</span> {{ _self.window_text(row.view, windowUnits) }}</div>
+              <div><span class="inline-block w-12 text-base-content/50">{{ t('Click') }}</span> {{ _self.window_text(row.click, windowUnits) }}</div>
+            </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="{{ filter ? 5 : 4 }}" class="px-6 py-12 text-center text-base-content/70">{{ emptyText }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="rv-action-bar mt-4">
+    <button class="btn btn-primary" type="submit" name="submit" value="1"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}</button>
+  </div>
+</form>

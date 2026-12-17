@@ -1,0 +1,99 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Users linked to an account: Admin Access (admin-access.php) and the User
+Access tabs (agency-, advertiser- and affiliate-access.php). Same data, links
+and texts as admin/user-access.html.
+
+Variables:
+  users        ['aUsers' => rows from DataObjects_Users]
+  editPage     e.g. agency-user.php
+  unlinkPage   e.g. agency-user-unlink.php
+  linkUrl      "Add user" page, e.g. agency-user-start.php?agencyid=1
+  entityIdName / entityIdValue  extra parameter for the links (optional)
+  sso          set by authentication plugins that identify users by email
+  infomessage  OA_Session::getMessage(), HTML
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: users.aUsers|length, entity_id: entity_id|default(null)} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    {% if linkUrl %}
+    <a class="btn btn-primary" href="{{ linkUrl }}"{% if keyLinkUser %} accesskey="{{ keyLinkUser }}"{% endif %}>{{ icons.svg('plus') }} {{ t('LinkUser') }}</a>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+
+{% if infomessage %}
+<div class="alert alert-success alert-soft mb-4" role="status">{{ icons.svg('user') }}<span>{{ infomessage|raw }}</span></div>
+{% endif %}
+
+{% set entityParam = entityIdName ? '&' ~ entityIdName ~ '=' ~ entityIdValue : '' %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {% if not sso %}<th class="min-w-40">{{ t('Username') }}</th>{% endif %}
+          <th>{{ t('EMail') }}</th>
+          <th>{{ t('ContactName') }}</th>
+          <th>{{ t('LastLoggedIn') }}</th>
+          <th>{{ t('DateLinked') }}</th>
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for user in users.aUsers %}
+        {% set editUrl = editPage ~ '?userid=' ~ user.user_id ~ entityParam %}
+        <tr{% if user.justModified %} class="bg-primary/5"{% endif %}>
+          {% if not sso %}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('user') }}
+              <a class="font-semibold text-base-content hover:text-primary" href="{{ editUrl }}"><bdi>{{ user.username }}</bdi></a>
+            </div>
+          </td>
+          {% endif %}
+          <td><a href="{{ editUrl }}"><bdi>{{ user.email_address }}</bdi></a></td>
+          <td><bdi>{{ user.contact_name }}</bdi></td>
+          <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ user.date_last_login|utc_to_local }}</td>
+          <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ user.date_created|utc_to_local }}</td>
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {{ list.row_action((editUrl), 'settings', t('Permissions')) }}
+              <a class="btn btn-sm" href="{{ unlinkPage }}?userid={{ user.user_id }}{{ entityParam }}&amp;{{ session_token() }}" title="{{ t('Remove') }}"
+                 data-rv-confirm-always
+                 data-rv-confirm="{{ user.toDelete
+                   ? 'Removing user from last entity will cause the user to be deleted. Would you like to remove this user?'
+                   : 'Are you sure you want to remove this user?' }}">{{ icons.svg('trash') }}<span class="max-xl:sr-only">{{ t('Remove') }}</span></a>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ sso ? 5 : 6 }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('users', 'size-7 shrink-0') }}</div>
+              <p>No users added to this entity</p>
+              {% if linkUrl %}<a class="btn btn-sm" href="{{ linkUrl }}">{{ t('LinkUser') }}</a>{% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ view_after_content|raw }}

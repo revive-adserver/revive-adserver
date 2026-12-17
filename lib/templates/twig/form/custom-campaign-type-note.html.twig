@@ -1,0 +1,15 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Campaign form: the description of a campaign type, under its radio.
+#}
+{% import 'form/_help.html.twig' as help %}
+<div class="ms-7 max-w-2xl text-[13px] text-base-content/70"{% if elem.vars.radioId %} id="info-{{ elem.vars.radioId }}"{% endif %}>
+  {% if elem.vars.radioId %}<label for="{{ elem.vars.radioId }}">{{ t(elem.vars.infoKey)|raw }}</label>{% else %}{{ t(elem.vars.infoKey)|raw }}{% endif %}
+</div>

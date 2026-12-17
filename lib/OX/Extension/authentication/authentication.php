@@ -186,7 +186,7 @@ class Plugins_Authentication extends OX_Component
         @header('Cache-Control: max-age=0, no-cache, proxy-revalidate, must-revalidate');
 
         if (!$inLineLogin) {
-            phpAds_PageHeader(phpAds_Login);
+            \RV\Admin\UI\Layout::showHeader(phpAds_Login);
         }
 
         // Check environment settings
@@ -197,20 +197,20 @@ class Plugins_Authentication extends OX_Component
             $errDetails = '';
             if (is_array($vals['error']) && !empty($vals['error'])) {
                 if ($env == 'PERMS') {
-                    // Just note that some file/folders are unwritable and that more information can be found in the debug.log
-                    OA_Admin_UI::queueMessage('Error: File permission errors detected.<br />These <em>may</em> impact the accurate delivery of your ads,<br />See the debug.log file for the list of unwritable files', 'global', 'error', 0);
-                } else {
-                    foreach ($vals['error'] as $key => $val) {
-                        $errDetails .= '<li>' . htmlspecialchars($key) . ' &nbsp; => &nbsp; ' . htmlspecialchars($val) . '</li>';
-                    }
-                    phpAds_Die('Error:', $errDetails);
+                    // Not for the visitors of the login page: administrators are told after
+                    // logging in (OA_Auth::checkAndQueueFilePermissionWarning())
+                    continue;
                 }
+                foreach ($vals['error'] as $key => $val) {
+                    $errDetails .= '<li>' . htmlspecialchars($key) . ' &nbsp; => &nbsp; ' . htmlspecialchars($val) . '</li>';
+                }
+                phpAds_Die('Error:', $errDetails);
             }
         }
 
-        $oTpl = new OA_Admin_Template('login.html');
-
         $appName = empty($aConf['ui']['applicationName']) ? PRODUCT_NAME : $aConf['ui']['applicationName'];
+
+        $oTpl = new \RV\Admin\Template('login.html.twig');
 
         $oTpl->assign('uiEnabled', $aConf['ui']['enabled']);
         $oTpl->assign('sessionID', $sessionID);
@@ -219,7 +219,8 @@ class Plugins_Authentication extends OX_Component
 
         $oTpl->display();
 
-        phpAds_PageFooter();
+        // Inline, under the error drawn by phpAds_Die(): in its layout too
+        \RV\Admin\UI\Layout::showFooter();
         exit;
     }
 
@@ -261,7 +262,7 @@ class Plugins_Authentication extends OX_Component
      */
     public function setTemplateVariables(&$oTpl)
     {
-        if (preg_match('/-user-start\.html$/', $oTpl->templateName)) {
+        if (preg_match('/(^|-)user-start\.html(\.twig)?$/', $oTpl->templateName)) {
             $oTpl->assign('fields', [
                 [
                     'fields' => [
@@ -336,6 +337,8 @@ class Plugins_Authentication extends OX_Component
     {
         if (!$this->isValidEmail($email)) {
             $this->addValidationError($GLOBALS['strInvalidEmail']);
+        } elseif (strlen($email) > OA_Auth::MAX_EMAIL_LENGTH) {
+            $this->addValidationError(sprintf($GLOBALS['strEmailTooLong'], OA_Auth::MAX_EMAIL_LENGTH));
         }
     }
 
@@ -492,6 +495,9 @@ class Plugins_Authentication extends OX_Component
     {
         if (!$this->isValidEmail($emailAddress)) {
             return MAX::raiseError($GLOBALS['strInvalidEmail'], MAX_ERROR_INVALIDARGS, PEAR_ERROR_RETURN);
+        }
+        if (strlen($emailAddress) > OA_Auth::MAX_EMAIL_LENGTH) {
+            return MAX::raiseError(sprintf($GLOBALS['strEmailTooLong'], OA_Auth::MAX_EMAIL_LENGTH), MAX_ERROR_INVALIDARGS, PEAR_ERROR_RETURN);
         }
 
         $doUsers->email_address = $emailAddress;

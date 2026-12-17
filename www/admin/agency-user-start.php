@@ -17,7 +17,9 @@ require_once '../../init.php';
 require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/UserAccess.php';
+require_once MAX_PATH . '/lib/OA/Admin/Menu.php';
 require_once MAX_PATH . '/lib/max/other/html.php';
+require_once MAX_PATH . '/lib/OA/Admin/UI/model/InventoryPageHeaderModelBuilder.php';
 
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN, OA_ACCOUNT_MANAGER);
@@ -28,19 +30,20 @@ OA_Permission::enforceAccessToObject('agency', $agencyid);
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageHeader('agency-access');
+$oHeaderModel = null;
 if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
+    OA_Admin_Menu::setAgencyPageContext($agencyid, 'agency-edit.php');
     $doAgency = OA_Dal::staticGetDO('agency', $agencyid);
-    MAX_displayInventoryBreadcrumbs([["name" => $doAgency->name]], "agency");
+    $builder = new OA_Admin_UI_Model_InventoryPageHeaderModelBuilder();
+    $oHeaderModel = $builder->buildEntityHeader([["name" => $doAgency->name]], 'agency', 'edit');
 }
+\RV\Admin\UI\Layout::showHeader('agency-access', $oHeaderModel);
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('agency-user-start.html');
+$oTpl = new \RV\Admin\Template('user-start.html.twig');
 OA_Admin_UI_UserAccess::assignUserStartTemplateVariables($oTpl);
 $oTpl->assign('action', 'agency-user.php');
 $oTpl->assign('entityIdName', 'agencyid');
@@ -51,4 +54,4 @@ $oTpl->display();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

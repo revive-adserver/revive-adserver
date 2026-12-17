@@ -189,9 +189,7 @@ class OA_Admin_UI_UserAccess
     {
         $this->_processHeaderNavigation();
 
-        require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-        $oTpl = new OA_Admin_Template($this->pagePrefix . '-user.html');
+        $oTpl = new \RV\Admin\Template('user-edit.html.twig');
         $oTpl->assign('action', $this->pagePrefix . '-user.php');
         $oTpl->assign('backUrl', $this->backUrl);
         $oTpl->assign('method', 'POST');
@@ -238,7 +236,7 @@ class OA_Admin_UI_UserAccess
 
         $this->_processFooterNavigation();
 
-        phpAds_PageFooter();
+        \RV\Admin\UI\Layout::showFooter();
     }
 
     public function _buildPermissionFields()
@@ -342,7 +340,7 @@ class OA_Admin_UI_UserAccess
     /**
      * Assign common template variables
      *
-     * @param OA_Admin_Template $oTpl
+     * @param OA_Admin_Template|\RV\Admin\Template $oTpl
      */
     public static function assignUserStartTemplateVariables($oTpl)
     {
@@ -351,7 +349,7 @@ class OA_Admin_UI_UserAccess
         $oPlugin = OA_Auth::staticGetAuthPlugin();
         $oPlugin->setTemplateVariables($oTpl);
         $helpString = OA_Admin_UI_UserAccess::getHelpString(
-            $oTpl->get_template_vars('sso'),
+            $oTpl instanceof \RV\Admin\Template ? $oTpl->getTemplateVars('sso') : $oTpl->get_template_vars('sso'),
         );
         $oTpl->assign('strLinkUserHelp', $helpString);
     }

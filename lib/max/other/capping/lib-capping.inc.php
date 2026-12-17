@@ -277,7 +277,7 @@ function buildDeliveryCappingFormSection(&$form, $aText, $aCappedObject, $type =
 
     $capG['showcapped'] = $form->createElement('checkbox', 'show_capped_no_cookie', null, $GLOBALS['strShowCappedNoCookie']);
     $capG['info'] = $form->createElement('custom', 'capping-callout');
-    $form->addGroup($capG, 'cap_g', $GLOBALS['strCookies']);
+    $form->addGroup($capG, 'cap_g');
 
     $form->setDefaults(['show_capped_no_cookie' => 1]);
 
@@ -313,6 +313,63 @@ function buildDeliveryCappingFormSection(&$form, $aText, $aCappedObject, $type =
  *                             "aCappedObject" array.
  * @return int An incremented value of $tabindex.
  */
+/**
+ * The values _echoDeliveryCappingHtml() shows, for the Twig layout
+ * (acl/capping.html.twig): same arguments, same submitted values (globals
+ * $time, $cap and $session_capping win over the capped object), "-" for none.
+ *
+ * @return array{title: string, limit: string, cap: int|string, session_capping: int|string,
+ *               time: array{hour: int|string, minute: int|string, second: int|string},
+ *               time_disabled: bool, extra: ?array<string, mixed>}
+ */
+function _getDeliveryCappingModel($aText, $aCappedObject, $type = null, $aExtraDisplay = [])
+{
+    global $time, $cap, $session_capping;
+
+    $suffix = is_null($type) ? null : strtolower($type);
+    $read = fn(array $o, string $plain, string $typed) => $o[null === $suffix ? $plain : $typed . $suffix] ?? 0;
+
+    $time ??= _getTimeFromSec($read($aCappedObject, 'block', 'block_'));
+    $cap ??= $read($aCappedObject, 'capping', 'cap_');
+    $session_capping ??= $read($aCappedObject, 'session_capping', 'session_cap_');
+
+    $isCapped = $cap != '-' && $cap > 0;
+    $isSessionCapped = $session_capping != '-' && $session_capping > 0;
+
+    $model = [
+        'title' => $aText['title'],
+        'limit' => $aText['limit'],
+        'cap' => $cap,
+        'session_capping' => $session_capping,
+        'time' => $time,
+        'time_disabled' => !$isCapped && !$isSessionCapped,
+        'extra' => null,
+    ];
+    _replaceTrailingZerosWithDash($model['time']);
+    $model['cap'] = $model['cap'] == 0 ? '-' : $model['cap'];
+    $model['session_capping'] = $model['session_capping'] == 0 ? '-' : $model['session_capping'];
+
+    if (!empty($aExtraDisplay['aText']) && !empty($aExtraDisplay['aCappedObject'])) {
+        $o = $aExtraDisplay['aCappedObject'];
+        $extraType = empty($aExtraDisplay['type']) ? null : strtolower($aExtraDisplay['type']);
+        $extraRead = fn(string $plain, string $typed) => $o[null === $extraType ? $plain : $typed . $extraType] ?? 0;
+        $extra = [
+            'title' => trim(($aExtraDisplay['title'] ?? '') . ' ' . $aText['title']),
+            'link' => $aExtraDisplay['titleLink'] ?? null,
+            'limit' => $aExtraDisplay['aText']['limit'],
+            'cap' => $extraRead('capping', 'cap_') ?: '-',
+            'session_capping' => $extraRead('session_capping', 'session_cap_') ?: '-',
+            'time' => _getTimeFromSec($extraRead('block', 'block_')),
+        ];
+        _replaceTrailingZerosWithDash($extra['time']);
+        $none = '-' === $extra['cap'] && '-' === $extra['session_capping'] && '-' === $extra['time']['hour']
+            && '-' === $extra['time']['minute'] && '-' === $extra['time']['second'];
+        $model['extra'] = $none ? null : $extra;
+    }
+
+    return $model;
+}
+
 function _echoDeliveryCappingHtml($tabindex, $aText, $aCappedObject, $type = null, $aExtraDisplay = [])
 {
     global $time, $cap, $session_capping;

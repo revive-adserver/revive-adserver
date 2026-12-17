@@ -25,14 +25,15 @@ MAX_commonRegisterGlobalsArray(['stickyness', 'offsetx', 'offsety', 'hide',
  */
 class Plugins_oxInvocationTags_Adlayer_Layerstyles_Cursor_Invocation extends Plugins_InvocationTags_OxInvocationTags_adlayer
 {
-    /*-------------------------------------------------------*/
-    /* Place ad-generator settings                           */
-    /*-------------------------------------------------------*/
-
+    /**
+     * The style's fields, for the invocation form (see
+     * Plugins_InvocationTagsOptions).
+     *
+     * @return list<array<string, mixed>>
+     */
     public function placeLayerSettings()
     {
         global $stickyness, $offsetx, $offsety, $hide, $transparancy, $delay, $trail;
-        global $tabindex;
 
         $trail ??= '0';
         $stickyness ??= 5;
@@ -42,73 +43,30 @@ class Plugins_oxInvocationTags_Adlayer_Layerstyles_Cursor_Invocation extends Plu
         $transparancy ??= 0;
         $delay ??= 90;
 
-        $buffer = '';
-
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-        $buffer .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-el.gif' height='1' width='100%'></td></tr>";
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Smooth movement") . "</td><td width='370'>";
-        $buffer .= "<select name='trail' style='width:60px;' onChange='this.form.stickyness.disabled = this.selectedIndex ? true : false;' tabindex='" . ($tabindex++) . "'>";
-        $buffer .= "<option value='1'" . ($trail == '1' ? ' selected' : '') . ">" . $GLOBALS['strYes'] . "</option>";
-        $buffer .= "<option value='0'" . ($trail == '0' ? ' selected' : '') . ">" . $GLOBALS['strNo'] . "</option>";
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Speed") . "</td><td width='370'>";
-        $buffer .= "<select name='stickyness' style='width:60px;'" . ($trail == '0' ? ' disabled' : '') . " tabindex='" . ($tabindex++) . "'>";
-        for ($i = 1;$i <= 9;$i++) {
-            $buffer .= "<option value='" . $i . "'" . ($stickyness == $i ? ' selected' : '') . ">" . $i . "</option>";
+        $aTransparancy = [];
+        for ($i = 0; $i <= 9; $i++) {
+            $aTransparancy[$i * 10] = ($i * 10) . ' %';
         }
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='1' width='100%'></td>";
 
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-        $buffer .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-el.gif' height='1' width='100%'></td></tr>";
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
+        $stickynessField = Plugins_InvocationTagsOptions::select('stickyness', $this->translate("Speed"), array_combine(range(1, 9), range(1, 9)), $stickyness);
+        $stickynessField['disabled_when'] = ['name' => 'trail', 'value' => '0'];
+        $delayField = Plugins_InvocationTagsOptions::text('delay', $this->translate("Delay before banner is hidden"), $delay, 'ms', 'xs');
+        $transparancyField = Plugins_InvocationTagsOptions::select('transparancy', $this->translate("Transparancy of the hidden banner"), $aTransparancy, $transparancy);
+        $delayField['disabled_when'] = $transparancyField['disabled_when'] = ['name' => 'hide', 'value' => '0'];
 
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Hide the banner when the cursor is not moving") . "</td><td width='370'>";
-        $buffer .= "<select name='hide' style='width:60px;' tabindex='" . ($tabindex++) . "' onChange='this.form.transparancy.disabled = this.selectedIndex ? true : false; this.form.delay.disabled = this.selectedIndex ? true : false;'>";
-        $buffer .= "<option value='1'" . ($hide == '1' ? ' selected' : '') . ">" . $GLOBALS['strYes'] . "</option>";
-        $buffer .= "<option value='0'" . ($hide == '0' ? ' selected' : '') . ">" . $GLOBALS['strNo'] . "</option>";
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Delay before banner is hidden") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='delay' size='' value='" . htmlspecialchars($delay, ENT_QUOTES) . "' style='width:60px;'" . ($hide == '0' ? ' disabled' : '') . " tabindex='" . ($tabindex++) . "'> ms</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Transparancy of the hidden banner") . "</td><td width='370'>";
-        $buffer .= "<select name='transparancy' style='width:60px;'" . ($hide == '0' ? ' disabled' : '') . " tabindex='" . ($tabindex++) . "'>";
-        for ($i = 0;$i <= 9;$i++) {
-            $buffer .= "<option value='" . ($i * 10) . "'" . ($transparancy == ($i * 10) ? ' selected' : '') . ">" . ($i * 10) . " %</option>";
-        }
-        $buffer .= "</select>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='1' width='100%'></td>";
-
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-        $buffer .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-el.gif' height='1' width='100%'></td></tr>";
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Horizontal shift") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='offsetx' size='' value='" . htmlspecialchars($offsetx, ENT_QUOTES) . "' style='width:60px;' tabindex='" . ($tabindex++) . "'> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Vertical shift") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='offsety' size='' value='" . htmlspecialchars($offsety, ENT_QUOTES) . "' style='width:60px;' tabindex='" . ($tabindex++) . "'> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        return $buffer;
+        return [
+            Plugins_InvocationTagsOptions::separator(),
+            Plugins_InvocationTagsOptions::yesNo('trail', $this->translate("Smooth movement"), $trail),
+            $stickynessField,
+            Plugins_InvocationTagsOptions::separator(),
+            Plugins_InvocationTagsOptions::yesNo('hide', $this->translate("Hide the banner when the cursor is not moving"), $hide),
+            $delayField,
+            $transparancyField,
+            Plugins_InvocationTagsOptions::separator(),
+            Plugins_InvocationTagsOptions::text('offsetx', $this->translate("Horizontal shift"), $offsetx, $GLOBALS['strAbbrPixels'], 'xs'),
+            Plugins_InvocationTagsOptions::text('offsety', $this->translate("Vertical shift"), $offsety, $GLOBALS['strAbbrPixels'], 'xs'),
+        ];
     }
-
-
 
     /*-------------------------------------------------------*/
     /* Place ad-generator settings                           */

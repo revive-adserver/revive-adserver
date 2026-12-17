@@ -188,16 +188,16 @@ function displayChannelEditPage($channel, $form)
         $aOtherChannels = Admin_DA::getChannels(['agency_id' => $agencyId, 'channel_type' => 'agency']);
     }
     //show header and breadcrumbs
-    MAX_displayNavigationChannel($pageName, $aOtherChannels, $aEntities);
+    MAX_displayNavigationChannel($pageName, $aOtherChannels, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
 
     //get template and display form
-    $oTpl = new OA_Admin_Template('channel-edit.html');
-    $oTpl->assign('form', $form->serialize());
-    $oTpl->assign('formId', $form->getId());
+    $oTpl = new \RV\Admin\Template('form-page.html.twig');
+    $oTpl->assignForm('form', $form);
+    $oTpl->assign('entity_id', $channel['channelid']);
     $oTpl->display();
 
 
     //show footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }

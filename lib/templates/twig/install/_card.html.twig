@@ -1,0 +1,44 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A step of the installer that only reports and goes on: a centred card with
+an icon, the title, the text and its button.
+
+  tone    success, warning or error
+  title   the heading
+  text    markup (language strings carry links)
+  badge   optional, under the title
+  action, name, label  the form's hidden "action" and the button
+  body    optional markup after the text, e.g. a list of errors
+#}
+{% set icon = {
+  success: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  warning: '<path d="M12 8v5M12 16.5v.01"/><path d="M10.3 3.9L1.8 18.1A2 2 0 003.5 21h17a2 2 0 001.7-2.9L13.7 3.9a2 2 0 00-3.4 0z"/>',
+  error: '<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>',
+}[tone] %}
+<div class="mx-auto mt-4 w-full max-w-lg">
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body items-center gap-4 px-8 py-10 text-center">
+      <div class="grid size-14 place-items-center rounded-full {{ tone == 'success' ? 'bg-success/15 text-success' : (tone == 'warning' ? 'bg-warning/15 text-warning' : 'bg-error/15 text-error') }}" aria-hidden="true">
+        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">{{ icon|raw }}</svg>
+      </div>
+      <h1 class="text-xl font-semibold">{{ title }}</h1>
+      {% if badge|default('') %}<span class="badge badge-soft {{ tone == 'success' ? 'badge-success' : 'badge-neutral' }} font-mono">{{ badge }}</span>{% endif %}
+      {% if text|default('') %}<p class="text-sm leading-relaxed text-base-content/70">{{ text|raw }}</p>{% endif %}
+      {{ body|default('')|raw }}
+      <form class="mt-2" method="post" action="">
+        <input type="hidden" name="action" value="{{ action }}">
+        <button type="submit" class="btn btn-primary" id="{{ name }}" name="{{ name }}" value="{{ label }}">
+          <span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>
+          <span>{{ label }}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

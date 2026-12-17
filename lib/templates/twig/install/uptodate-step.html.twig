@@ -1,0 +1,28 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: nothing to upgrade (InstallController::uptodateAction()).
+
+  aMessages  {error: list}, e.g. var/UPGRADE could not be removed
+#}
+{% set body %}
+{% if aMessages.error|default([]) %}
+<ul class="w-full list-disc rounded-box bg-error/10 px-8 py-3 text-start text-sm text-error">
+  {% for message in aMessages.error %}<li>{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endset %}
+{% include 'install/_card.html.twig' with {
+  tone: 'success',
+  title: t('ProductUpToDateTitle'),
+  badge: product_name ~ ' ' ~ version,
+  text: t_html('OaUpToDate'),
+  body: body,
+  action: 'uptodate', name: 'continue', label: t('BtnContinue'),
+} only %}

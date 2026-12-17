@@ -108,7 +108,7 @@ $aOtherAdvertisers = Admin_DA::getAdvertisers(['agency_id' => $agencyId]);
 $aOtherCampaigns = Admin_DA::getPlacements(['advertiser_id' => $clientid]);
 
 $oHeaderModel = buildCampaignBannersHeaderModel($aEntities);
-phpAds_PageHeader(null, $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 
 
 /*-------------------------------------------------------*/
@@ -145,9 +145,7 @@ if (!isset($orderdirection)) {
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('banner-index.html');
+$oTpl = new \RV\Admin\Template('banner-index.html.twig');
 
 
 $doBanners = OA_Dal::factoryDO('banners');
@@ -250,7 +248,7 @@ phpAds_SessionDataStore();
 
 $oTpl->display();
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();
 
 function buildCampaignBannersHeaderModel($aEntities)
 {

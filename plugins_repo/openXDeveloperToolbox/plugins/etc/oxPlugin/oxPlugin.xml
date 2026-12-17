@@ -10,7 +10,7 @@
     <license>license.txt</license>
     <description>Plugin Builder Plugin for Revive Adserver</description>
     <version>0.1.7</version>
-    <oxversion>3.2.0-beta-rc3</oxversion>
+    <oxversion>6.2.0-dev</oxversion>
     <extends>admin</extends>
 
     <install>
@@ -54,7 +54,7 @@
         <navigation>
 
             <admin>
-                <menu addto="devtools-main" index="devtools-plugins" link="plugins/oxPlugin/oxPlugin-index.php">Plugin Builder</menu>
+                <menu addto="devtools-main" index="devtools-plugins" icon="plugin" link="plugins/oxPlugin/oxPlugin-index.php">Plugin Builder</menu>
             </admin>
 
         </navigation>

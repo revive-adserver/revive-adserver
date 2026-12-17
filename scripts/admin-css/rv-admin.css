@@ -1,0 +1,423 @@
+/*
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+*/
+
+/*
+ * Stylesheet of the Twig admin screens (lib/templates/twig), built into
+ * www/admin/assets/css/rv-admin.css by "ant build-admin-css". Don't edit the
+ * built file: the CI post-commit job rebuilds and commits it.
+ *
+ * Templates use daisyUI components and Tailwind utilities directly; Tailwind
+ * only emits the classes it finds written out in the sources below, so class
+ * names must never be built by concatenation. This file holds the theme and
+ * what neither provides. Smarty screens never load it.
+ *
+ * No external fonts or CDNs: Revive is self-hosted, often on intranets.
+ */
+@import "tailwindcss" source(none);
+/* Date picker (rv-admin-date.js): vanilla-calendar-pro 3.4.2 layout and light
+   theme, vendored unchanged (MIT, see vendor/vanilla-calendar-pro/LICENSE) */
+@import "./vendor/vanilla-calendar-pro/layout.css" layer(components);
+@import "./vendor/vanilla-calendar-pro/light.css" layer(components);
+@source "../../lib/templates/twig";
+@source "../../lib/RV/Admin";
+@source "../../www/admin/assets/js/rv-admin*.js";
+/* Delivery rule templates of the bundled plugins */
+@source "../../plugins_repo/*/www/admin/plugins/*/templates/**/*.twig";
+
+/*
+ * Utilities for third party plugins. Their templates are installed after
+ * this stylesheet is built, so the only classes they can count on are the
+ * ones the sources above happen to use, and these, which are always built:
+ * layout (grid, flex, display), sizing, spacing, text and the theme colours,
+ * with the sm/md/lg/xl breakpoints where layouts change. Keep the set
+ * stable: removing a class here breaks plugins. Anything else, plugins put
+ * in their own stylesheet, preferably with the theme's CSS variables
+ * (var(--color-base-300) and so on) to follow dark mode.
+ */
+/* Layout */
+@source inline("{,sm:,md:,lg:,xl:}{block,inline-block,inline,flex,inline-flex,grid,hidden,contents}");
+@source inline("{,sm:,md:,lg:,xl:}grid-cols-{1,2,3,4,5,6,12}");
+@source inline("{,sm:,md:,lg:,xl:}col-span-{1,2,3,4,5,6,12,full}");
+@source inline("{,sm:,md:,lg:,xl:}flex-{row,col,wrap,nowrap,1,auto,none}");
+@source inline("{,sm:,md:,lg:,xl:}basis-{0,1/2,1/3,2/3,1/4,3/4,full,48,64,72,80,96}");
+@source inline("{grow,grow-0,shrink,shrink-0,order-first,order-last}");
+@source inline("{items,self}-{start,center,end,baseline,stretch}");
+@source inline("justify-{start,center,end,between}");
+@source inline("{,sm:,md:,lg:,xl:}gap-{0,1,2,3,4,6,8}");
+@source inline("{gap-x,gap-y}-{1,2,4,6}");
+@source inline("{overflow,overflow-x,overflow-y}-{auto,hidden}");
+@source inline("{relative,absolute,sticky,truncate,whitespace-nowrap,break-words}");
+/* Sizing */
+@source inline("{,sm:,md:,lg:,xl:}w-{auto,full,fit,1/2,1/3,2/3,1/4,3/4,8,12,16,20,24,32,40,48,56,64,72,80,96}");
+@source inline("h-{auto,full,fit,1,1.5,2,2.5,3,4,5,6,8,10,12,16,20,24,32,40,48,64,80,96}");
+@source inline("{min-w-0,min-w-full,min-h-0}");
+@source inline("min-w-{16,20,24,32,40,48,64}");
+@source inline("max-w-{none,full,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,prose}");
+@source inline("size-{3,4,5,6,8,10,12}");
+/* Spacing */
+@source inline("{p,px,py,pt,pb,ps,pe}-{0,1,2,3,4,5,6,8}");
+@source inline("{m,mx,my,mt,mb,ms,me}-{0,1,2,3,4,5,6,8,auto}");
+@source inline("{space-y,space-x}-{1,2,3,4,6}");
+/* Text */
+@source inline("text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl}");
+@source inline("font-{normal,medium,semibold,bold}");
+@source inline("text-{start,center,end}");
+@source inline("{tabular-nums,uppercase,italic,leading-tight,leading-snug,leading-normal,tracking-wide}");
+/* Theme colours: text and backgrounds, with a few opacities for the neutral ones */
+@source inline("{text,bg,border}-{primary,secondary,accent,neutral,info,success,warning,error}");
+@source inline("{text,bg}-{primary,secondary,accent,neutral,info,success,warning,error}-content");
+@source inline("bg-base-{100,200,300}");
+@source inline("text-base-content{,/50,/60,/70,/80}");
+@source inline("{bg-base-200,bg-base-300}/{50,60}");
+@source inline("{border,border-t,border-b,border-s,border-e,border-base-200,border-base-300,rounded,rounded-box,rounded-field,rounded-full,shadow,shadow-sm}");
+
+@plugin "./vendor/daisyui.mjs" {
+  themes: revive --default, revive-dark --prefersdark;
+  logs: false;
+}
+
+/* Revive theme: the palette of the original mockups. The dark one follows
+   the system setting unless the user menu picks one (data-theme on <html>,
+   from the rv_theme cookie: see layout/base.html.twig and rv-admin.js). */
+@plugin "./vendor/daisyui-theme.mjs" {
+  name: "revive";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f6f8;
+  --color-base-300: #dfe3e8;
+  --color-base-content: #1c2733;
+  --color-primary: #1f5f99;
+  --color-primary-content: #ffffff;
+  --color-secondary: #5a6673;
+  --color-secondary-content: #ffffff;
+  --color-accent: #4f9a2a;
+  --color-accent-content: #ffffff;
+  --color-neutral: #173a5e;
+  --color-neutral-content: #ffffff;
+  --color-info: #1f5f99;
+  --color-info-content: #ffffff;
+  --color-success: #2f7a1f;
+  --color-success-content: #ffffff;
+  --color-warning: #c98a00;
+  --color-warning-content: #2b1d00;
+  --color-error: #b42318;
+  --color-error-content: #ffffff;
+  --radius-selector: .25rem;
+  --radius-field: .375rem;
+  --radius-box: .625rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "./vendor/daisyui-theme.mjs" {
+  name: "revive-dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #1b2430;
+  --color-base-200: #131a23;
+  --color-base-300: #2d3946;
+  --color-base-content: #dce3ea;
+  --color-primary: #5d9ad6;
+  --color-primary-content: #08182a;
+  --color-secondary: #8d99a6;
+  --color-secondary-content: #11161c;
+  --color-accent: #72bf4a;
+  --color-accent-content: #0d1a06;
+  --color-neutral: #2c4d70;
+  --color-neutral-content: #ffffff;
+  --color-info: #5d9ad6;
+  --color-info-content: #08182a;
+  --color-success: #62b84d;
+  --color-success-content: #0b1a06;
+  --color-warning: #e2a72c;
+  --color-warning-content: #231800;
+  --color-error: #f06a5f;
+  --color-error-content: #2a0603;
+  --radius-selector: .25rem;
+  --radius-field: .375rem;
+  --radius-box: .625rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-brand-navy: #173a5e;
+  --color-brand-green: #4f9a2a;
+}
+
+/* Brand colours readable on the dark theme, picked or from the system while
+   no theme is picked; the bundled logo has a variant for each theme. */
+@layer base {
+  .rv-logo-dark { display: none; }
+  [data-theme="revive-dark"] { --color-brand-navy: #a9c9ea; --color-brand-green: #7fcb57; }
+  [data-theme="revive-dark"] .rv-logo-light { display: none; }
+  [data-theme="revive-dark"] .rv-logo-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) { --color-brand-navy: #a9c9ea; --color-brand-green: #7fcb57; }
+    :root:not([data-theme]) .rv-logo-light { display: none; }
+    :root:not([data-theme]) .rv-logo-dark { display: block; }
+  }
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { background: var(--color-base-200); color: var(--color-base-content); font-size: .875rem; line-height: 1.45; }
+  [hidden] { display: none !important; }
+  a { color: var(--color-primary); }
+  a:hover { text-decoration: underline; }
+  .icon { display: inline-block; flex: none; width: 1rem; height: 1rem; }
+}
+
+@layer components {
+  /* Shell: the sidebar sits under the sticky top bar on wide screens */
+  @media (width >= 64rem) {
+    .rv-drawer > .drawer-side { position: sticky; top: 3.5rem; height: calc(100dvh - 3.5rem); }
+  }
+
+  /* Custom branding colours (Configuration > Interface), set on .rv-topbar by layout/base */
+  .rv-topbar.rv-branded { background-color: var(--rv-header-bg, var(--color-base-100)); color: var(--rv-header-text, inherit); }
+  .rv-topbar.rv-branded .tab { color: var(--rv-header-text, inherit); }
+  .rv-brand-name { color: var(--rv-header-fg, var(--color-brand-navy)); }
+
+  /* Standalone pages: login, password recovery, errors */
+  .rv-standalone { background: radial-gradient(1200px 500px at 50% -200px, color-mix(in oklab, var(--color-primary) 13%, var(--color-base-200)) 0%, transparent 70%), var(--color-base-200); }
+
+  /* Action bar under a form or list (Save, Generate…): plain buttons at the
+     end of the content, a floating bar only while it is stuck to the bottom
+     of the window over content that goes on below (rv-admin.js sets
+     data-rv-stuck) */
+  .rv-action-bar {
+    position: sticky; bottom: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem;
+    padding: .75rem 1.25rem; border: 1px solid transparent; border-radius: var(--radius-box);
+    transition: background-color .15s, border-color .15s, box-shadow .15s;
+  }
+  .rv-action-bar[data-rv-stuck] {
+    background-color: color-mix(in oklab, var(--color-base-100) 95%, transparent);
+    border-color: var(--color-base-300);
+    box-shadow: 0 -2px 10px rgb(16 24 40 / .08);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Rulers along the banner preview pop-up's frame (banner-htmlpreview.html.twig):
+     a tick every 10px, a longer one every 100px, counted from the frame's edge */
+  .rv-ruler-x, .rv-ruler-y { color: color-mix(in oklab, var(--color-base-content) 35%, transparent); background-repeat: repeat-x; }
+  .rv-ruler-x {
+    background-image: linear-gradient(to left, currentColor 1px, transparent 1px), linear-gradient(to left, currentColor 1px, transparent 1px);
+    background-size: 10px 6px, 100px 14px; background-position: left bottom;
+  }
+  .rv-ruler-y {
+    background-image: linear-gradient(to top, currentColor 1px, transparent 1px), linear-gradient(to top, currentColor 1px, transparent 1px);
+    background-size: 6px 10px, 14px 100px; background-position: right top; background-repeat: repeat-y;
+  }
+
+  /* RTL: icons that point a direction */
+  [dir="rtl"] .rv-flip { transform: scaleX(-1); }
+}
+
+/* Submit buttons show a spinner while the form is being submitted (rv-admin.js
+   sets aria-busy). Unlayered, to win over daisyUI's own display for .loading */
+.rv-busy-spinner { display: none; }
+[aria-busy="true"] > .rv-busy-spinner { display: inline-block; }
+[aria-busy="true"] { pointer-events: none; }
+
+/* List pages: details under an entity name, and the PEAR pager's markup
+   (OX_buildPager(): a.page, span.current, span.summary) */
+@layer components {
+  .rv-row-meta { display: flex; flex-wrap: wrap; gap: .125rem .75rem; margin-top: .125rem; padding-inline-start: 2.25rem; font-size: .75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+  .rv-row-meta > span { white-space: nowrap; }
+  .rv-row-meta b { font-weight: 500; color: color-mix(in oklab, var(--color-base-content) 85%, transparent); }
+  /* Banner preview pane (MAX_displayNavigationBanner(): div.bannercode + br) */
+  .rv-page-extra br { display: none; }
+  .rv-page-extra .bannercode { line-height: 0; }
+  /* Delivery rules (acl/rules.html.twig): AND/OR joiner between rule cards. Fixed pill
+     width so the dashed line runs through its middle */
+  .rv-joiner { --pill: 64px; --start: 28px; position: relative; display: flex; align-items: center; height: 62px; padding-inline-start: var(--start); }
+  .rv-joiner::before { content: ""; position: absolute; inset-inline-start: calc(var(--start) + var(--pill) / 2 - 1px); top: 0; bottom: 0; border-inline-start: 2px dashed color-mix(in oklab, var(--color-base-content) 22%, transparent); }
+  .rv-joiner select {
+    position: relative; width: var(--pill); height: 28px; font-weight: 700; font-size: 12px; line-height: 26px; letter-spacing: .04em;
+    padding: 0 22px 0 12px; border-radius: 999px; border: 1px solid; appearance: none; cursor: pointer;
+    background: no-repeat right 7px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238592a0'%3E%3Cpath d='M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z'/%3E%3C/svg%3E");
+  }
+  [dir="rtl"] .rv-joiner select { padding: 0 12px 0 22px; background-position: left 7px center; }
+  .rv-joiner select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .rv-joiner select[data-logical="and"] { color: var(--color-primary); border-color: color-mix(in oklab, var(--color-primary) 40%, var(--color-base-100)); background-color: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100)); }
+  .rv-joiner select[data-logical="or"] { color: var(--color-warning); border-color: color-mix(in oklab, var(--color-warning) 55%, var(--color-base-100)); background-color: color-mix(in oklab, var(--color-warning) 12%, var(--color-base-100)); }
+  .rv-joiner select option { color: var(--color-base-content); background: var(--color-base-100); }
+
+  /* Toggle chips (days, hours): labels wrapping a visually hidden checkbox */
+  .rv-chip { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 2rem; padding-inline: .8rem; cursor: pointer; user-select: none;
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent); border-radius: 999px; background: var(--color-base-100); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+  .rv-chip:hover { border-color: var(--color-primary); }
+  .rv-chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .rv-chip:has(input:checked) { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-content); }
+  .rv-chip:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .rv-chips-hours .rv-chip { border-radius: var(--radius-field); padding-inline: .25rem; font-size: .75rem; }
+
+  .rv-rule-card.rv-rule-flash { animation: rv-rule-flash 1.2s ease-out; }
+  @keyframes rv-rule-flash { from { box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 30%, transparent); } }
+
+  /* Date picker colours from the theme */
+  [data-vc-theme=light].vc {
+    --vc-bg: var(--color-base-100);
+    --vc-color: var(--color-base-content);
+    --vc-header-color: var(--color-base-content);
+    --vc-title-color: var(--color-base-content);
+    --vc-title-color-hover: var(--color-primary);
+    --vc-week-day-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    --vc-date-bg: var(--color-base-100);
+    --vc-date-color: var(--color-base-content);
+    --vc-date-hover-bg: var(--color-base-200);
+    --vc-date-bg-hover: var(--color-base-200);
+    --vc-date-outside-color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+    --vc-date-disabled-color: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+    --vc-date-today-bg: var(--color-base-200);
+    --vc-date-today-color: var(--color-primary);
+    --vc-date-selected-bg: var(--color-primary);
+    --vc-date-selected-color: var(--color-primary-content);
+    --vc-months-years-bg: var(--color-base-100);
+    --vc-months-years-bg-hover: var(--color-base-200);
+    --vc-months-years-bg-selected: var(--color-primary);
+    --vc-months-years-color: var(--color-base-content);
+    --vc-months-years-color-selected: var(--color-primary-content);
+    --vc-focus-outline-color: var(--color-primary);
+    border: var(--border) solid var(--color-base-300);
+    border-radius: var(--radius-box);
+    font-family: inherit;
+  }
+  .rv-pager em { font-style: normal; }
+  .rv-pager .summary { padding-inline: .375rem; }
+  .rv-pager a.page, .rv-pager span.current {
+    display: inline-grid; place-items: center; min-width: 1.875rem; height: 1.875rem; padding-inline: .5rem;
+    border: var(--border) solid var(--color-base-300); border-radius: var(--radius-field);
+    background: var(--color-base-100); color: inherit; text-decoration: none;
+  }
+  .rv-pager a.page:hover { background: var(--color-base-200); color: var(--color-base-content); }
+  .rv-pager span.current { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-content); font-weight: 600; }
+
+  /* Statistics tree: the twisty points down when the row is expanded */
+  .rv-twisty svg { transition: transform .15s; }
+  [dir="rtl"] .rv-twisty svg { transform: scaleX(-1); }
+  .rv-twisty[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+  /* Statistics history: chart drawn by rv-admin-stats.js, styled from the theme */
+  svg.rv-chart { display: block; width: 100%; height: 260px; overflow: visible; }
+  @media (width < 56rem) { svg.rv-chart { height: 200px; } }
+  svg.rv-chart .grid line { stroke: color-mix(in oklab, var(--color-base-content) 8%, transparent); }
+  svg.rv-chart .axis text { fill: color-mix(in oklab, var(--color-base-content) 55%, transparent); font-size: 11px; font-variant-numeric: tabular-nums; }
+  svg.rv-chart .bar { fill: var(--color-primary); }
+  svg.rv-chart .bar.dim { fill: color-mix(in oklab, var(--color-primary) 35%, var(--color-base-100)); }
+  svg.rv-chart .bar.hot { fill: color-mix(in oklab, var(--color-primary) 80%, var(--color-base-content)); }
+  svg.rv-chart .avg { stroke: color-mix(in oklab, var(--color-base-content) 55%, transparent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg.rv-chart .hit { fill: transparent; }
+  svg.rv-chart .hit.link { cursor: pointer; }
+  svg.rv-chart .baseline { stroke: var(--color-base-300); }
+  .rv-chart-tip { position: absolute; z-index: 10; display: none; min-width: 170px; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .rv-metric-tab[aria-selected="true"] { border-bottom-color: var(--color-primary); background: color-mix(in oklab, var(--color-primary) 8%, transparent); }
+  .rv-metric-tab[aria-selected="true"] .rv-metric-name { color: var(--color-primary); }
+  .rv-hist .rv-hot td, .rv-hist .rv-hot th, .rv-hist tr.rv-hot { background: color-mix(in oklab, var(--color-primary) 12%, transparent); }
+}
+
+/* Pop-up messages: under the sticky top bar (min-h-14). Unlayered, as daisyUI
+   places .toast-top in a later layer */
+.rv-toasts { top: 4.25rem; inset-inline-end: 1rem; padding: 0; }
+
+/* Legacy markup sizes images with attributes (1px dividers of break.gif and the
+   like), which Tailwind's base styles override: back to the attributes */
+@layer base {
+  .rv-legacy img { height: revert-layer; max-width: revert-layer; }
+}
+
+/* Content of the pages that are not ported (RV\Admin\UI\Layout::showLegacyHeader()),
+   third party plugins' ones included: the legacy markup, without the legacy
+   stylesheets, which style the whole page */
+@layer components {
+  .rv-legacy { max-width: 72rem; }
+  .rv-legacy h1, .rv-legacy h2, .rv-legacy h3 { margin: 1rem 0 .5rem; font-size: 1rem; font-weight: 600; }
+  .rv-legacy h4 { margin: .75rem 0 .375rem; font-weight: 600; }
+  .rv-legacy > :first-child { margin-top: 0; }
+  .rv-legacy p { margin: .5rem 0; }
+  .rv-legacy ul:not([class]), .rv-legacy ol:not([class]) { margin: .5rem 0; padding-inline-start: 1.25rem; }
+  .rv-legacy ul:not([class]) { list-style: disc; }
+  .rv-legacy ol:not([class]) { list-style: decimal; }
+  .rv-legacy hr { margin: 1rem 0; border-color: var(--color-base-300); }
+  .rv-legacy .hide { display: none; }
+  /* The legacy stylesheet gave tables the base font size (11px) instead of their
+     parent's: markup sizing both a box and its cells in em, e.g. third party
+     plugins' dashboards, would otherwise compound the two */
+  .rv-legacy :where(table) { font-size: .875rem; }
+
+  /* Controls */
+  .rv-legacy :is(input:not([type]), input[type="text"], input[type="password"], input[type="number"], input[type="email"], input[type="url"], input[type="search"], select, textarea) {
+    max-width: 100%; min-height: 2rem; padding: .25rem .625rem; border: var(--border) solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
+    border-radius: var(--radius-field); background: var(--color-base-100); color: var(--color-base-content); font: inherit; vertical-align: middle;
+  }
+  .rv-legacy select { padding-inline-end: 1.75rem; }
+  .rv-legacy :is(input, select, textarea):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+  .rv-legacy :is(input, select, textarea)[disabled] { opacity: .6; }
+  .rv-legacy :is(input, select, textarea).error { border-color: var(--color-error); }
+  .rv-legacy input:is([type="checkbox"], [type="radio"]) { accent-color: var(--color-primary); vertical-align: middle; }
+  .rv-legacy :is(input[type="submit"], input[type="button"], input[type="reset"], button:not([class])) {
+    display: inline-flex; align-items: center; min-height: 2rem; padding: 0 .875rem; cursor: pointer;
+    border: var(--border) solid var(--color-base-300); border-radius: var(--radius-field);
+    background: var(--color-base-100); color: var(--color-base-content); font: inherit; font-weight: 600;
+  }
+  .rv-legacy :is(input[type="submit"], input[type="button"], input[type="reset"], button:not([class])):hover { background: var(--color-base-200); }
+  .rv-legacy input[type="submit"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-content); }
+  .rv-legacy input[type="submit"]:hover { background: color-mix(in oklab, var(--color-primary) 88%, black); }
+  .rv-legacy textarea.code-gray { width: 100% !important; padding: .5rem .75rem; border: var(--border) solid var(--color-base-300) !important; font-family: var(--font-mono); font-size: .8125rem; }
+  .rv-legacy label.error { display: block; margin-top: .25rem; color: var(--color-error); font-size: .8125rem; }
+
+  /* QuickForm forms (form/form.html): a table per section, the controls at the end */
+  .rv-legacy table.section { margin-bottom: 1rem; border: var(--border) solid var(--color-base-300); border-radius: var(--radius-box); background: var(--color-base-100); border-collapse: separate; }
+  .rv-legacy table.section td { padding: .25rem .375rem; vertical-align: middle; }
+  .rv-legacy table.section > tbody > tr:first-child > td { padding: .75rem 1rem .5rem; font-size: .9375rem; }
+  .rv-legacy table.section > tbody > tr:first-child > td img { display: none; }
+  .rv-legacy table.section img[src$="break.gif"], .rv-legacy table.section img[src$="break-l.gif"] { visibility: hidden; }
+  .rv-legacy table.section label { font-weight: 500; }
+  /* The indent and label columns (width attributes of form/elements.html) */
+  .rv-legacy table.section td[width="30"] { width: .75rem; }
+  .rv-legacy table.section td[width="170"] { min-width: 12rem; }
+  .rv-legacy .controls { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 1rem; margin: .5rem 0 1rem; }
+  .rv-legacy .controls > span { float: none !important; margin: 0 !important; }
+
+  /* Messages: form errors (form/form.html) and phpAds_Die()'s legacy markup */
+  .rv-legacy .messagePlaceholder .panel, .rv-legacy .errormessage {
+    margin: 0 0 1rem; padding: .75rem 1rem; border: var(--border) solid color-mix(in oklab, var(--color-error) 35%, transparent);
+    border-radius: var(--radius-box); background: color-mix(in oklab, var(--color-error) 8%, var(--color-base-100));
+  }
+  .rv-legacy .messagePlaceholder :is(.icon, .topleft, .topright, .bottomleft, .bottomright), .rv-legacy .errormessage img { display: none; }
+
+  /* Lists (div.tableWrapper): actions above a table, actions needing a selection are
+     inactive without one (ox.table.js) */
+  .rv-legacy .tableWrapper { margin-bottom: 1rem; overflow-x: auto; border: var(--border) solid var(--color-base-300); border-radius: var(--radius-box); background: var(--color-base-100); }
+  .rv-legacy .tableWrapper :is(.corner, .clear) { display: none; }
+  .rv-legacy .tableHeader { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: var(--border) solid var(--color-base-300); }
+  .rv-legacy .tableHeader ul { display: flex; flex-wrap: wrap; gap: .25rem; }
+  .rv-legacy .tableHeader li > a { display: inline-flex; align-items: center; min-height: 1.875rem; padding: 0 .625rem; border-radius: var(--radius-field); font-weight: 500; }
+  .rv-legacy .tableHeader li > a:hover { background: var(--color-base-200); text-decoration: none; }
+  .rv-legacy .tableHeader li.inactive { opacity: .45; pointer-events: none; }
+  .rv-legacy .tableWrapper table { width: 100%; border-collapse: collapse; }
+  .rv-legacy .tableWrapper :is(th, td) { padding: .5rem .75rem; text-align: start; vertical-align: middle; }
+  .rv-legacy .tableWrapper th { border-bottom: var(--border) solid var(--color-base-300); font-size: .75rem; font-weight: 600; color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
+  .rv-legacy .tableWrapper tbody tr { border-bottom: var(--border) solid var(--color-base-200); }
+  .rv-legacy .tableWrapper tbody tr:hover { background: color-mix(in oklab, var(--color-base-200) 50%, transparent); }
+  .rv-legacy .tableWrapper :is(th, td).toggleAll, .rv-legacy .tableWrapper td.toggleSelection { width: 2.5rem; }
+  .rv-legacy .tableWrapper tr.hasPanel td, .rv-legacy .tableWrapper td.hasPanel { padding: 1.5rem; text-align: center; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+}
