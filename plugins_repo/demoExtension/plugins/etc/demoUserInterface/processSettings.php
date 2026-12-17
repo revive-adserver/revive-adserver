@@ -24,6 +24,7 @@ class demoUserInterface_processSettings
      */
     public function validate(&$aErrorMessage)
     {
+        $myErrorCondition = false;
         if (isset($GLOBALS['demoUserInterface_message1'])) {
             if (!$GLOBALS['demoUserInterface_message1']) {
                 $myErrorCondition = true;

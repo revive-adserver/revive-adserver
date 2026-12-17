@@ -16,7 +16,6 @@ require_once '../../init.php';
 // Required files
 require_once RV_PATH . '/lib/OA/Dal.php';
 require_once RV_PATH . '/lib/RV/Admin/Languages.php';
-require_once RV_PATH . '/lib/RV/Admin/DateTimeFormat.php';
 require_once RV_PATH . '/www/admin/config.php';
 require_once RV_PATH . '/www/admin/lib-statistics.inc.php';
 require_once RV_PATH . '/lib/OA/Session.php';
@@ -40,28 +39,21 @@ phpAds_SessionDataStore();
 /*-------------------------------------------------------*/
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
-addPageTools($clientid);
 addAdvertiserPageToolsAndShortcuts($clientid);
+$oHeaderModel = null;
 if (!empty($clientid)) {
     $oHeaderModel = buildAdvertiserHeaderModel($clientid);
-
     if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
         OA_Admin_Menu::setAdvertiserPageContext($clientid, 'advertiser-access.php');
-        phpAds_PageHeader("4.1.5", $oHeaderModel);
-    } else {
-        phpAds_PageHeader('2.3', $oHeaderModel);
     }
 }
-$tabindex = 1;
-
+\RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('advertiser-access.html');
+$oTpl = new \RV\Admin\Template('user-access.html.twig');
 
 // Ensure that any template variables for the authentication plugin are set
 $oPlugin = OA_Auth::staticGetAuthPlugin();
@@ -71,29 +63,19 @@ $oTpl->assign('infomessage', OA_Session::getMessage());
 
 $oTpl->assign('entityIdName', 'clientid');
 $oTpl->assign('entityIdValue', $clientid);
+$oTpl->assign('entity_id', $clientid);
 $oTpl->assign('editPage', 'advertiser-user.php');
 $oTpl->assign('unlinkPage', 'advertiser-user-unlink.php');
+$oTpl->assign('linkUrl', "advertiser-user-start.php?clientid={$clientid}");
+$oTpl->assign('keyLinkUser', $GLOBALS['keyLinkUser']);
 
+// Dates are converted to the user's timezone and format by the template
 $doUsers = OA_Dal::factoryDO('users');
-$aUsers = $doUsers->getAccountUsersByEntity('clients', $clientid);
-foreach ($aUsers as $key => $aValue) {
-    // Date of last login is stored in UTC, so needs to be converted into the current user's
-    // local timezone, and then converted into the user's desired date/time format
-    $aUsers[$key]['date_last_login'] = RV_Admin_DateTimeFormat::formatUTCDateTime($aValue['date_last_login']);
-    // Date created/linked is stored in UTC, so needs to be converted into the current user's
-    // local timezone, and then converted into the user's desired date/time format
-    $aUsers[$key]['date_created'] = RV_Admin_DateTimeFormat::formatUTCDateTime($aValue['date_created']);
-}
-$oTpl->assign('users', ['aUsers' => $aUsers]);
+$oTpl->assign('users', ['aUsers' => $doUsers->getAccountUsersByEntity('clients', $clientid)]);
 $oTpl->display();
 
 /*-------------------------------------------------------*/
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
-
-function addPageTools($clientid)
-{
-    addPageLinkTool($GLOBALS["strLinkUser_Key"], "advertiser-user-start.php?clientid=$clientid", "iconAdvertiserAdd", $GLOBALS["keyLinkUser"]);
-}
+\RV\Admin\UI\Layout::showFooter();

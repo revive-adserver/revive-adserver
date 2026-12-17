@@ -148,7 +148,11 @@ function addPageShortcut($title, $url, $iconClass, $accesskey = null)
 function phpAds_PageHeader($ID = null, $headerModel = null, $imgPath = "", $showSidebar = true, $showContentFrame = true, $showMainNavigation = true)
 {
     $GLOBALS['_MAX']['ADMIN_UI'] = OA_Admin_UI::getInstance();
-    $GLOBALS['_MAX']['ADMIN_UI']->showHeader($ID, $headerModel, $imgPath, $showSidebar, $showContentFrame, $showMainNavigation);
+    // Pages that are not ported, plugins' ones included: their content in the
+    // new layout (the installer's while installing)
+    // Old callers pass '' when they have no header model
+    $headerModel = $headerModel instanceof OA_Admin_UI_Model_PageHeaderModel ? $headerModel : null;
+    \RV\Admin\UI\Layout::showLegacyHeader($ID, $headerModel, (bool) $showSidebar, (bool) $showMainNavigation);
     $GLOBALS['phpAds_GUIDone'] = true;
 }
 
@@ -158,8 +162,8 @@ function phpAds_PageHeader($ID = null, $headerModel = null, $imgPath = "", $show
 
 function phpAds_PageFooter($imgPath = '')
 {
-    if (isset($GLOBALS['_MAX']['ADMIN_UI'])) {
-        $GLOBALS['_MAX']['ADMIN_UI']->showFooter();
+    if (\RV\Admin\UI\Layout::isActive()) {
+        \RV\Admin\UI\Layout::showFooter();
     }
 }
 
@@ -263,11 +267,7 @@ function phpAds_ShowSections($sections, $params = false, $openNewTable = true, $
 
 function phpAds_ShowBreak($print = true, $imgPath = '')
 {
-    $buffer = "</td></tr></table>";
-    $buffer .= "<hr />";
-    $buffer .= "<table width='100%' border='0' cellspacing='0' cellpadding='0'><tr>";
-    $buffer .= "<td width='40'>&nbsp;</td><td><br />";
-
+    $buffer = "<hr />";
     if ($print) {
         echo $buffer;
     }
@@ -368,13 +368,14 @@ function phpAds_Die($title = "Error", $message = "Unknown error")
 
     $header = ($title == $GLOBALS['strAccessDenied']) ? phpAds_Login : phpAds_Error;
     // Header
-    if ($phpAds_GUIDone == false) {
+    // A ported page draws its header with the Layout, which leaves phpAds_GUIDone alone
+    if ($phpAds_GUIDone == false && !\RV\Admin\UI\Layout::isActive()) {
         $phpAds_TextDirection ??= 'ltr';
         phpAds_PageHeader(phpAds_Error);
     }
-    echo "<br>";
-    echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/errormessage.gif' align='absmiddle'> ";
-    echo "<span class='tab-r'>" . $title . "</span><br><br>" . $message . "</div><br>";
+    (new \RV\Admin\Template('partials/error.html.twig'))
+        ->assign(['title' => $title, 'message' => $message])
+        ->display();
     // Die
     if ($header == phpAds_Login) {
         $_COOKIE['sessionID'] = phpAds_SessionStart();

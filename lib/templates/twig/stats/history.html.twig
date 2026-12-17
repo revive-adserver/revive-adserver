@@ -1,0 +1,173 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Statistics history (stats.php: by day, week, month, day of week or hour),
+rendered inside layout/app.html.twig. Data from RV\Admin\UI\Stats\StatsPresenter.
+
+The chart (drawn by rv-admin-stats.js from stats.chart) plots the rows of the
+table, one column at a time: the tabs above it, showing the totals, pick
+the column. The dashed line is the average of the plotted rows.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'stats/_macros.html.twig' as m %}
+
+{% include 'stats/_head.html.twig' %}
+
+{% if stats.no_stats %}
+  {{ m.empty(stats) }}
+{% else %}
+
+{% if stats.chart %}
+<section class="card mb-4 border border-base-300 bg-base-100" data-rv-chart>
+  <script type="application/json" data-rv-chart-data>{{ stats.chart|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
+  <div class="grid grid-cols-2 border-b border-base-300 md:auto-cols-fr md:grid-flow-col md:grid-cols-none" role="tablist" aria-label="{{ t('Total') }}">
+    {% for column in stats.columns %}
+    {% if column.format != 'id' %}
+    <button type="button" role="tab" class="rv-metric-tab -mb-px min-w-0 cursor-pointer border-b-2 border-transparent px-4 pb-2.5 pt-3 text-start hover:bg-base-200/60 md:[&+&]:border-s md:[&+&]:border-s-base-300"
+            data-rv-metric="{{ column.key }}" aria-selected="{{ column.key == stats.chart.metric ? 'true' : 'false' }}">
+      <span class="rv-metric-name block truncate text-xs font-semibold uppercase tracking-wide text-base-content/60">{{ column.label }}</span>
+      <span class="mt-0.5 block truncate text-[22px] font-bold tabular-nums">{{ stats.total[loop.index0].value }}</span>
+    </button>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <div class="relative px-4 pb-2 pt-3.5" data-rv-chart-wrap>
+    <div class="mb-1 flex items-baseline gap-2.5 text-[13px] text-base-content/60">
+      <b class="font-semibold text-base-content" id="rv-chart-title" data-rv-chart-title></b>
+      <span>{{ stats.key_label }}</span>
+      <span class="ms-auto inline-flex items-center gap-1.5 text-xs"><i class="inline-block w-4 border-t-2 border-dashed border-base-content/50"></i>{{ t('Average') }}</span>
+    </div>
+    <svg class="rv-chart" role="img" aria-labelledby="rv-chart-title" data-rv-chart-svg></svg>
+    <div class="rv-chart-tip rounded-field bg-neutral px-2.5 py-2 text-xs text-neutral-content shadow-lg" data-rv-chart-tip></div>
+  </div>
+</section>
+{% endif %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+  {% if stats.breakdown == 'week' %}
+    <table class="table rv-hist">
+      <thead class="bg-base-200/60">
+        <tr>
+          {{ m.sort_th(stats.key_label, stats.key_sort) }}
+          <th><span class="sr-only">&nbsp;</span></th>
+          {% for day in stats.week_days %}<th class="text-end">{{ day }}</th>{% endfor %}
+          <th class="text-end">{{ t('Total') }}</th>
+        </tr>
+      </thead>
+      {% for week in stats.weeks %}
+      <tbody class="border-t-2 border-base-300" data-rv-row="{{ stats.rows[loop.index0].key }}">
+        <tr class="bg-base-200/40 text-xs text-base-content/60">
+          <th scope="rowgroup" class="text-sm text-base-content">{{ week.label }}</th>
+          <td>{{ t('Date') }}</td>
+          {% for day in week.days %}<td class="whitespace-nowrap text-end tabular-nums">{{ day.label }}</td>{% endfor %}
+          <td></td>
+        </tr>
+        {% for column in stats.columns %}
+        {% set i = loop.index0 %}
+        <tr>
+          <td></td>
+          <th scope="row" class="whitespace-nowrap font-normal text-base-content/70">{{ column.label }}</th>
+          {% for day in week.days %}<td class="whitespace-nowrap text-end tabular-nums">{{ m.value(day.cells[i]) }}</td>{% endfor %}
+          <td class="whitespace-nowrap text-end font-semibold tabular-nums">{{ m.value(week.cells[i]) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% endfor %}
+    </table>
+  {% else %}
+    <table class="table rv-hist">
+      <thead class="bg-base-200/60">
+        <tr>
+          {{ m.sort_th(stats.key_label, stats.key_sort, 'min-w-40') }}
+          {% for column in stats.columns %}
+          {{ m.sort_th(column.label, column.sort, 'text-end') }}
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in stats.rows %}
+        <tr class="hover:bg-base-200{{ row.tone == 'under' ? ' bg-error/10' : (row.tone == 'over' ? ' bg-warning/10') }}" data-rv-row="{{ row.key }}">
+          <td class="whitespace-nowrap tabular-nums">
+            {% if row.url %}<a class="link link-hover" href="{{ row.url }}">{{ row.label }}</a>{% else %}{{ row.label }}{% endif %}
+          </td>
+          {% for cell in row.cells %}<td class="whitespace-nowrap text-end tabular-nums">{{ m.value(cell) }}</td>{% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+      {% if stats.show_totals %}
+      <tfoot>
+        <tr class="border-t border-base-300 text-sm font-semibold text-base-content">
+          <td>{{ t('Total') }}</td>
+          {% for cell in stats.total %}<td class="whitespace-nowrap text-end tabular-nums">{{ m.value(cell) }}</td>{% endfor %}
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  {% endif %}
+  </div>
+
+  {# The week table has days as columns: the totals of the period get their own table #}
+  {% if stats.show_totals and stats.breakdown == 'week' %}
+  <div class="overflow-x-auto border-t border-base-300">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="min-w-40"><span class="sr-only">&nbsp;</span></th>
+          {% for column in stats.columns %}<th class="text-end">{{ column.label }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="font-semibold">
+          <td>{{ t('Total') }}</td>
+          {% for cell in stats.total %}<td class="whitespace-nowrap text-end tabular-nums">{{ m.value(cell) }}</td>{% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if stats.pager %}
+  {% set pager = stats.pager %}
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
+    <form class="flex items-center gap-2" action="{{ stats.period.action }}" method="get">
+      {% for name, value in pager.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label for="rv-per-page">{{ t('ItemsPerPage') }}</label>
+      <select class="select select-xs w-20" id="rv-per-page" name="setPerPage" data-rv-autosubmit>
+        {% for n in pager.options %}<option value="{{ n }}"{{ n == pager.per_page ? ' selected' }}>{{ n }}</option>{% endfor %}
+      </select>
+      <noscript><button type="submit" class="btn btn-xs">{{ t('Show') }}</button></noscript>
+    </form>
+    <nav class="join" aria-label="{{ stats.key_label }}">
+      {% set first = max(1, pager.page - 3) %}
+      {% set last = min(pager.pages, pager.page + 3) %}
+      {% if pager.page > 1 %}
+      <a class="btn btn-xs join-item" href="{{ pager.url ~ (pager.page - 1) }}" aria-label="{{ t('Previous') }}">{{ icons.svg('prev', 'size-3.5 shrink-0 rv-flip') }}</a>
+      {% endif %}
+      {% if first > 1 %}
+      <a class="btn btn-xs join-item" href="{{ pager.url ~ 1 }}">1</a>
+      {% if first > 2 %}<span class="btn btn-xs btn-disabled join-item">…</span>{% endif %}
+      {% endif %}
+      {% for n in first..last %}
+      <a class="btn btn-xs join-item{{ n == pager.page ? ' btn-primary' }}" href="{{ pager.url ~ n }}"{% if n == pager.page %} aria-current="page"{% endif %}>{{ n }}</a>
+      {% endfor %}
+      {% if last < pager.pages %}
+      {% if last < pager.pages - 1 %}<span class="btn btn-xs btn-disabled join-item">…</span>{% endif %}
+      <a class="btn btn-xs join-item" href="{{ pager.url ~ pager.pages }}">{{ pager.pages }}</a>
+      {% endif %}
+      {% if pager.page < pager.pages %}
+      <a class="btn btn-xs join-item" href="{{ pager.url ~ (pager.page + 1) }}" aria-label="{{ t('Next') }}">{{ icons.svg('next', 'size-3.5 shrink-0 rv-flip') }}</a>
+      {% endif %}
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<script src="{{ asset('js/rv-admin-stats.js') }}?v={{ version|url_encode }}" defer></script>

@@ -1,0 +1,23 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The component groups of all the plugins (plugin-index.php?selection=groups).
+
+  groups         see plugins/_macros.html.twig groups_table()
+  config_locked  whether the configuration file can't be written
+  notices        list of {type: error|success, text}
+#}
+{% import 'plugins/_macros.html.twig' as m %}
+{% include 'partials/page_head.html.twig' %}
+
+{{ m.notices(notices, config_locked) }}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100">
+  {{ m.groups_table(groups) }}
+</div>

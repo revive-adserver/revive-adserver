@@ -87,6 +87,20 @@ class Test_OA_Upgrade extends UnitTestCase
         $aFiles[] = '2.5.50-beta-rc1';
         $aFiles[] = '2.5.50';
         $aFiles[] = '2.5.51-beta-rc1';
+        $aFiles[] = '2.5.51-beta';
+        $aFiles[] = '2.5.51-beta1';
+        $aFiles[] = '2.5.51-beta2';
+        $aFiles[] = '2.5.51-rc1';
+        $aFiles[] = '2.5.51';
+        $aFiles[] = '2.5.52-dev';
+        $aFiles[] = '2.5.52-alpha';
+        $aFiles[] = '2.5.52-alpha1';
+        $aFiles[] = '2.5.52-alpha2';
+        $aFiles[] = '2.5.52-beta1';
+        $aFiles[] = '2.5.52-beta10';
+        $aFiles[] = '2.5.52-rc1';
+        $aFiles[] = '2.5.52-rc10';
+        $aFiles[] = '2.5.52';
 
         $count = count($aFiles);
 
@@ -161,6 +175,76 @@ class Test_OA_Upgrade extends UnitTestCase
         $this->assertEqual($aVersions[2][4][1]['-rc'][1]['file'], 'openads_upgrade_2.4.1-rc1.xml', '');
         $this->assertEqual($aVersions[2][4][1]['-rc'][5]['file'], 'openads_upgrade_2.4.1-rc5.xml', '');
         $this->assertEqual($aVersions[2][4][1]['file'], 'openads_upgrade_2.4.1.xml', '');
+    }
+
+    public function test_getUpgradePackagesListPreReleases()
+    {
+        global $readPath, $writeFile;
+
+        // Other tests rely on these globals
+        $oldReadPath = $readPath;
+        $oldWriteFile = $writeFile;
+
+        $readPath = MAX_PATH . '/var/test_upgrade_changes_' . uniqid();
+        $writeFile = $readPath . '/openads_upgrade_array.txt';
+        mkdir($readPath);
+
+        $aPackages = [
+            'openads_upgrade_6.0.0-beta-rc1.xml',
+            'openads_upgrade_6.0.0.xml',
+            'openads_upgrade_6.1.0-alpha.xml',
+            'openads_upgrade_6.1.0-beta.xml',
+            'openads_upgrade_6.2.0-alpha1.xml',
+            'openads_upgrade_6.2.0-alpha2.xml',
+            'openads_upgrade_6.2.0-beta1.xml',
+            'openads_upgrade_6.2.0-beta10.xml',
+            'openads_upgrade_6.2.0-beta2.xml',
+            'openads_upgrade_6.2.0-rc1.xml',
+            'openads_upgrade_6.2.0.xml',
+        ];
+        foreach ($aPackages as $file) {
+            touch($readPath . '/' . $file);
+        }
+
+        try {
+            include MAX_PATH . '/scripts/upgrade/buildPackagesArray.php';
+        } finally {
+            foreach (glob($readPath . '/*') as $file) {
+                unlink($file);
+            }
+            rmdir($readPath);
+            $readPath = $oldReadPath;
+            $writeFile = $oldWriteFile;
+        }
+
+        $this->assertEqual($aVersions[6][0][0]['-beta-rc'][1]['file'], 'openads_upgrade_6.0.0-beta-rc1.xml');
+        $this->assertEqual($aVersions[6][0][0]['file'], 'openads_upgrade_6.0.0.xml');
+        $this->assertEqual($aVersions[6][1][0]['-alpha']['file'], 'openads_upgrade_6.1.0-alpha.xml');
+        $this->assertEqual($aVersions[6][1][0]['-beta']['file'], 'openads_upgrade_6.1.0-beta.xml');
+        $this->assertEqual($aVersions[6][2][0]['-alpha'][1]['file'], 'openads_upgrade_6.2.0-alpha1.xml');
+        $this->assertEqual($aVersions[6][2][0]['-beta'][10]['file'], 'openads_upgrade_6.2.0-beta10.xml');
+        $this->assertEqual($aVersions[6][2][0]['-rc'][1]['file'], 'openads_upgrade_6.2.0-rc1.xml');
+
+        $oUpgrade = new OA_Upgrade();
+
+        $aExpected = [
+            'openads_upgrade_6.1.0-alpha.xml',
+            'openads_upgrade_6.1.0-beta.xml',
+            'openads_upgrade_6.2.0-alpha1.xml',
+            'openads_upgrade_6.2.0-alpha2.xml',
+            'openads_upgrade_6.2.0-beta1.xml',
+            'openads_upgrade_6.2.0-beta2.xml',
+            'openads_upgrade_6.2.0-beta10.xml',
+            'openads_upgrade_6.2.0-rc1.xml',
+            'openads_upgrade_6.2.0.xml',
+        ];
+        $this->assertEqual($oUpgrade->getUpgradePackageList('6.0.0', $aVersions), $aExpected);
+        $this->assertEqual($oUpgrade->getUpgradePackageList('6.0.0-beta', $aVersions), array_merge(['openads_upgrade_6.0.0.xml'], $aExpected));
+        $this->assertEqual($oUpgrade->getUpgradePackageList('6.2.0-alpha1', $aVersions), array_slice($aExpected, 3));
+        $this->assertEqual($oUpgrade->getUpgradePackageList('6.2.0-beta2-custom', $aVersions), array_slice($aExpected, 6));
+        $this->assertEqual($oUpgrade->getUpgradePackageList('6.2.0-beta3', $aVersions), array_slice($aExpected, 6));
+        $this->assertEqual($oUpgrade->getUpgradePackageList('6.2.0-rc1', $aVersions), ['openads_upgrade_6.2.0.xml']);
+        $this->assertEqual($oUpgrade->getUpgradePackageList('6.2.0', $aVersions), []);
     }
 
     /**

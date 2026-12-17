@@ -250,6 +250,37 @@ jobs:
       - name: Run Rector
         run: lib/vendor/bin/rector -n
 
+  js-tests:
+    name: JavaScript tests
+
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+
+    needs:
+      - dependency-validation
+
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: tests/js
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/js/package-lock.json
+
+      - name: Install dependencies with npm
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the tests
+        run: npm test
+
   post-commit:
     name: Post commit hooks
 
@@ -260,6 +291,7 @@ jobs:
       - code-style-checker
       - compatibility-checker
       - refactoring-checker
+      - js-tests
 
     env:
       PHP_VERSION: 8.3
@@ -300,7 +332,7 @@ jobs:
             echo 'MSG<<EOF'
             echo
             echo
-            echo "${JSON}" | jq -r '.[].message' | sed s'/^/ * /g'
+            echo "${JSON}" | jq -r '.[].message | split("\n")[0] | gsub("\\[(skip[ -]ci|ci[ -]skip|no[ -]ci)\\]\\s*"; ""; "i") | gsub("^\\s+|\\s+$"; "") | " * " + .'
             echo EOF
           } >> "$GITHUB_OUTPUT"
 
@@ -367,8 +399,19 @@ jobs:
           message: '[PC] Regenerated delivery scripts ${{ steps.gather.outputs.MSG }}'
           push: false
 
+      - name: Build admin stylesheet
+        run: ant build-admin-css
+
+      - name: Add & Commit
+        id: add-admin-css
+        uses: EndBug/add-and-commit@v10
+        with:
+          add: www/admin/assets/css/rv-admin.css
+          message: '[PC] Regenerated admin stylesheet ${{ steps.gather.outputs.MSG }}'
+          push: false
+
       - name: Push
-        if: steps.add-delivery.outputs.committed == 'true' || steps.add-plugins.outputs.committed == 'true'  || steps.add-trans.outputs.committed == 'true'  || steps.add-xml.outputs.committed == 'true'
+        if: steps.add-admin-css.outputs.committed == 'true' || steps.add-delivery.outputs.committed == 'true' || steps.add-plugins.outputs.committed == 'true'  || steps.add-trans.outputs.committed == 'true'  || steps.add-xml.outputs.committed == 'true'
         id: push
         run: |
           git push origin
@@ -382,9 +425,10 @@ jobs:
       - code-style-checker
       - compatibility-checker
       - refactoring-checker
+      - js-tests
       - post-commit
 
-    if: always() && needs.type-checker.result == 'success' && needs.code-style-checker.result == 'success' && needs.compatibility-checker.result == 'success' && needs.refactoring-checker.result == 'success' && needs.post-commit.result != 'failure' && needs.post-commit.result != 'cancelled' && needs.post-commit.outputs.next != 'skip'
+    if: always() && needs.type-checker.result == 'success' && needs.code-style-checker.result == 'success' && needs.compatibility-checker.result == 'success' && needs.refactoring-checker.result == 'success' && needs.js-tests.result == 'success' && needs.post-commit.result != 'failure' && needs.post-commit.result != 'cancelled' && needs.post-commit.outputs.next != 'skip'
 
     uses: ./.github/workflows/test.yml
     secrets: inherit
@@ -392,13 +436,14 @@ jobs:
   upload-to-crowdin:
     name: Upload translation sources
 
-    if: always() && github.repository == 'revive-adserver/revive-adserver' && github.ref_name == 'master' && needs.type-checker.result == 'success' && needs.code-style-checker.result == 'success' && needs.compatibility-checker.result == 'success' && needs.refactoring-checker.result == 'success' && needs.post-commit.result != 'failure' && needs.post-commit.result != 'cancelled' && needs.post-commit.outputs.next != 'skip'
+    if: always() && github.repository == 'revive-adserver/revive-adserver' && github.ref_name == 'master' && needs.type-checker.result == 'success' && needs.code-style-checker.result == 'success' && needs.compatibility-checker.result == 'success' && needs.refactoring-checker.result == 'success' && needs.js-tests.result == 'success' && needs.post-commit.result != 'failure' && needs.post-commit.result != 'cancelled' && needs.post-commit.outputs.next != 'skip'
 
     needs:
       - type-checker
       - code-style-checker
       - compatibility-checker
       - refactoring-checker
+      - js-tests
       - post-commit
 
     runs-on: ubuntu-24.04

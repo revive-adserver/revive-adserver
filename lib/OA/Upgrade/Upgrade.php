@@ -2415,58 +2415,29 @@ class OA_Upgrade
                 foreach ($aMajor as $major => $aMinor) {
                     ksort($aMinor, SORT_NUMERIC);
                     foreach ($aMinor as $minor => $aStatus) {
-                        if (array_key_exists('-beta-rc', $aStatus)) {
-                            $aKeys = array_keys($aStatus['-beta-rc']);
-                            sort($aKeys, SORT_NUMERIC);
-                            foreach ($aKeys as $k => $v) {
-                                $version = $release . '.' . $major . '.' . $minor . '-beta-rc' . $v;
-                                if (version_compare($verPrev, $version) < 0) {
-                                    $aFiles[] = $aStatus['-beta-rc'][$v]['file'];
+                        $base = $release . '.' . $major . '.' . $minor;
+                        $aCandidates = [];
+                        foreach ($aStatus as $status => $aEntries) {
+                            if ('file' === $status) {
+                                // Stable release
+                                $aCandidates[$base] = $aEntries;
+                                continue;
+                            }
+                            foreach ($aEntries as $build => $aEntry) {
+                                if ('file' === $build) {
+                                    // Unnumbered pre-release, e.g. -alpha, -beta
+                                    $aCandidates[$base . $status] = $aEntry;
+                                } else {
+                                    // Numbered pre-release, e.g. -alpha1, -beta-rc2, -beta3, -rc4
+                                    $aCandidates[$base . $status . $build] = $aEntry['file'];
                                 }
                             }
                         }
-                        if (array_key_exists('-beta', $aStatus)) {
-                            $aBeta = $aStatus['-beta'];
-                            foreach ($aBeta as $key => $file) {
-                                $version = $release . '.' . $major . '.' . $minor . '-beta';
-                                if (version_compare($verPrev, $version) < 0) {
-                                    $aFiles[] = $file;
-                                }
-                            }
-                        }
-                        if (array_key_exists('-dev', $aStatus)) {
-                            $aDev = $aStatus['-dev'];
-                            foreach ($aDev as $key => $file) {
-                                $version = $release . '.' . $major . '.' . $minor . '-dev';
-                                if (version_compare($verPrev, $version) < 0) {
-                                    $aFiles[] = $file;
-                                }
-                            }
-                        }
-                        if (array_key_exists('-rc', $aStatus)) {
-                            $aKeys = array_keys($aStatus['-rc']);
-                            sort($aKeys, SORT_NUMERIC);
-                            foreach ($aKeys as $k => $v) {
-                                $version = $release . '.' . $major . '.' . $minor . '-rc' . $v;
-                                if (version_compare($verPrev, $version) < 0) {
-                                    $aFiles[] = $aStatus['-rc'][$v]['file'];
-                                }
-                            }
-                        }
-                        if (array_key_exists('-RC', $aStatus)) {
-                            $aKeys = array_keys($aStatus['-RC']);
-                            sort($aKeys, SORT_NUMERIC);
-                            foreach ($aKeys as $k => $v) {
-                                $version = $release . '.' . $major . '.' . $minor . '-RC' . $v;
-                                if (version_compare($verPrev, $version) < 0) {
-                                    $aFiles[] = $aStatus['-RC'][$v]['file'];
-                                }
-                            }
-                        }
-                        if (array_key_exists('file', $aStatus)) {
-                            $version = $release . '.' . $major . '.' . $minor;
+                        // dev < alpha < alphaN < beta-rcN < beta < betaN < rcN < stable
+                        uksort($aCandidates, version_compare(...));
+                        foreach ($aCandidates as $version => $file) {
                             if (version_compare($verPrev, $version) < 0) {
-                                $aFiles[] = $aStatus['file'];
+                                $aFiles[] = $file;
                             }
                         }
                     }

@@ -20,6 +20,21 @@ class OA_Admin_UI_AccountSwitch
 
     public static function assignModel(OA_Admin_Template $template, $query = '')
     {
+        foreach (self::getModel($query) as $name => $value) {
+            $template->assign($name, $value);
+        }
+    }
+
+    /**
+     * Returns the account switcher data, so that it can be used by templates
+     * other than OA_Admin_Template (e.g. the Twig-based admin layout).
+     *
+     * @param string $query
+     *
+     * @return array
+     */
+    public static function getModel($query = '')
+    {
         $accounts = OA_Permission::getLinkedAccounts(true, true);
         $remainingCounts = [];
 
@@ -70,13 +85,15 @@ class OA_Admin_UI_AccountSwitch
             $accounts = array_merge([$GLOBALS['strRecentlyUsed'] => $recentlyUsed], $accounts);
         }
 
-        $template->assign('adminAccounts', $adminAccounts);
-        $template->assign('otherAccounts', $accounts);
-        $template->assign('remainingCounts', $remainingCounts);
-        $template->assign('query', $query);
-        $template->assign('noAccountsMessage', sprintf($GLOBALS['strNoAccountWithXInNameFound'], $query));
-        $template->assign('currentAccountId', OA_Permission::getAccountId());
-        $template->assign('showSearchAndRecent', $showSearchAndRecent);
+        return [
+            'adminAccounts' => $adminAccounts,
+            'otherAccounts' => $accounts,
+            'remainingCounts' => $remainingCounts,
+            'query' => $query,
+            'noAccountsMessage' => sprintf($GLOBALS['strNoAccountWithXInNameFound'], $query),
+            'currentAccountId' => OA_Permission::getAccountId(),
+            'showSearchAndRecent' => $showSearchAndRecent,
+        ];
     }
 
     public static function addToRecentlyUsedAccounts($accountId)

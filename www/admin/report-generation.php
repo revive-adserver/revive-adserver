@@ -22,20 +22,16 @@ phpAds_registerGlobal('report');
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN, OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADVERTISER, OA_ACCOUNT_TRAFFICKER);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+$aReport = (new OA_Admin_Reports_Index())->getReportForm((string) $report, $_GET['error'] ?? null);
+if (null === $aReport) {
+    // A report the user can't run: back to the list
+    OX_Admin_Redirect::redirect('report-index.php');
+}
 
-phpAds_PageHeader("report-index");
+\RV\Admin\UI\Layout::showHeader('report-index', new OA_Admin_UI_Model_PageHeaderModel($aReport['name']));
 
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-$oModule = new OA_Admin_Reports_Index();
-$oModule->displayReportGeneration($report, $_GET['error']);
+(new \RV\Admin\Template('reports/generation.html.twig'))
+    ->assign('report', $aReport)
+    ->display();
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

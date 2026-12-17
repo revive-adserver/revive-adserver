@@ -1813,6 +1813,10 @@ class OX_Plugin_ComponentGroupManager
                 $oMenu->insertBefore($aMenu['insertbefore'], $oMenuSection);
             }
         }
+        // The sidebar icon: see OA_Admin_Menu_Section::$icon
+        if (!empty($aMenu['icon'])) {
+            $oMenuSection->setIcon($aMenu['icon']);
+        }
         if (!empty($aMenu['checker'])) {
             $checkerClassName = $aMenu['checker'];
             @include_once MAX_PATH . $aCheckers[$checkerClassName]['path'];

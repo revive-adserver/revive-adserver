@@ -149,6 +149,7 @@ class OA_Admin_UI_Rule_JQueryValidationRuleBuilder
      */
     public function getJQueryValidationMethodsScript($rules)
     {
+        $methodsText = '';
         $registry = OA_Admin_UI_Rule_JQueryRuleAdaptorRegistry::singleton();
         foreach ($rules as $elementName => $rules) {
             foreach ($rules as $rule) {

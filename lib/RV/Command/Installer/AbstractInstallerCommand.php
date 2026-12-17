@@ -5,7 +5,7 @@ namespace RV\Command\Installer;
 use RV\Admin\Install\CliInstallController;
 use RV\Admin\Install\RedirectException;
 use RV\Command\AbstractReviveCommand;
-use RV\Upgrade\PluginInstaller;
+use RV\Upgrade\InstallJobRunner;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Input\InputInterface;
@@ -123,40 +123,21 @@ abstract class AbstractInstallerCommand extends AbstractReviveCommand
         $this->output->writeln("<comment>Running jobs</comment>");
 
         $this->oController->process($oRequest);
-        $oPluginInstaller = new PluginInstaller();
+        $oRunner = new InstallJobRunner();
 
-        foreach (\json_decode($this->oController->getModelProperty('jobs'), true) as $job) {
+        foreach ($this->oController->getModelProperty('jobs') as $job) {
             $this->output->write("<comment> * {$job['id']}: </comment>");
-            $url = parse_url($job['url']);
-            $script = basename($url['path']);
-            parse_str($url['query'], $query);
 
-            switch ($script) {
-                case 'install-plugin.php':
-                    $result = $oPluginInstaller($query['plugin'], $query['status']);
-                    $status = \strip_tags($result['status']);
+            $result = $oRunner->run($job);
 
-                    break;
-
-                case 'install-runtask.php':
-                    $oUpgrader = new \OA_Upgrade();
-                    $result = $oUpgrader->runPostUpgradeTask($query['task']);
-                    $status = $result['errors'] ? 'KO' : 'OK';
-
-                    break;
-
-                default:
-                    throw new \RuntimeException("Unexpected script: {$script}");
-            }
-
-            if (!empty($result['errors'])) {
+            if (!$result['ok']) {
                 foreach ($result['errors'] as $error) {
                     $this->output->writeln("<error>{$error}</error>");
                 }
             } else {
-                $this->output->writeln("<info>{$status}</info>");
+                $this->output->writeln("<info>{$result['status']}</info>");
             }
-        };
+        }
     }
 
     protected function setPermissions(array $paths = []): void

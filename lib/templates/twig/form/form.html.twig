@@ -1,0 +1,213 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+HTML_QuickForm form, as prepared by RV\Admin\UI\Form\TwigFormPresenter
+(assign it with $oTpl->assignForm('form', $form)):
+
+  {% include 'form/form.html.twig' with {form: form} only %}
+
+Field names, values and hidden fields are those of the legacy form. Each
+"header" becomes a card, each element a row, and the "controls" a sticky
+action bar. Client-side rules go to rv-admin-form.js as data; sections,
+rows and wrappers keep the ids the page modules show and hide.
+
+form.expired: the session token of the submitted form was no longer valid,
+so it is shown again, with the values entered, to be saved again.
+#}
+{% import _self as qf %}
+
+{% if form.expired|default(false) %}
+<div class="alert alert-warning alert-soft mb-4 items-start" role="alert">
+  <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 2.9a1.7 1.7 0 013 0l6.3 11.4A1.7 1.7 0 0116.3 17H3.7a1.7 1.7 0 01-1.5-2.7zM10 7a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 7zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  <span>{{ t('FormExpired') }}</span>
+</div>
+{% endif %}
+
+<div class="alert alert-error alert-soft mb-4" role="alert" id="errors_{{ form.id }}"{% if not form.has_errors %} hidden{% endif %}>
+  <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  <span>{{ t('FormContainsErrors') }}</span>
+</div>
+
+<form class="rv-form" data-rv-form data-rv-busy novalidate{{ qf.attrs(form.attributes) }}
+  {%- if form.rules %} data-rv-rules="{{ form.rules|json_encode }}"{% endif %}>
+{{ form.hidden|raw }}
+
+{% if form.elements %}
+<div class="mb-4 flex flex-col gap-3">
+{% for el in form.elements %}
+  {{ qf.row(el, true) }}
+{% endfor %}
+</div>
+{% endif %}
+
+{% for section in form.sections %}
+  {% apply form_decorate(section.decorators) %}
+  {% if section.type == 'controls' %}
+  <div class="rv-action-bar mt-2">
+    {% if form.has_required and not form.frozen %}
+      <span class="me-auto text-[13px] text-base-content/60"><span class="text-error" aria-hidden="true">*</span> {{ t('RequiredFieldLegend') }}</span>
+    {% endif %}
+    {% for el in section.elements %}
+      {% if el.kind == 'button' %}{{ qf.button(el) }}{% else %}{{ qf.row(el, true) }}{% endif %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <section class="card mb-4 border border-base-300 bg-base-100"{{ qf.attrs(section.attributes) }}{% if section.title %} aria-labelledby="h_{{ section.name }}"{% endif %}>
+    {% if section.title %}<h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_{{ section.name }}">{{ section.title|raw }}</h2>{% endif %}
+    <div class="divide-y divide-base-200">
+    {% for el in section.elements %}
+      {{ qf.row(el) }}
+    {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% endapply %}
+{% endfor %}
+</form>
+{% if form.rules %}<script src="{{ asset('js/rv-admin-form.js') }}?v={{ constant('VERSION')|url_encode }}" defer></script>{% endif %}
+
+{# ---------------------------------------------------------------------- #}
+
+{# HTML attributes; "hidden" (set by the presenter for hidden sections and rows) is written bare #}
+{% macro attrs(attributes) -%}
+  {%- for name, value in attributes|default({}) %} {{ name }}{% if name != 'hidden' %}="{{ value }}"{% endif %}{% endfor -%}
+{%- endmacro %}
+
+{# The row's attributes: its classes plus any a decorator gives it (see TwigFormPresenter::decorators()) #}
+{% macro row_attrs(el, class) -%}
+  {%- import _self as qf -%}
+  {%- set extra = el.row_attributes|default({}) -%}
+  {%- set classes = (class ~ ' ' ~ (extra.class|default('')))|trim -%}
+  {{- qf.attrs(classes ? extra|merge({class: classes}) : extra) -}}
+{%- endmacro %}
+
+{% macro required(el) -%}
+  {%- if el.required %}<span class="ms-0.5 text-error" aria-hidden="true">*</span>{% endif -%}
+{%- endmacro %}
+
+{# The field's error: from the server, or set by rv-admin-form.js #}
+{% macro error(el) -%}
+  <p class="mt-1 text-[13px] text-error" data-rv-error-for="{{ el.id }}"{% if not el.error %} hidden{% endif %}>{{ el.error|default('')|raw }}</p>
+{%- endmacro %}
+
+{# The control alone, with its prefix and suffix #}
+{% macro control(el) -%}
+  {%- import _self as qf -%}
+  {%- if el.prefix %}<span class="text-sm text-base-content/70">{{ el.prefix|raw }}</span>{% endif -%}
+  {%- if el.kind == 'input' -%}
+    <input{{ qf.attrs(el.attributes) }}>
+  {%- elseif el.kind == 'textarea' -%}
+    <textarea{{ qf.attrs(el.attributes) }}>{{ el.value }}</textarea>
+  {%- elseif el.kind == 'select' -%}
+    <select{{ qf.attrs(el.attributes) }}>
+      {%- for value, label in el.options %}
+        {%- if label is iterable %}
+        <optgroup label="{{ value }}">
+          {%- for v, l in label %}<option value="{{ v }}"{% if (v ~ '') in el.selected %} selected{% endif %}>{{ l }}</option>{% endfor -%}
+        </optgroup>
+        {%- else %}
+        <option value="{{ value }}"{% if (value ~ '') in el.selected %} selected{% endif %}>{{ label }}</option>
+        {%- endif %}
+      {%- endfor %}
+    </select>
+  {%- elseif el.kind == 'choice' -%}
+    {{ el.hidden_inputs|raw }}<label class="inline-flex cursor-pointer items-center gap-2 text-sm"><input{{ qf.attrs(el.attributes) }}>{% if el.text %}<span>{{ el.text|raw }}</span>{% endif %}</label>
+  {%- elseif el.kind == 'button' -%}
+    {{ qf.button(el) }}
+  {%- elseif el.kind == 'static' -%}
+    <span class="text-sm">{{ el.html|raw }}</span>
+  {%- elseif el.kind == 'html' -%}
+    <span class="text-sm text-base-content/70">{{ el.html|raw }}</span>
+  {%- else -%}
+    {{ el.html|raw }}
+  {%- endif -%}
+  {%- if el.suffix %}<span class="text-sm text-base-content/70">{{ el.suffix|raw }}</span>{% endif -%}
+{%- endmacro %}
+
+{% macro button(el) -%}
+  {%- import _self as qf -%}
+  {%- if el.type == 'submit' -%}
+    <button{{ qf.attrs(el.attributes|filter((v, k) => k != 'type')) }} type="submit"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ el.attributes.value|default('') }}</button>
+  {%- else -%}
+    <input{{ qf.attrs(el.attributes) }}>
+  {%- endif -%}
+{%- endmacro %}
+
+{# Elements of a group, on one line; a <br> separator starts a new line.
+   A group of groups (e.g. the campaign type: radio and description each) stacks them. #}
+{% macro group(el) -%}
+  {%- import _self as qf -%}
+  {%- set stacked = (el.separator and el.separator is not iterable and el.separator matches '/<br\\b/i')
+      or (el.elements|length > 1 and el.elements|filter(i => i.kind != 'group')|length == 0) -%}
+  <div class="flex {{ stacked ? 'flex-col items-start gap-2' : 'flex-wrap items-center gap-x-3 gap-y-2' }}">
+  {%- for item in el.elements -%}
+    {%- set inner -%}
+      {%- if item.kind == 'group' -%}
+        {{ qf.group(item) }}
+      {%- elseif item.kind == 'custom' or item.kind == 'html' -%}
+        {{ item.html|raw }}
+      {%- elseif item.kind == 'choice' or item.label_after -%}
+        {{ qf.control(item) }}{% if item.label and (item.kind != 'choice' or not item.text) %} <label class="text-sm" for="{{ item.id }}">{{ item.label|raw }}</label>{% endif %}{{ qf.required(item) }}
+      {%- else -%}
+        {% if item.label %}<label class="text-sm" for="{{ item.id }}">{{ item.label|raw }}{{ qf.required(item) }}</label>{% endif %}
+        {{ qf.control(item) }}
+      {%- endif -%}
+    {%- endset -%}
+    {%- if item.wrap_attributes|default({}) -%}
+      <span{{ qf.attrs(item.wrap_attributes|merge({class: ('inline-flex flex-wrap items-center gap-x-3 gap-y-2 ' ~ item.wrap_attributes.class|default(''))|trim})) }}>{{ inner }}</span>
+    {%- elseif inner|trim -%}
+      {{ inner }}
+    {%- endif -%}
+    {%- if el.separator and not stacked and not loop.last -%}
+      {%- set sep = el.separator is iterable ? el.separator[(loop.index0) % (el.separator|length)] : el.separator -%}
+      {%- if sep matches '/<br\\b/i' %}<span class="basis-full" aria-hidden="true"></span>{% elseif sep|trim and sep != '&nbsp;' %}{{ sep|raw }}{% endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  </div>
+{%- endmacro %}
+
+{# One element: a labelled row, or the bare markup for hidden elements.
+   "loose" elements (outside sections, or in the action bar) get no row grid. #}
+{% macro row(el, loose = false) %}
+  {%- import _self as qf -%}
+  {%- set grid = loose ? '' : 'grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]' -%}
+  {% apply form_decorate(el.decorators.list|default(null)) %}
+  {%- if el.kind in ['hidden', 'break'] -%}
+    {{ el.html|raw }}
+  {%- elseif el.kind == 'custom' or el.kind == 'html' -%}
+    {%- if el.html|trim -%}<div{{ qf.row_attrs(el, loose ? '' : 'px-5 py-3') }}>{{ el.html|raw }}</div>{%- endif -%}
+  {%- elseif el.kind == 'choice' and not el.label -%}
+    <div{{ qf.row_attrs(el, grid) }}>
+      <div class="md:col-start-2">{{ qf.control(el) }}{{ qf.error(el) }}</div>
+    </div>
+  {%- elseif el.kind == 'button' -%}
+    <div{{ qf.row_attrs(el, grid) }}><div class="md:col-start-2">{{ qf.button(el) }}</div></div>
+  {%- else -%}
+    <div{{ qf.row_attrs(el, grid) }}>
+      {%- if el.kind in ['input', 'textarea', 'select'] %}
+      <label class="pt-2 text-sm font-medium" for="{{ el.id }}">{{ el.label|raw }}{{ qf.required(el) }}</label>
+      {%- else %}
+      <span class="pt-2 text-sm font-medium">{{ el.label|raw }}{{ qf.required(el) }}</span>
+      {%- endif %}
+      <div class="min-w-0{{ el.kind in ['input', 'textarea', 'select'] ? '' : ' pt-2' }}">
+        {%- if el.kind == 'group' %}{{ qf.group(el) }}{% elseif el.prefix or el.suffix %}<div class="flex flex-wrap items-center gap-2">{{ qf.control(el) }}</div>{% else %}{{ qf.control(el) }}{% endif -%}
+        {%- if el.attributes['data-rv-password-strength'] is defined %}
+        {#- The strength of a new password (rv-admin-password.js), as wide as the field #}
+        {%- set width = (el.attributes.class|default('')|split(' ')|filter(c => c matches '/^(max-)?w-/')|join(' ')) ?: 'w-full max-w-md' %}
+        <div class="mt-2 flex items-center gap-3 {{ width }}" id="{{ el.id }}-strength" aria-live="polite">
+          <div class="h-2 flex-1 overflow-hidden rounded-full bg-base-300"><div class="h-full w-0 rounded-full transition-[width]" data-rv-strength-bar></div></div>
+          <span class="h-5 min-w-24 text-end text-sm font-medium text-base-content/70" data-rv-strength-text></span>
+        </div>
+        {%- endif %}
+        {{ qf.error(el) }}
+      </div>
+    </div>
+  {%- endif -%}
+  {% endapply %}
+{% endmacro %}

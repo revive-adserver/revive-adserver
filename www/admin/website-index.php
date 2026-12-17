@@ -37,7 +37,7 @@ OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER);
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageHeader(null, buildWebsiteIndexHeaderModel());
+\RV\Admin\UI\Layout::showHeader(null, buildWebsiteIndexHeaderModel());
 
 
 /*-------------------------------------------------------*/
@@ -65,9 +65,7 @@ if (!isset($orderdirection)) {
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('website-index.html');
+$oTpl = new \RV\Admin\Template('website-index.html.twig');
 
 $dalAffiliates = OA_Dal::factoryDAL('affiliates');
 $aWebsitesZones = $dalAffiliates->getWebsitesAndZonesByAgencyId(OA_Permission::getEntityId(), $listorder, $orderdirection);
@@ -107,7 +105,7 @@ phpAds_SessionDataStore();
 
 $oTpl->display();
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();
 
 
 function buildWebsiteIndexHeaderModel()

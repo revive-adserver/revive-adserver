@@ -68,7 +68,6 @@
     <exclude name="www/images/*.jpg"/>
     <exclude name="www/images/*.png"/>
 
-    <exclude name="www/admin/assets/js/jscalendar/test.php"/>
 
     <!-- Build-wide rules -->
     <exclude name=".idea/**"/>
@@ -108,6 +107,7 @@
     <exclude name="plugins/**"/>
     <exclude name="scripts/console"/>
     <exclude name="scripts/installer"/>
+    <include name="scripts/admin-css/**"/>
     <include name="scripts/db_dataobject/**"/>
     <include name="scripts/delivery/**"/>
     <include name="scripts/plugins/**"/>
@@ -128,7 +128,6 @@
     <include name="var/cache/test_api_*"/>
     <include name="var/templates_compiled/**"/>
     <include name="var/plugins/config/**"/>
-    <include name="www/admin/assets/js/jscalendar/test.php"/>
     <include name="plugins_repo/**"/>
     <include name="www/devel"/>
     <include name="www/devel/**"/>

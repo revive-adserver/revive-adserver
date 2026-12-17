@@ -1,0 +1,34 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Zone properties (zone-edit.php), rendered inside layout/app.html.twig.
+Same form and notices as admin/zone-edit.html; rv-admin-zone.js handles the
+zone type and size fields.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: zoneid} %}
+
+{% include 'form/general-errors.html.twig' with {errors: zoneErrors, title: 'ErrorEditingZone', text: 'UnableToChangeZone'} only %}
+
+{% if zoneid %}
+{# Only when changing a zone, not for new ones; shown by rv-admin-zone.js #}
+<div class="alert alert-error alert-soft mb-4" id="warning_change_zone_type" role="alert" hidden>
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span><b>{{ t('Warning') }}:</b> {{ t_html('WarnChangeZoneType') }}</span>
+</div>
+<div class="alert alert-warning alert-soft mb-4" id="warning_change_zone_size" role="status" hidden>
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span><b>{{ t('Notice') }}:</b> {{ t_html('WarnChangeZoneSize') }}</span>
+</div>
+<span id="rv-zone-size" hidden data-rv-zone-width="{{ zoneWidth }}" data-rv-zone-height="{{ zoneHeight }}"></span>
+{% endif %}
+
+{% include 'form/form.html.twig' with {form: form} only %}
+
+<script src="{{ asset('js/rv-admin-zone.js') }}?v={{ version|url_encode }}" defer></script>

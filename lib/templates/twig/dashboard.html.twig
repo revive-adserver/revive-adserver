@@ -1,0 +1,169 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Home of the administrator and managers (dashboard.php): the statistics of
+the last 7 days, the campaigns' latest status changes and the latest changes
+in the audit trail. Data from RV\Admin\Dashboard:
+
+  today          today's date, formatted
+  stats          {days: list of {date, label, impressions, clicks},
+                 previous: {impressions, clicks}}: the last 7 days, oldest
+                 first, and the totals of the 7 days before
+  campaigns      list of {name, campaignid, clientid, advertiser, action,
+                 time, datetime}
+  has_campaigns  whether the user has any campaign
+  changes        list of {auditid, username, action, context, name,
+                 contextid, time, datetime}
+  audit_enabled  whether the audit trail records changes
+  is_admin       whether the user can turn the audit trail on
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% set sep = number_separators() %}
+
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}<p class="text-sm text-base-content/60">{{ today }}</p>{% endblock %}
+{% endembed %}
+
+{# The totals, their change against the 7 days before, and the bars #}
+{% set totals = {impressions: 0, clicks: 0} %}
+{% for day in stats.days %}
+  {% set totals = {impressions: totals.impressions + day.impressions, clicks: totals.clicks + day.clicks} %}
+{% endfor %}
+{% set has_stats = totals.impressions > 0 or totals.clicks > 0 or stats.previous.impressions > 0 %}
+
+{% macro card(title, total, previous, values, days, format, delta_points) %}
+{% set sep = number_separators() %}
+{% set max = max(values|merge([0])) %}
+<article class="card border border-base-300 bg-base-100 p-4">
+  <h3 class="text-sm text-base-content/70">{{ title }}</h3>
+  <p class="mt-1 flex flex-wrap items-baseline gap-x-2">
+    <span class="text-2xl font-semibold tabular-nums">{{ format == 'percent' ? total|number_format(2, sep.decimal, sep.thousands) ~ '%' : total|number_format(0, sep.decimal, sep.thousands) }}</span>
+    {% if previous > 0 %}
+      {% set change = delta_points ? total - previous : (total - previous) / previous * 100 %}
+      {% if change|round(delta_points ? 2 : 1) != 0 %}
+      <span class="badge badge-sm badge-soft {{ change > 0 ? 'badge-success' : 'badge-error' }} tabular-nums">{{ change > 0 ? '▲' : '▼' }} {{ change|abs|number_format(delta_points ? 2 : 1, sep.decimal, sep.thousands) }}{{ delta_points ? '' : '%' }}</span>
+      {% endif %}
+    {% endif %}
+  </p>
+  <p class="text-xs text-base-content/60">{{ t('DashboardVsPrevious', [format == 'percent' ? previous|number_format(2, sep.decimal, sep.thousands) ~ '%' : previous|number_format(0, sep.decimal, sep.thousands)]) }}</p>
+  {# One bar per day from a zero baseline; the value on hover #}
+  <div class="group/chart mt-3 flex h-20 items-end gap-2 border-b border-base-300" role="img" aria-label="{{ title }}: {% for v in values %}{{ days[loop.index0].date }} {{ format == 'percent' ? v|number_format(2, sep.decimal, sep.thousands) ~ '%' : v|number_format(0, sep.decimal, sep.thousands) }}{{ loop.last ? '' : ', ' }}{% endfor %}">
+    {% for v in values %}
+    <div class="tooltip flex h-full flex-1 items-end" data-tip="{{ days[loop.index0].date }}: {{ format == 'percent' ? v|number_format(2, sep.decimal, sep.thousands) ~ '%' : v|number_format(0, sep.decimal, sep.thousands) }}">
+      <div class="w-full rounded-t bg-primary transition-opacity group-hover/chart:opacity-40 hover:opacity-100!" style="height: {{ max > 0 ? max(2, (v / max * 100)|round(1)) : 2 }}%"></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mt-1 flex gap-2 text-center text-[11px] text-base-content/60" aria-hidden="true">
+    {% for day in days %}<span class="flex-1">{{ day.label }}</span>{% endfor %}
+  </div>
+</article>
+{% endmacro %}
+{% import _self as dash %}
+
+<section class="mb-6" aria-labelledby="dashboard-stats">
+  <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="text-[15px] font-semibold" id="dashboard-stats">{{ t('DashboardLast7Days') }}</h2>
+    <a class="link link-primary text-sm" href="{{ admin_url('stats.php') }}">{{ t('Stats') }} →</a>
+  </div>
+  {% if has_stats %}
+  {% set days = stats.days %}
+  <div class="grid gap-4 md:grid-cols-3">
+    {{ dash.card(t('Impressions'), totals.impressions, stats.previous.impressions, days|column('impressions'), days, 'number', false) }}
+    {{ dash.card(t('Clicks'), totals.clicks, stats.previous.clicks, days|column('clicks'), days, 'number', false) }}
+    {% set ctrs = [] %}
+    {% for day in days %}{% set ctrs = ctrs|merge([day.impressions > 0 ? day.clicks / day.impressions * 100 : 0]) %}{% endfor %}
+    {% set ctr = totals.impressions > 0 ? totals.clicks / totals.impressions * 100 : 0 %}
+    {% set ctr_previous = stats.previous.impressions > 0 ? stats.previous.clicks / stats.previous.impressions * 100 : 0 %}
+    {{ dash.card(t('CTRShort'), ctr, ctr_previous, ctrs, days, 'percent', true) }}
+  </div>
+  {% else %}
+  <div class="card border border-base-300 bg-base-100 px-5 py-8 text-center">
+    <p class="font-medium">{{ t('DashboardNoStats') }}</p>
+    <p class="mt-1 text-sm text-base-content/60">{{ t('DashboardNoStatsHelp') }}</p>
+  </div>
+  {% endif %}
+</section>
+
+{% set campaign_status = {
+  added: {label: t('CampaignStatusAdded'), badge: 'badge-info', dot: 'status-info'},
+  started: {label: t('CampaignStatusStarted'), badge: 'badge-success', dot: 'status-success'},
+  restarted: {label: t('CampaignStatusRestarted'), badge: 'badge-success', dot: 'status-success'},
+  completed: {label: t('CampaignStatusExpired'), badge: '', dot: ''},
+  paused: {label: t('CampaignStatusPaused'), badge: 'badge-warning', dot: 'status-warning'},
+  deleted: {label: t('CampaignStatusDeleted'), badge: 'badge-error', dot: 'status-error'},
+} %}
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="card border border-base-300 bg-base-100" aria-labelledby="dashboard-campaigns">
+    <div class="flex items-baseline justify-between gap-2 border-b border-base-300 px-5 py-3">
+      <h2 class="text-[15px] font-semibold" id="dashboard-campaigns">{{ t('DashboardCampaignActivity') }}</h2>
+      {% if audit_enabled and has_campaigns %}<a class="link link-primary text-sm" href="{{ admin_url('advertiser-index.php') }}">{{ t('Clients') }} →</a>{% endif %}
+    </div>
+    {% if not audit_enabled %}
+    <div class="px-5 py-6 text-sm">
+      <p class="text-base-content/70">{{ t('DashboardCampaignAuditOff') }}</p>
+      {% if is_admin %}<a class="btn btn-sm mt-3" href="{{ admin_url('account-settings-debug.php') }}">{{ t('DashboardTurnOnAudit') }}</a>{% endif %}
+    </div>
+    {% elseif campaigns is not empty %}
+    <ul class="divide-y divide-base-200 text-sm">
+      {% for campaign in campaigns %}
+      {% set status = campaign_status[campaign.action]|default({label: campaign.action, badge: '', dot: ''}) %}
+      <li class="flex items-center gap-3 px-5 py-2.5">
+        <div class="min-w-0 flex-1">
+          {% if campaign.campaignid %}
+          <a class="link-hover block truncate font-medium" href="{{ admin_url('campaign-edit.php') }}?clientid={{ campaign.clientid|url_encode }}&amp;campaignid={{ campaign.campaignid|url_encode }}"><bdi>{{ campaign.name }}</bdi></a>
+          {% else %}
+          <bdi class="block truncate font-medium text-base-content/60">{{ campaign.name }}</bdi>
+          {% endif %}
+          {% if campaign.advertiser %}<bdi class="block truncate text-xs text-base-content/60">{{ campaign.advertiser }}</bdi>{% endif %}
+        </div>
+        <span class="badge badge-soft badge-sm {{ status.badge }} whitespace-nowrap"><span class="status {{ status.dot }}" aria-hidden="true"></span>{{ status.label }}</span>
+        <time class="w-20 shrink-0 text-end text-xs text-base-content/60 tabular-nums" datetime="{{ campaign.datetime }}">{{ campaign.time }}</time>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elseif has_campaigns %}
+    <p class="px-5 py-8 text-center text-sm text-base-content/60">{{ t('DashboardNoCampaignActivity') }}</p>
+    {% else %}
+    <div class="px-5 py-8 text-center text-sm">
+      <p class="font-medium">{{ t('DashboardNoCampaigns') }}</p>
+      <p class="mt-1 text-base-content/60">{{ t('DashboardNoCampaignsHelp') }}</p>
+      <a class="btn btn-sm btn-primary mt-3" href="{{ admin_url('advertiser-edit.php') }}">{{ icons.svg('plus', 'size-4') }}{{ t('AddClient') }}</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card border border-base-300 bg-base-100" aria-labelledby="dashboard-changes">
+    <div class="flex items-baseline justify-between gap-2 border-b border-base-300 px-5 py-3">
+      <h2 class="text-[15px] font-semibold" id="dashboard-changes">{{ t('DashboardRecentChanges') }}</h2>
+      {% if audit_enabled %}<a class="link link-primary text-sm" href="{{ admin_url('userlog-index.php') }}">{{ t('AuditTrail') }} →</a>{% endif %}
+    </div>
+    {% if not audit_enabled %}
+    <div class="px-5 py-6 text-sm">
+      <p class="text-base-content/70">{{ t('DashboardAuditOff') }}</p>
+      {% if is_admin %}<a class="btn btn-sm mt-3" href="{{ admin_url('account-settings-debug.php') }}">{{ t('DashboardTurnOnAudit') }}</a>{% endif %}
+    </div>
+    {% elseif changes is not empty %}
+    <ul class="divide-y divide-base-200 text-sm">
+      {% for change in changes %}
+      <li class="flex items-start gap-3 px-5 py-2.5">
+        <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-base-300 text-[11px] font-bold" aria-hidden="true">{{ change.username|first|upper }}</span>
+        <a class="link-hover min-w-0 flex-1" href="{{ admin_url('userlog-audit-detailed.php') }}?auditId={{ change.auditid|url_encode }}">
+          <bdi class="font-medium">{{ change.username }}</bdi> {{ change.action }} {{ change.context|lower }}{% if change.name %} <bdi class="font-medium">{{ change.name }}</bdi>{% endif %}{% if change.contextid %} <span class="text-base-content/60" dir="ltr">(#{{ change.contextid }})</span>{% endif %}
+        </a>
+        <time class="w-20 shrink-0 text-end text-xs text-base-content/60 tabular-nums" datetime="{{ change.datetime }}">{{ change.time }}</time>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="px-5 py-8 text-center text-sm text-base-content/60">{{ t('DashboardNoChanges') }}</p>
+    {% endif %}
+  </section>
+</div>

@@ -1,0 +1,61 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The maintenance log (userlog-maintenance.php): what maintenance, the
+delivery engine and the emails did, newest first, a page at a time.
+
+  entries  list of phpAds_UserlogEntry()
+  token    the session token, for deleting the log
+  pager    {page, pages, total, from, to, url (ends with start=, from 0)}
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}
+  {% if entries is not empty %}
+  <a class="btn btn-sm btn-error btn-soft" href="userlog-delete.php?token={{ token|url_encode }}" data-rv-confirm="{{ t('DeleteLogConfirm') }}" data-rv-confirm-always>{{ icons.svg('trash', 'size-4') }}{{ t('DeleteLog') }}</a>
+  {% endif %}
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="w-48">{{ t('Date') }}</th>
+          <th class="w-44">{{ t('User') }}</th>
+          <th>{{ t('Action') }}</th>
+          <th class="w-24"><span class="sr-only">{{ t('Details') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr class="hover:bg-base-200/50">
+          <td class="whitespace-nowrap text-base-content/70 tabular-nums">{{ e.date }}</td>
+          <td class="whitespace-nowrap">{% if e.user_icon %}<span class="inline-flex items-center gap-1.5">{{ icons.svg(e.user_icon, 'size-4 opacity-60') }}{{ e.user }}</span>{% endif %}</td>
+          <td>{{ e.action }}</td>
+          <td class="text-end">{% if e.details %}<a class="btn btn-ghost btn-xs" href="userlog-details.php?userlogid={{ e.userlogid }}">{{ icons.svg('search', 'size-3.5') }}{{ t('Details') }}</a>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="py-8 text-center text-base-content/60">{{ t('NoActionsLogged') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pager.pages > 1 %}
+  <nav class="flex items-center justify-end gap-2 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70" aria-label="{{ t('MaintenanceLog') }}">
+    <span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
+    <div class="join">
+      {% if pager.page > 1 %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page - 2 }}" aria-label="{{ t('Previous') }}">‹</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">‹</span>{% endif %}
+      <span class="btn btn-sm join-item pointer-events-none tabular-nums">{{ pager.page }} / {{ pager.pages }}</span>
+      {% if pager.page < pager.pages %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page }}" aria-label="{{ t('Next') }}">›</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">›</span>{% endif %}
+    </div>
+  </nav>
+  {% endif %}
+</div>

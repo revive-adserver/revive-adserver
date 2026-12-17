@@ -1,0 +1,39 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The security check (maintenance-security.php): rv-admin-security.js looks
+for the private files that can be fetched over HTTP and shows either
+result. Besides the variables of maintenance/page.html.twig:
+
+  admin_url  the URL of the admin folder
+  how_to     the URL of the documentation on securing the installation
+#}
+{% extends 'maintenance/page.html.twig' %}
+{% import 'layout/_icons.html.twig' as icons %}
+
+{% block results %}
+<div data-rv-security-results="{{ admin_url }}" aria-live="polite">
+  <p class="flex items-center gap-2 text-sm text-base-content/70" data-rv-security-pending>
+    <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>{{ t('SecurityChecking') }}
+  </p>
+  <div class="alert alert-success alert-soft items-start" role="status" data-rv-security-ok hidden>
+    {{ icons.svg('check', 'size-5 shrink-0') }}
+    <span>{{ t('SecurityOK') }}</span>
+  </div>
+  <div class="alert alert-error alert-soft items-start" role="alert" data-rv-security-ko hidden>
+    {{ icons.svg('warning', 'size-5 shrink-0') }}
+    <div class="space-y-2">
+      <p>{{ t_html('SecurityKO') }}</p>
+      <ul class="list-disc ps-5 font-mono text-[13px]" data-rv-security-files></ul>
+      <p><a class="link" href="{{ how_to }}" target="_blank" rel="noopener">{{ t('SecurityReadMore') }}</a></p>
+    </div>
+  </div>
+</div>
+<script src="{{ asset('js/rv-admin-security.js') }}?v={{ version|url_encode }}" defer></script>
+{% endblock %}

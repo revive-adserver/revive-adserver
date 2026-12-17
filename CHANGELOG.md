@@ -2,7 +2,26 @@
 
 All notable changes to Revive Adserver will be documented in this file.
 
-## [6.2.0]
+## [7.0.0]
+
+### Added
+
+- A new administration interface, built with Twig templates and Tailwind CSS: a responsive layout with a sidebar, a user menu and a search box, light and dark themes, and a Home page with the main figures
+- Statistics with charts, and date pickers that show dates in the user's language
+- Plugins can render their admin pages with Twig templates and set the sidebar icons of their menu entries
+- Support for -alphaN, -betaN and -rcN pre-release versions
+
+### Changed
+
+- Every admin page, the installer and the upgrade wizard now use the new interface; plugin pages that are not ported are drawn inside it
+- Configuration, preferences and the user log moved to the user menu
+- Forms say when their session token has expired, and keep what was entered
+- TinyMCE is upgraded to version 7, and the password strength meter now uses zxcvbn-ts
+- File permission errors are shown to administrators only, once logged in
+
+### Removed
+
+- The legacy stylesheets, images, scripts and Smarty templates no longer used, and the old dashboard widgets
 
 ### Fixes
 

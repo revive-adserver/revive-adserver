@@ -1,0 +1,111 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Zones of a website (affiliate-zones.php), rendered inside layout/app.html.twig.
+Same data, sorting (note: "update", not "updated"), row actions and delete URL
+as admin/zone-index-list.html.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% set noWebsite = affiliateId == -1 %}
+{% set baseUrl = 'affiliate-zones.php?affiliateid=' ~ affiliateId %}
+{% set colspan = 4 + (canDelete ? 1 : 0) %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: aZones|length} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    {% if canAdd %}
+      <a class="btn btn-primary{{ noWebsite ? ' btn-disabled' }}" href="zone-edit.php?affiliateid={{ affiliateId }}"{% if noWebsite %} aria-disabled="true" tabindex="-1"{% endif %}>{{ icons.svg('plus') }} {{ t('AddNewZone') }}</a>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  {% if canDelete %}
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5" data-rv-when-selected hidden>
+    {{ list.bulk_delete('zone-delete.php?affiliateid=' ~ (affiliateId) ~ '&' ~ (session_token()) ~ '&zoneid=', t('ConfirmDeleteZones')) }}
+  </div>
+  {% endif %}
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {% if canDelete %}
+          {{ list.check_all(t('Zones')) }}
+          {% endif %}
+          {{ list.sort_header('name', t('Name'), baseUrl, listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('size', t('Size'), baseUrl, listorder, orderdirection) }}
+          {{ list.sort_header('update', t('Updated'), baseUrl, listorder, orderdirection, false, 'w-48 max-md:hidden') }}
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for zoneId, zone in aZones %}
+        {% set zoneUrl = 'affiliateid=' ~ affiliateId ~ '&zoneid=' ~ zoneId %}
+        <tr>
+          {% if canDelete %}
+          {{ list.row_check(zoneId, zone.zonename) }}
+          {% endif %}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('zone', zone.active) }}
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                {% if canEdit %}
+                  <a class="font-semibold text-base-content hover:text-primary" href="zone-edit.php?{{ zoneUrl }}"><bdi>{{ zone.zonename }}</bdi></a>
+                {% else %}
+                  <span class="font-semibold"><bdi>{{ zone.zonename }}</bdi></span>
+                {% endif %}
+                {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Zone') }} {{ t('ID') }}: {{ zoneId }}">[{{ zoneId }}]</span>{% endif %}
+                {% if zone.lowPriorityWarning %}<span class="badge badge-sm badge-soft badge-warning">{{ icons.svg('warning', 'size-3 shrink-0') }} {{ t('Warning') }}</span>{% endif %}
+              </div>
+            </div>
+            {% if zone.description %}
+            <div class="rv-row-meta"><span>{{ zone.description }}</span></div>
+            {% endif %}
+          </td>
+          <td class="whitespace-nowrap">{{ zone_size(zone.width, zone.height, zone.delivery) }}</td>
+          <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ zone.updated|utc_to_local }}</td>
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {% if canLink %}
+              {{ list.row_action('zone-include.php?' ~ (zoneUrl), 'link', t('IncludedBanners')) }}
+              {% endif %}
+              {{ list.row_action('zone-probability.php?' ~ (zoneUrl), 'percent', t('Probability')) }}
+              {% if canInvocation %}
+              {{ list.row_action('zone-invocation.php?' ~ (zoneUrl), 'code', t('Invocationcode')) }}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ colspan }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('zone', 'size-7 shrink-0') }}</div>
+              {% if noWebsite %}
+                <p>{{ t_html('NoZonesAddWebsite') }}</p>
+              {% else %}
+                <p>{{ t('NoZones') }}</p>
+                {% if canAdd %}
+                <a class="btn btn-primary" href="zone-edit.php?affiliateid={{ affiliateId }}">{{ icons.svg('plus') }} {{ t('AddNewZone') }}</a>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ view_after_content|raw }}

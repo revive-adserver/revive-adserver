@@ -16,6 +16,11 @@ require_once MAX_PATH . '/lib/max/other/common.php';
 
 class Admin_UI_SheetSelectionField extends Admin_UI_Field
 {
+    public function present(): array
+    {
+        return ['kind' => 'sheets', 'sheets' => (array) $this->_value];
+    }
+
     public function display()
     {
         if (!count($this->_value)) {

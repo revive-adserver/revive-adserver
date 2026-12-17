@@ -1,0 +1,51 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Product updates (updates-product.php): the versions in use, and the
+updates available. Besides the variables of maintenance/page.html.twig:
+
+  searching  while looking for updates, the URL running the check
+             (rv-admin.js goes there, data-rv-redirect)
+  updates    list of {product_name, config_readable, description (markup),
+             url_zip, url_tgz}: the first is the recommended one
+#}
+{% extends 'maintenance/page.html.twig' %}
+{% import 'layout/_icons.html.twig' as icons %}
+
+{% block notice %}
+{% if searching|default(null) %}
+<p class="flex items-center gap-2 text-sm text-base-content/70" role="status" data-rv-redirect="{{ searching }}">
+  <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>{{ t('SearchingUpdates') }}
+</p>
+{% else %}
+{{ parent() }}
+{% endif %}
+{% endblock %}
+
+{% block results %}
+{% for update in updates|default([]) %}
+{% if loop.index == 2 %}
+<p class="mb-3 mt-6 text-sm font-semibold">{{ t_html('AlternativeUpdateOptions') }}</p>
+{% endif %}
+<section class="card mb-4 border {{ loop.first ? 'border-primary/40 ring-1 ring-primary/20' : 'border-base-300' }} bg-base-100" aria-labelledby="update-{{ loop.index }}">
+  {% if loop.first %}<h2 class="sr-only">{{ t('AvailableUpdates') }}</h2>{% endif %}
+  <h3 class="flex items-center gap-2 border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="update-{{ loop.index }}">
+    {{ icons.svg('update', 'size-5 shrink-0 ' ~ (loop.first ? 'text-primary' : 'text-base-content/50')) }}{{ update.product_name }} {{ update.config_readable }}
+    {% if loop.first and loop.length > 1 %}<span class="badge badge-primary badge-soft badge-sm">{{ t('RecommendedUpdate') }}</span>{% endif %}
+  </h3>
+  <div class="space-y-2 px-5 py-4 text-sm [&_a]:link [&_a]:link-primary">{{ update.description|raw }}</div>
+  {% if update.url_zip or update.url_tgz %}
+  <div class="flex flex-wrap gap-2 border-t border-base-200 px-5 py-3">
+    {% if update.url_zip %}<a class="btn btn-sm{{ loop.first ? ' btn-primary' }}" href="{{ update.url_zip }}" download>{{ t('DownloadZip') }}</a>{% endif %}
+    {% if update.url_tgz %}<a class="btn btn-sm" href="{{ update.url_tgz }}" download>{{ t('DownloadGZip') }}</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

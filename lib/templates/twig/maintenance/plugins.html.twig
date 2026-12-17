@@ -1,0 +1,82 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Plugin maintenance (maintenance-plugins.php): the actions, and the plugin
+report or export they produce. Besides the variables of
+maintenance/page.html.twig:
+
+  report  null, or {plugins: list of {name, version, enabled, error},
+          errors: list of messages}
+  export  null, or {plugins: map of name to {file, error}, errors: list}
+#}
+{% extends 'maintenance/page.html.twig' %}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import _self as plugin_macros %}
+
+{% macro errors(list) %}
+{% import 'layout/_icons.html.twig' as icons %}
+{% if list is not empty %}
+<div class="alert alert-error alert-soft mb-4 items-start" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <ul class="space-y-1">{% for error in list %}<li>{{ error }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% block results %}
+{% if report|default(null) %}
+<section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="plugin-report">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-base-300 px-5 py-3">
+    <h2 class="text-[15px] font-semibold" id="plugin-report">{{ t('PluginReport') }}</h2>
+    <span class="text-xs text-base-content/60">{{ t('PluginReportWritten') }}</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table table-sm">
+      <thead><tr><th>{{ t('Name') }}</th><th>{{ t('PluginVersion') }}</th><th>{{ t('Status') }}</th><th>{{ t('PluginErrors') }}</th></tr></thead>
+      <tbody>
+        {% for plugin in report.plugins %}
+        <tr>
+          <td>{{ plugin.name }}</td>
+          <td class="tabular-nums">{{ plugin.version }}</td>
+          <td>{{ plugin.enabled ? t('PluginEnabled') : t('PluginDisabled') }}</td>
+          <td>{% if plugin.error %}<span class="badge badge-error badge-soft badge-sm">{{ t('Yes') }}</span>{% else %}{{ t('No') }}{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-base-content/60">{{ t('NoPluginsInstalled') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{ plugin_macros.errors(report.errors) }}
+{% endif %}
+
+{% if export|default(null) %}
+{{ plugin_macros.errors(export.errors) }}
+<section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="plugin-export">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="plugin-export">{{ t('ExportAllPlugins') }}</h2>
+  <div class="overflow-x-auto">
+    <table class="table table-sm">
+      <thead><tr><th>{{ t('Name') }}</th><th>{{ t('PluginFile') }}</th><th>{{ t('PluginErrors') }}</th></tr></thead>
+      <tbody>
+        {% for name, plugin in export.plugins %}
+        <tr>
+          <td>{{ name }}</td>
+          <td class="break-all font-mono text-[13px]">{{ plugin.file }}</td>
+          <td>{% if plugin.error %}<span class="badge badge-error badge-soft badge-sm">{{ t('Yes') }}</span>{% else %}{{ t('No') }}{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-base-content/60">{{ t('NoPluginsExported') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

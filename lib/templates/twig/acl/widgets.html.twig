@@ -1,0 +1,69 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Building blocks of the delivery rule data templates: the shared acl/data-*
+ones, and a plugin's own template when none of those fits (see
+RV\Admin\UI\Acl\AclPresenter), so that they look alike:
+
+  {% import 'acl/widgets.html.twig' as w %}
+  {{ w.text(name, data) }}
+  {{ w.checklist(name ~ '[]', rule.res, data) }}
+#}
+
+{# A text input; attrs: extra attributes (class replaces the width) #}
+{% macro text(name, value, attrs = {}) %}
+<input type="text" class="input input-sm {{ attrs.class ?? 'w-full max-w-[440px]' }}" name="{{ name }}" value="{{ value }}"
+  {%- for k, v in attrs|filter((v, k) => k != 'class') %} {{ k }}="{{ v }}"{% endfor %}>
+{% endmacro %}
+
+{# A labelled field: label above the given control #}
+{% macro field(label, control) %}
+<label class="flex flex-col gap-1 text-xs font-medium">{{ label }}{{ control }}</label>
+{% endmacro %}
+
+{# Checkboxes in a scrolling box; options: value => label, selected: list of values,
+   links: optional value => URL, shown as an external link after the label #}
+{% macro checklist(name, options, selected, links = {}) %}
+{% import 'layout/_icons.html.twig' as icons %}
+<div class="grid max-h-[200px] w-full content-start gap-x-4 overflow-auto rounded-field border border-base-300 px-3 py-1.5 {{ options|length < 8 ? 'max-w-[360px] grid-cols-1' : 'max-w-[640px] grid-cols-[repeat(auto-fill,minmax(170px,1fr))]' }}">
+  {% for value, label in options %}
+  <label class="flex cursor-pointer items-center gap-2 py-1 text-[13px]">
+    <input type="checkbox" class="checkbox checkbox-xs" name="{{ name }}" value="{{ value }}"{% if value in selected %} checked{% endif %}>
+    <span>{{ label }}</span>
+    {% if links[value] is defined %}
+    <a href="{{ links[value] }}" target="_blank" class="ms-auto inline-grid opacity-60 hover:text-primary hover:opacity-100" title="{{ t('View') }}" aria-label="{{ t('View') }}: {{ label }}">{{ icons.svg('external', 'size-3.5') }}</a>
+    {% endif %}
+  </label>
+  {% else %}
+  <span class="py-1 text-[13px] text-base-content/60">{{ t('None') }}</span>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{# Toggle chips (labels around hidden checkboxes); hours: the compact grid of the hours #}
+{% macro chips(name, options, selected, label, compact = false) %}
+<div class="{{ compact ? 'rv-chips-hours grid w-full max-w-[640px] grid-cols-4 gap-1.5 md:grid-cols-6' : 'flex flex-wrap gap-1.5' }}" role="group" aria-label="{{ label }}">
+  {% for value, text in options %}
+  <label class="rv-chip"><input type="checkbox" name="{{ name }}" value="{{ value }}"{% if value in selected %} checked{% endif %}>{{ text }}</label>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{# A country select with the "go" button that posts back (action[none]) to
+   reload the dependent list of the chosen country #}
+{% macro country(name, countries, value, label) %}
+<div class="flex flex-wrap items-end gap-2">
+  <label class="flex flex-col gap-1 text-xs font-medium">{{ label }}
+    <select class="select select-sm w-64" name="{{ name }}" data-rv-acl-reload>
+      {% for code, country in countries %}<option value="{{ code }}"{% if code == value %} selected{% endif %}>{{ country }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="btn btn-sm" name="action[none]" value="1" data-rv-acl-action="none">{{ t('Refresh') }}</button>
+</div>
+{% endmacro %}

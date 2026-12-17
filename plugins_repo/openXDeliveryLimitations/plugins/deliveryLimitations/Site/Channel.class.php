@@ -56,50 +56,56 @@ class Plugins_DeliveryLimitations_Site_Channel extends Plugins_DeliveryLimitatio
         return ($page != 'channel-acl.php');
     }
 
+    public function getTemplate(): ?string
+    {
+        return 'acl/data-checklist.html.twig';
+    }
+
+    public function getTemplateVars(): array
+    {
+        $options = $links = [];
+        foreach ($this->getChannels() as $aChannel) {
+            $options[$aChannel['channelid']] = $aChannel['channelname'];
+            $links[$aChannel['channelid']] = $this->getEditUrl($aChannel);
+        }
+
+        return ['options' => $options, 'links' => $links];
+    }
+
     /**
-     * Outputs the HTML to display the data for this limitation
+     * The rule sets that could be used for the banner: the agency's and those
+     * of the websites the banner is linked to, by name, selected ones first
      *
-     * @return void
+     * @return array<int, array<string, mixed>>
      */
-    public function displayArrayData()
+    private function getChannels(): array
     {
         $conf = $GLOBALS['_MAX']['CONF'];
         $this->bannerid = $GLOBALS['bannerid'] ?? 0;
-        $tabindex = &$GLOBALS['tabindex'];
 
         $aChannels = $this->getAvailableChannels((int) $this->bannerid);
 
+        $aSelected = $this->_expandData();
         $aSelectedChannels = [];
         // Sort the list, and move selected items to the top of the list
         usort($aChannels, _sortByChannelName(...));
         foreach ($aChannels as $index => $aChannel) {
-            if (in_array($aChannel['channelid'], $this->data)) {
+            if (in_array($aChannel['channelid'], $aSelected)) {
                 $aSelectedChannels[$index] = $aChannel;
                 unset($aChannels[$index]);
             }
         }
         $aChannels = $aSelectedChannels + $aChannels;
-        echo "<div class='box'>";
-        foreach ($aChannels as $aChannel) {
-            if (empty($aChannel['affiliateid'])) {
-                $editUrl = "channel-acl.php?agencyid={$this->agencyid}&channelid={$aChannel['channelid']}";
-            } else {
-                $editUrl = "channel-acl.php?affiliateid={$aChannel['affiliateid']}&channelid={$aChannel['channelid']}";
-            }
-            echo "
-                <div class='boxrow'>
-                    <input
-                        tabindex='" . ($tabindex++) . "'
-                        type='checkbox'
-                        id='c_{$this->executionorder}_{$aChannel['channelid']}'
-                        name='acl[{$this->executionorder}][data][]'
-                        value='{$aChannel['channelid']}'" . (in_array($aChannel['channelid'], $this->data) ? ' checked="checked"' : '') . "
-                    />
-                    " . htmlspecialchars($aChannel['channelname']) . "
-                    <a href='{$editUrl}' target='_blank'><img src='" . OX::assetPath() . "/images/{$GLOBALS['phpAds_TextDirection']}/go_blue.gif' border='0' align='absmiddle' alt='{$GLOBALS['strView']}'></a>
-                </div>";
+        return $aChannels;
+    }
+
+    private function getEditUrl(array $aChannel): string
+    {
+        if (empty($aChannel['affiliateid'])) {
+            return "channel-acl.php?agencyid={$aChannel['agencyid']}&channelid={$aChannel['channelid']}";
         }
-        echo "</div>";
+
+        return "channel-acl.php?affiliateid={$aChannel['affiliateid']}&channelid={$aChannel['channelid']}";
     }
 
     /**

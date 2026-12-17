@@ -56,21 +56,9 @@ class Plugins_DeliveryLimitations_Geo_Continent extends Plugins_DeliveryLimitati
         return $this->hasCapability('continent');
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayArrayData()
+    public function getTemplate(): ?string
     {
-        $tabindex = &$GLOBALS['tabindex'];
-
-        echo "<div class='box'>";
-        foreach ($this->res as $code => $name) {
-            echo "<div class='boxrow'>";
-            echo "<input tabindex='" . ($tabindex++) . "' ";
-            echo "type='checkbox' id='c_{$this->executionorder}_{$code}' name='acl[{$this->executionorder}][data][]' value='{$code}'" . (in_array($code, $this->data) ? ' CHECKED' : '') . ">{$name}</div>";
-        }
-        echo "</div>";
+        return 'acl/data-checklist.html.twig';
     }
+
 }

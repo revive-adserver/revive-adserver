@@ -44,7 +44,7 @@ class Plugins_BannerTypeHTML_demoBannerTypeHtml_demoHtml extends Plugins_BannerT
     {
         parent::buildForm($form, $row);
         $form->addElement('text', 'demofield', 'Demo Field');
-        $form->addRule("demofield", $this->translate('Please enter http://www.revive-adserver.com'), 'regex', '/^http:\/\/www\.openx\.org$/');
+        $form->addRule("demofield", $this->translate('Please enter http://www.revive-adserver.com'), 'regex', '/^http:\/\/www\.revive-adserver\.com$/');
     }
 
     /**
@@ -74,7 +74,7 @@ class Plugins_BannerTypeHTML_demoBannerTypeHtml_demoHtml extends Plugins_BannerT
     public function preprocessForm($insert, $bannerid, &$aFields, &$aVariables)
     {
         $aVariables['htmltemplate'] = $this->_buildHtmlTemplate($aVariables);
-        $aVariables['comments'] = $this->translate('Demonstration OpenX Banner Type ID %s', [$aFields['bannerid']]);
+        $aVariables['comments'] = $this->translate('Demonstration Revive Adserver Banner Type ID %s', [$aFields['bannerid']]);
         return true;
     }
 
@@ -114,7 +114,7 @@ class Plugins_BannerTypeHTML_demoBannerTypeHtml_demoHtml extends Plugins_BannerT
      */
     public function _buildHtmlTemplate($aFields)
     {
-        $result = '<div>' . $this->translate('Demonstration OpenX Banner Type ID %s', [$aFields['bannerid']]) . '</div>';
+        $result = '<div>' . $this->translate('Demonstration Revive Adserver Banner Type ID %s', [$aFields['bannerid']]) . '</div>';
         return $result;
     }
 

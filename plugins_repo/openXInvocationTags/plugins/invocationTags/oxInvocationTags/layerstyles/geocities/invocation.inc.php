@@ -25,55 +25,29 @@ MAX_commonRegisterGlobalsArray(['align', 'collapsetime', 'padding', 'closetext']
  */
 class Plugins_oxInvocationTags_Adlayer_Layerstyles_Geocities_Invocation extends Plugins_InvocationTags_OxInvocationTags_adlayer
 {
-    /*-------------------------------------------------------*/
-    /* Place ad-generator settings                           */
-    /*-------------------------------------------------------*/
-
+    /**
+     * The style's fields, for the invocation form (see
+     * Plugins_InvocationTagsOptions).
+     *
+     * @return list<array<string, mixed>>
+     */
     public function placeLayerSettings()
     {
         global $align, $collapsetime, $padding, $closetext;
-        global $tabindex;
 
         $align ??= 'right';
         $collapsetime ??= '-';
         $padding ??= '2';
         $closetext ??= $this->translate("[Close]");
 
-        $buffer = '';
-
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-        $buffer .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-el.gif' height='1' width='100%'></td></tr>";
-        $buffer .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Alignment") . "</td><td width='370'>";
-        $buffer .= "<select name='align' style='width:175px;' tabindex='" . ($tabindex++) . "'>";
-        $buffer .= "<option value='left'" . ($align == 'left' ? ' selected' : '') . ">" . $this->translate("Left") . "</option>";
-        $buffer .= "<option value='center'" . ($align == 'center' ? ' selected' : '') . ">" . $this->translate("Center") . "</option>";
-        $buffer .= "<option value='right'" . ($align == 'right' ? ' selected' : '') . ">" . $this->translate("Right") . "</option>";
-        $buffer .= "</select>";
-        $buffer .= "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Close text") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='closetext' size='' value='" . htmlspecialchars($closetext, ENT_QUOTES) . "' style='width:175px;' tabindex='" . ($tabindex++) . "'></td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Automatically collapse after") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='collapsetime' size='' value='" . (isset($collapsetime) ? htmlspecialchars($collapsetime, ENT_QUOTES) : '-') . "' style='width:60px;' tabindex='" . ($tabindex++) . "'> " . $GLOBALS['strAbbrSeconds'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        $buffer .= "<tr><td width='30'>&nbsp;</td>";
-        $buffer .= "<td width='200'>" . $this->translate("Banner padding") . "</td><td width='370'>";
-        $buffer .= "<input class='flat' type='text' name='padding' size='' value='" . (isset($padding) ? htmlspecialchars($padding, ENT_QUOTES) : '0') . "' style='width:60px;' tabindex='" . ($tabindex++) . "'> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $buffer .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        return $buffer;
+        return [
+            Plugins_InvocationTagsOptions::separator(),
+            Plugins_InvocationTagsOptions::select('align', $this->translate("Alignment"), ['left' => $this->translate("Left"), 'center' => $this->translate("Center"), 'right' => $this->translate("Right")], $align),
+            Plugins_InvocationTagsOptions::text('closetext', $this->translate("Close text"), $closetext, null, 'sm'),
+            Plugins_InvocationTagsOptions::text('collapsetime', $this->translate("Automatically collapse after"), $collapsetime, $GLOBALS['strAbbrSeconds'], 'xs'),
+            Plugins_InvocationTagsOptions::text('padding', $this->translate("Banner padding"), $padding, $GLOBALS['strAbbrPixels'], 'xs'),
+        ];
     }
-
-
 
     /*-------------------------------------------------------*/
     /* Place ad-generator settings                           */

@@ -51,28 +51,24 @@ class Plugins_DeliveryLimitations_Time_Day extends Plugins_DeliveryLimitations_A
         return ($page != 'channel-acl.php');
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayArrayData()
+    public function getTemplate(): ?string
     {
-        $tabindex = &$GLOBALS['tabindex'];
-        echo "<table width='275' cellpadding='0' cellspacing='0' border='0'>";
+        return 'acl/data-chips.html.twig';
+    }
+
+    /**
+     * The translated day names, from the user's first day of the week
+     */
+    public function getTemplateVars(): array
+    {
+        $options = [];
+        $first = empty($GLOBALS['pref']['begin_of_week']) ? 0 : 1;
         for ($i = 0; $i < 7; $i++) {
-            if ($i % 4 == 0) {
-                echo "<tr>";
-            }
-            echo "<td><input type='checkbox' name='acl[{$this->executionorder}][data][]' value='$i'" . (in_array($i, $this->data) ? ' CHECKED' : '') . " tabindex='" . ($tabindex++) . "'>&nbsp;{$this->res[$i]}&nbsp;&nbsp;</td>";
-            if (($i + 1) % 4 == 0) {
-                echo "</tr>";
-            }
+            $day = ($first + $i) % 7;
+            $options[$day] = $GLOBALS['strDayFullNames'][$day] ?? $this->res[$day];
         }
-        if (($i + 1) % 4 != 0) {
-            echo "</tr>";
-        }
-        echo "</table>";
+
+        return ['options' => $options];
     }
 
     /**

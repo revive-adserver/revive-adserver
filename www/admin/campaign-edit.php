@@ -291,12 +291,6 @@ function buildCampaignForm($campaign)
     $form->addElement('hidden', 'previousclicks', $campaign["clicks"] ?? '');
     $form->addElement('hidden', 'previousconversions', $campaign["conversions"] ?? '');
 
-    //campaign inactive note (if any)
-    if (isset($campaign['status']) && $campaign['status'] != OA_ENTITY_STATUS_RUNNING) {
-        $aReasons = getCampaignInactiveReasons($campaign);
-        $form->addElement('custom', 'campaign-inactive-note', null, ['inactiveReason' => $aReasons ], false);
-    }
-
     //form sections
     $newCampaign = empty($campaign['campaignid']);
 
@@ -340,12 +334,11 @@ function buildCampaignForm($campaign)
         'conversions' => !isset($campaign['conversions']) || $campaign['conversions'] == '' || $campaign['conversions'] < 0 ? '-' : $campaign['conversions'],
     ]);
 
-    $formatter = new \RV\Admin\DatePickerFormatter();
-
+    // Native date inputs: their value is always YYYY-MM-DD (strtotime() reads it back)
     if (!empty($campaign['activate_date'])) {
         $oDate = new Date($campaign['activate_date']);
         $startDateSet = 't';
-        $startDateStr = $formatter->format($oDate);
+        $startDateStr = $oDate->format('%Y-%m-%d');
     } else {
         $startDateSet = 'f';
         $startDateStr = '';
@@ -354,7 +347,7 @@ function buildCampaignForm($campaign)
     if (!empty($campaign['expire_date'])) {
         $oDate = new Date($campaign['expire_date']);
         $endDateSet = 't';
-        $endDateStr = $formatter->format($oDate);
+        $endDateStr = $oDate->format('%Y-%m-%d');
     } else {
         $endDateSet = 'f';
         $endDateStr = '';
@@ -432,8 +425,10 @@ function buildDateFormSection(&$form, $campaign, $newCampaign)
     $actDateGroup ['radioNow'] = $form->createElement('radio', 'startSet', null, $GLOBALS ['strActivateNow'], 'f', ['id' => 'startSet_immediate' ]);
     $actDateGroup ['radioSpecific'] = $form->createElement('radio', 'startSet', null, $GLOBALS ['strSetSpecificDate'], 't', ['id' => 'startSet_specific' ]);
 
-    $specificStartDateGroup ['date'] = $form->createElement('text', 'start', null, ['id' => 'start', 'class' => 'small', 'dir' => 'ltr' ]);
-    $specificStartDateGroup ['cal_img'] = $form->createElement('html', 'start_button', "<a href='#' id='start_button'><img src='" . OX::assetPath() . "/images/icon-calendar.gif' align= 'absmiddle' /></a>");
+    // Native date inputs, turned into the localized date picker by rv-admin-date.js
+    $firstWeekday = empty($GLOBALS['pref']['begin_of_week']) ? '0' : '1';
+    $specificStartDateGroup ['date'] = $form->createElement('text', 'start', null, ['id' => 'start', 'dir' => 'ltr', 'data-rv-date' => '', 'data-rv-first-weekday' => $firstWeekday]);
+    $specificStartDateGroup ['date']->setType('date');
     $specificStartDateGroup ['note'] = $form->createElement('html', 'activation_note', $GLOBALS ['strActivationDateComment']);
     $actDateGroup ['specificDate'] = $form->createElement('group', 'g_specificStartDate', null, $specificStartDateGroup, null, false);
     $form->addDecorator('g_specificStartDate', 'tag', ['tag' => 'span', 'attributes' => ['id' => 'specificStartDateSpan', 'style' => 'display:none' ] ]);
@@ -447,8 +442,8 @@ function buildDateFormSection(&$form, $campaign, $newCampaign)
     $expDateGroup ['disablednote'] = $form->createElement('custom', 'date-campaign-date-limit-set-note', null, null, false);
     $form->addDecorator('date-campaign-date-limit-set-note', 'tag', ['attributes' => ['id' => 'date-section-limit-date-set', 'class' => 'hide' ] ]);
 
-    $specificEndDateGroup ['date'] = $form->createElement('text', 'end', null, ['id' => 'end', 'class' => 'small', 'dir' => 'ltr' ]);
-    $specificEndDateGroup ['cal_img'] = $form->createElement('html', 'end_button', "<a href='#' id='end_button'><img src='" . OX::assetPath() . "/images/icon-calendar.gif' align='absmiddle' /></a>");
+    $specificEndDateGroup ['date'] = $form->createElement('text', 'end', null, ['id' => 'end', 'dir' => 'ltr', 'data-rv-date' => '', 'data-rv-first-weekday' => $firstWeekday]);
+    $specificEndDateGroup ['date']->setType('date');
     $specificEndDateGroup ['note'] = $form->createElement('html', 'expiration_note', $GLOBALS ['strExpirationDateComment']);
     $expDateGroup ['specificDate'] = $form->createElement('group', 'g_specificEndDate', null, $specificEndDateGroup, null, false);
     $form->addDecorator('g_specificEndDate', 'tag', ['tag' => 'span', 'attributes' => ['id' => 'specificEndDateSpan', 'style' => 'display:none' ] ]);
@@ -606,11 +601,11 @@ function buildMiscFormSection(&$form, $campaign, $newCampaign)
 
     //priority misc
     $miscA['anonymous'] = $form->createElement('advcheckbox', 'anonymous', null, $GLOBALS['strAnonymous'], null, ["f", "t" ]);
-    $form->addGroup($miscA, 'misc_a', $GLOBALS['strMiscellaneous'], "<br />");
+    $form->addGroup($miscA, 'misc_a', null, "<br />");
 
     $miscG['companion'] = $form->createElement('checkbox', 'companion', null, $GLOBALS['strCompanionPositioning']);
     $miscG['info'] = $form->createElement('custom', 'companion-positioning');
-    $form->addGroup($miscG, 'misc_g', $GLOBALS['strMiscellaneous'], "");
+    $form->addGroup($miscG, 'misc_g', null, "");
 
     $commentsG['comments'] = $form->createElement('textarea', 'comments', null);
     $form->addGroup($commentsG, 'comments_g', $GLOBALS['strComments'], "");
@@ -934,7 +929,7 @@ function displayCampaignEditPage($campaign, $campaignForm, $statusForm, $campaig
         // Display navigation
         $aOtherAdvertisers = Admin_DA::getAdvertisers(['agency_id' => $agencyId ]);
         $aOtherCampaigns = Admin_DA::getPlacements(['advertiser_id' => $campaign['clientid'] ]);
-        MAX_displayNavigationCampaign($campaign['campaignid'], $aOtherAdvertisers, $aOtherCampaigns, $aEntities);
+        MAX_displayNavigationCampaign($campaign['campaignid'], $aOtherAdvertisers, $aOtherCampaigns, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
     } else { //new campaign
         $advertiser = phpAds_getClientDetails($campaign['clientid']);
         $advertiserName = $advertiser ['clientname'];
@@ -943,11 +938,11 @@ function displayCampaignEditPage($campaign, $campaignForm, $statusForm, $campaig
         // New campaign
         $builder = new OA_Admin_UI_Model_InventoryPageHeaderModelBuilder();
         $oHeaderModel = $builder->buildEntityHeader([["name" => $advertiserName, "url" => $advertiserEditUrl ], ["name" => "" ] ], "campaign", "edit-new");
-        phpAds_PageHeader("campaign-edit_new", $oHeaderModel);
+        \RV\Admin\UI\Layout::showHeader("campaign-edit_new", $oHeaderModel);
     }
 
     //get template and display form
-    $oTpl = new OA_Admin_Template('campaign-edit.html');
+    $oTpl = new \RV\Admin\Template('campaign-edit.html.twig');
     $oTpl->assign('clientid', $campaign['clientid']);
     $oTpl->assign('campaignid', $campaign['campaignid']);
     $oTpl->assign('calendarBeginOfWeek', $GLOBALS ['pref'] ['begin_of_week'] ? 1 : 0);
@@ -960,6 +955,9 @@ function displayCampaignEditPage($campaign, $campaignForm, $statusForm, $campaig
     $oTpl->assign('conversionsDelivered', $campaign['conversions_delivered'] ?? 0);
 
     $oTpl->assign('campaignErrors', $campaignErrors);
+    // Why the campaign is not running, shown above the form (null when it is)
+    $oTpl->assign('inactiveReasons', isset($campaign['status']) && $campaign['status'] != OA_ENTITY_STATUS_RUNNING
+        ? getCampaignInactiveReasons($campaign) : null);
 
     $oTpl->assign('CAMPAIGN_TYPE_REMNANT', OX_CAMPAIGN_TYPE_REMNANT);
     $oTpl->assign('CAMPAIGN_TYPE_CONTRACT_NORMAL', OX_CAMPAIGN_TYPE_CONTRACT_NORMAL);
@@ -976,16 +974,14 @@ function displayCampaignEditPage($campaign, $campaignForm, $statusForm, $campaig
     }
 
     $oTpl->assign('campaignFormId', $campaignForm->getId());
-    $oTpl->assign('campaignForm', $campaignForm->serialize());
+    $oTpl->assignForm('campaignForm', $campaignForm);
     if (!empty($campaign['campaignid']) && defined('OA_AD_DIRECT_ENABLED') && OA_AD_DIRECT_ENABLED === true) {
-        $oTpl->assign('statusForm', $statusForm->serialize());
+        $oTpl->assignForm('statusForm', $statusForm);
     }
     $oTpl->display();
 
-    _echoDeliveryCappingJs();
-
     //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }
 
 

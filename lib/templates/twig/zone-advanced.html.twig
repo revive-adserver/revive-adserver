@@ -1,0 +1,20 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Advanced zone settings (zone-advanced.php): zone chaining, delivery capping,
+the HTML prepended and appended to the zone and the ad selection plugin.
+Same form as admin/zone-advanced.html; rv-admin-zone.js shows the chained
+zone only when chaining is chosen, rv-admin-capping.js handles the capping.
+#}
+{% include 'partials/page_head.html.twig' with {entity_id: zoneid} %}
+
+{% include 'form/form.html.twig' with {form: form} only %}
+
+<script src="{{ asset('js/rv-admin-zone.js') }}?v={{ version|url_encode }}" defer></script>
+<script src="{{ asset('js/rv-admin-capping.js') }}?v={{ version|url_encode }}" defer></script>

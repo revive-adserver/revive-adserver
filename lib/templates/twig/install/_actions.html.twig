@@ -1,0 +1,18 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The form of the installer steps that only go on: the hidden "action" and
+the button (name, label).
+#}
+<form method="post" action="" data-rv-install-busy>
+  <input type="hidden" name="action" value="{{ action }}">
+  <div class="rv-action-bar mt-2">
+    <button type="submit" class="btn btn-primary" id="{{ name }}" name="{{ name }}" value="{{ label }}">{{ label }}</button>
+  </div>
+</form>

@@ -1,0 +1,194 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Linked Banners tab of a zone (zone-include.php): what to link (banners by
+campaign, or single banners), the advertiser/campaign/banner to link, and
+what is linked. Same parameters and actions as the legacy page; the data
+comes from RV\Admin\UI\Zone\LinkedBannersPresenter.
+
+Variables:
+  affiliateid, zoneid, token
+  view           'placement' (campaigns) or 'ad' (banners)
+  viewLocked     email zones only link banners
+  selection      the chained selects, see LinkedBannersPresenter::selection()
+  linked         see LinkedBannersPresenter::linkedCampaigns() / linkedBanners()
+  hideinactive, showbanners (campaign view), showcampaigns (banner view)
+  linkError      the error of the last link, if any
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% import _self as zi %}
+{% include 'partials/page_head.html.twig' with {entity_id: zoneid} %}
+
+{% set baseUrl = 'zone-include.php?affiliateid=' ~ affiliateid ~ '&zoneid=' ~ zoneid ~ '&' %}
+
+{% if linkError %}
+<div class="alert alert-error alert-soft mb-4 items-start" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div>
+    <p class="font-semibold">{{ t('UnableToLinkBanner') }}</p>
+    <p>{{ t('ErrorLinkingBanner') }} {{ linkError }}</p>
+  </div>
+</div>
+{% endif %}
+
+<section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_link">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_link">{{ t('SelectZoneType') }}</h2>
+  <div class="divide-y divide-base-200">
+    <form class="grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]" method="post" action="zone-include.php">
+      <input type="hidden" name="zoneid" value="{{ zoneid }}">
+      <input type="hidden" name="affiliateid" value="{{ affiliateid }}">
+      <input type="hidden" name="token" value="{{ token }}">
+      <label class="pt-2 text-sm font-medium" for="rv-link-view">{{ t('Link') }}</label>
+      <div>
+        {% if viewLocked %}<input type="hidden" name="view" value="ad">{% endif %}
+        <select class="select w-full max-w-md" id="rv-link-view" name="view" data-rv-autosubmit{% if viewLocked %} disabled{% endif %}>
+          <option value="placement"{% if view == 'placement' %} selected{% endif %}>{{ t('CampaignDefaults') }}</option>
+          <option value="ad"{% if view == 'ad' %} selected{% endif %}>{{ t('LinkedBanners') }}</option>
+        </select>
+        <noscript><button class="btn btn-sm ms-2" type="submit" aria-label="{{ t('SelectZoneType') }}">{{ icons.svg('next', 'size-4 shrink-0 rv-flip') }}</button></noscript>
+      </div>
+    </form>
+    <div class="grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+      <span class="pt-2 text-sm font-medium">{{ view == 'ad' ? t('SelectBannerToLink') : t('SelectCampaignToLink') }}</span>
+      <div class="flex flex-wrap items-start gap-2">
+        {% for select in selection %}
+        <form class="join" method="get" action="zone-include.php" data-rv-busy>
+          {% for name, value in select.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+          <input type="hidden" name="token" value="{{ token }}">
+          {% if select.last %}<input type="hidden" name="action" value="set">{% endif %}
+          <label class="select join-item w-64 max-w-full">
+            {{ icons.svg(select.icon, 'size-4 shrink-0 opacity-50') }}
+            <span class="sr-only">{{ select.label }}</span>
+            <select name="{{ select.name }}"{% if not select.last %} data-rv-autosubmit{% endif %}{% if select.last %} required{% endif %}>
+              {% if not select.selected %}<option value="" selected>-- {{ select.label }} --</option>{% endif %}
+              {% for option in select.options %}<option value="{{ option.value }}"{% if option.value == select.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+            </select>
+          </label>
+          {% if select.last %}
+          <button class="btn btn-primary join-item" type="submit"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ icons.svg('link') }} {{ t('Link') }}</button>
+          {% else %}
+          <noscript><button class="btn join-item" type="submit">{{ icons.svg('next', 'size-4 shrink-0 rv-flip') }}</button></noscript>
+          {% endif %}
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if view == 'placement' %}
+  {{ zi.table(t('CampaignLinkedAds'), linked, 'placement', baseUrl, hideinactive, showbanners, t('InactiveCampaignsHidden')) }}
+  {% if linked.direct %}
+    {{ zi.table(t('BannerLinkedAds'), linked.direct, 'ad', baseUrl, hideinactive, false, t('InactiveBannersHidden'), false) }}
+  {% endif %}
+{% else %}
+  {{ zi.table(t('BannerLinkedAds'), linked, 'ad', baseUrl, hideinactive, showcampaigns, t('InactiveBannersHidden')) }}
+{% endif %}
+
+{# ---------------------------------------------------------------------- #}
+
+{# A list of linked campaigns ("placement") or banners ("ad"). "expand" shows the
+   banners of each campaign, or the campaign of each banner. #}
+{% macro table(title, linked, kind, baseUrl, hideinactive, expand, hiddenLabel, toolbar = true) %}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% import _self as zi %}
+<div class="card mb-4 overflow-hidden border border-base-300 bg-base-100">
+  <div class="flex flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+    <h2 class="me-auto text-[15px] font-semibold">{{ title }}</h2>
+    {% if toolbar %}
+    {{ list.show_filter(baseUrl, hideinactive, linked.hidden, hiddenLabel) }}
+    <label class="flex cursor-pointer items-center gap-2 text-[13px] text-base-content/70">
+      {% set param = kind == 'placement' ? 'showbanners' : 'showcampaigns' %}
+      <input type="checkbox" class="toggle toggle-xs toggle-primary" data-rv-href="{{ baseUrl }}{{ param }}={{ expand ? 0 : 1 }}"{{ expand ? ' checked' }}>
+      {{ kind == 'placement' ? t('ShowMatchingBanners') : t('ShowParentCampaigns') }}
+    </label>
+    {% endif %}
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ t('Name') }}</th>
+          {% if kind == 'placement' %}<th class="max-md:hidden">{{ t('Type') }}</th>{% endif %}
+          <th class="w-24">{{ t('ID') }}</th>
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for campaign in linked.rows %}
+        {% if kind == 'placement' or expand %}
+        <tr>
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('campaign', campaign.active) }}
+              {{ zi.name(campaign) }}
+              {% if kind == 'placement' and not expand %}<span class="text-xs text-base-content/60">{{ t('MatchingBanners')|replace({'{count}': campaign.banner_count}) }}</span>{% endif %}
+            </div>
+          </td>
+          {% if kind == 'placement' %}<td class="max-md:hidden"><span class="badge badge-sm badge-ghost whitespace-nowrap">{{ campaign.type }}</span></td>{% endif %}
+          <td class="font-mono text-xs text-base-content/60">{{ campaign.id }}</td>
+          <td class="w-px whitespace-nowrap text-end">{{ zi.unlink(campaign) }}</td>
+        </tr>
+        {% endif %}
+        {% for banner in (kind == 'ad' or expand) ? campaign.banners : [] %}
+        <tr>
+          <td>
+            <div class="flex min-w-0 items-center gap-2{{ (kind == 'placement' or expand) ? ' ps-9' }}">
+              {{ list.ent_icon('banner', banner.active) }}
+              {{ zi.name(banner) }}
+            </div>
+          </td>
+          {% if kind == 'placement' %}<td class="max-md:hidden"></td>{% endif %}
+          <td class="font-mono text-xs text-base-content/60">{{ banner.id }}</td>
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {{ list.row_action('banner-htmlpreview.php?bannerid=' ~ banner.id, 'eye', t('ShowBanner'), null,
+                   'target="_new" data-rv-popup="width=' ~ banner.preview_width ~ ',height=' ~ banner.preview_height ~ '"') }}
+              {{ zi.unlink(banner) }}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="{{ kind == 'placement' ? 4 : 3 }}" class="px-6 py-10 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-3">
+              <div class="grid size-12 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg(kind == 'placement' ? 'campaign' : 'banner', 'size-6 shrink-0') }}</div>
+              {% if hideinactive and linked.hidden %}
+                <p>{{ linked.hidden }} {{ hiddenLabel }}</p>
+                <a class="btn btn-sm" href="{{ baseUrl }}hideinactive=0">{{ t('ShowAll') }}</a>
+              {% else %}
+                <p>{{ kind == 'placement' ? t('SelectCampaignToLink') : t('SelectBannerToLink') }}</p>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro name(entity) %}
+  {%- if entity.edit_url -%}
+    <a class="min-w-0 truncate font-semibold text-base-content hover:text-primary" href="{{ entity.edit_url }}"><bdi>{{ entity.name }}</bdi></a>
+  {%- else -%}
+    <span class="min-w-0 truncate font-semibold"><bdi>{{ entity.name }}</bdi></span>
+  {%- endif -%}
+{% endmacro %}
+
+{% macro unlink(entity) %}
+  {% import 'layout/_icons.html.twig' as icons %}
+  {%- if entity.unlink_url -%}
+    <a class="btn btn-sm" href="{{ entity.unlink_url }}" title="{{ t('Unlink') }}">{{ icons.svg('trash') }}<span class="max-xl:sr-only">{{ t('Unlink') }}</span></a>
+  {%- endif -%}
+{% endmacro %}

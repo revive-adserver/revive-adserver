@@ -1,0 +1,15 @@
+{
+  "name": "revive-adserver-js-tests",
+  "private": true,
+  "description": "Tests of the admin scripts (www/admin/assets/js), run with Node's test runner and jsdom",
+  "license": "GPL-2.0-or-later",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}

@@ -1,0 +1,89 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Helpers for list pages.
+#}
+
+{#
+  Sortable column header, the Twig counterpart of the Smarty
+  {ox_column_class} + {ox_column_title} pair: same listorder/orderdirection
+  URL parameters and the same defaults ("up" when first sorted).
+#}
+{% macro sort_header(item, label, url, listorder, orderdirection, isDefault = false, class = '') %}
+  {%- set current = listorder ?: (isDefault ? item : '') -%}
+  {%- set active = current == item -%}
+  {%- set direction = orderdirection ?: 'up' -%}
+  {%- set href = url ~ ('?' in url ? '&' : '?') ~ 'listorder=' ~ item ~ (active ? '&orderdirection=' ~ (direction == 'down' ? 'up' : 'down') : '') -%}
+  <th class="group {{ class }}"{% if active %} aria-sort="{{ direction == 'up' ? 'ascending' : 'descending' }}"{% endif %}>
+    <a class="inline-flex items-center gap-1 text-inherit hover:text-base-content hover:no-underline{{ active ? ' text-base-content' }}" href="{{ href }}">{{ label }}
+      <svg class="size-3 shrink-0 {{ active ? (direction == 'up' ? 'opacity-70' : 'rotate-180 opacity-70') : 'opacity-0 group-hover:opacity-40' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 5l4 5H6z"/></svg></a>
+  </th>
+{%- endmacro %}
+
+{# "Hide inactive" switch, as on the statistics pages, with the number of rows it hides; url ends with "?" or "&" #}
+{% macro show_filter(url, hideinactive, hiddenCount = 0, hiddenLabel = '') %}
+  <div class="flex flex-wrap items-center gap-3 text-[13px] text-base-content/70" data-rv-when-none>
+    <label class="flex cursor-pointer items-center gap-2">
+      <input type="checkbox" class="toggle toggle-xs toggle-primary" data-rv-href="{{ url }}hideinactive={{ hideinactive ? 0 : 1 }}"{{ hideinactive ? ' checked' }}>
+      {{ t('HideInactive') }}
+    </label>
+    {% if hideinactive and hiddenCount %}
+      <span class="text-xs text-base-content/60">{{ hiddenCount }} {{ hiddenLabel }}</span>
+    {% endif %}
+  </div>
+{%- endmacro %}
+
+{# Bulk delete bar, shown while rows are selected (rv-admin.js) #}
+{% macro bulk_delete(url, confirm) %}
+  {% import 'layout/_icons.html.twig' as icons %}
+  <div class="flex flex-1 flex-wrap items-center gap-3" role="region" aria-live="polite" data-rv-when-selected hidden>
+    <span class="font-semibold tabular-nums" data-rv-sel-count></span>
+    <button type="button" class="btn btn-sm btn-error" data-rv-bulk-delete="{{ url }}" data-rv-confirm="{{ confirm }}">{{ icons.svg('trash') }} {{ t('Delete') }}</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-rv-clear-selection>{{ t('Cancel') }}</button>
+  </div>
+{%- endmacro %}
+
+{% macro check_all(label) %}
+  <th class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" data-rv-check-all aria-label="{{ label }}"></th>
+{%- endmacro %}
+
+{% macro row_check(value, label) %}
+  <td class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" value="{{ value }}" aria-label="{{ label }}" data-rv-row-check></td>
+{%- endmacro %}
+
+{# Entity icon in the name column, greyed out when inactive #}
+{% macro ent_icon(icon, active = true) %}
+  {% import 'layout/_icons.html.twig' as icons %}
+  <span class="grid size-7 shrink-0 place-items-center rounded-md {{ active ? 'bg-primary/10 text-brand-navy' : 'bg-base-200 text-base-content/40' }}">{{ icons.svg(icon) }}</span>
+{%- endmacro %}
+
+{# Row action button: icon always, label from xl up (kept for screen readers) #}
+{% macro row_action(url, icon, label, title = null, attrs = '') %}
+  {% import 'layout/_icons.html.twig' as icons %}
+  <a class="btn btn-sm" href="{{ url }}" title="{{ title ?? label }}" {{ attrs|raw }}>{{ icons.svg(icon) }}<span class="max-xl:sr-only">{{ label }}</span></a>
+{%- endmacro %}
+
+{% macro status_badge(key, content) %}
+  {%- set color = {running: 'badge-success', awaiting: 'badge-warning', approval: 'badge-warning', paused: 'badge-info', rejected: 'badge-error'}[key] ?? 'badge-ghost' -%}
+  <span class="badge badge-sm badge-soft whitespace-nowrap {{ color }}">{{ content }}</span>
+{%- endmacro %}
+
+{# The pager above the table: Back / x-y of n / Next #}
+{% macro pager_top(pager) %}
+  {% if pager.links %}<div class="rv-pager ms-auto flex flex-wrap items-center gap-1 text-[13px] text-base-content/70">{{ pager.links|raw }}</div>{% endif %}
+{%- endmacro %}
+
+{% macro pager_foot(pager) %}
+  {% if pager.links %}
+  <div class="rv-pager flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
+    <span>{{ pager.summary|raw }}</span>
+    <span class="flex flex-wrap items-center gap-1">{{ pager.links|raw }}</span>
+  </div>
+  {% endif %}
+{%- endmacro %}

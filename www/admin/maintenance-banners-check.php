@@ -31,95 +31,61 @@ phpAds_registerGlobal('action', 'returnurl');
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
+$aGroups = [];
+$aRepair = null;
+$aIntro = [];
+
 if (!empty($action) && ($action == 'Rebuild')) {
     OA_Permission::checkSessionToken();
-
     $result = processBanners(true);
     if (empty($result['errors'])) {
         if (empty($returnurl)) {
             $returnurl = 'maintenance-banners-check.php';
         }
         OX_Admin_Redirect::redirect($returnurl);
-    } else {
-        _showPageHeader();
-        echo $GLOBALS['strBannerCacheErrorsFound'];
-        echo "<ul>";
-        foreach ($result['errors'] as $error) {
-            $doCampaigns = OA_Dal::factoryDO('campaigns');
-            if (empty($campaigns[$error['campaignid']])) {
-                if ($doCampaigns->get($error['campaignid'])) {
-                    $campaigns[$error['campaignid']] = $doCampaigns->toArray();
-                }
-            }
-            echo "<li><a href='banner-edit.php?clientid={$campaigns[$error['campaignid']]['clientid']}&campaignid={$error['campaignid']}&bannerid={$error['bannerid']}'>" . htmlspecialchars($error['description']) . "</a></li>";
-        }
-        echo "</ul>";
     }
+
+    // The banners which could not be rebuilt
+    $aBanners = [];
+    $aCampaigns = [];
+    foreach ($result['errors'] as $error) {
+        if (!isset($aCampaigns[$error['campaignid']])) {
+            $doCampaigns = OA_Dal::factoryDO('campaigns');
+            $aCampaigns[$error['campaignid']] = $doCampaigns->get($error['campaignid']) ? $doCampaigns->toArray() : [];
+        }
+        $aBanners[] = [
+            'url' => 'banner-edit.php?' . http_build_query([
+                'clientid' => $aCampaigns[$error['campaignid']]['clientid'] ?? '',
+                'campaignid' => $error['campaignid'],
+                'bannerid' => $error['bannerid'],
+            ]),
+            'label' => $error['description'],
+        ];
+    }
+    $aIntro[] = $GLOBALS['strBannerCacheErrorsFound'];
+    $aGroups[] = ['title' => '', 'items' => $aBanners, 'valid' => ''];
 } else {
     $result = processBanners(false);
     if (!empty($result['errors']) || !empty($result['different'])) {
-        _showPageHeader();
-        echo $GLOBALS['strBannerCacheDifferencesFound'];
-        echo "<form action='' METHOD='GET'>";
-        echo "<input type='hidden' name='token' value='" . htmlspecialchars(phpAds_SessionGetToken(), ENT_QUOTES) . "' />";
-        echo "<button type='submit' name='action' value='Rebuild'>{$GLOBALS['strBannerCacheRebuildButton']}</button>";
-        echo "</form>";
+        $aRepair = [
+            'html' => $GLOBALS['strBannerCacheDifferencesFound'],
+            'label' => $GLOBALS['strBannerCacheRebuildButton'],
+            'action' => 'Rebuild',
+            'token' => phpAds_SessionGetToken(),
+        ];
     } else {
-        _showPageHeader();
-        echo $GLOBALS['strBannerCacheOK'];
+        $aGroups[] = ['title' => '', 'items' => [], 'valid' => $GLOBALS['strBannerCacheOK']];
     }
 }
 
-function _showPageHeader()
-{
-    phpAds_PageHeader("maintenance-index");
-    phpAds_MaintenanceSelection("banners");
-}
+phpAds_MaintenanceHeader('banners');
 
+(new \RV\Admin\Template('maintenance/check.html.twig'))
+    ->assign([
+        'intro' => $aIntro,
+        'groups' => $aGroups,
+        'repair' => $aRepair,
+    ])
+    ->display();
 
-//function processBanners($commit = false) {
-//    $doBanners = OA_Dal::factoryDO('banners');
-//
-//    if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER))
-//    {
-//        $doBanners->addReferenceFilter('agency', $agencyId = OA_Permission::getEntityId());
-//    }
-//    $doBanners->find();
-//
-//    $different = 0;
-//    $same      = 0;
-//    $errors    = array();
-//
-//    while ($doBanners->fetch())
-//    {
-//    	// Rebuild filename
-//    	if ($doBanners->storagetype == 'sql' || $doBanners->storagetype == 'web') {
-//    		$doBanners->imageurl = '';
-//    	}
-//    	$GLOBALS['_MAX']['bannerrebuild']['errors'] = false;
-//    	if ($commit) {
-//            $doBannersClone = clone($doBanners);
-//            $doBannersClone->update();
-//            $newCache = $doBannersClone->htmlcache;
-//    	} else {
-//    	    $newCache = phpAds_getBannerCache($doBanners->toArray());
-//    	}
-//        if (empty($GLOBALS['_MAX']['bannerrebuild']['errors'])) {
-//            if ($doBanners->htmlcache != $newCache && ($doBanners->storagetype == 'html')) {
-//                $different++;
-//            } else {
-//                $same++;
-//            }
-//    	} else {
-//    	    $errors[] = $doBanners->toArray();
-//    	}
-//    }
-//    return array('errors' => $errors, 'different' => $different, 'same' => $same);
-//}
-
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

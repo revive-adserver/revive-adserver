@@ -19,8 +19,10 @@ require_once MAX_PATH . '/lib/OA/Admin/Settings.php';
 
 require_once MAX_PATH . '/lib/max/Plugin/Translation.php';
 require_once MAX_PATH . '/www/admin/config.php';
+require_once MAX_PATH . '/lib/max/language/Loader.php';
 require_once MAX_PATH . '/lib/OA/Admin/TemplatePlugin.php';
 require_once LIB_PATH . '/Plugin/ComponentGroupManager.php';
+require_once LIB_PATH . '/Plugin/PluginManager.php';
 
 
 // Security check
@@ -33,14 +35,14 @@ $oOptions = new OA_Admin_Option('preferences');
 $aErrormessage = [];
 
 $pattern = '/[^a-zA-Z0-9\._-]/';
-$plugin = preg_replace($pattern, '', $_REQUEST['parent']);
-$group = preg_replace($pattern, '', $_REQUEST['group']);
-$parent = preg_replace($pattern, '', $_REQUEST['parent']);
+$group = preg_replace($pattern, '', (string) ($_REQUEST['group'] ?? ''));
+// The plugin the group was reached from ("plugin" in older links)
+$plugin = preg_replace($pattern, '', (string) ($_REQUEST['parent'] ?? $_REQUEST['plugin'] ?? ''));
 
 if ($plugin) {
-    $backURL = "plugin-index.php?action=info&package=$plugin";
+    $backURL = "plugin-index.php?action=info&package={$plugin}";
 } else {
-    $backURL = "plugin-index.php?selection=plugins";
+    $backURL = "plugin-index.php?selection=groups";
 }
 
 // get the settings for this plugin
@@ -126,7 +128,7 @@ foreach ($aConfig['preferences'] as $k => $v) {
 
 $aPreferences[0]['items'][] = [
     'type' => 'hiddenfield',
-    'name' => 'plugin',
+    'name' => 'parent',
     'value' => $plugin,
 ];
 $aPreferences[0]['items'][] = [
@@ -141,19 +143,15 @@ $GLOBALS['_MAX']['PREF_EXTRA'] = OA_Preferences::loadPreferences(true, true);
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageHeader("plugin-index", new OA_Admin_UI_Model_PageHeaderModel($GLOBALS['strPluginPreferences']), '', false, true);
+Language_Loader::load('maintenance');
 
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-//display back link
-$oTpl = new OA_Admin_Template('plugin-group-preferences.html');
-$oTpl->assign('backURL', MAX::constructURL(MAX_URL_ADMIN, $backURL));
-$oTpl->assign('plugin', $plugin);
-$oTpl->assign('group', $group);
-$oTpl->display();
+// The group's page is in "Component groups", unless reached from a plugin
+\RV\Admin\UI\Layout::showHeader($plugin ? 'plugin-packages' : 'plugin-groups', new OA_Admin_UI_Model_PageHeaderModel($GLOBALS['strPluginPreferences']));
 
-//display options form
+$oOptions->backLink = [
+    'url' => $backURL,
+    'label' => $plugin ? sprintf($GLOBALS['strPluginBackTo'], ((new OX_PluginManager())->getPackageInfo($plugin)['displayname'] ?? '') ?: $plugin) : $GLOBALS['strPluginGroups'],
+];
 $oOptions->show($aPreferences, $aErrormessage);
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

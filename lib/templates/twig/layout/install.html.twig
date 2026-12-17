@@ -1,0 +1,36 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Layout of the installer (install.php): the branding and theme switch above
+the step, no navigation. The steps are lib/templates/twig/install/*.
+#}
+{% extends 'layout/base.html.twig' %}
+
+{% block body_class %}rv-standalone flex min-h-screen flex-col bg-base-200{% endblock %}
+
+{% block body %}
+<header class="border-b border-base-300 bg-base-100">
+  <div class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+    {% if branding.logo_url %}
+      <img class="max-h-8 max-w-60" src="{{ branding.logo_url }}" alt="{{ branding.application_name ?: branding.product_name }}">
+    {% elseif branding.application_name %}
+      <span class="text-xl font-bold text-brand-navy">{{ branding.application_name }}</span>
+    {% else %}
+      <img class="rv-logo-light h-7 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+      <img class="rv-logo-dark h-7 w-auto" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+    {% endif %}
+    <div class="ms-auto">
+      {% include 'layout/_theme-switch.html.twig' with {theme: theme} only %}
+    </div>
+  </div>
+</header>
+<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+{{ content_marker|raw }}
+</main>
+{% endblock %}

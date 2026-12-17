@@ -157,84 +157,42 @@ abstract class Plugins_DeliveryLimitations extends OX_Component
     }
 
     /**
-     * Echos the HTML to display this limitation
+     * The Twig template showing the rule data on the delivery rules pages in
+     * the Twig layout, in place of displayData():
      *
-     * @return void
+     * - one of the shared templates (lib/templates/twig/acl): acl/data-text.html.twig,
+     *   acl/data-checklist.html.twig, acl/data-chips.html.twig,
+     *   acl/data-fields.html.twig, acl/data-country.html.twig,
+     *   acl/data-list.html.twig or acl/data-date.html.twig, each documenting
+     *   the getTemplateVars() it reads;
+     * - or, for something very specific, the plugin's own
+     *   "@{Group}/deliveryLimitations/{Component}.html.twig" (installed in
+     *   {ADMINPATH}/templates/deliveryLimitations/), which is also picked up
+     *   when this returns null.
+     *
+     * With null and no such template, a plugin keeping the default
+     * displayData() gets acl/data-text.html.twig; any other has the HTML of its
+     * displayData() shown as it is. See RV\Admin\UI\Acl\AclPresenter.
      */
-    public function display()
+    public function getTemplate(): ?string
     {
-        global $tabindex;
-        if ($this->executionorder > 0) {
-            echo "<tr><td colspan='4'><img src='" . OX::assetPath() . "/images/break-el.gif' width='100%' height='1'></td></tr>";
-        }
-
-        $bgcolor = $this->executionorder % 2 == 0 ? "#E6E6E6" : "#FFFFFF";
-
-        echo "<tr height='35' bgcolor='$bgcolor'>";
-        echo "<td width='100'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-        if ($this->executionorder == 0) {
-            echo "<input type='hidden' name='acl[{$this->executionorder}][logical]' value='and'>&nbsp;";
-        } else {
-            echo "<select name='acl[{$this->executionorder}][logical]' tabindex='" . ($tabindex++) . "'>";
-            echo "<option value='or' " . (($this->logical == 'or') ? 'selected' : '') . ">{$GLOBALS['strOR']}</option>";
-            echo "<option value='and' " . (($this->logical == 'and') ? 'selected' : '') . ">{$GLOBALS['strAND']}</option>";
-            echo "</select>";
-        }
-        echo "</td><td width='130'>";
-        echo "<table cellpadding='2'><tr><td><img src='" . OX::assetPath() . "/images/icon-acl.gif' align='absmiddle'>&nbsp;</td><td>{$this->displayName}</td></tr></table>";
-        echo "<input type='hidden' name='acl[{$this->executionorder}][type]' value='{$this->type}'>";
-        echo "<input type='hidden' name='acl[{$this->executionorder}][executionorder]' value='{$this->executionorder}'>";
-        echo "</td><td >";
-
-        $this->displayComparison();
-
-        echo "</td>";
-        // Show buttons
-        echo "<td align='{$GLOBALS['phpAds_TextAlignRight']}'>";
-        echo "<input type='image' name='action[del][{$this->executionorder}]' value='{$this->executionorder}' src='" . OX::assetPath() . "/images/icon-recycle.gif' border='0' align='absmiddle' alt='{$GLOBALS['strDelete']}'>";
-        echo "&nbsp;&nbsp;";
-        echo "<img src='" . OX::assetPath() . "/images/break-el.gif' width='1' height='35'>";
-        echo "&nbsp;&nbsp;";
-
-        if ($this->executionorder && $this->executionorder < $this->count) {
-            echo "<input type='image' name='action[up][{$this->executionorder}]' src='" . OX::assetPath() . "/images/triangle-u.gif' border='0' alt='{$GLOBALS['strUp']}' align='absmiddle'>";
-        } else {
-            echo "<img src='" . OX::assetPath() . "/images/triangle-u-d.gif' alt='{$GLOBALS['strUp']}' align='absmiddle'>";
-        }
-
-        if ($this->executionorder < $this->count - 1) {
-            echo "<input type='image' name='action[down][{$this->executionorder}]' src='" . OX::assetPath() . "/images/triangle-d.gif' border='0' alt='{$GLOBALS['strDown']}' align='absmiddle'>";
-        } else {
-            echo "<img src='" . OX::assetPath() . "/images/triangle-d-d.gif' alt='{$GLOBALS['strDown']}' align='absmiddle'>";
-        }
-
-        echo "&nbsp;&nbsp;</td></tr>";
-        echo "<tr bgcolor='$bgcolor'><td>&nbsp;</td><td>&nbsp;</td><td colspan='2'>";
-
-        $this->displayData();
-        echo "<br /><br /></td></tr>";
-
-        //if (!isset($acl[$key]['type']) || $acl[$key]['type'] != $previous_type && $previous_type != '')
-        //echo "<tr><td height='1' colspan='4' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
+        return null;
     }
 
     /**
-     * Echos the HTML to display the comparison operator for this limitation
+     * The "vars" of the template of getTemplate()
      *
-     * @return void
+     * @return array<string, mixed>
      */
-    public function displayComparison()
+    public function getTemplateVars(): array
     {
-        global $tabindex;
-        echo "<select name='acl[{$this->executionorder}][comparison]' tabindex='" . ($tabindex++) . "'>";
-        foreach ($this->aOperations as $sOperator => $sDescription) {
-            echo "<option value='$sOperator' " . (($this->comparison == $sOperator) ? 'selected' : '') . ">$sDescription</option>";
-        }
-        echo "</select>";
+        return [];
     }
 
     /**
-     * Echos the HTML to display the data on the 'delivery limitations' screen for this limitation
+     * Echos the HTML of the data on the delivery rules pages, for plugins
+     * without a Twig template (see getTemplate()): kept as it is, while
+     * keeping this default (a text input) picks acl/data-text.html.twig.
      *
      * @return void
      */

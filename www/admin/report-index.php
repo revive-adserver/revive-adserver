@@ -16,26 +16,13 @@ require_once '../../init.php';
 // Include required files
 require_once MAX_PATH . '/lib/OA/Admin/Reports/Index.php';
 
-// Register input variables
-phpAds_registerGlobal('selection');
-
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN, OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADVERTISER, OA_ACCOUNT_TRAFFICKER);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+\RV\Admin\UI\Layout::showHeader('3');
 
-phpAds_PageHeader("3");
+(new \RV\Admin\Template('reports/index.html.twig'))
+    ->assign('groups', (new OA_Admin_Reports_Index())->getReportGroups())
+    ->display();
 
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-$oModule = new OA_Admin_Reports_Index();
-$oModule->displayReports();
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

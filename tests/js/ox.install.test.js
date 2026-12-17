@@ -1,5 +1,6 @@
 const assert = require('assert');
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 
 const jquery = function () {
@@ -25,7 +26,7 @@ const context = {
     console: console
 };
 vm.runInNewContext(
-    fs.readFileSync('www/admin/assets/js/ox.install.js', 'utf8'),
+    fs.readFileSync(path.join(__dirname, '..', '..', 'www', 'admin', 'assets', 'js', 'ox.install.js'), 'utf8'),
     context,
     { filename: 'ox.install.js' }
 );

@@ -1,0 +1,37 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The fields of a period, from RV\Admin\UI\PeriodPresenter: the preset and the
+dates, named period_preset, period_start and period_end. They go in an element
+with data-rv-period (rv-admin.js): picking a preset fills in its dates, and
+sends the form unless the element's data-rv-period is "manual"; changing a
+date switches to "Specific dates". The dates use the picker of
+rv-admin-date.js, loaded here.
+
+  {% include 'partials/period-fields.html.twig' with {period: p} only %}
+#}
+<div class="flex flex-col gap-1">
+  <label class="text-sm text-base-content/70" for="period_preset">{{ t('Period') }}</label>
+  <select class="select w-48" id="period_preset" name="period_preset" data-rv-period-preset>
+    {% for o in period.presets %}
+    <option value="{{ o.value }}" data-start="{{ o.start }}" data-end="{{ o.end }}"{{ o.value == period.preset ? ' selected' }}>{{ o.label }}</option>
+    {% endfor %}
+  </select>
+</div>
+<div class="flex flex-col gap-1">
+  <label class="text-sm text-base-content/70" for="period_start">{{ t('From') }}</label>
+  <input class="input w-48" type="date" id="period_start" name="period_start" value="{{ period.start }}" data-rv-date data-rv-first-weekday="{{ period.first_weekday }}">
+</div>
+<span class="pb-2.5 text-base-content/50" aria-hidden="true">–</span>
+<div class="flex flex-col gap-1">
+  <label class="text-sm text-base-content/70" for="period_end"><span class="sr-only">{{ t('To') }}</span>&nbsp;</label>
+  <input class="input w-48" type="date" id="period_end" name="period_end" value="{{ period.end }}" data-rv-date data-rv-first-weekday="{{ period.first_weekday }}">
+</div>
+<script src="{{ asset('vanilla-calendar-pro/vanilla-calendar-pro.js') }}?v=3.4.2" defer></script>
+<script src="{{ asset('js/rv-admin-date.js') }}?v={{ version|url_encode }}" defer></script>

@@ -1,0 +1,35 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Macros shared by the statistics pages (stats/entity.html.twig, stats/history.html.twig).
+#}
+
+{# A sortable header, from RV\Admin\UI\Stats\StatsPresenter: sort.url and sort.direction #}
+{% macro sort_th(label, sort, class = '') %}
+  <th class="group {{ class }}"{% if sort.direction %} aria-sort="{{ sort.direction }}"{% endif %}>
+    <a class="inline-flex items-center gap-1 whitespace-nowrap text-inherit hover:text-base-content hover:no-underline{{ sort.direction ? ' text-base-content' }}{{ 'text-end' in class ? ' flex-row-reverse' }}" href="{{ sort.url }}">{{ label }}
+      <svg class="size-3 shrink-0 {{ sort.direction ? (sort.direction == 'ascending' ? 'opacity-70' : 'rotate-180 opacity-70') : 'opacity-0 group-hover:opacity-40' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 5l4 5H6z"/></svg></a>
+  </th>
+{%- endmacro %}
+
+{# The value of a column, linked when the column has a page (e.g. conversions) #}
+{% macro value(cell) -%}
+  {%- if cell.url %}<a class="link link-hover" href="{{ cell.url }}">{{ cell.value }}</a>{% else %}{{ cell.value }}{% endif -%}
+{%- endmacro %}
+
+{# Nothing to show for the period #}
+{% macro empty(stats) %}
+  {% import 'layout/_icons.html.twig' as icons %}
+  <div class="card border border-base-300 bg-base-100 px-6 py-14 text-center text-base-content/70">
+    <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+      <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('stats', 'size-7 shrink-0') }}</div>
+      <p>{{ stats.no_stats }}</p>
+    </div>
+  </div>
+{%- endmacro %}

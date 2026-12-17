@@ -136,7 +136,7 @@ $title = $setPref[$prefSection]['name'];
 
 // Display the settings page's header and sections
 $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-settings-index', $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader('account-settings-index', $oHeaderModel);
 
 // Prepare an array of HTML elements to display for the form, and
 // output using the $oOption object
@@ -252,8 +252,8 @@ $oSettings = [
         ],
     ],
 ];
-$oOptions->oTpl->assign('formIsDisabled', true);
+$oOptions->formIsDisabled = true;
 $oOptions->show($oSettings, $aErrormessage, true);
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

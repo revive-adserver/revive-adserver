@@ -147,13 +147,12 @@ class Plugins_InvocationTags_OxInvocationTags_adviewnocookies extends Plugins_In
 
 
     /**
-     * Generate the HTML option
+     * A break between the options
      *
-     * @return string    A string containing html for option
+     * @return array    The separator (see Plugins_InvocationTagsOptions)
      */
     public function spacer()
     {
-        $option = "<tr bgcolor='#F6F6F6'><td height='10' colspan='3'>&nbsp;</td></tr>";
-        return $option;
+        return Plugins_InvocationTagsOptions::separator();
     }
 }

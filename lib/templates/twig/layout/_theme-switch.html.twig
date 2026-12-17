@@ -1,0 +1,20 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The light / dark / system theme buttons (data-rv-theme, see rv-admin.js),
+in the user menu and on the standalone pages. labelled_by: the id of a
+visible label, or else the group is labelled "Theme" for screen readers.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+<div class="join{{ class is defined ? ' ' ~ class }}" role="radiogroup" {% if labelled_by is defined %}aria-labelledby="{{ labelled_by }}"{% else %}aria-label="{{ t('Theme') }}"{% endif %}>
+  {% for value, choice in {light: ['ThemeLight', 'sun'], dark: ['ThemeDark', 'moon'], system: ['ThemeSystem', 'monitor']} %}
+  {% set current = value == (theme ?: 'system') %}
+  <button type="button" class="btn btn-xs join-item px-2{{ current ? ' btn-active btn-primary' : ' btn-ghost border-base-300' }}" role="radio" aria-checked="{{ current ? 'true' : 'false' }}" title="{{ t(choice[0]) }}" data-rv-theme="{{ value }}">{{ icons.svg(choice[1], 'size-3.5 shrink-0') }}<span class="sr-only">{{ t(choice[0]) }}</span></button>
+  {% endfor %}
+</div>

@@ -1,0 +1,22 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+An error that stops the page (phpAds_Die()).
+
+  title    the error's title
+  message  what went wrong: HTML, as phpAds_Die() has always printed it
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+<div class="alert alert-error alert-soft my-4 max-w-3xl items-start" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div class="flex flex-col gap-1">
+    <strong>{{ title|raw }}</strong>
+    <div class="[&_a]:link [&_ul]:list-disc [&_ul]:ps-5">{{ message|raw }}</div>
+  </div>
+</div>

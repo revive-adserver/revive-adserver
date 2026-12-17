@@ -1,0 +1,93 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: the system check (InstallController::checkAction()), shown when
+it finds errors or warnings. rv-admin-install.js (data-rv-syscheck) lets
+the checks that passed be hidden.
+
+  aChecks     list of sections {header, hasError, hasWarning, errors,
+              warnings, infos, checks: list of {name, value, hasError,
+              hasWarning, hasInfo, errors, warnings, infos}}
+  needsRetry  whether the errors must be fixed before going on
+#}
+{% extends 'install/_step.html.twig' %}
+
+{% block title %}{{ t('SystemCheck') }}{% endblock %}
+
+{% block intro %}<p class="mt-2 text-base-content/80">{{ t_html('SystemCheckIntro') }}</p>{% endblock %}
+
+{% macro list(messages) %}
+{% if messages|length > 1 %}
+<ul class="list-disc ps-5">{% for m in messages %}<li>{{ m|raw }}</li>{% endfor %}</ul>
+{% else %}
+{% for m in messages %}{{ m|raw }}{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% block content %}
+{% import _self as syscheck %}
+{% if needsRetry %}
+<div class="alert alert-error alert-soft mb-6 items-start" role="alert">
+  <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  <p class="whitespace-pre-line">{{ t_html('FixErrorsBeforeContinuing') }}</p>
+</div>
+{% endif %}
+
+<div data-rv-syscheck>
+  <div class="mb-3 flex justify-end">
+    <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-base-content/70">
+      <input type="checkbox" class="toggle toggle-xs toggle-primary" data-rv-syscheck-short> {{ t('SyscheckSeeShortReport') }}
+    </label>
+  </div>
+
+  {% for section in aChecks %}
+  {% set state = section.hasError ? 'error' : (section.hasWarning ? 'warning' : 'ok') %}
+  <section class="card mb-4 overflow-hidden border border-base-300 bg-base-100" data-rv-syscheck-item="{{ state }}">
+    <h2 class="flex items-center gap-2 border-b border-base-300 px-5 py-3 text-[15px] font-semibold">
+      <span class="status {{ state == 'error' ? 'status-error' : (state == 'warning' ? 'status-warning' : 'status-success') }}" aria-hidden="true"></span>
+      {{ section.header }}
+    </h2>
+    {% for kind, messages in {error: section.errors|default([]), warning: section.warnings|default([]), info: section.infos|default([])} %}
+    {% if messages %}
+    <div class="alert alert-{{ kind }} alert-soft mx-5 mt-3 text-sm"><div>{{ syscheck.list(messages) }}</div></div>
+    {% endif %}
+    {% endfor %}
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th class="ps-5">{{ t('SyscheckName') }}</th>
+            <th>{{ t('SyscheckValue') }}</th>
+            <th class="w-px pe-5 text-end">{{ t('SyscheckStatus') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for check in section.checks %}
+          {% set cstate = check.hasError ? 'error' : (check.hasWarning ? 'warning' : 'ok') %}
+          {% set messages = check.hasError and check.errors ? check.errors : (check.hasWarning and check.warnings ? check.warnings : (check.hasInfo|default(false) and check.infos ? check.infos : [])) %}
+          <tr data-rv-syscheck-item="{{ cstate }}">
+            <td class="ps-5">
+              <span class="font-medium">{{ check.name }}</span>
+              {% if messages %}<div class="mt-1 text-xs {{ cstate == 'error' ? 'text-error' : (cstate == 'warning' ? 'text-warning' : 'text-base-content/70') }}">{{ syscheck.list(messages) }}</div>{% endif %}
+            </td>
+            <td class="font-mono text-xs">{{ check.value|raw }}</td>
+            <td class="pe-5 text-end">
+              <span class="badge badge-sm badge-soft {{ cstate == 'error' ? 'badge-error' : (cstate == 'warning' ? 'badge-warning' : 'badge-success') }}">{{ t(cstate == 'error' ? 'Error' : (cstate == 'warning' ? 'Warning' : 'OK')) }}</span>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+
+{% include 'install/_actions.html.twig' with {action: 'check', name: needsRetry ? 'retry' : 'continue', label: t(needsRetry ? 'BtnRetry' : 'BtnContinue')} %}
+{% endblock %}

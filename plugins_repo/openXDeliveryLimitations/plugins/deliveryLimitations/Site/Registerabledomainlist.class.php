@@ -44,59 +44,23 @@ class Plugins_DeliveryLimitations_Site_Registerabledomainlist extends Plugins_De
         $this->nameEnglish = 'Site - Registerable Domain List';
     }
 
-    /**
-     * Override the parent method to display the UI for the delivery rule.
-     */
-    public function displayData()
+    public function getTemplate(): ?string
     {
-        if (extension_loaded('intl')) {
-            $this->_displayMainUI();
-        } else {
-            $this->_displayIntlMissingWarning();
+        return 'acl/data-list.html.twig';
+    }
+
+    public function getTemplateVars(): array
+    {
+        if (!extension_loaded('intl')) {
+            return ['warning' => $this->translate('WARNING') . ': ' . $this->translate('The Registerable Domain List delivery rule cannot be used; it requires that the PHP <i>intl</i> extension be installed.')];
         }
-    }
 
-    /**
-     * A private method for displaying the UI for the delivery rule when
-     * the PHP intl extension is loaded, and the delivery rule is able to
-     * be used.
-     */
-    public function _displayMainUI()
-    {
-        global $tabindex;
-        // require_once is used here so that the JavaScript that updates lists
-        // is only included once in the HTML, no matter times the plugin is
-        // used for a single banner
-        require_once RV_PATH . '/www/admin/plugins/Site/lib/updateList.php';
-        echo "<div style=\"float: left;\">" .
-            "<textarea rows='40' cols='70' name='acl[{$this->executionorder}][data]' tabindex='" . ($tabindex++) . "'>" .
-            htmlspecialchars($this->data ?? "") .
-            "</textarea>" .
-            "</div>" .
-            "<div style=\"margin-left: 15px; float: left;\">" .
-            "<p>" . $this->translate('Enter domains below to remove matching entries from the list') . "</p>" .
-            "<textarea rows='10' cols='50' name='removelist[{$this->executionorder}][data]' tabindex='" . ($tabindex++) . "'></textarea>" .
-            "<br /><br />" .
-            "<input id='removeDomains' type='button' value='" . $this->translate('Remove Domains') . "' onclick='deliveryRules_Site_UpdateList(\"acl[{$this->executionorder}][data]\", \"removelist[{$this->executionorder}][data]\", \"removeMessage{$this->executionorder}\");' />" .
-            "<br /><br />" .
-            "<div id='removeMessage{$this->executionorder}'></div>" .
-            "</div>";
-    }
-
-    /**
-     * A private method for displaying the UI for the delivery rule when
-     * the PHP intil extension is not loaded, and the delivery rule is not
-     * able to be used.
-     */
-    public function _displayIntlMissingWarning()
-    {
-        echo "<div class='errormessage' style='width: 50%;'>" .
-            "<img class='errormessage' src='" . OX::assetPath() . "/images/warning.gif' align='absmiddle'>" .
-            "<span class='tab-r'>" .
-            $this->translate('WARNING') . ": " .
-            $this->translate('The Registerable Domain List delivery rule cannot be used; it requires that the PHP <i>intl</i> extension be installed.') .
-            "</span>" .
-            "</div>";
+        return [
+            'remove_label' => $this->translate('Enter domains below to remove matching entries from the list'),
+            'remove_button' => $this->translate('Remove Domains'),
+            'removed' => 'Removed',
+            'not_removed' => 'Not Removed',
+        ];
     }
 
     /**

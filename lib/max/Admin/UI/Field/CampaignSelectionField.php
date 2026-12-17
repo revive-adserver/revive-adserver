@@ -16,7 +16,12 @@ require_once MAX_PATH . '/lib/max/other/common.php';
 
 class Admin_UI_CampaignSelectionField extends Admin_UI_Field
 {
-    public function display()
+    /**
+     * The campaigns the account can see, sorted by name.
+     *
+     * @return array<int|string, string> Campaign names by id
+     */
+    private function getCampaigns(): array
     {
         $aParams = [];
         if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
@@ -30,13 +35,32 @@ class Admin_UI_CampaignSelectionField extends Admin_UI_Field
         $aPlacements = Admin_DA::getPlacements($aParams, true);
         $aPlacements = $this->multiSort($aPlacements, "name", true);
 
+        $aCampaigns = [];
+        foreach ($aPlacements as $aPlacement) {
+            $aCampaigns[$aPlacement['placement_id']] = MAX_getPlacementName($aPlacement);
+        }
+
+        return $aCampaigns;
+    }
+
+    public function present(): array
+    {
+        return [
+            'kind' => 'select',
+            'name' => $this->_name,
+            'options' => $this->getCampaigns(),
+            'value' => (string) $this->getValue(),
+        ];
+    }
+
+    public function display()
+    {
         echo "
         <select name='{$this->_name}' tabindex='" . ($this->_tabIndex++) . "'>";
-        foreach ($aPlacements as $aPlacement) {
-            $selected = $aPlacement['placement_id'] == $this->getValue() ? " selected='selected'" : '';
-            $name = MAX_getPlacementName($aPlacement);
+        foreach ($this->getCampaigns() as $id => $name) {
+            $selected = $id == $this->getValue() ? " selected='selected'" : '';
             echo "
-            <option value='$aPlacement[placement_id]'$selected>" . htmlspecialchars($name) . "</option>";
+            <option value='$id'$selected>" . htmlspecialchars($name) . "</option>";
         }
         echo "
         </select>";

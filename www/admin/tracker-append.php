@@ -37,8 +37,6 @@ $trackerAppend = new MAX_Admin_Inventory_TrackerAppend();
 /*-------------------------------------------------------*/
 /* Process submitted form                                */
 /*-------------------------------------------------------*/
-header("Content-Type: text/html; charset=ISO-8859-1");
-
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     OA_Permission::checkSessionToken();
 
@@ -61,7 +59,7 @@ $aOtherAdvertisers = [];
 while ($doClients->fetch() && $row = $doClients->toArray()) {
     $aOtherAdvertisers[] = $row;
 }
-MAX_displayNavigationTracker($clientid, $trackerid, $aOtherAdvertisers);
+MAX_displayNavigationTracker($clientid, $trackerid, $aOtherAdvertisers, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
 $trackerAppend->display();
 
@@ -76,4 +74,4 @@ $session['prefs']['tracker-variables.php']['trackerid'] = $trackerid;
 
 phpAds_SessionDataStore();
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

@@ -170,7 +170,7 @@ class Test_BannerPreview extends UnitTestCase
         $link = $document->getElementsByTagName('a')->item(0);
         $this->assertIdentical($link->getAttribute('href'), 'banner-htmlpreview.php?bannerid=42');
         $this->assertIdentical($link->textContent, $GLOBALS['strShowBanner']);
-        $this->assertPattern('/width=364,height=314/', $link->getAttribute('onclick'));
+        $this->assertIdentical($link->getAttribute('data-rv-popup'), 'width=364,height=314');
     }
 
     public function testMissingBannerHasNoPreview()

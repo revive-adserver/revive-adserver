@@ -15,6 +15,7 @@
  */
 
 // Required permission class
+require_once MAX_PATH . '/lib/OA/Auth.php';
 require_once MAX_PATH . '/lib/OA/Permission.php';
 
 // Required parent class
@@ -67,6 +68,10 @@ class OA_Dll extends OA_BaseObjectWithErrors
         // Regex borrowed from HTML_QuickForm_Rule_Email
         if (!preg_match('/^((\"[^\"\f\n\r\t\v\b]+\")|([\w\!\#\$\%\&\'\*\+\-\~\/\^\`\|\{\}]+(\.[\w\!\#\$\%\&\'\*\+\-\~\/\^\`\|\{\}]+)*))@((\[(((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9]))\.((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9]))\.((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9]))\.((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9])))\])|(((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9]))\.((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9]))\.((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9]))\.((25[0-5])|(2[0-4][0-9])|([0-1]?[0-9]?[0-9])))|((([A-Za-z0-9\-])+\.)+[A-Za-z\-]+))$/D', $emailAddress)) {
             $this->raiseError('Email is not valid');
+            return false;
+        }
+        if (strlen($emailAddress) > OA_Auth::MAX_EMAIL_LENGTH) {
+            $this->raiseError('Email is too long, the maximum is ' . OA_Auth::MAX_EMAIL_LENGTH . ' characters');
             return false;
         }
         return true;

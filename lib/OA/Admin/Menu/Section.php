@@ -56,6 +56,16 @@ class OA_Admin_Menu_Section
     public $sectionHasBeenReplaced = false;
 
     /**
+     * The icon of the section in the sidebar of the admin layout: the name of
+     * one of its icons (see lib/templates/twig/layout/_icons.html.twig), or
+     * the path of an image, relative to www/admin like the link
+     * (e.g. plugins/myPlugin/icon.svg). Null to pick one from the link.
+     *
+     * @var string|null
+     */
+    public $icon;
+
+    /**
      * A string name that indicates relationship between sections on
      * the same level - if a couple of sections share the same group name they could
      * eg. be displayed with separator added after to separate from other sections
@@ -196,6 +206,24 @@ class OA_Admin_Menu_Section
     public function getHelpLink()
     {
         return $this->helpLink;
+    }
+
+
+    /**
+     * @return string|null
+     */
+    public function getIcon()
+    {
+        return $this->icon;
+    }
+
+
+    /**
+     * @param string|null $icon An icon name of the admin layout, or an image path relative to www/admin
+     */
+    public function setIcon($icon)
+    {
+        $this->icon = '' === $icon ? null : $icon;
     }
 
 

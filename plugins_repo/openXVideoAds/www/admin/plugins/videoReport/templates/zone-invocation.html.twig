@@ -1,0 +1,24 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The invocation code page of a video zone (zone-invocation-code.php): video
+zones have none, the video player's configuration names them instead.
+
+  help_url  the user guide page about it
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' %}
+
+<div class="alert alert-info alert-soft max-w-3xl items-start" role="status">
+  {{ icons.svg('info', 'size-5 shrink-0') }}
+  <div class="flex flex-col gap-1">
+    <strong>Zone invocation codes are not used for Video Ads.</strong>
+    <span>Instead, you must include the zone in the Ad Schedule of the video player plugin configuration in your webpage. Please refer to the <a class="link" href="{{ help_url }}" target="_blank" rel="noopener">Video Ads Plugin User Guide</a> for instructions.</span>
+  </div>
+</div>

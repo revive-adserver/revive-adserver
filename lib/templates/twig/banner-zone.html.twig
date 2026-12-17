@@ -1,0 +1,122 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Linked Zones tab of a banner (banner-zone.php): the zones of a matching
+size and type, by website, with the linked ones checked. Same filters,
+sorting and form fields (includezone[<id>]) as the legacy page;
+rv-admin-banner-zone.js checks a website's zones with it.
+
+Variables:
+  clientid, campaignid, bannerid, token
+  filterWebsite, filterZone   the name filters
+  websites     [{id, name, zones: [{id, name, description, active, linked}]}]
+  listorder, orderdirection
+  error        null, or the error of the last save ('' when unknown)
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+{% include 'partials/page_head.html.twig' with {entity_id: bannerid} %}
+
+{% set ids = 'clientid=' ~ clientid ~ '&campaignid=' ~ campaignid ~ '&bannerid=' ~ bannerid %}
+
+{% if error is not null %}
+<div class="alert alert-error alert-soft mb-4 items-start" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div>
+    <p class="font-semibold">{{ t('UnableToLinkBanner') }}</p>
+    <p>{{ t('ErrorLinkingBanner') }} {{ error }}</p>
+  </div>
+</div>
+{% endif %}
+
+<form class="mb-4 flex flex-wrap items-end gap-3" action="banner-zone.php" method="get">
+  <input type="hidden" name="clientid" value="{{ clientid }}">
+  <input type="hidden" name="campaignid" value="{{ campaignid }}">
+  <input type="hidden" name="bannerid" value="{{ bannerid }}">
+  <label class="input input-sm w-56 max-w-full">
+    {{ icons.svg('website', 'size-4 shrink-0 opacity-50') }}
+    <span class="sr-only">{{ t('Website') }}</span>
+    <input type="search" name="filterWebsite" placeholder="{{ t('Website') }}: website.com" value="{{ filterWebsite }}">
+  </label>
+  <label class="input input-sm w-56 max-w-full">
+    {{ icons.svg('zone', 'size-4 shrink-0 opacity-50') }}
+    <span class="sr-only">{{ t('Zone') }}</span>
+    <input type="search" name="filterZone" placeholder="{{ t('Zone') }}: Homepage" value="{{ filterZone }}">
+  </label>
+  <button class="btn btn-sm" type="submit">{{ icons.svg('search') }} {{ t('ZonesSearch') }}</button>
+  {% if filterWebsite or filterZone %}<a class="btn btn-sm btn-ghost" href="banner-zone.php?{{ ids }}">{{ t('Cancel') }}</a>{% endif %}
+</form>
+
+<form action="banner-zone.php" method="post" data-rv-busy data-rv-zone-tree>
+  <input type="hidden" name="clientid" value="{{ clientid }}">
+  <input type="hidden" name="campaignid" value="{{ campaignid }}">
+  <input type="hidden" name="bannerid" value="{{ bannerid }}">
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="filterWebsite" value="{{ filterWebsite }}">
+  <input type="hidden" name="filterZone" value="{{ filterZone }}">
+
+  <div class="card overflow-hidden border border-base-300 bg-base-100">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" data-rv-tree-all aria-label="{{ t('SelectUnselectAll') }}" title="{{ t('SelectUnselectAll') }}"{% if not websites %} disabled{% endif %}></th>
+            {{ list.sort_header('name', t('Name'), 'banner-zone.php?' ~ ids, listorder, orderdirection, true) }}
+            {{ list.sort_header('id', t('ID'), 'banner-zone.php?' ~ ids, listorder, orderdirection, false, 'w-24') }}
+            {{ list.sort_header('description', t('Description'), 'banner-zone.php?' ~ ids, listorder, orderdirection, false, 'max-md:hidden') }}
+          </tr>
+        </thead>
+        <tbody>
+        {% for website in websites %}
+          <tr class="bg-base-200/60">
+            <td class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" id="affiliate{{ website.id }}" data-rv-tree-parent="{{ website.id }}" aria-label="{{ website.name }}"></td>
+            <td>
+              <div class="flex min-w-0 items-center gap-2">
+                {{ list.ent_icon('website') }}
+                <a class="min-w-0 truncate font-semibold text-base-content hover:text-primary" href="affiliate-edit.php?affiliateid={{ website.id }}"><bdi>{{ website.name }}</bdi></a>
+              </div>
+            </td>
+            <td class="font-mono text-xs text-base-content/60">{{ website.id }}</td>
+            <td class="max-md:hidden"></td>
+          </tr>
+          {% for zone in website.zones %}
+          <tr{% if zone.linked %} class="bg-primary/5"{% endif %}>
+            <td class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" name="includezone[{{ zone.id }}]" value="t" id="z{{ zone.id }}" data-rv-tree-child="{{ website.id }}"{% if zone.linked %} checked{% endif %} aria-label="{{ zone.name }}"></td>
+            <td>
+              <div class="flex min-w-0 items-center gap-2 ps-6">
+                {{ list.ent_icon('zone', zone.active) }}
+                <label class="min-w-0 cursor-pointer truncate" for="z{{ zone.id }}"><bdi>{{ zone.name }}</bdi></label>
+                <a class="btn btn-ghost btn-xs btn-square" href="zone-edit.php?affiliateid={{ website.id }}&amp;zoneid={{ zone.id }}" title="{{ t('EditZone') }}">{{ icons.svg('edit') }}</a>
+              </div>
+            </td>
+            <td class="font-mono text-xs text-base-content/60">{{ zone.id }}</td>
+            <td class="text-base-content/70 max-md:hidden"><bdi>{{ zone.description }}</bdi></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="4" class="px-6 py-14 text-center text-base-content/70">
+              <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+                <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('zone', 'size-7 shrink-0') }}</div>
+                <p>{{ t('NoZonesToLinkToCampaign') }}</p>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="rv-action-bar mt-4">
+    <button class="btn btn-primary" type="submit" name="submit" value="1"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}</button>
+  </div>
+</form>
+
+<script src="{{ asset('js/rv-admin-banner-zone.js') }}?v={{ version|url_encode }}" defer></script>

@@ -123,37 +123,25 @@ class Plugins_BannerTypeHTML_vastOverlayBannerTypeHtml_vastOverlayHtml extends P
         $form->setDefaults(['vast_overlay_format' => $overlayFormatValue]);
         $form->addGroup($overlayFormats, 'overlayFormat', 'Select the type of Overlay to create', "<br/>");
 
+        // Shows the sections of the overlay format chosen
         $overlayFormatJs = <<<OVERLAY_FORMAT_JS
-            <script type="text/javascript">
-
-            function phpAds_formOverlayIsTextMode()
+            <script>
+            function phpAds_formOverlayShow(aIds)
             {
-                //alert( "phpAds_formOverlayIsTextMode" );
-                $("#div-overlay-format-text").show('slow');
-                $("#div-overlay-format-html").hide('fast');
-                $("#div-overlay-format-image").hide('fast');
-                $("#div-overlay-size").hide('fast');
-
+                ['div-overlay-format-text', 'div-overlay-format-html', 'div-overlay-format-image', 'div-overlay-size'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.hidden = aIds.indexOf(id) === -1; }
+                });
             }
-            function phpAds_formOverlayIsHtmlMode()
-            {
-                //alert( "phpAds_formOverlayIsHtmlMode" );
-                $("#div-overlay-format-html").show('slow');
-                $("#div-overlay-format-text").hide('fast');
-                $("#div-overlay-format-image").hide('fast');
-                $("#div-overlay-size").show('fast');
-            }
-
-            function phpAds_formOverlayIsImageMode()
-            {
-                //alert( "phpAds_formOverlayIsImageMode" );
-                $("#div-overlay-format-image").show('slow');
-                $("#div-overlay-format-text").hide('fast');
-                $("#div-overlay-format-html").hide('fast');
-                $("#div-overlay-size").show('slow');
-            }
+            function phpAds_formOverlayIsTextMode() { phpAds_formOverlayShow(['div-overlay-format-text']); }
+            function phpAds_formOverlayIsHtmlMode() { phpAds_formOverlayShow(['div-overlay-format-html', 'div-overlay-size']); }
+            function phpAds_formOverlayIsImageMode() { phpAds_formOverlayShow(['div-overlay-format-image', 'div-overlay-size']); }
+            document.querySelectorAll('input[type=radio][name=vast_overlay_format]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    ({ text_overlay: phpAds_formOverlayIsTextMode, html_overlay: phpAds_formOverlayIsHtmlMode, image_overlay: phpAds_formOverlayIsImageMode })[radio.value]();
+                });
+            });
             {$overlayFormatOptionToRunOnPageLoad}
-
             </script>
 OVERLAY_FORMAT_JS;
     }
@@ -172,6 +160,10 @@ OVERLAY_FORMAT_JS;
             && !empty($bannerRow['vast_overlay_action'])) {
             $overlayClickModeValue = $bannerRow['vast_overlay_action'];
         }
+        if (empty($overlayActionToClickHandler[$overlayClickModeValue])) {
+            // A new banner: opening a page, as the action's first option
+            $overlayClickModeValue = VAST_OVERLAY_CLICK_TO_PAGE;
+        }
         $overlayOptionToRunOnPageLoad = $overlayActionToClickHandler[$overlayClickModeValue];
 
         // (For backward compatabilty / migration)
@@ -184,29 +176,30 @@ OVERLAY_FORMAT_JS;
             // cover migration of old overlay banners
             $bannerRow['vast_overlay_action'] = $overlayClickModeValue;
         }
+        // Shows the fields of the click action chosen, clearing the other's
         $overlayOptionJs = <<<OVERLAY_OPTION_JS
-            <script type="text/javascript">
-            function phpAds_formClickToWebPageMode()
+            <script>
+            function phpAds_formOverlayAction(toVideo)
             {
-                //alert( "phpAds_formClickToWebPageMode" );
-                $("#vast_video_outgoing_filename").attr('value', '');
-                $("#vast_net_connection_url").attr('value', '');
-                $("#vast_video_filename").attr('value', '');
-                $("#div-overlay-action-open").show('slow');
-                $("#div-overlay-action-play").hide('slow');
-				$('input[name=vast_video_delivery]').attr('checked',false);
+                var clear = toVideo ? ['url'] : ['vast_video_outgoing_filename', 'vast_net_connection_url', 'vast_video_filename'];
+                clear.forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) { el.value = ''; }
+                });
+                if (!toVideo) {
+                    document.querySelectorAll('input[type=radio][name=vast_video_delivery]').forEach(function (el) { el.checked = false; });
+                }
+                var open = document.getElementById('div-overlay-action-open');
+                var play = document.getElementById('div-overlay-action-play');
+                if (open) { open.hidden = toVideo; }
+                if (play) { play.hidden = !toVideo; }
             }
-            function phpAds_formClickToVideoMode()
-            {
-                //alert( "phpAds_formClickToWebPageMode" );
-                $("#url").attr('value', '');
-                $("#div-overlay-action-open").hide('slow');
-                $("#div-overlay-action-play").show('slow');
-
-            }
-
+            function phpAds_formClickToWebPageMode() { phpAds_formOverlayAction(false); }
+            function phpAds_formClickToVideoMode() { phpAds_formOverlayAction(true); }
+            document.querySelectorAll('input[type=radio][name=vast_overlay_action]').forEach(function (radio) {
+                radio.addEventListener('change', function () { phpAds_formOverlayAction(radio.value === 'click_to_video'); });
+            });
             {$overlayOptionToRunOnPageLoad}
-
             </script>
 OVERLAY_OPTION_JS;
 

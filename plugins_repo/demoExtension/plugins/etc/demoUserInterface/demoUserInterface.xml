@@ -10,7 +10,7 @@
     <license>license.txt</license>
     <description>Demo User Interface Plugin for Revive Adserver</description>
     <version>0.0.4</version>
-    <oxversion>3.2.0-beta-rc3</oxversion>
+    <oxversion>6.2.0-dev</oxversion>
     <extends>admin</extends>
 
     <install>
@@ -24,13 +24,12 @@
         <files>
             <file path="{GROUPPATH}/">processSettings.php</file>
             <file path="{GROUPPATH}/">processPreferences.php</file>
-            <file path="{ADMINPATH}/templates/">demoUI.html</file>
-            <file path="{ADMINPATH}/css/">demoUI.css</file>
-            <file path="{ADMINPATH}/images/">demoUI.jpg</file>
+            <file path="{ADMINPATH}/templates/">demoUI.html.twig</file>
             <file path="{ADMINPATH}/">demoUI-common.php</file>
             <file path="{ADMINPATH}/">demoUI-index.php</file>
             <file path="{ADMINPATH}/">demoUI-page.php</file>
             <file path="{ADMINPATH}/">demoUserInterface.class.php</file>
+            <file path="{ADMINPATH}/assets/images/">demo.svg</file>
         </files>
 
         <components>
@@ -44,31 +43,31 @@
 
             <admin>
                 <menu add="demo-menu"   link="plugins/demoUserInterface/demoUI-index.php">Demo Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-i" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the OpenX Demo UI Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-1" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
-                <menu addto="demo-menu" index="demo-menu-2" link="plugins/demoUserInterface/demoUI-page.php?action=2">Demo Page 2 - Managers and Administrators Only</menu>
-                <menu addto="demo-menu" index="demo-menu-4" link="plugins/demoUserInterface/demoUI-page.php?action=4">Demo Page 4 - Administrator Only</menu>
+                <menu addto="demo-menu" index="demo-menu-i" icon="plugins/demoUserInterface/assets/images/demo.svg" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the Demo UI Plugin</menu>
+                <menu addto="demo-menu" index="demo-menu-1" icon="users" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
+                <menu addto="demo-menu" index="demo-menu-2" icon="user" link="plugins/demoUserInterface/demoUI-page.php?action=2">Demo Page 2 - Managers and Administrators Only</menu>
+                <menu addto="demo-menu" index="demo-menu-4" icon="lock" link="plugins/demoUserInterface/demoUI-page.php?action=4">Demo Page 4 - Administrator Only</menu>
                 <menu addto="demo-menu-4" index="demo-menu-4_1" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 4 sub page - Administrator Only</menu>
             </admin>
 
             <manager>
                 <menu add="demo-menu"   link="plugins/demoUserInterface/demoUI-index.php">Demo Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-i" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the OpenX Demo UI Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-1" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
-                <menu addto="demo-menu" index="demo-menu-2" link="plugins/demoUserInterface/demoUI-page.php?action=2">Demo Page 2 - Managers and Administrators Only</menu>
-                <menu addto="demo-menu" index="demo-menu-3" link="plugins/demoUserInterface/demoUI-page.php?action=3">Demo Page 3 - Manager Only</menu>
+                <menu addto="demo-menu" index="demo-menu-i" icon="plugins/demoUserInterface/assets/images/demo.svg" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the Demo UI Plugin</menu>
+                <menu addto="demo-menu" index="demo-menu-1" icon="users" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
+                <menu addto="demo-menu" index="demo-menu-2" icon="user" link="plugins/demoUserInterface/demoUI-page.php?action=2">Demo Page 2 - Managers and Administrators Only</menu>
+                <menu addto="demo-menu" index="demo-menu-3" icon="user" link="plugins/demoUserInterface/demoUI-page.php?action=3">Demo Page 3 - Manager Only</menu>
             </manager>
 
             <advertiser>
                 <menu add="demo-menu"   link="plugins/demoUserInterface/demoUI-index.php">Demo Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-i" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the OpenX Demo UI Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-1" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
+                <menu addto="demo-menu" index="demo-menu-i" icon="plugins/demoUserInterface/assets/images/demo.svg" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the Demo UI Plugin</menu>
+                <menu addto="demo-menu" index="demo-menu-1" icon="users" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
             </advertiser>
 
             <trafficker>
                 <menu add="demo-menu"   link="plugins/demoUserInterface/demoUI-index.php">Demo Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-i" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the OpenX Demo UI Plugin</menu>
-                <menu addto="demo-menu" index="demo-menu-1" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
+                <menu addto="demo-menu" index="demo-menu-i" icon="plugins/demoUserInterface/assets/images/demo.svg" link="plugins/demoUserInterface/demoUI-index.php">Welcome to the Demo UI Plugin</menu>
+                <menu addto="demo-menu" index="demo-menu-1" icon="users" link="plugins/demoUserInterface/demoUI-page.php?action=1">Demo Page 1 - All Accounts</menu>
             </trafficker>
 
         </navigation>

@@ -1,0 +1,82 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The statistics columns of the user interface preferences (the "statscolumns"
+option of OA_Admin_Option, see RV\Admin\UI\Form\OptionFormPresenter): the
+shown columns as a list to reorder by drag and drop (or with the arrow keys
+on a handle) and rename, the hidden ones as buttons that show them.
+
+It posts the fields of the legacy grid (options/statscolumns.html) for the
+shown columns: {name} ("true"), {name}_label and {name}_rank, the position
+in the list. As before, nothing is posted for the hidden columns, whose
+name and rank are kept, nor for those the account may not change.
+See rv-admin-statscolumns.js.
+  rows  list of {name, text, value, label_value, rank_value, disabled},
+        the shown ones first, by rank
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+<div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-rv-statscolumns>
+  <div>
+    <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+      <h3 class="text-sm font-semibold" id="statscolumns-shown">{{ t('StatsColumnsShown') }}</h3>
+      <span class="text-xs text-base-content/60">{{ t('StatsColumnsReorder') }}</span>
+    </div>
+    <ol class="overflow-hidden rounded-box border border-base-300" aria-labelledby="statscolumns-shown" data-rv-statscolumns-list>
+      {% for row in rows %}
+      {% set shown = row.value|default(false) %}
+      {% set locked = row.disabled|default(false) %}
+      <li class="flex items-center gap-3 border-b border-base-200 bg-base-100 py-1.5 pe-2 ps-1 last:border-b-0"
+          data-rv-column="{{ row.name }}" data-rv-column-text="{{ row.text|striptags }}"
+          {%- if locked %} data-rv-locked{% endif %}{% if not shown %} hidden{% endif %}>
+        {% if locked %}
+        <span class="grid size-8 place-items-center text-base-content/40" title="{{ t('Locked') }}">{{ icons.svg('lock', 'size-4 shrink-0') }}</span>
+        {% else %}
+        <button class="btn btn-ghost btn-sm btn-square cursor-grab text-base-content/50" type="button" data-rv-column-handle>{{ icons.svg('grip', 'size-4 shrink-0') }}</button>
+        {% endif %}
+        <span class="w-6 text-end text-xs tabular-nums text-base-content/50" data-rv-column-position></span>
+        <span class="w-44 truncate text-sm" title="{{ row.text|striptags }}">{{ row.text }}</span>
+        {% if locked %}
+        <span class="truncate text-sm text-base-content/60">{{ row.label_value|default('') }}</span>
+        {% else %}
+        <input type="hidden" name="{{ row.name }}" value="true"{% if not shown %} disabled{% endif %}>
+        <input type="hidden" name="{{ row.name }}_rank" value="{{ row.rank_value|default('') }}"{% if not shown %} disabled{% endif %} data-rv-column-rank>
+        <input class="input input-sm w-full max-w-56" type="text" name="{{ row.name }}_label" value="{{ row.label_value|default('') }}"
+               placeholder="{{ t('CustomColumnName') }}" aria-label="{{ t('CustomColumnName') }}: {{ row.text|striptags }}"{% if not shown %} disabled{% endif %}>
+        <button class="btn btn-ghost btn-sm btn-square ms-auto text-base-content/60" type="button" title="{{ t('StatsColumnsHide') }}"
+                aria-label="{{ t('StatsColumnsHide') }}: {{ row.text|striptags }}" data-rv-column-hide>{{ icons.svg('eye-off', 'size-4 shrink-0') }}</button>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="rounded-box border border-dashed border-base-300 p-4 text-center text-sm text-base-content/60" data-rv-statscolumns-empty hidden>{{ t('StatsColumnsNone') }}</p>
+  </div>
+
+  <div>
+    <h3 class="mb-2 text-sm font-semibold" id="statscolumns-hidden">{{ t('StatsColumnsHidden') }}</h3>
+    <div class="flex flex-wrap gap-2" role="group" aria-labelledby="statscolumns-hidden">
+      {% for row in rows %}
+      <button class="btn btn-sm btn-outline rounded-full border-base-300 font-normal" type="button" data-rv-column-show="{{ row.name }}"
+              aria-label="{{ t('StatsColumnsShow') }}: {{ row.text|striptags }}"
+              {%- if row.value|default(false) %} hidden{% endif %}{% if row.disabled|default(false) %} disabled title="{{ t('Locked') }}"{% endif %}>
+        {{ icons.svg(row.disabled|default(false) ? 'lock' : 'plus', 'size-3.5 shrink-0') }}{{ row.text }}
+      </button>
+      {% endfor %}
+    </div>
+    <p class="mt-2 text-xs text-base-content/60">{{ t('StatsColumnsAdd') }}</p>
+  </div>
+
+  <div class="lg:col-span-2">
+    <p class="mb-2 text-xs font-medium text-base-content/60">{{ t('StatsColumnsPreview') }}</p>
+    <div class="overflow-x-auto rounded-box border border-base-300">
+      <table class="table table-sm">
+        <thead><tr data-rv-statscolumns-preview><th>{{ t('Name') }}</th></tr></thead>
+      </table>
+    </div>
+  </div>
+</div>

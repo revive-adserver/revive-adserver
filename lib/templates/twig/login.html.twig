@@ -1,0 +1,56 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Login form content, rendered inside layout/minimal.html.twig.
+The form contract (field names, oa_cookiecheck, post to the current URL) is
+the same as the legacy admin/login.html.
+#}
+{# The heading, "Welcome to" and the logo or name, is in layout/minimal.html.twig #}
+<p class="mb-6 text-center text-base-content/70">{{ t('EnterUsername') }}</p>
+
+{% if message %}
+<div class="alert alert-error alert-soft mb-4 text-sm" role="alert">
+  <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  {# Messages are built by the authentication plugins and may contain markup, as in the legacy template #}
+  <span>{{ message|raw }}</span>
+</div>
+{% endif %}
+
+<form class="flex flex-col gap-4" name="login" method="post" action="" data-rv-busy>
+  <input type="hidden" name="oa_cookiecheck" value="{{ sessionID }}">
+  <fieldset class="fieldset p-0">
+    <label class="fieldset-legend pb-1 pt-0" for="username">{{ t('Username') }}</label>
+    <input class="input w-full" type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required data-rv-autofocus>
+  </fieldset>
+
+  <fieldset class="fieldset p-0">
+    <label class="fieldset-legend pb-1 pt-0" for="password">{{ t('Password') }}</label>
+    <label class="input w-full pe-1">
+      <input class="grow" type="password" id="password" name="password" autocomplete="current-password" required>
+      <button type="button" class="btn btn-ghost btn-xs btn-square" data-rv-password-toggle="password" aria-label="{{ t('ShowPassword') }}" aria-pressed="false">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </label>
+    <span class="text-xs text-warning" data-rv-capslock="password" role="status" hidden>{{ t('CapsLockIsOn') }}</span>
+  </fieldset>
+
+  <button type="submit" class="btn btn-primary btn-block" name="login" id="login" value="{{ t('Login') }}">
+    <span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>
+    <span>{{ t('Login') }}</span>
+  </button>
+</form>
+
+<div class="divider my-5"></div>
+<p class="text-center text-sm"><a href="{{ admin_url('password-recovery.php') }}">{{ t('ForgotPassword') }}</a></p>
+
+{#
+  Do not remove. This is a marker that AJAX response parsers look for to
+  determine whether the response did not redirect to the login page.
+#}
+<!-- login -->

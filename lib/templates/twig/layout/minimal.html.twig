@@ -1,0 +1,40 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Layout for standalone pages (login, password recovery, errors): no navigation,
+a centred card that carries the branding.
+#}
+{% extends 'layout/base.html.twig' %}
+
+{% block body_class %}rv-standalone flex min-h-screen flex-col{% endblock %}
+
+{% block body %}
+<div class="absolute end-4 top-4">
+  {% include 'layout/_theme-switch.html.twig' with {theme: theme, class: 'rounded-field bg-base-100 shadow-sm'} only %}
+</div>
+<main class="flex flex-1 items-center justify-center px-4 py-12">
+  <div class="card w-full max-w-sm border border-base-300 bg-base-100 shadow-md">
+    <div class="card-body gap-0 px-8 pt-8 pb-6">
+      {% set brand_tag = welcome|default(false) ? 'h1' : 'div' %}
+      <{{ brand_tag }} class="{{ welcome|default(false) ? 'mb-4 flex-col gap-3' : 'mb-6' }} flex min-h-7 items-center justify-center">
+        {% if welcome|default(false) %}<span class="text-sm font-medium text-base-content/60">{{ t('WelcomeTo') }}</span>{% endif %}
+        {% if branding.logo_url %}
+          <img class="max-h-8 max-w-60" src="{{ branding.logo_url }}" alt="{{ branding.application_name ?: branding.product_name }}">
+        {% elseif branding.application_name %}
+          <span class="text-xl font-bold text-brand-navy">{{ branding.application_name }}</span>
+        {% else %}
+          <img class="rv-logo-light h-8 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+          <img class="rv-logo-dark h-8 w-auto" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+        {% endif %}
+      </{{ brand_tag }}>
+{{ content_marker|raw }}
+    </div>
+  </div>
+</main>
+{% endblock %}

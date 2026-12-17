@@ -1,0 +1,38 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Advanced banner settings (banner-advanced.php): the HTML prepended and
+appended to the banner. Same fields and texts as the legacy page.
+#}
+{% include 'partials/page_head.html.twig' with {entity_id: bannerid} %}
+
+<form class="rv-form" method="post" action="banner-advanced.php" data-rv-busy>
+  <input type="hidden" name="clientid" value="{{ clientid }}">
+  <input type="hidden" name="campaignid" value="{{ campaignid }}">
+  <input type="hidden" name="bannerid" value="{{ bannerid }}">
+  <input type="hidden" name="token" value="{{ token }}">
+
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_append">
+    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_append">{{ t('AppendSettings') }}</h2>
+    <div class="divide-y divide-base-200">
+      {% for field in [{name: 'prepend', label: 'BannerPrependHTML'}, {name: 'append', label: 'BannerAppendHTML'}] %}
+      <div class="grid gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+        <label class="pt-2 text-sm font-medium" for="{{ field.name }}">{{ t(field.label) }}</label>
+        <div class="min-w-0">
+          <textarea class="textarea w-full font-mono text-[13px]" name="{{ field.name }}" id="{{ field.name }}" rows="8" dir="ltr" wrap="off" spellcheck="false">{{ attribute(banner, field.name) }}</textarea>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="rv-action-bar mt-2">
+    <button class="btn btn-primary" type="submit" name="submitbutton" value="1"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}</button>
+  </div>
+</form>

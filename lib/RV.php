@@ -67,7 +67,7 @@ class RV
     public static function stripVersion($version, $aAllow = null)
     {
         $allow = is_null($aAllow) ? '' : '|' . implode('|', $aAllow);
-        return preg_replace('/^v?(\d+.\d+.\d+(?:-(?:beta(?:-rc\d+)?|rc\d+' . $allow . '))?).*$/i', '$1', $version);
+        return preg_replace('/^v?(\d+.\d+.\d+(?:-(?:beta-rc\d+|alpha\d*|beta\d*|rc\d+' . $allow . '))?).*$/i', '$1', $version);
     }
 
     /**

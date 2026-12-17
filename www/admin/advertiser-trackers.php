@@ -63,19 +63,15 @@ if (!isset($orderdirection)) {
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN) || OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-    addAdvertiserPageToolsAndShortcuts($clientid);
-    $oHeaderModel = buildAdvertiserHeaderModel($clientid);
-    phpAds_PageHeader(null, $oHeaderModel);
-}
+addAdvertiserPageToolsAndShortcuts($clientid);
+$oHeaderModel = buildAdvertiserHeaderModel($clientid);
+\RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('advertiser-trackers.html');
+$oTpl = new \RV\Admin\Template('advertiser-trackers.html.twig');
 
 $doTrackers = OA_Dal::factoryDO('trackers');
 $doTrackers->clientid = $clientid;
@@ -116,4 +112,4 @@ phpAds_SessionDataStore();
 
 $oTpl->display();
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

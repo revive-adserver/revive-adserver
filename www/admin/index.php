@@ -35,8 +35,8 @@ if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
 }
 
 if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-    // Show Dashboard if Dashboard is enabled, Sync is enabled and PHP is SSL enabled
-    if ($GLOBALS['_MAX']['CONF']['ui']['dashboardEnabled'] && $GLOBALS['_MAX']['CONF']['sync']['checkForUpdates'] && OA::getAvailableSSLExtensions()) {
+    // Show Dashboard if Dashboard is enabled
+    if ($GLOBALS['_MAX']['CONF']['ui']['dashboardEnabled']) {
         OX_Admin_Redirect::redirect('dashboard.php');
     } else {
         OX_Admin_Redirect::redirect('advertiser-index.php');

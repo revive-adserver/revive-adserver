@@ -227,6 +227,43 @@ class Admin_UI_OrganisationSelectionField extends Admin_UI_Field
         return $hasAnonymousCampaigns;
     }
 
+    /**
+     * The advertiser and the website to limit a report to: drop-downs, or
+     * hidden fields for the advertiser and website accounts, whose own
+     * advertiser or website it always is.
+     */
+    public function present(): array
+    {
+        $name = $this->_name;
+        $oScope = $this->_value;
+        $anonymous = $this->_hasAnonymousCampaigns();
+
+        $field = static function (string $fieldName, string $label, array $aItems, $selected, string $all, string $anon) use ($anonymous): array {
+            $aOptions = ['all' => '-- ' . $all . ' --'];
+            if ($anonymous) {
+                $aOptions['anon'] = '-- ' . $anon . ' --';
+            }
+            foreach ($aItems as $id => $aItem) {
+                $aOptions[$id] = $aItem['name'];
+            }
+
+            return ['name' => $fieldName, 'label' => $label, 'options' => $aOptions, 'value' => (string) $selected];
+        };
+
+        $aAdvertisers = $this->_getAdvertisers() ?? [];
+        $aPublishers = $this->_getPublishers() ?? [];
+
+        return [
+            'kind' => 'scope',
+            'advertiser' => OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)
+                ? ['name' => "{$name}_advertiser", 'hidden' => (string) OA_Permission::getEntityId()]
+                : $field("{$name}_advertiser", $GLOBALS['strClient'], $aAdvertisers, $oScope->_advertiserId, $GLOBALS['strAllAdvertisers'], $GLOBALS['strAnonAdvertisers']),
+            'publisher' => OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER)
+                ? ['name' => "{$name}_publisher", 'hidden' => (string) key($aPublishers)]
+                : $field("{$name}_publisher", $GLOBALS['strWebsite'], $aPublishers, $oScope->_publisherId, $GLOBALS['strAllPublishers'], $GLOBALS['strAnonPublishers']),
+        ];
+    }
+
     public function display()
     {
         $name = $this->_name;

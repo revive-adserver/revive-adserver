@@ -8,7 +8,7 @@
     <authorEmail>revive@revive-adserver.com</authorEmail>
     <authorUrl>http://www.revive-adserver.com</authorUrl>
     <license>LICENSE.txt</license>
-    <description>Upgrade for demoBannerTypeHtml plugin for OpenX</description>
+    <description>Upgrade for demoBannerTypeHtml plugin for Revive Adserver</description>
     <versionFrom>0.0.1</versionFrom>
     <versionTo>0.0.2-beta-rc1</versionTo>
     <type>plugin</type>

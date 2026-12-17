@@ -51,22 +51,17 @@ class Plugins_DeliveryLimitations_Site_Variable extends Plugins_DeliveryLimitati
         return true;
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayArrayData()
+    public function getTemplate(): ?string
     {
-        $tabindex = &$GLOBALS['tabindex'];
-        echo "<table width='275' cellpadding='0' cellspacing='0' border='0'>";
-        echo "<tr>";
-        echo "    <td align='left' width='50'><strong>Name:</strong></td><td><input type='text' size='10' name='acl[{$this->executionorder}][data][]' value='" . ((isset($this->data[0])) ? htmlspecialchars($this->data[0], ENT_QUOTES) : '') . "' tabindex='" . ($tabindex++) . "'></td>";
-        echo "</tr>";
-        echo "<tr>";
-        echo "    <td align='left' width='50'><strong>Value:</strong></td><td><input type='text' size='10' name='acl[{$this->executionorder}][data][]' value='" . ((isset($this->data[1])) ? htmlspecialchars($this->data[1], ENT_QUOTES) : '') . "' tabindex='" . ($tabindex++) . "'></td>";
-        echo "</tr>";
-        echo "</table>";
+        return 'acl/data-fields.html.twig';
+    }
+
+    public function getTemplateVars(): array
+    {
+        return ['fields' => [
+            ['label' => $this->translate('Name')],
+            ['label' => $this->translate('Value')],
+        ]];
     }
 
     /**

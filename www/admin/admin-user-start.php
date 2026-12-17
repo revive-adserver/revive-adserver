@@ -17,6 +17,7 @@ require_once '../../init.php';
 require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/UserAccess.php';
+require_once MAX_PATH . '/lib/OA/Admin/Menu.php';
 
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
@@ -25,16 +26,13 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageHeader("admin-access");
-phpAds_ShowSections(["4.1", "4.3", "4.4", "4.4.1"]);
+\RV\Admin\UI\Layout::showHeader('admin-access');
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('admin-user-start.html');
+$oTpl = new \RV\Admin\Template('user-start.html.twig');
 OA_Admin_UI_UserAccess::assignUserStartTemplateVariables($oTpl);
 $oTpl->assign('action', 'admin-user.php');
 $oTpl->display();
@@ -43,4 +41,4 @@ $oTpl->display();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

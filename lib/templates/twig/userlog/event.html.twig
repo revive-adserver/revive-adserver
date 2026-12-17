@@ -1,0 +1,83 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+An event of the audit trail (userlog-audit-detailed.php): what changed, and
+the events recorded with it.
+
+  event    {updated, name, context, contextid, action, username}
+  details  list of {name, changed, was, is} or {name, changed, value}
+  related  list of {auditid, updated, username, action, context, contextid,
+           depth}: depth 1 for the events of a related event
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}<a class="btn btn-sm" href="userlog-index.php">{{ icons.svg('prev', 'size-4') }}{{ t('ReturnAuditTrail') }}</a>{% endblock %}
+{% endembed %}
+
+<section class="card mb-4 border border-base-300 bg-base-100">
+  <dl class="grid gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-[max-content_1fr]">
+    <dt class="text-base-content/60">{{ t('Name') }}</dt>
+    <dd class="font-medium"><bdi>{{ event.name ?: '—' }}</bdi>{% if event.contextid %} <span class="font-normal text-base-content/60" dir="ltr">(#{{ event.contextid }})</span>{% endif %}</dd>
+    <dt class="text-base-content/60">{{ t('Type') }}</dt>
+    <dd>{{ event.context }}</dd>
+    <dt class="text-base-content/60">{{ t('Action') }}</dt>
+    <dd>{{ t(event.action)|capitalize }}</dd>
+    <dt class="text-base-content/60">{{ t('Username') }}</dt>
+    <dd><bdi>{{ event.username }}</bdi></dd>
+    <dt class="text-base-content/60">{{ t('Timestamp') }}</dt>
+    <dd class="tabular-nums">{{ event.updated }}</dd>
+  </dl>
+</section>
+
+<section class="card mb-4 overflow-hidden border border-base-300 bg-base-100" aria-labelledby="event-history">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="event-history">{{ t('EventHistory') }}</h2>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th class="w-1/3">{{ t('Parameter') }}</th><th>{{ t('Value') }}</th></tr></thead>
+      <tbody>
+        {% for d in details %}
+        <tr>
+          <td class="font-mono text-[13px]">{{ d.name }}</td>
+          <td class="break-all">
+            {% if d.changed %}
+            <span class="{{ d.was == '' ? 'italic text-base-content/50' : 'text-base-content/70 line-through decoration-base-content/30' }}">{{ d.was == '' ? t('AuditEmptyValue') : d.was }}</span>
+            <span class="mx-1 text-base-content/50" aria-hidden="true">→</span>
+            <span class="font-medium">{{ d.is }}</span>
+            {% else %}
+            {{ d.value }}
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2" class="text-base-content/60">—</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if related is not empty %}
+<section class="card mb-4 overflow-hidden border border-base-300 bg-base-100" aria-labelledby="event-related">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="event-related">{{ t('RelatedEvents') }}</h2>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th class="w-48">{{ t('Timestamp') }}</th><th>{{ t('Event') }}</th><th class="w-20"><span class="sr-only">{{ t('Details') }}</span></th></tr></thead>
+      <tbody>
+        {% for e in related %}
+        <tr>
+          <td class="whitespace-nowrap text-base-content/70 tabular-nums">{{ e.updated }}</td>
+          <td class="{{ e.depth > 0 ? 'ps-10' }}"><bdi class="font-medium">{{ e.username }}</bdi> {{ t(e.action) }} {{ e.context|lower }}{% if e.contextid %} <span class="text-base-content/60" dir="ltr">(#{{ e.contextid }})</span>{% endif %}</td>
+          <td class="text-end"><a class="btn btn-ghost btn-xs" href="userlog-audit-detailed.php?auditId={{ e.auditid|url_encode }}">{{ icons.svg('search', 'size-3.5') }}{{ t('View') }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,22 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Errors returned by a save (PEAR_Error objects), like admin/form/general-errors.html:
+  {% include 'form/general-errors.html.twig' with {errors: ..., title: 'ErrorEditingZone', text: 'UnableToChangeZone'} %}
+#}
+{% if errors %}
+<div class="alert alert-error alert-soft mb-4 items-start" role="alert">
+  <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.5a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4zM10 14.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+  <div>
+    <p class="font-semibold">{{ t(title) }}</p>
+    <p>{{ t(text) }}</p>
+    <ul class="mt-1 list-disc ps-5">{% for aError in errors %}<li>{{ aError.message|raw }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endif %}

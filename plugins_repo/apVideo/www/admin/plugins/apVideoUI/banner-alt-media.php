@@ -89,16 +89,6 @@ function buildBannerAltMediaForm($aBanner)
         }
     }
 
-    $form->addElement(
-        'html',
-        '',
-        <<<EOF
-<script type="text/javascript">
-            $('input.frozen').addClass('large');
-</script>
-EOF,
-    );
-
     $form->addFormRule('checkUrls');
 
     //we want submit to be the last element in its own separate section
@@ -152,16 +142,17 @@ function displayPage($aBanner, $form)
     // Display navigation
     $aOtherCampaigns = Admin_DA::getPlacements(['agency_id' => $agencyId]);
     $aOtherBanners = Admin_DA::getAds(['placement_id' => $aBanner['campaignid']], false);
-    MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities);
+    MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
     //get template and display form
-    $oTpl = new OA_Admin_Template('form/form.html');
+    $oTpl = new \RV\Admin\Template('form-page.html.twig');
 
-    $oTpl->assign('form', $form->serialize());
+    $oTpl->assignForm('form', $form);
+    $oTpl->assign('entity_id', $aBanner['bannerid']);
     $oTpl->display();
 
     //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }
 
 function checkUrls($aFields)

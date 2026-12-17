@@ -1,0 +1,97 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The asynchronous JS tags of every zone of a website, opened in a new window
+by affiliate-invocation.php (affiliate-preview.php, see
+Plugins_InvocationTags_OxInvocationTags_async::generateWebsiteInvocationCode()).
+A whole document of its own: no navigation.
+
+  page_title  the window title
+  branding    see RV\Admin\UI\Layout::getBranding()
+  website     id and name
+  settings    list of {label, value}: the options used
+  zones       list of {id, name, code, size}: size is null for the zones
+              that are not banner zones, else {width, height, label,
+              varies}, with width and height the example box's
+  str         the page's strings, translated
+#}
+{% extends 'layout/base.html.twig' %}
+
+{% import 'layout/_icons.html.twig' as icons %}
+
+{% block body_class %}rv-standalone min-h-screen{% endblock %}
+
+{% block body %}
+<header class="border-b border-base-300 bg-base-100">
+  <div class="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3">
+    {% if branding.logo_url %}
+      <img class="max-h-7 max-w-52" src="{{ branding.logo_url }}" alt="{{ branding.application_name ?: branding.product_name }}">
+    {% elseif branding.application_name %}
+      <span class="whitespace-nowrap text-lg font-bold text-brand-navy">{{ branding.application_name }}</span>
+    {% else %}
+      <img class="rv-logo-light h-7 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+      <img class="rv-logo-dark h-7 w-auto" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+    {% endif %}
+  </div>
+</header>
+
+<main class="mx-auto max-w-4xl px-4 py-6">
+  <h1 class="mb-1 flex flex-wrap items-center gap-2 text-xl font-semibold">
+    {{ str.tags }}
+    <span class="inline-flex min-w-0 items-center gap-1.5 text-base font-normal text-base-content/70">
+      {{ icons.svg('website', 'size-[18px] shrink-0 opacity-60') }}
+      <bdi class="truncate">[id{{ website.id }}] {{ website.name }}</bdi>
+    </span>
+  </h1>
+  <p class="mb-4 text-sm text-base-content/70">{{ str.intro }}</p>
+
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_settings">
+    <h2 class="border-b border-base-300 px-5 py-2.5 text-[15px] font-semibold" id="h_settings">{{ str.settings }}</h2>
+    <dl class="grid gap-x-6 gap-y-1.5 px-5 py-3 text-sm md:grid-cols-[13rem_minmax(0,1fr)]">
+      {% for s in settings %}
+        <dt class="text-base-content/70">{{ s.label }}</dt>
+        <dd class="min-w-0 break-words">{{ s.value }}</dd>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <ol class="space-y-4">
+    {% for zone in zones %}
+    <li class="card border border-base-300 bg-base-100" aria-labelledby="h_zone_{{ zone.id }}">
+      <div class="flex flex-wrap items-center gap-3 border-b border-base-300 px-5 py-2.5">
+        <span class="badge badge-primary badge-sm font-semibold" aria-hidden="true">{{ loop.index }}</span>
+        <h2 class="me-auto flex min-w-0 items-center gap-1.5 text-[15px] font-semibold" id="h_zone_{{ zone.id }}">
+          {{ icons.svg('zone', 'size-4 shrink-0 opacity-60') }}
+          <bdi class="truncate">[id{{ zone.id }}] {{ zone.name }}</bdi>
+        </h2>
+        <button class="btn btn-sm" type="button" data-rv-copy="code_{{ zone.id }}">{{ icons.svg('copy') }} <span>{{ t('CopyToClipboard') }}</span></button>
+      </div>
+      <div class="p-4">
+        <p class="mb-2 text-sm text-base-content/70">{{ str.copy }}</p>
+        <textarea class="textarea w-full font-mono text-[13px]" id="code_{{ zone.id }}" rows="{{ min(zone.code|split("\n")|length + 1, 16) }}" dir="ltr" wrap="off" spellcheck="false" readonly aria-labelledby="h_zone_{{ zone.id }}" data-rv-select>{{ zone.code }}</textarea>
+
+        {% if zone.size %}
+        <p class="mt-3 mb-2 text-sm text-base-content/70">{{ zone.size.varies ? str.example_varies : str.example }} <span class="font-medium text-base-content" dir="ltr">{{ zone.size.label }}</span></p>
+        <div class="max-w-full overflow-hidden rounded-field border border-dashed border-primary/60 bg-primary/10{{ zone.size.varies ? ' border-e-0 border-b-0' }}"
+             style="width: {{ zone.size.width }}px; height: {{ zone.size.height }}px;" aria-hidden="true"></div>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+
+    <li class="card border border-base-300 bg-base-100">
+      <div class="flex flex-wrap items-center gap-3 px-5 py-3">
+        <span class="badge badge-success badge-sm font-semibold" aria-hidden="true">{{ zones|length + 1 }}</span>
+        <p class="me-auto text-sm">{{ str.done }}</p>
+        <button class="btn btn-primary" type="button" data-rv-close-window>{{ str.close }}</button>
+      </div>
+    </li>
+  </ol>
+</main>
+{% endblock %}

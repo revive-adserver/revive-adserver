@@ -45,7 +45,13 @@ abstract class Plugins_DeliveryLimitations_ArrayData extends Plugins_DeliveryLim
      */
     final public function Plugins_DeliveryLimitations_ArrayData() {}
 
-    abstract public function displayArrayData();
+    /**
+     * Echos the HTML of the expanded data, for plugins without a Twig
+     * template (see displayData() and getTemplate())
+     *
+     * @return void
+     */
+    public function displayArrayData() {}
 
     public function init($data)
     {

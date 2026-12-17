@@ -21,7 +21,7 @@ require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/lib/OA/Admin/Menu.php';
 require_once MAX_PATH . '/lib/max/other/html.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/component/Form.php';
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
+require_once MAX_PATH . '/lib/OA/Admin/UI/model/InventoryPageHeaderModelBuilder.php';
 
 
 // Register input variables
@@ -110,12 +110,10 @@ function buildAgencyForm($aAgency)
     $nameRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strName']]);
     $form->addRule('name', $nameRequiredMsg, 'required');
 
-    $contactRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strContact']]);
-    $form->addRule('contact', $contactRequiredMsg, 'required');
-
     $emailRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strEMail']]);
     $form->addRule('email', $emailRequiredMsg, 'required');
     $form->addRule('email', $GLOBALS['strEmailField'], 'email');
+    $form->addRule('email', sprintf($GLOBALS['strEmailTooLong'], OA_Auth::MAX_EMAIL_LENGTH), 'maxlength', OA_Auth::MAX_EMAIL_LENGTH);
 
     $statusRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strStatus']]);
     $form->addRule('agency_status', $statusRequiredMsg, 'required');
@@ -166,21 +164,20 @@ function processForm($aAgency, $form)
 /*-------------------------------------------------------*/
 function displayAgencyEditPage($aAgency, $form)
 {
+    $builder = new OA_Admin_UI_Model_InventoryPageHeaderModelBuilder();
     if ($aAgency['agencyid'] != '') {
         OA_Admin_Menu::setAgencyPageContext($aAgency['agencyid'], 'agency-edit.php');
-        MAX_displayInventoryBreadcrumbs([["name" => $aAgency['name']]], "agency");
-        phpAds_PageHeader();
+        $oHeaderModel = $builder->buildEntityHeader([["name" => $aAgency['name']]], 'agency', 'edit');
+        \RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
     } else {
-        MAX_displayInventoryBreadcrumbs([["name" => ""]], "agency", true);
-        phpAds_PageHeader("agency-edit_new");
+        $oHeaderModel = $builder->buildEntityHeader([["name" => '']], 'agency', 'edit-new');
+        \RV\Admin\UI\Layout::showHeader('agency-edit_new', $oHeaderModel);
     }
 
-
-    //get template and display form
-    $oTpl = new OA_Admin_Template('agency-edit.html');
-    $oTpl->assign('form', $form->serialize());
+    $oTpl = new \RV\Admin\Template('form-page.html.twig');
+    $oTpl->assignForm('form', $form);
+    $oTpl->assign('entity_id', $aAgency['agencyid']);
     $oTpl->display();
 
-    //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }

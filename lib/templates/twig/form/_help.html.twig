@@ -1,0 +1,23 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Helpers for the custom form elements (form/custom-*.html.twig).
+#}
+{# An explanation shown on hover and focus, as the legacy help pop-ups #}
+{% macro tip(text, label = null) %}
+  {% import 'layout/_icons.html.twig' as icons %}
+  <span class="tooltip tooltip-bottom before:max-w-72 before:whitespace-normal before:text-start" data-tip="{{ text|striptags|trim }}">
+    <button type="button" class="inline-flex items-center gap-1 text-[13px] text-primary hover:underline" aria-label="{{ label ? label|striptags : text|striptags|trim }}">{{ icons.svg('info', 'size-4 shrink-0') }}{% if label %}<span>{{ label }}</span>{% endif %}</button>
+  </span>
+{% endmacro %}
+
+{# The description under a choice, as the legacy "type-desc" #}
+{% macro desc(html, id = null) %}
+  <div class="max-w-2xl text-[13px] text-base-content/70"{% if id %} id="{{ id }}"{% endif %}>{{ html|raw }}</div>
+{% endmacro %}

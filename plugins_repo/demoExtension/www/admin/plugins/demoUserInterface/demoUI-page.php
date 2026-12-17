@@ -12,54 +12,45 @@
 
 require_once 'demoUI-common.php';
 
-if (isset($_REQUEST['action']) && in_array($_REQUEST['action'], ['1', '2', '3', '4', '4-1', '4-2'])) {
-    $i = $_REQUEST['action'];
+// The demo pages: the accounts allowed, and the menu item, for submenus their parent's
+$aPages = [
+    '1' => ['accounts' => [], 'menu' => 'demo-menu-1'],
+    '2' => ['accounts' => [OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADMIN], 'menu' => 'demo-menu-2'],
+    '3' => ['accounts' => [OA_ACCOUNT_MANAGER], 'menu' => 'demo-menu-3'],
+    '4' => ['accounts' => [OA_ACCOUNT_ADMIN], 'menu' => 'demo-menu-4'],
+    '4-1' => ['accounts' => [OA_ACCOUNT_ADMIN], 'menu' => 'demo-menu-4', 'submenu' => 'demo-menu-4-1', 'message' => 'Dynamic submenu 4-1'],
+    '4-2' => ['accounts' => [OA_ACCOUNT_ADMIN], 'menu' => 'demo-menu-4', 'submenu' => 'demo-menu-4-2', 'message' => 'Dynamic submenu 4-2'],
+];
 
-    $message = $GLOBALS['_MAX']['CONF']['demoUserInterface']['message' . $i];
-    $menu = 'demo-menu-' . $i;
-
-    switch ($i) {
-        case '4':
-            OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
-            break;
-        case '3':
-            OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER);
-            break;
-        case '2':
-            OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADMIN);
-            break;
-        case '4-1':
-            OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
-            $message = 'Dynamic submenu 4-1';
-            $menu = 'demo-menu-4';  // PageHeader function needs to know the *parent* menu
-            setCurrentLeftMenuSubItem('demo-menu-4-1');
-            break;
-        case '4-2':
-            OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
-            $message = 'Dynamic submenu 4-2';
-            $menu = 'demo-menu-4'; // PageHeader function needs to know the *parent* menu
-            setCurrentLeftMenuSubItem('demo-menu-4-2');
-            break;
-    }
-
-    $colour = $GLOBALS['_MAX']['PREF']['demoUserInterface_demopref_' . OA_Permission::getAccountType(true)];
-    //$image   = 'demoUI'.$i.'.jpg';
-    $message = $message;
-
-    addLeftMenuSubItem('demo-menu-4-1', 'demo submenu 4-1', 'plugins/demoUserInterface/demoUI-page.php?action=4-1');
-    addLeftMenuSubItem('demo-menu-4-2', 'demo submenu 4-2', 'plugins/demoUserInterface/demoUI-page.php?action=4-2');
-
-
-    phpAds_PageHeader($menu, '', '../../');
-
-    $oTpl = new OA_Plugin_Template('demoUI.html', 'demoUserInterface');
-    //$oTpl->assign('image',$image);
-    $oTpl->assign('message', $message);
-    $oTpl->assign('colour', $colour);
-    $oTpl->display();
-
-    phpAds_PageFooter();
-} else {
+$action = (string) ($_REQUEST['action'] ?? '');
+if (!isset($aPages[$action])) {
     require_once LIB_PATH . '/Admin/Redirect.php';
     OX_Admin_Redirect::redirect('plugins/demoUserInterface/demoUI-index.php');
 }
+
+$aPage = $aPages[$action];
+if ([] !== $aPage['accounts']) {
+    OA_Permission::enforceAccount(...$aPage['accounts']);
+}
+
+// The message is a plugin setting (message1 to message4), the colour an account preference
+$message = $aPage['message'] ?? (string) ($GLOBALS['_MAX']['CONF']['demoUserInterface']['message' . $action[0]] ?? '');
+$colour = (string) ($GLOBALS['_MAX']['PREF']['demoUserInterface_demopref_' . OA_Permission::getAccountType(true)] ?? '');
+
+addLeftMenuSubItem('demo-menu-4-1', 'demo submenu 4-1', 'plugins/demoUserInterface/demoUI-page.php?action=4-1');
+addLeftMenuSubItem('demo-menu-4-2', 'demo submenu 4-2', 'plugins/demoUserInterface/demoUI-page.php?action=4-2');
+if (isset($aPage['submenu'])) {
+    setCurrentLeftMenuSubItem($aPage['submenu']);
+}
+
+\RV\Admin\UI\Layout::showHeader($aPage['menu']);
+
+(new \RV\Admin\Template('@demoUserInterface/demoUI.html.twig'))
+    ->assign([
+        'message' => $message,
+        // Only a hex colour makes it into the page's style
+        'colour' => preg_match('/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/iD', $colour) ? $colour : null,
+    ])
+    ->display();
+
+\RV\Admin\UI\Layout::showFooter();

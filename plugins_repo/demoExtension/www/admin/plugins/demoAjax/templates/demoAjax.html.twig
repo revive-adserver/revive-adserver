@@ -1,0 +1,25 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The Ajax demo page (demoAjax-index.php): assets/js/demoAjax.js asks
+demoAjax-data.php for JSON and shows it as text.
+#}
+{% include 'partials/page_head.html.twig' %}
+
+<section class="card max-w-3xl border border-base-300 bg-base-100" data-demo-ajax="demoAjax-data.php">
+  <div class="flex flex-col gap-4 p-5">
+    <p class="text-sm">A request with <code>fetch()</code> to the server, whose JSON reply updates the page.</p>
+    <div><button class="btn btn-sm btn-primary" type="button" data-demo-ajax-load>Load</button></div>
+    <div class="flex flex-col gap-1" aria-live="polite">
+      <p class="font-semibold" data-demo-ajax-message></p>
+      <p class="text-sm" data-demo-ajax-detail></p>
+    </div>
+  </div>
+</section>
+<script src="assets/js/demoAjax.js" defer></script>

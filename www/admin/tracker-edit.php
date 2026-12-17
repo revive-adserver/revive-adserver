@@ -211,22 +211,19 @@ function displayTrackerEditPage($tracker, $form)
         while ($doClients->fetch() && $row = $doClients->toArray()) {
             $aOtherAdvertisers[] = $row;
         }
-        MAX_displayNavigationTracker($tracker['clientid'], $tracker['trackerid'], $aOtherAdvertisers);
+        MAX_displayNavigationTracker($tracker['clientid'], $tracker['trackerid'], $aOtherAdvertisers, \RV\Admin\UI\Layout::CONTENT_TWIG);
     } else {
         // New tracker
         $oHeaderModel = MAX_displayTrackerBreadcrumbs($tracker['clientid'], null);
-        phpAds_PageHeader("tracker-edit_new", $oHeaderModel);
+        \RV\Admin\UI\Layout::showHeader('tracker-edit_new', $oHeaderModel);
     }
 
-    //get template and display form
-    $oTpl = new OA_Admin_Template('tracker-edit.html');
-    $oTpl->assign('form', $form->serialize());
-    $oTpl->assign('formId', $form->getId());
-
+    $oTpl = new \RV\Admin\Template('form-page.html.twig');
+    $oTpl->assignForm('form', $form);
+    $oTpl->assign('entity_id', $tracker['trackerid'] ?? null);
     $oTpl->display();
 
-    //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }
 
 function splitSecondsIntoCalendarItems($seconds)

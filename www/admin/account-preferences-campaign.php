@@ -128,7 +128,7 @@ $title = $setPref[$prefSection]['name'];
 
 // Display the settings page's header and sections
 $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-preferences-index', $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader('account-preferences-index', $oHeaderModel);
 
 $remnantEcpmInfoText = $strEnableECPM . '<br/>&nbsp;&nbsp;&nbsp;&nbsp;';
 $remnantEcpmInfoText .= empty($pref['campaign_ecpm_enabled']) ? $strEnableECPMfromRemnant :
@@ -161,17 +161,19 @@ $oOptions->show($aSettings, $aErrormessage);
 
 // Show the list of inactivated campaigns
 if (!empty($session['aInactivatedCampaignsIds']) && is_array($session['aInactivatedCampaignsIds'])) {
-    echo '<br /><br /><br />';
-    echo '<b>' . $strInactivatedCampaigns . '</b><br/>';
-    echo '<ul>';
+    $aCampaigns = [];
     foreach ($session['aInactivatedCampaignsIds'] as $aCampaign) {
-        $campaignUrl = 'campaign-edit.php?clientid=' . $aCampaign[1] . '&amp;campaignid=' . $aCampaign[0];
-        echo '<li><a href="' . $campaignUrl . '" target="_blank">' . smarty_modifier_escape($aCampaign[2]) . '</a></li>';
+        $aCampaigns[] = [
+            'url' => 'campaign-edit.php?' . http_build_query(['clientid' => $aCampaign[1], 'campaignid' => $aCampaign[0]]),
+            'name' => $aCampaign[2],
+        ];
     }
-    echo '<ul>';
+    (new \RV\Admin\Template('inactivated-campaigns.html.twig'))
+        ->assign('campaigns', $aCampaigns)
+        ->display();
     unset($session['aInactivatedCampaignsIds']);
     phpAds_SessionDataStore();
 }
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

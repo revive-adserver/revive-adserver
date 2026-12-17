@@ -1,0 +1,90 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The history of the upgrades (updates-history.php), with the backups and
+logs each left behind and a button deleting them. Besides the variables of
+maintenance/page.html.twig:
+
+  messages  list of {type: error|info, text}: from the upgrader
+  rows      list of {id, name, from, to, status, failed, date, artifacts,
+            backups, logfile, confbackup, deletable, tables: list of
+            {origin, backup, size, rows}}
+  token     the session token
+#}
+{% extends 'maintenance/page.html.twig' %}
+{% import 'layout/_icons.html.twig' as icons %}
+
+{% block results %}
+{% for message in messages|default([]) %}
+<div class="alert alert-{{ message.type }} alert-soft mb-4 items-start" role="{{ message.type == 'error' ? 'alert' : 'status' }}">
+  {{ icons.svg(message.type == 'error' ? 'warning' : 'info', 'size-5 shrink-0') }}<span>{{ message.text }}</span>
+</div>
+{% endfor %}
+
+<section class="card border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>{{ t('Name') }}</th>
+          <th>{{ t('FromVersion') }}</th>
+          <th>{{ t('ToVersion') }}</th>
+          <th>{{ t('Status') }}</th>
+          <th>{{ t('Date') }}</th>
+          <th>{{ t('Artifacts') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr class="align-top">
+          <td class="font-medium">{{ row.name }}</td>
+          <td class="tabular-nums">{{ row.from ?: '—' }}</td>
+          <td class="tabular-nums">{{ row.to ?: '—' }}</td>
+          <td>{% if row.failed %}<span class="badge badge-error badge-soft badge-sm">{{ row.status }}</span>{% else %}{{ row.status|lower|capitalize }}{% endif %}</td>
+          <td class="whitespace-nowrap tabular-nums">{{ row.date }}</td>
+          <td>
+            {% if row.artifacts or row.logfile or row.confbackup %}
+            <details class="group">
+              <summary class="cursor-pointer select-none text-primary">{{ row.artifacts }}</summary>
+              <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                {% if row.backups %}<dt class="text-base-content/60">{{ t('BackupDbTables') }}</dt><dd>{{ row.backups }}</dd>{% endif %}
+                {% if row.logfile %}<dt class="text-base-content/60">{{ t('LogFiles') }}</dt><dd class="break-all font-mono">{{ row.logfile }}</dd>{% endif %}
+                {% if row.confbackup %}<dt class="text-base-content/60">{{ t('ConfigBackups') }}</dt><dd class="break-all font-mono">{{ row.confbackup }}</dd>{% endif %}
+              </dl>
+              {% if row.tables is not empty %}
+              <table class="table table-xs mt-2">
+                <thead><tr><th>{{ t('BackupTableOrigin') }}</th><th>{{ t('BackupTableName') }}</th><th class="text-end">{{ t('Size') }}</th><th class="text-end">{{ t('BackupTableRows') }}</th></tr></thead>
+                <tbody>
+                  {% for table in row.tables %}
+                  <tr><td class="font-mono">{{ table.origin }}</td><td class="font-mono">{{ table.backup }}</td><td class="text-end tabular-nums">{{ table.size }}</td><td class="text-end tabular-nums">{{ table.rows }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% endif %}
+              {% if row.deletable %}
+              <form class="mt-2" method="post" action="updates-history.php">
+                <input type="hidden" name="upgrade_action_id" value="{{ row.id }}">
+                <input type="hidden" name="token" value="{{ token }}">
+                <button class="btn btn-xs btn-error btn-soft" type="submit" name="btn_clean_audit" value="1" data-rv-confirm="{{ t('BackupDeleteConfirm') }}" data-rv-confirm-always>{{ icons.svg('trash', 'size-3.5') }}{{ t('DeleteArtifacts') }}</button>
+              </form>
+              {% endif %}
+            </details>
+            {% else %}
+            <span class="text-base-content/50">0</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-base-content/60">{{ t('NoUpdateHistory') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

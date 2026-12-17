@@ -22,29 +22,13 @@ require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+phpAds_MaintenanceHeader('user-passwords');
 
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("user-passwords");
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign([
+        'intro' => explode("\n", trim($strUserPasswordsExplaination)),
+        'actions' => [['url' => 'maintenance-user-passwords-check.php', 'label' => $strCheckUserPasswords]],
+    ])
+    ->display();
 
-
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-echo "<br /><p>";
-echo str_replace("\n", "</p><p>", $strUserPasswordsExplaination);
-echo "</p>";
-
-phpAds_ShowBreak();
-echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/icon-undo.gif' border='0' align='absmiddle'>&nbsp;
-    <a href='maintenance-user-passwords-check.php'>$strCheckUserPasswords</a>&nbsp;&nbsp;";
-phpAds_ShowBreak();
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

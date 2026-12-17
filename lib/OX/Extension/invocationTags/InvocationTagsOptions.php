@@ -13,6 +13,29 @@
 /**
  * Plugins_InvocationTagsOptions contains all standard options.
  *
+ * Each option describes its field, for the invocation form (see
+ * MAX_Admin_Invocation::presentInvocationForm() and
+ * invocation/_options.html.twig, which lays them out like the ported
+ * HTML_QuickForm forms), as an array with:
+ *
+ * - type: "text", "textarea", "select", "radio", "checkbox", "color",
+ *   "hidden", "fields" (several fields on a line), "separator" (the start
+ *   of a new card) or "html" (the table rows of a plugin that does not
+ *   describe its fields);
+ * - name, label and value;
+ * - options: for selects and radios, a list of {value, label}, where a
+ *   radio option can have an "input" field of its own;
+ * - suffix: the unit after a text field ("sec", "px");
+ * - size: "xs", "sm" or "md", the width of a text field;
+ * - submit: whether changing the field reloads the form (a select);
+ * - fields: the fields of a "fields" line, each with its own label, and
+ *   stacked: whether they go one per line;
+ * - checked: for a checkbox;
+ * - disabled_when: {name, value}, the field is disabled while the field
+ *   named has that value (a checkbox: is ticked).
+ *
+ * An option that does not apply returns null.
+ *
  * @package    OpenXPlugin
  * @subpackage InvocationTags
  */
@@ -40,559 +63,272 @@ class Plugins_InvocationTagsOptions
         'charset' => '',
         'https' => 1,
     ];
-    public function __construct()
-    {
-        $conf = $GLOBALS['_MAX']['CONF'];
-    }
 
-    /**
-     * Return name of plugin
-     *
-     * @return string    A string describing the class.
-     */
     public function setInvocation(&$invocation)
     {
         $this->maxInvocation = &$invocation;
     }
 
+    /**
+     * A text field.
+     */
+    public static function text(string $name, string $label, mixed $value, ?string $suffix = null, string $size = 'md'): array
+    {
+        return ['type' => 'text', 'name' => $name, 'label' => $label, 'value' => (string) $value, 'suffix' => $suffix, 'size' => $size];
+    }
 
     /**
-     * Generate the HTML option
+     * A drop-down.
      *
-     * @return string    A string containing html for option
+     * @param array<string|int, string> $aOptions Labels by value
+     */
+    public static function select(string $name, string $label, array $aOptions, mixed $value, bool $submit = false): array
+    {
+        $options = [];
+        foreach ($aOptions as $k => $v) {
+            $options[] = ['value' => (string) $k, 'label' => (string) $v];
+        }
+
+        return ['type' => 'select', 'name' => $name, 'label' => $label, 'options' => $options, 'value' => (string) $value, 'submit' => $submit];
+    }
+
+    /**
+     * Yes and No radios, valued 1 and 0 or as given.
+     */
+    public static function yesNo(string $name, string $label, mixed $value, string $yes = '1', string $no = '0'): array
+    {
+        return [
+            'type' => 'radio',
+            'name' => $name,
+            'label' => $label,
+            'options' => [['value' => $yes, 'label' => $GLOBALS['strYes']], ['value' => $no, 'label' => $GLOBALS['strNo']]],
+            'value' => (string) $value === $yes ? $yes : $no,
+        ];
+    }
+
+    /**
+     * A color.
+     */
+    public static function color(string $name, string $label, string $value): array
+    {
+        return ['type' => 'color', 'name' => $name, 'label' => $label, 'value' => $value];
+    }
+
+    /**
+     * A checkbox, with its label beside it.
+     */
+    public static function checkbox(string $name, string $label, string $value, bool $checked): array
+    {
+        return ['type' => 'checkbox', 'name' => $name, 'label' => $label, 'value' => $value, 'checked' => $checked];
+    }
+
+    public static function separator(): array
+    {
+        return ['type' => 'separator'];
+    }
+
+    /**
+     * The legacy spacer row: the new form spaces its fields itself.
      */
     public function spacer()
     {
-        $mi = &$this->maxInvocation;
-
-        $option = "<tr" . ($mi->zone_invocation ? '' : " bgcolor='#F6F6F6'") . "><td height='10' colspan='3'>&nbsp;</td></tr>";
-        return $option;
+        return null;
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function what()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        if (!$maxInvocation->zone_invocation && $maxInvocation->codetype != 'adviewnocookies') {
-            $option .= "<tr bgcolor='#F6F6F6'><td width='30'>&nbsp;</td>";
-            $option .= "<td width='200' valign='top'>" . $GLOBALS['strInvocationWhat'] . "</td><td width='370'>";
-            $option .= "<textarea class='flat' name='what' rows='3' cols='50' style='width:350px;' tabindex='" . ($maxInvocation->tabindex++) . "'>" . (isset($maxInvocation->what) ? htmlspecialchars(stripslashes($maxInvocation->what), ENT_QUOTES) : '') . "</textarea></td></tr>";
-
-            if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
-                $option .= "<tr bgcolor='#F6F6F6'><td height='10' colspan='3'>&nbsp;</td></tr>";
-                $option .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-                $option .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-            }
-        }
-
-        return $option;
-    }
-
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
-    public function campaignid()
-    {
-        $conf = $GLOBALS['_MAX']['CONF'];
-
         $mi = &$this->maxInvocation;
-        if ($mi->zone_invocation || OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
+        if ($mi->zone_invocation || $mi->codetype == 'adviewnocookies') {
             return null;
         }
 
-        $option = '';
-        // Display available campaigns...
-        $option .= "<tr bgcolor='#F6F6F6'><td width='30'>&nbsp;</td>\n";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationCampaignID'] . "</td><td width='370'>\n";
-        $option .= "<select name='campaignid' style='width:350px;' tabindex='" . ($mi->tabindex++) . "'>\n";
-        $option .= "<option value='0'>-</option>\n";
-        if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN)) {
-            $query = "SELECT campaignid,campaignname" .
-                " FROM " . $conf['table']['prefix'] . $conf['table']['campaigns'];
-        } elseif (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-            $query = "SELECT m.campaignid AS campaignid" .
-                ",m.campaignname AS campaignname" .
-                " FROM " . $conf['table']['prefix'] . $conf['table']['campaigns'] . " AS m" .
-                "," . $conf['table']['prefix'] . $conf['table']['clients'] . " AS c" .
-                " WHERE m.clientid=c.clientid" .
-                " AND c.agencyid=" . OA_Permission::getAgencyId();
+        return [
+            'type' => 'textarea',
+            'name' => 'what',
+            'label' => $GLOBALS['strInvocationWhat'],
+            'value' => isset($mi->what) ? stripslashes((string) $mi->what) : '',
+        ];
+    }
+
+    public function campaignid()
+    {
+        $conf = $GLOBALS['_MAX']['CONF'];
+        $mi = &$this->maxInvocation;
+        if ($mi->zone_invocation || !OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
+            return null;
         }
-        $oDbh = OA_DB::singleton();
-        $aResult = $oDbh->queryAll($query);
-        if (PEAR::isError($aResult)) {
-            $option .= "<option value='0'>'.$aResult->getUserInfo().'</option>\n";
-        } else {
-            foreach ($aResult as $k => $row) {
-                $option .= "<option value='" . $row['campaignid'] . "'" . ($mi->campaignid == $row['campaignid'] ? ' selected' : '') . ">";
-                $option .= phpAds_buildName($row['campaignid'], $row['campaignname']);
-                $option .= "</option>\n";
+
+        $aCampaigns = ['0' => '-'];
+        $query = "SELECT m.campaignid AS campaignid" .
+            ",m.campaignname AS campaignname" .
+            " FROM " . $conf['table']['prefix'] . $conf['table']['campaigns'] . " AS m" .
+            "," . $conf['table']['prefix'] . $conf['table']['clients'] . " AS c" .
+            " WHERE m.clientid=c.clientid" .
+            " AND c.agencyid=" . (int) OA_Permission::getAgencyId();
+        $aResult = OA_DB::singleton()->queryAll($query);
+        if (!PEAR::isError($aResult)) {
+            foreach ($aResult as $row) {
+                $aCampaigns[$row['campaignid']] = phpAds_buildName($row['campaignid'], $row['campaignname']);
             }
         }
-        $option .= "</select>\n";
-        $option .= "</td></tr>";
-        $option .= "<tr bgcolor='#F6F6F6'><td height='10' colspan='3'>&nbsp;</td></tr>";
-        $option .= "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-        $option .= "<tr><td height='10' colspan='3'>&nbsp;</td></tr>";
-        return $option;
+
+        return self::select('campaignid', $GLOBALS['strInvocationCampaignID'], $aCampaigns, $mi->campaignid ?? 0);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function bannerid()
     {
-        global $codetype;
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationBannerID'] . "</td><td width='370'>";
-        if ($codetype == 'adviewnocookies') {
-            $option .= "<input onBlur='max_formValidateElement(this);' class='flat' type='text' name='bannerid' value='" . htmlspecialchars($maxInvocation->bannerid ?? '', ENT_QUOTES) . "' style='width: 175px;' tabindex='" . ($maxInvocation->tabindex++) . "'></td></tr>";
-        } else {
-            $option .= "<input class='flat' type='text' name='bannerid' size='' value='" . htmlspecialchars($maxInvocation->bannerid ?? '', ENT_QUOTES) . "' style='width:175px;' tabindex='" . ($maxInvocation->tabindex++) . "'></td></tr>";
-        }
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::text('bannerid', $GLOBALS['strInvocationBannerID'], $this->maxInvocation->bannerid ?? '', null, 'sm');
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function target()
     {
-        $maxInvocation = &$this->maxInvocation;
+        $mi = &$this->maxInvocation;
+        $target = empty($mi->target) ? $this->defaultValues['target'] : $mi->target;
 
-        $target = (empty($maxInvocation->target)) ? $this->defaultValues['target'] : $maxInvocation->target;
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>
-            <td width='200'>" . $GLOBALS['strInvocationTarget'] . "</td><td width='370'>
-            <select name='target' tabindex='" . ($maxInvocation->tabindex++) . "'>
-                <option value=''>Default</option>
-                <option value='_blank'" . ($target == '_blank' ? " selected='selected'" : '') . ">New window</option>
-                <option value='_top'" . ($target == '_top' ? " selected='selected'" : '') . ">Same window</option>
-            </select>
-            <tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-
-        return $option;
+        return self::select('target', $GLOBALS['strInvocationTarget'], ['' => 'Default', '_blank' => 'New window', '_top' => 'Same window'], $target);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function source()
     {
-        $maxInvocation = &$this->maxInvocation;
+        $mi = &$this->maxInvocation;
 
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationSource'] . "</td><td width='370'>";
-        $option .= "<input class='flat' type='text' name='source' size='' value='" . (isset($maxInvocation->source) ? htmlspecialchars(stripslashes($maxInvocation->source), ENT_QUOTES) : $this->defaultValues['source']) . "' style='width:175px;' tabindex='" . ($maxInvocation->tabindex++) . "'></td></tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::text('source', $GLOBALS['strInvocationSource'], isset($mi->source) ? stripslashes((string) $mi->source) : $this->defaultValues['source']);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function withtext()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationWithText'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='withtext' value='1'" . (isset($maxInvocation->withtext) && $maxInvocation->withtext != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='withtext' value='0'" . (!isset($maxInvocation->withtext) || $maxInvocation->withtext == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('withtext', $GLOBALS['strInvocationWithText'], empty($this->maxInvocation->withtext) ? 0 : 1);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function refresh()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strIFrameRefreshAfter'] . "</td><td width='370'>";
-        $option .= "<input class='flat' type='text' name='refresh' size='' value='" . htmlspecialchars($maxInvocation->refresh ?? $this->defaultValues['refresh'], ENT_QUOTES) . "' style='width:175px;' tabindex='" . ($maxInvocation->tabindex++) . "'> " . $GLOBALS['strAbbrSeconds'] . "</td></tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::text('refresh', $GLOBALS['strIFrameRefreshAfter'], $this->maxInvocation->refresh ?? $this->defaultValues['refresh'], $GLOBALS['strAbbrSeconds'], 'xs');
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function size()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        if (!$maxInvocation->zone_invocation || ($maxInvocation->width == -1 || $maxInvocation->height == -1)) {
-            $option .= "<tr><td width='30'>&nbsp;</td>";
-            $option .= "<td width='200'>" . $GLOBALS['strFrameSize'] . "</td><td width='370'>";
-            $option .= $GLOBALS['strWidth'] . ": <input class='flat' type='text' name='frame_width' size='3' value='" . htmlspecialchars((isset($maxInvocation->frame_width) && $maxInvocation->frame_width > 0) ? $maxInvocation->frame_width : '', ENT_QUOTES) . "' tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;&nbsp;&nbsp;";
-            $option .= $GLOBALS['strHeight'] . ": <input class='flat' type='text' name='frame_height' size='3' value='" . htmlspecialchars((isset($maxInvocation->frame_height) && $maxInvocation->frame_height > 0) ? $maxInvocation->frame_height : '', ENT_QUOTES) . "' tabindex='" . ($maxInvocation->tabindex++) . "'>";
-            $option .= "</td></tr>";
-            $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
+        $mi = &$this->maxInvocation;
+        if ($mi->zone_invocation && $mi->width != -1 && $mi->height != -1) {
+            return null;
         }
-        return $option;
+
+        return [
+            'type' => 'fields',
+            'label' => $GLOBALS['strFrameSize'],
+            'fields' => [
+                self::text('frame_width', $GLOBALS['strWidth'], (isset($mi->frame_width) && $mi->frame_width > 0) ? $mi->frame_width : '', null, 'xs'),
+                self::text('frame_height', $GLOBALS['strHeight'], (isset($mi->frame_height) && $mi->frame_height > 0) ? $mi->frame_height : '', null, 'xs'),
+            ],
+        ];
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function resize()
     {
-        return "<input type='hidden' name='resize' value='0'>";
+        return ['type' => 'hidden', 'name' => 'resize', 'value' => '0'];
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function transparent()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strIframeMakeTransparent'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='transparent' value='1'" . (isset($maxInvocation->transparent) && $maxInvocation->transparent == 1 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='transparent' value='0'" . (!isset($maxInvocation->transparent) || $maxInvocation->transparent == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('transparent', $GLOBALS['strIframeMakeTransparent'], $this->maxInvocation->transparent ?? 0);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function ilayer()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strIframeIncludeNetscape4'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='ilayer' value='1'" . (isset($maxInvocation->ilayer) && $maxInvocation->ilayer == 1 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='ilayer' value='0'" . (!isset($maxInvocation->ilayer) || $maxInvocation->ilayer == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('ilayer', $GLOBALS['strIframeIncludeNetscape4'], $this->maxInvocation->ilayer ?? 0);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function block()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationDontShowAgain'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='block' value='1'" . (isset($maxInvocation->block) && $maxInvocation->block != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='block' value='0'" . (!isset($maxInvocation->block) || $maxInvocation->block == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('block', $GLOBALS['strInvocationDontShowAgain'], empty($this->maxInvocation->block) ? 0 : 1);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function blockcampaign()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationDontShowAgainCampaign'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='blockcampaign' value='1'" . (isset($maxInvocation->blockcampaign) && $maxInvocation->blockcampaign != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='blockcampaign' value='0'" . (!isset($maxInvocation->blockcampaign) || $maxInvocation->blockcampaign == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('blockcampaign', $GLOBALS['strInvocationDontShowAgainCampaign'], empty($this->maxInvocation->blockcampaign) ? 0 : 1);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function raw()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationTemplate'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='raw' value='1'" . (isset($maxInvocation->raw) && $maxInvocation->raw != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='raw' value='0'" . (!isset($maxInvocation->raw) || $maxInvocation->raw == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('raw', $GLOBALS['strInvocationTemplate'], empty($this->maxInvocation->raw) ? 0 : 1);
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function delay()
     {
-        global $tabindex;
-        $maxInvocation = &$this->maxInvocation;
+        $mi = &$this->maxInvocation;
+        $type = in_array($mi->delay_type ?? null, ['exit', 'seconds'], true) ? $mi->delay_type : 'none';
 
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strPopUpCreateInstance'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='delay_type' value='none'" .
-             (!isset($maxInvocation->delay_type) || ($maxInvocation->delay_type != 'exit' && $maxInvocation->delay_type != 'seconds') ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strPopUpImmediately'] . "<br />";
-        $option .= "<input type='radio' name='delay_type' value='exit'" .
-             (isset($maxInvocation->delay_type) && $maxInvocation->delay_type == 'exit' ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strPopUpOnClose'] . "<br />";
-        $option .= "<input type='radio' name='delay_type' value='seconds'" .
-             (isset($maxInvocation->delay_type) && $maxInvocation->delay_type == 'seconds' ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strPopUpAfterSec'] . "&nbsp;" .
-             "<input class='flat' type='text' name='delay' size='' value='" . htmlspecialchars($maxInvocation->delay ?? $this->defaultValues['delay'], ENT_QUOTES) . "' style='width:50px;' tabindex='" . ($tabindex++) . "'> " . $GLOBALS['strAbbrSeconds'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return [
+            'type' => 'radio',
+            'name' => 'delay_type',
+            'label' => $GLOBALS['strPopUpCreateInstance'],
+            'value' => $type,
+            'options' => [
+                ['value' => 'none', 'label' => $GLOBALS['strPopUpImmediately']],
+                ['value' => 'exit', 'label' => $GLOBALS['strPopUpOnClose']],
+                [
+                    'value' => 'seconds',
+                    'label' => $GLOBALS['strPopUpAfterSec'],
+                    'input' => self::text('delay', $GLOBALS['strPopUpAfterSec'], $mi->delay ?? $this->defaultValues['delay'], $GLOBALS['strAbbrSeconds'], 'xs'),
+                ],
+            ],
+        ];
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function absolute()
     {
-        $maxInvocation = &$this->maxInvocation;
+        $mi = &$this->maxInvocation;
 
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strPopUpTop'] . "</td><td width='370'>";
-        $option .= "<input class='flat' type='text' name='top' size='' value='" . htmlspecialchars($maxInvocation->top ?? $this->defaultValues['absolute']['top'], ENT_QUOTES) . "' style='width:50px;' tabindex='" . ($maxInvocation->tabindex++) . "'> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strPopUpLeft'] . "</td><td width='370'>";
-        $option .= "<input class='flat' type='text' name='left' size='' value='" . htmlspecialchars($maxInvocation->left ?? $this->defaultValues['absolute']['left'], ENT_QUOTES) . "' style='width:50px;' tabindex='" . ($maxInvocation->tabindex++) . "'> " . $GLOBALS['strAbbrPixels'] . "</td></tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        // A row each
+        return [
+            self::text('top', $GLOBALS['strPopUpTop'], $mi->top ?? $this->defaultValues['absolute']['top'], $GLOBALS['strAbbrPixels'], 'xs'),
+            self::text('left', $GLOBALS['strPopUpLeft'], $mi->left ?? $this->defaultValues['absolute']['left'], $GLOBALS['strAbbrPixels'], 'xs'),
+        ];
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function timeout()
     {
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strAutoCloseAfter'] . "</td><td width='370'>";
-        $option .= "<input class='flat' type='text' name='timeout' size='' value='" . htmlspecialchars($maxInvocation->timeout ?? $this->defaultValues['timeout'], ENT_QUOTES) . "' style='width:50px;' tabindex='" . ($maxInvocation->tabindex++) . "'> " . $GLOBALS['strAbbrSeconds'] . "</td></tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::text('timeout', $GLOBALS['strAutoCloseAfter'], $this->maxInvocation->timeout ?? $this->defaultValues['timeout'], $GLOBALS['strAbbrSeconds'], 'xs');
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function windowoptions()
     {
-        $maxInvocation = &$this->maxInvocation;
+        $mi = &$this->maxInvocation;
+        $fields = [];
+        foreach (['toolbars' => 'strShowToolbars', 'location' => 'strShowLocation', 'menubar' => 'strShowMenubar', 'status' => 'strShowStatus', 'resizable' => 'strWindowResizable', 'scrollbars' => 'strShowScrollbars'] as $name => $label) {
+            $fields[] = self::yesNo($name, $GLOBALS[$label], empty($mi->$name) ? 0 : 1);
+        }
 
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td><td width='200' valign='top'>" . $GLOBALS['strWindowOptions'] . "</td><td width='370'>";
-        $option .= "<table cellpadding='0' cellspacing='0' border='0'>";
-        $option .= "<tr><td>" . $GLOBALS['strShowToolbars'] . "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='toolbars' value='1'" . (isset($maxInvocation->toolbars) && $maxInvocation->toolbars != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='toolbars' value='0'" . (!isset($maxInvocation->toolbars) || $maxInvocation->toolbars == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "";
-        $option .= "</td></tr><tr><td colspan='5'><img src='" . OX::assetPath() . "/images/spacer.gif' height='3' width='200' vspace='2'></td></tr>";
-        $option .= "<tr><td>" . $GLOBALS['strShowLocation'] . "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='location' value='1'" . (isset($maxInvocation->location) && $maxInvocation->location != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='location' value='0'" . (!isset($maxInvocation->location) || $maxInvocation->location == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "";
-        $option .= "</td></tr><tr><td colspan='5'><img src='" . OX::assetPath() . "/images/spacer.gif' height='3' width='200' vspace='2'></td></tr>";
-        $option .= "<tr><td>" . $GLOBALS['strShowMenubar'] . "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='menubar' value='1'" . (isset($maxInvocation->menubar) && $maxInvocation->menubar != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='menubar' value='0'" . (!isset($maxInvocation->menubar) || $maxInvocation->menubar == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "";
-        $option .= "</td></tr><tr><td colspan='5'><img src='" . OX::assetPath() . "/images/spacer.gif' height='3' width='200' vspace='2'></td></tr>";
-        $option .= "<tr><td>" . $GLOBALS['strShowStatus'] . "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='status' value='1'" . (isset($maxInvocation->status) && $maxInvocation->status != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='status' value='0'" . (!isset($maxInvocation->status) || $maxInvocation->status == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "";
-        $option .= "</td></tr><tr><td colspan='5'><img src='" . OX::assetPath() . "/images/spacer.gif' height='3' width='200' vspace='2'></td></tr>";
-        $option .= "<tr><td>" . $GLOBALS['strWindowResizable'] . "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='resizable' value='1'" . (isset($maxInvocation->resizable) && $maxInvocation->resizable != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='resizable' value='0'" . (!isset($maxInvocation->resizable) || $maxInvocation->resizable == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "";
-        $option .= "</td></tr><tr><td colspan='5'><img src='" . OX::assetPath() . "/images/spacer.gif' height='3' width='200' vspace='2'></td></tr>";
-        $option .= "<tr><td>" . $GLOBALS['strShowScrollbars'] . "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='scrollbars' value='1'" . (isset($maxInvocation->scrollbars) && $maxInvocation->scrollbars != 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "</td><td>&nbsp;&nbsp;&nbsp;</td><td>";
-        $option .= "<input type='radio' name='scrollbars' value='0'" . (!isset($maxInvocation->scrollbars) || $maxInvocation->scrollbars == 0 ? ' checked' : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "";
-        $option .= "</td></tr>";
-        $option .= "</table>";
-        $option .= "</td></tr><tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return ['type' => 'fields', 'label' => $GLOBALS['strWindowOptions'], 'fields' => $fields, 'stacked' => true];
     }
 
-    /**
-     * Generate the HTML option
-     *
-     * @return string    A string containing html for option
-     */
     public function hostlanguage()
     {
-        global $tabindex;
-        $maxInvocation = &$this->maxInvocation;
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strXmlRpcLanguage'] . "</td><td width='370'>";
-        $option .= "<select name='hostlanguage' tabindex='" . ($tabindex++) . "'>";
-        $option .= "<option value='php'" . ($maxInvocation->hostlanguage == 'php' ? ' selected' : $this->defaultValues['hostlanguage']) . ">PHP</option>";
-        $option .= "</select>";
-        $option .= "</td></tr>";
-        return $option;
+        return self::select('hostlanguage', $GLOBALS['strXmlRpcLanguage'], ['php' => 'PHP'], 'php');
     }
 
     public function cacheBuster()
     {
-        $maxInvocation = $this->maxInvocation;
-        $cachebuster = $this->maxInvocation->cachebuster ?? $this->defaultValues['cacheBuster'];
-
-        $option = '';
-        $option .= "
-        <tr>
-            <td width='30'>&nbsp;</td>
-            <td width='200'>{$GLOBALS['strCacheBuster']}</td>
-            <td width='370'><input type='radio' name='cachebuster' value='1'" . ($cachebuster == 1 ? " checked='checked'" : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;{$GLOBALS['strYes']}<br />
-            <input type='radio' name='cachebuster' value='0'" . ($cachebuster == 0 ? " checked='checked'" : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;{$GLOBALS['strNo']}</td>
-        </tr>
-        <tr>
-            <td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>
-        ";
-        return $option;
+        return self::yesNo('cachebuster', $GLOBALS['strCacheBuster'], $this->maxInvocation->cachebuster ?? $this->defaultValues['cachebuster']);
     }
 
-    /**
-     * Generate the HTML option for comments inclusion
-     *
-     * @return string    A string containing html for option
-     */
     public function comments()
     {
-        $maxInvocation = &$this->maxInvocation;
-        $comments = $maxInvocation->comments ?? $this->defaultValues['comments'];
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strInvocationComments'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='comments' value='1'" . ($comments == 1 ? " checked='checked'" : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='comments' value='0'" . ($comments == 0 ? " checked='checked'" : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('comments', $GLOBALS['strInvocationComments'], $this->maxInvocation->comments ?? $this->defaultValues['comments']);
     }
 
-    /**
-     * Generate the HTML option for charset inclusion
-     *
-     * @return string    A string containing html for option
-     */
     public function charset()
     {
-        $conf = $GLOBALS['_MAX']['CONF'];
-        $pref = $GLOBALS['_MAX']['PREF'];
-
-        $maxInvocation = $this->maxInvocation;
-
-        $option = "
-        <tr>
-            <td width='30'>&nbsp;</td>
-            <td width='200'>{$GLOBALS['strCharset']}</td>
-            <td width='370'>
-        ";
-
-        // Add selection box for output adservers
-        $option .= "<select name='charset' tabindex='" . ($maxInvocation->tabindex++) . "'>";
-        $option .= "<option value='' " . ((empty($maxInvocation->charset) && empty($maxInvocation->canDetectCharset)) ? ' selected="selected"' : '') . ">{$GLOBALS['strNone']}</option>";
-
-        if ($maxInvocation->canDetectCharset) {
-            $option .= "<option value=''" . (empty($maxInvocation->charset) ? ' selected="selected"' : '') . ">{$GLOBALS['strAutoDetect']}</option>";
-        }
-
+        $mi = $this->maxInvocation;
+        $aCharsets = ['' => empty($mi->canDetectCharset) ? $GLOBALS['strNone'] : $GLOBALS['strAutoDetect']];
         $availableCharsets = $this->_getAvailableCharsets();
-
         asort($availableCharsets);
-        foreach ($availableCharsets as $charsetCode => $charsetName) {
-            $option .= "<option value='{$charsetCode}'" . ($maxInvocation->charset == $charsetCode ? ' selected="selected"' : '') . ">" . $charsetName . "</option>\n";
-        }
-        $option .= "</select>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+
+        return self::select('charset', $GLOBALS['strCharset'], $aCharsets + $availableCharsets, $mi->charset ?? '');
     }
 
-    /**
-     * Generate the HTML option for charset inclusion
-     *
-     * @return string    A string containing html for option
-     */
     public function https()
     {
-        $maxInvocation = $this->maxInvocation;
-        $https = $maxInvocation->https ?? $this->defaultValues['https'];
-
-        $option = '';
-        $option .= "<tr><td width='30'>&nbsp;</td>";
-        $option .= "<td width='200'>" . $GLOBALS['strGenerateHttpsTags'] . "</td>";
-        $option .= "<td width='370'><input type='radio' name='https' value='1'" . ($https == 1 ? " checked='checked'" : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strYes'] . "<br />";
-        $option .= "<input type='radio' name='https' value='0'" . ($https == 0 ? " checked='checked'" : '') . " tabindex='" . ($maxInvocation->tabindex++) . "'>&nbsp;" . $GLOBALS['strNo'] . "</td>";
-        $option .= "</tr>";
-        $option .= "<tr><td width='30'><img src='" . OX::assetPath() . "/images/spacer.gif' height='5' width='100%'></td></tr>";
-        return $option;
+        return self::yesNo('https', $GLOBALS['strGenerateHttpsTags'], $this->maxInvocation->https ?? $this->defaultValues['https']);
     }
 
     public function _getAvailableCharsets()

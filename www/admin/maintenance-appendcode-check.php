@@ -25,60 +25,41 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
 phpAds_registerGlobal('action');
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("appendcodes");
-
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-// Init DAL
 $tr = new MAX_Dal_Inventory_Trackers();
 
+$aNotice = null;
 if (!empty($action) && ($action == 'Recompile')) {
     OA_Permission::checkSessionToken();
 
     $tr->recompileAppendCodes();
-    echo "<strong>$strAppendCodesRecompiled<br />";
+    $aNotice = ['type' => 'success', 'html' => $strAppendCodesRecompiled];
 }
 
-echo $strAppendCodesResult;
-phpAds_ShowBreak();
-// Check the append codes in the database against the compiled appendcode strings...
-
-echo "<strong>$strTrackers:</strong>";
-phpAds_showBreak();
-
-// Check all the trackers...
-$diffs = $tr->checkCompiledAppendCodes();
-
-foreach ($diffs as $v) {
-    $trackerName = htmlspecialchars($v['trackername'], ENT_QUOTES);
-    echo "<a href='client-trackers.php?clientid={$v['clientid']}&trackerid={$v['trackerid']}'>{$trackerName}</a><br />";
+$aTrackers = [];
+foreach ($tr->checkCompiledAppendCodes() as $v) {
+    $aTrackers[] = [
+        'url' => 'tracker-append.php?' . http_build_query(['clientid' => $v['clientid'], 'trackerid' => $v['trackerid']]),
+        'label' => $v['trackername'],
+    ];
 }
 
-if ($allTrackersValid = !count($diffs)) {
-    echo $strAppendCodesValid;
-}
-phpAds_showBreak();
+phpAds_MaintenanceHeader('appendcodes');
 
-if (!$allTrackersValid) {
-    phpAds_ShowBreak();
-    echo "<br /><strong>$strErrorsFound</strong><br /><br />";
-    echo "$strRepairAppenedCodes<br />";
-    echo "<form action='' METHOD='GET'>";
-    echo "<input type='hidden' name='token' value='" . htmlspecialchars(phpAds_SessionGetToken(), ENT_QUOTES) . "' />";
-    echo "<input type='submit' name='action' value='$strRecompile' />";
-    echo "</form>";
-}
+(new \RV\Admin\Template('maintenance/check.html.twig'))
+    ->assign([
+        'notice' => $aNotice,
+        'intro' => [$strAppendCodesResult],
+        'groups' => [
+            ['title' => $strTrackers, 'items' => $aTrackers, 'valid' => $strAppendCodesValid],
+        ],
+        'repair' => [] === $aTrackers ? null : [
+            'title' => $strErrorsFound,
+            'html' => $strRepairAppenedCodes,
+            'label' => $strRecompile,
+            'action' => 'Recompile',
+            'token' => phpAds_SessionGetToken(),
+        ],
+    ])
+    ->display();
 
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

@@ -22,19 +22,7 @@ require_once MAX_PATH . '/lib/OA/Maintenance/Status.php';
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("maintenance");
-
-
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-echo "<br>";
+phpAds_MaintenanceHeader('maintenance');
 
 $oMaintStatus = new OA_Maintenance_Status();
 
@@ -42,46 +30,27 @@ if (!$oMaintStatus->isScheduledMaintenanceRunning) {
     // Scheduled maintenance WAS NOT run in the last hour
     if (!$oMaintStatus->isAutoMaintenanceRunning) {
         // Automatic maintenance WAS NOT run in the last hour
-        if ($oMaintStatus->isAutoMaintenanceEnabled) {
-            // Automatic maintenance IS enabled
-            echo $strScheduledMaintenanceHasntRun;
-            echo "<br><br>";
-            echo $strAutoMantenaceEnabledAndHasntRun;
-        } else {
-            // Automatic maintenance IS NOT enabled
-            echo $strScheduledMaintenanceHasntRun;
-            echo "<br><br>";
-            echo $strAutoMantenaceDisabledAndHasntRun;
-        }
-    } elseif ($oMaintStatus->isAutoMaintenanceEnabled) {
-        // Automatic maintenance WAS run in the last hour
-        // Automatic maintenance IS enabled
-        echo $strAutomaticMaintenanceHasRun;
-        echo "<br><br>";
-        echo $strAutoMantenaceEnabledAndRunning;
+        $aIntro = [
+            $strScheduledMaintenanceHasntRun,
+            $oMaintStatus->isAutoMaintenanceEnabled ? $strAutoMantenaceEnabledAndHasntRun : $strAutoMantenaceDisabledAndHasntRun,
+        ];
     } else {
-        // Automatic maintenance IS NOT enabled
-        echo $strAutomaticMaintenanceHasRun;
-        echo "<br><br>";
-        echo $strAutoMantenaceDisabledAndRunning;
+        // Automatic maintenance WAS run in the last hour
+        $aIntro = [
+            $strAutomaticMaintenanceHasRun,
+            $oMaintStatus->isAutoMaintenanceEnabled ? $strAutoMantenaceEnabledAndRunning : $strAutoMantenaceDisabledAndRunning,
+        ];
     }
 } else {
     // Scheduled maintenance WAS run in the last hour
-    echo $strScheduledMantenaceRunning;
+    $aIntro = [$strScheduledMantenaceRunning];
     if ($oMaintStatus->isAutoMaintenanceEnabled) {
-        // Automatic maintenance IS enabled
-        echo "<br><br>";
-        echo $strAutoMantenaceEnabled;
+        $aIntro[] = $strAutoMantenaceEnabled;
     }
 }
 
-echo "<br><br>";
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign('intro', $aIntro)
+    ->display();
 
-phpAds_ShowBreak();
-
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

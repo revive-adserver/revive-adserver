@@ -30,6 +30,9 @@ class OA_Admin_UI_Component_Form extends HTML_QuickForm
     private $jQueryValidationBuilder;
     private $hasRequiredFields = false;
 
+    /** @var list<array{name: string, type: string, format: mixed, message: string, dependent: null, when: ?array{name: string, value: string}}> */
+    private array $clientOnlyRules = [];
+
     public function __construct($formName = '', $method = 'POST', $action = '', $target = '', $attributes = null, $trackSubmit = true)
     {
         parent::__construct($formName, $method, $action, $target, $attributes, $trackSubmit);
@@ -350,11 +353,7 @@ class OA_Admin_UI_Component_Form extends HTML_QuickForm
 
     public function addDecorator($elementName, $decoratorName, $decoratorOptions = null)
     {
-        $elementDecorators = $this->decorators[$elementName];
-
-        if (empty($elementDecorators)) {
-            $elementDecorators = [];
-        }
+        $elementDecorators = $this->decorators[$elementName] ?? [];
         $elementDecorators[] = OA_Admin_UI_Decorator_Factory::newDecorator($decoratorName, $decoratorOptions);
 
         $this->decorators[$elementName] = $elementDecorators;
@@ -363,7 +362,7 @@ class OA_Admin_UI_Component_Form extends HTML_QuickForm
 
     public function getDecorators($elementName)
     {
-        return $this->decorators[$elementName];
+        return $this->decorators[$elementName] ?? null;
     }
 
 
@@ -421,6 +420,64 @@ class OA_Admin_UI_Component_Form extends HTML_QuickForm
 
 
     /**
+     * The active client rules as data, for the Twig layout's validator
+     * (www/admin/assets/js/rv-admin-form.js): one entry per rule a jQuery
+     * adaptor is registered for, with the same semantics as
+     * getJQueryValidationRules() and the message unescaped.
+     *
+     * The rules added with addClientRule() follow, with their condition.
+     *
+     * @return list<array{name: string, type: string, format: mixed, message: string, dependent: ?array, when?: ?array{name: string, value: string}}>
+     */
+    public function getClientValidationRules()
+    {
+        // QuickForm sets onsubmit when a rule is checked on the client
+        if (empty($this->_rules) || empty($this->_attributes['onsubmit'])) {
+            return $this->clientOnlyRules;
+        }
+
+        $registry = OA_Admin_UI_Rule_JQueryRuleAdaptorRegistry::singleton();
+        $aRules = [];
+        foreach ($this->getActiveRules(false) as $elementName => $elementRules) {
+            foreach ($elementRules as $rule) {
+                if (!$registry->getJQueryRuleAdaptor($rule['type'])) {
+                    continue;
+                }
+                $aRules[] = [
+                    'name' => (string) $elementName,
+                    'type' => $rule['type'],
+                    'format' => $rule['format'] ?? null,
+                    'message' => (string) $rule['message'],
+                    'dependent' => $rule['dependent'] ?? null,
+                ];
+            }
+        }
+
+        return array_merge($aRules, $this->clientOnlyRules);
+    }
+
+    /**
+     * A rule checked by the Twig layout's validator only (rv-admin-form.js),
+     * for fields the server checks otherwise, e.g. with a form rule
+     * (addFormRule()): fields required depending on others, which a QuickForm
+     * rule would also require on the server when they don't apply. As the
+     * other rules, it skips disabled and hidden fields; with $whenName, only
+     * while that field's value is $whenValue.
+     */
+    public function addClientRule(string $element, string $message, string $type, mixed $format = null, ?string $whenName = null, ?string $whenValue = null): void
+    {
+        $this->clientOnlyRules[] = [
+            'name' => $element,
+            'type' => $type,
+            'format' => $format,
+            'message' => $message,
+            'dependent' => null,
+            'when' => null === $whenName ? null : ['name' => $whenName, 'value' => (string) $whenValue],
+        ];
+    }
+
+
+    /**
      * Gets the builder for the jquery validation script
      *
      * @return OA_Admin_UI_Rule_JQueryValidationRuleBuilder
@@ -440,7 +497,7 @@ class OA_Admin_UI_Component_Form extends HTML_QuickForm
      *
      * @return unknown
      */
-    private function getActiveRules()
+    private function getActiveRules($escapeMessages = true)
     {
         $js_escape = [
             "\r" => '\r',
@@ -462,7 +519,9 @@ class OA_Admin_UI_Component_Form extends HTML_QuickForm
                     unset($element);
 
                     $dependent = isset($rule['dependent']) && is_array($rule['dependent']);
-                    $rule['message'] = strtr($rule['message'], $js_escape);
+                    if ($escapeMessages) {
+                        $rule['message'] = strtr($rule['message'], $js_escape);
+                    }
 
                     if (isset($rule['group'])) {
                         $group = $this->getElement($rule['group']);

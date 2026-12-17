@@ -1,0 +1,29 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Shared delivery rule data template: a country, then a value depending on it.
+The country posts as data[0]; "Refresh" posts back (action[none]) so that the
+page reloads the list of the chosen country.
+
+vars.countries      code => name
+vars.country_label  the label of the country select
+vars.label          the label of the dependent value
+vars.options        code => name: checkboxes posting data[1…] (e.g. regions),
+                    shown once a country is chosen; without it, a text input
+                    posting data[1] (e.g. cities)
+#}
+{% import 'acl/widgets.html.twig' as w %}
+{% set country = data[0] ?? '' %}
+{{ w.country(name ~ '[]', vars.countries, country, vars.country_label) }}
+{% if vars.options is not defined %}
+  {{ w.field(vars.label, w.text(name ~ '[]', data[1] ?? '')) }}
+{% elseif country is not same as('') %}
+  <span class="text-xs font-medium">{{ vars.label }}</span>
+  {{ w.checklist(name ~ '[]', vars.options, data|slice(1)) }}
+{% endif %}

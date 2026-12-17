@@ -1,0 +1,113 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+One panel ("available" or "linked") of the campaign zone linking page,
+returned by campaign-zone-zones.php and, both panels, by
+campaign-zone-link.php (see OA_Admin_UI_CampaignZoneLink). rv-admin-
+campaign-zone.js puts it in campaign-zone.html.twig. The checkbox names
+(w<id> for websites, z<id> for zones) are the ones campaign-zone-link.php
+reads.
+
+Variables:
+  status       available or linked
+  websites     [id => {name, name_html, zones: [id => {name, name_html, ctr, cr, ecpm, campaign_stats}]}]
+  zonescounts  {all, matching, showing}
+  pager, topPager  OX_buildPager() pagers (links to campaign-zone-zones.php)
+  page         the current page
+  text         the search text
+  showStats    show CTR, CR and eCPM
+  aZonesIdHash zones just linked or unlinked, by id
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% set prefix = status == 'linked' ? 'l' : 'a' %}
+<div data-rv-zone-panel="{{ status }}" data-rv-page="{{ page }}" data-rv-total="{{ zonescounts.all }}" data-rv-showing="{{ zonescounts.showing }}"
+     data-rv-matching="{{ zonescounts.matching }}"{% if topPager.links %} data-rv-paged{% endif %}>
+  {% if topPager.links %}
+  <div class="rv-pager flex flex-wrap items-center justify-end gap-1 border-b border-base-300 px-4 py-2 text-[13px] text-base-content/70">{{ topPager.links|raw }}</div>
+  {% endif %}
+  <table class="table table-sm">
+    {% if websites %}
+    <thead>
+      <tr>
+        <th>
+          <label class="inline-flex cursor-pointer items-center gap-2 font-normal">
+            <input type="checkbox" class="checkbox checkbox-sm" data-rv-zone-all aria-label="{{ t('SelectUnselectAll') }}">
+            {{ t('SelectUnselectAll') }}
+          </label>
+        </th>
+        {% if showStats %}
+        <th class="w-20 text-end">{{ t('FinanceCTR') }}</th>
+        <th class="w-20 text-end">{{ t('FinanceCR') }}</th>
+        <th class="w-20 text-end">{{ t('FinanceCPM') }}</th>
+        {% endif %}
+        <th class="w-px"><span class="sr-only">{{ t('Actions') }}</span></th>
+      </tr>
+      {% if topPager.links %}
+      <tr data-rv-zone-select-matching hidden>
+        <th colspan="{{ colspan }}" class="bg-primary/5 text-center font-normal">
+          <span data-rv-zone-page-selected>All <em>{{ zonescounts.showing }}</em> zones on this page selected. <button type="button" class="link link-primary" data-rv-zone-select-matching-link>Select all <em>{{ zonescounts.matching }}</em> matching zones from this account.</button></span>
+          <span data-rv-zone-all-selected hidden>All <em>{{ zonescounts.matching }}</em> matching zones from this account selected. <button type="button" class="link link-primary" data-rv-zone-clear-selection>Clear selection</button></span>
+        </th>
+      </tr>
+      {% endif %}
+    </thead>
+    {% endif %}
+    <tbody>
+    {% for websiteId, website in websites %}
+      <tr class="bg-base-200/60">
+        <td title="{{ website.name }}">
+          <label class="flex cursor-pointer items-center gap-2 font-semibold">
+            <input type="checkbox" class="checkbox checkbox-sm" id="{{ prefix }}w{{ websiteId }}" name="w{{ websiteId }}" data-rv-zone-website="{{ websiteId }}">
+            {{ icons.svg('website', 'size-4 shrink-0 opacity-50') }}
+            <bdi class="min-w-0 truncate">{{ website.name_html|raw }}</bdi>
+          </label>
+        </td>
+        {% if showStats %}<td></td><td></td><td></td>{% endif %}
+        <td class="w-px text-end">
+          <a class="btn btn-ghost btn-xs btn-square" href="affiliate-edit.php?affiliateid={{ websiteId }}" title="{{ t('EditWebsite') }} {{ website.name }}">{{ icons.svg('edit') }}</a>
+        </td>
+      </tr>
+      {% for zoneId, zone in website.zones %}
+      <tr{% if aZonesIdHash[zoneId] is defined %} class="bg-success/10 transition-colors duration-[3000ms]" data-rv-zone-just-linked{% endif %}>
+        <td title="{{ zone.name }}">
+          <label class="flex cursor-pointer items-center gap-2 ps-6">
+            <input type="checkbox" class="checkbox checkbox-sm" id="{{ prefix }}w{{ websiteId }}_z{{ zoneId }}" name="z{{ zoneId }}" data-rv-zone-of="{{ websiteId }}">
+            {{ icons.svg('zone', 'size-4 shrink-0 opacity-50') }}
+            <bdi class="min-w-0 truncate">{{ zone.name_html|raw }}</bdi>
+          </label>
+        </td>
+        {% if showStats %}
+        {% set estim = zone.campaign_stats|default(false) ? ' italic text-base-content/50' : '' %}
+        <td class="text-end tabular-nums{{ estim }}">{{ '%.3f'|format(zone.ctr * 100) }}%</td>
+        <td class="text-end tabular-nums{{ estim }}">{{ '%.3f'|format(zone.cr * 100) }}%</td>
+        <td class="text-end tabular-nums{{ estim }}">${{ '%.2f'|format(zone.ecpm) }}</td>
+        {% endif %}
+        <td class="w-px text-end">
+          <a class="btn btn-ghost btn-xs btn-square" href="zone-edit.php?affiliateid={{ websiteId }}&amp;zoneid={{ zoneId }}" title="{{ t('EditZone') }} {{ zone.name }}">{{ icons.svg('edit') }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    {% else %}
+      <tr>
+        <td colspan="{{ colspan }}" class="px-6 py-10 text-center text-base-content/70">
+          {{ t('NoWebsitesAndZones') }}
+          {% if text %}{{ t('NoWebsitesAndZonesText', [text]) }}{% endif %}
+          {{ status == 'linked' ? t('ToUnlink') : t('ToLink') }}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if pager.links %}
+  <div class="rv-pager flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
+    <span>{{ pager.summary|raw }}</span>
+    <span class="flex flex-wrap items-center gap-1">{{ pager.links|raw }}</span>
+  </div>
+  {% endif %}
+</div>

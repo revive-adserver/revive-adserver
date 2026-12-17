@@ -226,6 +226,8 @@ class OA_Admin_UI_Component_ArrayRenderer extends HTML_QuickForm_Renderer_Array
         if (empty($elDecorators)) {
             return null;
         }
+        $elPrepend = '';
+        $elAppend = '';
         foreach ($elDecorators as $decorator) {
             $elPrepend .= $decorator->prepend();
             $elAppend = $decorator->append() . $elAppend;

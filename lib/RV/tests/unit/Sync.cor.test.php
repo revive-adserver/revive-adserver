@@ -53,6 +53,42 @@ class Test_RV_Sync extends UnitTestCase
             $this->assertEqual(Sync::getConfigVersion($version), $config_version);
         }
     }
+
+    public function testGetConfigVersionPreReleases()
+    {
+        // Sample ascending versions, mixing legacy and current pre-release naming
+        $aVersions = [
+            '6.2.0-dev' => 6199.999,
+            '6.2.0-alpha' => 6200.000,
+            'v6.2.0-alpha1' => 6200.001,
+            '6.2.0-alpha2' => 6200.002,
+            '6.2.0-beta-rc1' => 6200.101,
+            '6.2.0-beta-rc2' => 6200.102,
+            '6.2.0-beta' => 6200.200,
+            '6.2.0-beta1' => 6200.201,
+            '6.2.0-BETA2' => 6200.202,
+            '6.2.0-beta10-custom' => 6200.210,
+            '6.2.0-rc1' => 6200.301,
+            '6.2.0-rc2' => 6200.302,
+            '6.2.0' => 6200.400,
+            '6.2.1-alpha1' => 6201.001,
+        ];
+
+        $previous = null;
+        foreach ($aVersions as $version => $config_version) {
+            $result = Sync::getConfigVersion($version);
+            $this->assertEqual($result, $config_version, "{$version}: %s");
+
+            // Ensure the ordering is consistent with version_compare()
+            $normalized = RV::stripVersion(strtolower($version), ['dev']);
+            if (null !== $previous) {
+                $this->assertTrue($result > $previous, "{$version} should be greater than the previous version");
+                $this->assertTrue(version_compare($normalized, $previousNormalized) > 0, "{$version} should be greater than {$previousNormalized} using version_compare");
+            }
+            $previous = $result;
+            $previousNormalized = $normalized;
+        }
+    }
     public function testNormalizeCachedUpdates()
     {
         $release = ['config_version' => '6100.400', 'security_fix' => 1];

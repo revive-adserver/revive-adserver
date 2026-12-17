@@ -206,7 +206,7 @@ $title = $setPref[$prefSection]['name'];
 
 // Display the settings page's header and sections
 $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-settings-index', $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader('account-settings-index', $oHeaderModel);
 
 // This page depends on deliveryCacheStore plugins, so use the plugin
 // information from earlier to generate the elements for the plugins
@@ -573,4 +573,4 @@ $aSettings = [
 $oOptions->show($aSettings, $aErrormessage);
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

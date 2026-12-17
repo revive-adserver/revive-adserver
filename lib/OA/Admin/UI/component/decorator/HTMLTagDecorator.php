@@ -33,8 +33,8 @@ class OA_Admin_UI_HTMLTagDecorator extends OA_Admin_UI_AbstractDecorator
     {
         parent::__construct($aParameters);
 
-        $this->_tagName = $aParameters['tag'] ?: 'span';
-        $this->_aAttributes = $aParameters['attributes'] ?: [];
+        $this->_tagName = ($aParameters['tag'] ?? null) ?: 'span';
+        $this->_aAttributes = ($aParameters['attributes'] ?? null) ?: [];
     }
 
 
@@ -44,6 +44,23 @@ class OA_Admin_UI_HTMLTagDecorator extends OA_Admin_UI_AbstractDecorator
      * or decorator mode is set to append mode only.
      * @see OA_Admin_UI_Decorator::prepend()
      */
+    /**
+     * The wrapping tag's name, for renderers that build their own markup
+     * (RV\Admin\UI\Form\TwigFormPresenter).
+     */
+    public function getTagName()
+    {
+        return $this->_tagName;
+    }
+
+    /**
+     * The wrapping tag's attributes, unescaped.
+     */
+    public function getAttributes()
+    {
+        return $this->_aAttributes;
+    }
+
     public function prepend()
     {
         $prepend = '';

@@ -27,6 +27,13 @@ class OA_Auth
     public const DEFAULT_MIN_PASSWORD_LENGTH = 12;
 
     /**
+     * Longest email address that can be stored: users.email_address and the
+     * email of agency, clients and affiliates are varchar(64), which would
+     * silently cut a longer one.
+     */
+    public const MAX_EMAIL_LENGTH = 64;
+
+    /**
      * Returns authentication plugin
      *
      * @static
@@ -146,6 +153,28 @@ class OA_Auth
             'warning',
             10000,
         );
+    }
+
+    /**
+     * Tell administrators, once logged in, about the files and folders the
+     * web server cannot write to. Only them: the login page used to queue it
+     * for anyone, showing it on the next page, logged in or not.
+     */
+    public static function checkAndQueueFilePermissionWarning()
+    {
+        if (!OA_Permission::isUserLinkedToAdmin()) {
+            return;
+        }
+
+        require_once MAX_PATH . '/lib/OA/Upgrade/EnvironmentManager.php';
+
+        $aSysInfo = (new OA_Environment_Manager())->checkSystem();
+        if (empty($aSysInfo['PERMS']['error'])) {
+            return;
+        }
+
+        // Just note that some file/folders are unwritable and that more information can be found in the debug.log
+        OA_Admin_UI::queueMessage('Error: File permission errors detected.<br />These <em>may</em> impact the accurate delivery of your ads,<br />See the debug.log file for the list of unwritable files', 'global', 'error', 0);
     }
 
     /**

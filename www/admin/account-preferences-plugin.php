@@ -96,7 +96,7 @@ if ($oSettings->isFormSubmitted()) {
 }
 
 // Display the preference page's header and sections
-phpAds_PageHeader("account-preferences-index");
+\RV\Admin\UI\Layout::showHeader("account-preferences-index");
 
 // Set the correct section of the preference pages and display the drop-down menu
 $oOptions->selection($group);
@@ -125,4 +125,4 @@ $aPreferences[0]['items'][] = [
 $oOptions->show($aPreferences, $aErrormessage);
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

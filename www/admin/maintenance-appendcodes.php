@@ -20,26 +20,13 @@ require_once MAX_PATH . '/www/admin/lib-maintenance.inc.php';
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+phpAds_MaintenanceHeader('appendcodes');
 
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("appendcodes");
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign([
+        'intro' => [$strAppendCodesDesc],
+        'actions' => [['url' => 'maintenance-appendcode-check.php', 'label' => $strCheckAppendCodes]],
+    ])
+    ->display();
 
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-echo "<br />";
-
-echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/icon-undo.gif' border='0' align='absmiddle'>" . $strAppendCodesDesc . "<br /><br />";
-echo "&nbsp;<a href='maintenance-appendcode-check.php'>" . $strCheckAppendCodes . "</a>&nbsp;&nbsp;";
-echo "<br /><br />";
-phpAds_ShowBreak();
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

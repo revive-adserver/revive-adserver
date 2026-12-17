@@ -1,0 +1,32 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Shared delivery rule data template: a row of labelled fields, each posting
+one item of name[] (array data: field n is data[n]).
+
+vars.fields  list of:
+  label    the label
+  options  optional list of values, for a select instead of a text input
+  class    optional width class (default w-50)
+  hide_on  optional comparison operator (e.g. 'nn') hiding and disabling the field
+#}
+<div class="flex flex-wrap gap-3">
+  {% for field in vars.fields %}
+  {% set value = data[loop.index0] ?? '' %}
+  <label class="flex flex-col gap-1 text-xs font-medium"{% if field.hide_on is defined %} data-rv-acl-hide-on="{{ field.hide_on }}"{% endif %}>{{ field.label }}
+    {% if field.options is defined %}
+    <select class="select select-sm {{ field.class ?? 'w-56' }}" name="{{ name }}[]">
+      {% for option in field.options %}<option value="{{ option }}"{% if option == value %} selected{% endif %}>{{ option }}</option>{% endfor %}
+    </select>
+    {% else %}
+    <input type="text" class="input input-sm {{ field.class ?? 'w-50' }}" name="{{ name }}[]" value="{{ value }}">
+    {% endif %}
+  </label>
+  {% endfor %}
+</div>

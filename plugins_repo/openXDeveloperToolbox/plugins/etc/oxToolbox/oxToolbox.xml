@@ -10,7 +10,7 @@
     <license>license.txt</license>
     <description>Developer Toolbox for OpenX</description>
     <version>0.1.4</version>
-    <oxversion>3.2.0-beta-rc3</oxversion>
+    <oxversion>6.2.0-dev</oxversion>
     <extends>admin</extends>
 
     <install>
@@ -26,7 +26,7 @@
 
             <admin>
                 <menu add="devtools-main"   link="plugins/oxToolbox/oxToolbox-index.php">Developers</menu>
-                <menu addto="devtools-main" index="devtools-home" link="plugins/oxToolbox/oxToolbox-index.php">Developer Toolbox</menu>
+                <menu addto="devtools-main" index="devtools-home" icon="wrench" link="plugins/oxToolbox/oxToolbox-index.php">Developer Toolbox</menu>
             </admin>
 
         </navigation>

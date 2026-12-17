@@ -12,7 +12,6 @@
 
 // Required files
 require_once MAX_PATH . '/lib/OA/Admin/Settings.php';
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
 require_once MAX_PATH . '/lib/max/language/Loader.php';
 require_once(MAX_PATH . '/lib/OA/Cache.php');
 
@@ -28,9 +27,9 @@ class OA_Admin_Option
      */
     public $aOption;
     /**
-     * @var object OA_Admin_Template container
+     * Whether the form is shown read only (e.g. the database settings)
      */
-    public $oTpl;
+    public bool $formIsDisabled = false;
 
     /**
      * Either "account-settings" or "account-preferences" depending on the
@@ -39,6 +38,44 @@ class OA_Admin_Option
      * @var string
      */
     public $_optionType;
+
+    /**
+     * Whether the form posted to the page had an expired session token, see
+     * isFormSubmitted()
+     */
+    private static bool $formExpired = false;
+
+    /**
+     * A link above the form, back to where the page was reached from, in the
+     * Twig layout.
+     *
+     * @var array{url: string, label: string}|null
+     */
+    public ?array $backLink = null;
+
+    /**
+     * Whether the page's form has been submitted, with a valid session token.
+     *
+     * A form whose token is no longer valid (another tab has saved a form in
+     * the meantime, or the session was renewed) is not processed, and show()
+     * displays it again, with the values entered and an error, rather than
+     * redirecting with the "no access" message of
+     * OA_Permission::checkSessionToken().
+     */
+    public static function isFormSubmitted(): bool
+    {
+        if (!isset($_POST['submitok']) || $_POST['submitok'] !== 'true') {
+            return false;
+        }
+
+        if (!phpAds_SessionValidateToken($_POST['token'] ?? false)) {
+            self::$formExpired = true;
+
+            return false;
+        }
+
+        return true;
+    }
 
     /**
      * The constructor method.
@@ -57,53 +94,6 @@ class OA_Admin_Option
 
         // Set the supplied Settings or Preferences information
         $this->_optionType = 'account-' . $optionType;
-
-        // Setup template object
-        $this->oTpl = new OA_Admin_Template('option.html');
-    }
-
-    /**
-     * Write Javascripts functions needed on selection() method
-     *
-     * @access private
-     */
-    public function _writeJavascriptFunctions()
-    {
-        echo "<script language='JavaScript'>\n<!--\n\n";
-        echo "function options_goto_section()\n";
-        echo "{\n";
-        echo "    s = document.settings_selection.section.selectedIndex;\n";
-        echo "    s = document.settings_selection.section.options[s].value;\n\n";
-
-        //echo"    document.location = '".$this->_optionType."-' + s + '.php';\n";
-        echo "    document.location = s;\n";
-        echo "}\n\n";
-
-        echo "function phpAds_UsertypeChange(o)\n";
-        echo "{\n";
-        echo "    var v = 0;\n";
-        echo "    var base_name = o.name.replace(/_\d+$/, '');\n";
-        echo "    var l;\n\n";
-
-        echo "    for (var i = 1; i <= 8; i <<= 1) {\n";
-
-        echo "        if (o = findObj(base_name + '_' + i)) {\n";
-        echo "            v += o.checked ? i : 0\n\n";
-
-        echo "            if (l = findObj(base_name + '_label[' + i +']')) {\n";
-        echo "                l.disabled = !o.checked;\n";
-        echo "            }\n";
-        echo "            if (l = findObj(base_name + '_rank[' + i +']')) {\n";
-        echo "                l.disabled = !o.checked;\n";
-        echo "            }\n";
-        echo "        }\n";
-        echo "    }\n\n";
-
-        echo "    if (o = findObj(base_name))\n";
-        echo "        o.value = v;\n";
-        echo "}\n\n";
-
-        echo "// -->\n</script>";
     }
 
     public function getSettingsPreferences($section)
@@ -206,7 +196,10 @@ class OA_Admin_Option
                 );
         }*/
 
-        uasort($aSections, fn($a, $b) => $a['name'] <=> $b['name']);
+        // The user's own pages keep their order, with Name & language first
+        if ('account-user' !== $this->_optionType) {
+            uasort($aSections, fn($a, $b) => $a['name'] <=> $b['name']);
+        }
 
         foreach ($aSections as $k => $v) {
             if (OA_Permission::isAccount($v['perm'])) {
@@ -228,26 +221,7 @@ class OA_Admin_Option
      */
     public function selection($section)
     {
-        global $phpAds_TextDirection, $strHelp;
-        global $tabindex;
-        $aConf = $GLOBALS['_MAX']['CONF'];
-
-        $tabindex ??= 1;
-
-        $this->_writeJavascriptFunctions();
-
-        echo "<table border='0' width='100%' cellpadding='0' cellspacing='0'><tr>";
-        $aSections = $this->getSettingsPreferences($section);
-        echo "<td><form name='settings_selection'><td height='35'><b>";
-        echo $GLOBALS['strChooseSection'] . ":&nbsp;</b>";
-        echo "<select name='section' onChange='options_goto_section();' tabindex='" . ($tabindex++) . "'>";
-        foreach ($aSections as $k => $v) {
-            echo "<option value='{$v['link']}'" . ($section == $k ? ' selected' : '') . ">{$v['name']}</option>";
-        }
-        echo "</select>&nbsp;<a href='#' onClick='options_goto_section();'>";
-        echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/go_blue.gif' border='0'></a>";
-        echo "</td></form></tr></table>";
-        phpAds_ShowBreak();
+        $this->getSettingsPreferences($section);
     }
 
 
@@ -284,12 +258,6 @@ class OA_Admin_Option
 
         // Determine if config file is writable
         $configLocked = !OA_Admin_Settings::isConfigWritable();
-        $image = $configLocked ? 'closed' : 'open';
-
-        $dependbuffer = "function phpAds_refreshEnabled() {\n";
-        $checkbuffer = '';
-        $usertypebuffer = '';
-        $helpbuffer = '';
 
         // Iterate over the array of elements to display
         $count = count($aData);
@@ -375,20 +343,16 @@ class OA_Admin_Option
                                 'depends' => $aSubItem['name'] . '==true',
                                 'check' => 'wholeNumber',
                             ];
-                            $checkbuffer .= "max_formSetRequirements('" . $aSubItem['name'] . '_rank' . "', '" . addslashes($aSubItem['text']) . "', false, 'wholeNumber');\n";
-                            // Add the fake item dependencies
-                            $dependbuffer .= $this->_showCheckDependancies($aData, $aLabelItem);
-                            $dependbuffer .= $this->_showCheckDependancies($aData, $aRankItem);
                         }
-                    } elseif (!$aItem['disabled']) {
-                        $dependbuffer .= $this->_showCheckDependancies($aData, $aItem);
                     }
                     // Display the option item
-                    if ($aErrors !== []) {
+                    if ($aErrors !== [] || self::$formExpired) {
                         // Page is the result of an error message, get values from the input,
                         // not from the settings configuration file or preferences in the database
                         $value = '';
-                        if (isset($aItem['name'])) {
+                        if ($aItem['type'] == 'statscolumns') {
+                            $value = $this->_getPostedStatsColumns($aItem['rows'], $aPref);
+                        } elseif (isset($aItem['name'])) {
                             MAX_commonRegisterGlobalsArray([$aItem['name']]);
                             if (isset($GLOBALS[$aItem['name']])) {
                                 $value = stripslashes($GLOBALS[$aItem['name']]);
@@ -526,10 +490,6 @@ class OA_Admin_Option
                     if (isset($aItem['check']) || isset($aItem['req'])) {
                         $aItem['check'] ??= '';
                         $aItem['req'] ??= false;
-                        $checkbuffer .= "max_formSetRequirements('" . $aItem['name'] . "', '" . addslashes($aItem['text']) . "', " . ($aItem['req'] ? 'true' : 'false') . ", '" . $aItem['check'] . "');\n";
-                        if (isset($aItem['unique'])) {
-                            $checkbuffer .= "max_formSetUnique('" . $aItem['name'] . "', '|" . addslashes(implode('|', $aItem['unique'])) . "|');\n";
-                        }
                     }
                 }
             }
@@ -537,32 +497,37 @@ class OA_Admin_Option
         }
         $this->_showHiddenField(['name' => 'token', 'value' => phpAds_SessionGetToken()], '');
 
-        if (OA_INSTALLATION_STATUS == OA_INSTALLATION_STATUS_INSTALLED && $disableSubmit != 0) {
-            $max_file_size = $this->_display_to_bytes(ini_get('upload_max_filesize'));
-            $max_post_size = $this->_display_to_bytes(ini_get('post_max_size'));
-            if (($max_post_size > 0) && ($max_post_size < $max_file_size)) {
-                $max_file_size = $max_post_size;
-            }
-            $this->oTpl->assign('max_file_size', $max_file_size);
-            $this->oTpl->assign('max_post_size', $max_post_size);
+        $this->showTwig($configLocked, (bool) $disableSubmit);
+    }
+
+    /**
+     * Draws the prepared options in the Twig layout (options.html.twig),
+     * instead of option.html: same fields and values, see
+     * RV\Admin\UI\Form\OptionFormPresenter.
+     */
+    private function showTwig(bool $configLocked, bool $disableSubmit): void
+    {
+        $formIsDisabled = $this->formIsDisabled;
+        $configNotice = null;
+        if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN) && $this->_optionType == 'account-settings' && !$formIsDisabled) {
+            $configNotice = $configLocked ? 'locked' : 'unlocked';
         }
 
-        $this->oTpl->assign('this', $this);
-        $this->oTpl->assign('aOption', $this->aOption);
-        $this->oTpl->assign('configLocked', $configLocked);
-        $this->oTpl->assign('image', $image);
-        $this->oTpl->assign('formUrl', $_SERVER['SCRIPT_NAME']);
-        $this->oTpl->assign('checkbuffer', $checkbuffer);
-        $this->oTpl->assign('dependbuffer', $dependbuffer);
-        $this->oTpl->assign('disableSubmit', $disableSubmit);
-        $this->oTpl->assign('usertypebuffer', $usertypebuffer);
-        $this->oTpl->assign('tabindex', $tabindex);
-        $this->oTpl->assign('section', $aSettingSection);
-        $this->oTpl->assign('optionType', $this->_optionType);
-        $this->oTpl->assign('adminUser', OA_Permission::isAccount(OA_ACCOUNT_ADMIN));
-        $this->oTpl->assign('oxInstalled', OA_INSTALLATION_STATUS == OA_INSTALLATION_STATUS_INSTALLED);
+        $form = (new \RV\Admin\UI\Form\OptionFormPresenter())->present(
+            $this->aOption ?? [],
+            $_SERVER['SCRIPT_NAME'],
+            $formIsDisabled,
+            $disableSubmit,
+        );
+        $form['expired'] = self::$formExpired;
 
-        $this->oTpl->display();
+        (new \RV\Admin\Template('options.html.twig'))
+            ->assign([
+                'form' => $form,
+                'config_notice' => $configNotice,
+                'back' => $this->backLink,
+            ])
+            ->display();
     }
 
     /**
@@ -618,67 +583,6 @@ class OA_Admin_Option
             return 'hide';
         }
         return $noRestriction;
-    }
-
-    /**
-     * Enter description here...
-     *
-     * @param unknown_type $aData
-     * @param unknown_type $aItem
-     * @return unknown
-     */
-    public function _showCheckDependancies($aData, $aItem)
-    {
-        $formName = empty($GLOBALS['settings_formName']) ? 'settingsform' : $GLOBALS['settings_formName'];
-        if (isset($aItem['depends'])) {
-            $depends = preg_split('/[ ]+/D', $aItem['depends']);
-            $javascript = "\tenabled = (";
-            $result = true;
-            foreach ($depends as $word) {
-                if (preg_match('/[\&\|]{1,2}/D', $word)) {
-                    // Operator
-                    $javascript .= " " . $word . " ";
-                } else {
-                    // Assignment
-                    preg_match("/^(\(?)([a-z0-9_-]+)([\=\!\<\>]{1,2})([\"\'a-z0-9_-]+)(\)?)$/Di", $word, $regs);
-                    $type = $this->_showGetType($aData, $regs[2]);
-                    $javascript .= $regs[1] . "document." . $formName . "." . $regs[2] . ".";
-                    match ($type) {
-                        'checkbox' => $javascript .= 'checked',
-                        'select' => $javascript .= 'selectedIndex',
-                        default => $javascript .= 'value',
-                    };
-                    $javascript .= " " . $regs[3] . " " . $regs[4] . $regs[5];
-                    $javascript .= " && " . $regs[1] . "document." . $formName . "." . $regs[2] . ".disabled " . $regs[3] . " false";
-                }
-            }
-            $javascript .= ");\n";
-            $javascript .= "\tdocument." . $formName . "." . $aItem['name'] . ".disabled = !enabled;\n";
-            $javascript .= "\tobj = findObj('cell_" . $aItem['name'] . "'); if (enabled) { obj.className = 'cellenabled'; } else { obj.className =  'celldisabled'; }\n";
-            $javascript .= "\t\n";
-            return ($javascript);
-        }
-        return ('');
-    }
-
-    public function _showGetType($aData, $name)
-    {
-        foreach ($aData as $section) {
-            foreach ($section['items'] as $aItem) {
-                if (isset($aItem['name']) && $aItem['name'] == $name) {
-                    return ($aItem['type']);
-                }
-                // Deal with statscolumns fields
-                if (isset($aItem['rows']) && is_array($aItem['rows'])) {
-                    foreach ($aItem['rows'] as $aRow) {
-                        if (isset($aRow['name']) && $aRow['name'] == $name) {
-                            return 'checkbox';
-                        }
-                    }
-                }
-            }
-        }
-        return false;
     }
 
     public function _showStartSection($name, $error = [], $disableSubmit = 0, $imgPath = "")
@@ -858,6 +762,13 @@ class OA_Admin_Option
             $access = OA_Preferences::hasAccess($currentAccountType, $aPreferenceTypes[$aRow['name']]['account_type']);
             if ($access == false) {
                 $aItem['rows'][$key]['disabled'] = true;
+                // Not posted: when redisplaying a form, show the stored values
+                $aPref = $GLOBALS['_MAX']['PREF_EXTRA'];
+                foreach (['value' => '', 'label_value' => '_label', 'rank_value' => '_rank'] as $field => $suffix) {
+                    if (isset($aPref[$aRow['name'] . $suffix]['value'])) {
+                        $aItem['rows'][$key][$field] = $aPref[$aRow['name'] . $suffix]['value'];
+                    }
+                }
             }
         }
         $this->aOption[] = ['statscolumns.html' => $aItem];
@@ -866,12 +777,37 @@ class OA_Admin_Option
         $tabindex += $rows * 3; // Not an exact increment of the tab index, but close enough!
     }
 
-    public function _assignAccountsIds()
+    /**
+     * The statistics columns of a form shown again (after an error), in the
+     * format of show()'s stored values: those posted for the columns shown,
+     * the stored name and rank for the hidden ones, which post nothing. The
+     * locked ones are set by _showStatsColumns().
+     *
+     * @param array $aRows The statscolumns item's rows
+     * @param array $aPref The preferences, as in $GLOBALS['_MAX']['PREF_EXTRA']
+     * @return array
+     */
+    public function _getPostedStatsColumns($aRows, $aPref)
     {
-        $this->oTpl->assign('OA_ACCOUNT_ADMIN_ID', OA_ACCOUNT_ADMIN_ID);
-        $this->oTpl->assign('OA_ACCOUNT_MANAGER_ID', OA_ACCOUNT_MANAGER_ID);
-        $this->oTpl->assign('OA_ACCOUNT_ADVERTISER_ID', OA_ACCOUNT_ADVERTISER_ID);
-        $this->oTpl->assign('OA_ACCOUNT_TRAFFICKER_ID', OA_ACCOUNT_TRAFFICKER_ID);
+        $aValue = [];
+        foreach ($aRows as $aRow) {
+            $name = $aRow['name'];
+            if (isset($_POST[$name])) {
+                $aValue[$name] = [
+                    'base' => '1',
+                    'label' => (string) ($_POST[$name . '_label'] ?? ''),
+                    'rank' => (string) ($_POST[$name . '_rank'] ?? ''),
+                ];
+            } else {
+                $aValue[$name] = [
+                    'base' => '0',
+                    'label' => $aPref[$name . '_label']['value'] ?? '',
+                    'rank' => $aPref[$name . '_rank']['value'] ?? '',
+                ];
+            }
+        }
+
+        return $aValue;
     }
 
     /**

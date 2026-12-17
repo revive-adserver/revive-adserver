@@ -28,8 +28,6 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("user-passwords");
 
 (new class {
     private $aUsers = ['old' => [], 'new' => []];
@@ -54,30 +52,22 @@ phpAds_MaintenanceSelection("user-passwords");
 
     public function __invoke()
     {
+        $oTpl = new \RV\Admin\Template('maintenance/form.html.twig');
+
         if (!$this->hasUsersNeedingUpdate()) {
-            echo '<br/><br/>';
-            echo $GLOBALS['strUserPasswordsEverythingOK'];
+            $oTpl->assign('notice', ['type' => 'success', 'html' => htmlspecialchars($GLOBALS['strUserPasswordsEverythingOK'])]);
+        } else {
+            $form = $this->generateForm();
 
-            return;
+            if ($form->validate()) {
+                $this->sendEmails($form->exportValues());
+                $oTpl->assign('notice', ['type' => 'success', 'html' => htmlspecialchars($GLOBALS['strUserPasswordsEmailsSent'])]);
+            } else {
+                $oTpl->assignForm('form', $form);
+            }
         }
 
-        $form = $this->generateForm();
-
-        if ($form->validate()) {
-            OA_Permission::checkSessionToken();
-
-            $this->sendEmails($form->exportValues());
-
-            echo '<br/><br/>';
-            echo $GLOBALS['strUserPasswordsEmailsSent'];
-
-            return;
-        }
-
-        //get template and display form
-        $oTpl = new OA_Admin_Template('form/form.html');
-        $oTpl->assign('form', $form->serialize());
-
+        phpAds_MaintenanceHeader('user-passwords');
         $oTpl->display();
     }
 
@@ -152,9 +142,4 @@ phpAds_MaintenanceSelection("user-passwords");
     }
 })();
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-//footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

@@ -68,14 +68,21 @@ $aBanner['storagetype'] = $aBanner['type'];
 $aBanner['bannerid'] = $aBanner['ad_id'];
 $bannerCode = MAX_adRender($aBanner, 0, '', '', '', true, '', false, false);
 
-// Apply the admin interface stylesheet, so that previews keep the look (fonts, link colours)
-// they had when they were rendered inline in the admin pages
+// A few base styles matching the admin interface (font, text and link colours), for the
+// creatives that set none, like text ads. Not the admin stylesheet: its reset would change
+// how the creatives look. Creatives are drawn on white, whatever the admin theme.
 if (!empty($session['language'])) {
     $GLOBALS['_MAX']['CONF']['max']['language'] = $session['language'];
 }
 Language_Loader::load('default');
 $direction = ($GLOBALS['phpAds_TextDirection'] ?? 'ltr') == 'rtl' ? 'rtl' : 'ltr';
-$stylesheet = "<link rel='stylesheet' href='" . htmlspecialchars(OX::assetPath() . "/css/interface-{$direction}.css", ENT_QUOTES) . "'>";
+$stylesheet = <<<'CSS'
+<style>
+:root { color-scheme: light; }
+body { background: #fff; color: #1c2733; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: #1f5f99; }
+</style>
+CSS;
 
 // Reports the rendered size to ox.bannerpreview.js, so that frames of banners without
 // a specified size can fit their content. It is placed in the head, so that broken
@@ -113,7 +120,7 @@ $sizeReporter = <<<'JS'
 JS;
 
 echo "<!DOCTYPE html>
-<html>
+<html dir='{$direction}'>
 <head><meta charset='UTF-8'><title></title>{$stylesheet}{$sizeReporter}</head>
 <body style='margin:0;overflow:hidden'><div id='revive-banner-preview' style='display:inline-block'>$bannerCode</div></body>
 </html>";

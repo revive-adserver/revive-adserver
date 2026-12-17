@@ -122,13 +122,11 @@ $GLOBALS['strDashboardSystemMessage'] = "System message";
 $GLOBALS['strDashboardErrorHelp'] = "If this error repeats please describe your problem in detail and post it on <a href='http://forum.revive-adserver.com/'>forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Priority";
 $GLOBALS['strPriorityLevel'] = "Priority level";
 $GLOBALS['strOverrideAds'] = "Override Campaign Advertisements";
 $GLOBALS['strHighAds'] = "Contract Campaign Advertisements";
 $GLOBALS['strECPMAds'] = "eCPM Campaign Advertisements";
 $GLOBALS['strLowAds'] = "Remnant Campaign Advertisements";
-$GLOBALS['strLimitations'] = "Delivery rules";
 $GLOBALS['strNoLimitations'] = "No delivery rules";
 $GLOBALS['strCapping'] = "Capping";
 
@@ -145,7 +143,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Comments";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Working as";
 $GLOBALS['strWorkingAs_Key'] = "<u>W</u>orking as";
 $GLOBALS['strWorkingAs'] = "Working as";
 $GLOBALS['strSwitchTo'] = "Switch to";
@@ -188,6 +185,10 @@ $GLOBALS['strLogout'] = "Logout";
 $GLOBALS['strUsername'] = "Username";
 $GLOBALS['strPassword'] = "Password";
 $GLOBALS['strPasswordRepeat'] = "Repeat password";
+$GLOBALS['strShowPassword'] = "Show password";
+$GLOBALS['strCapsLockIsOn'] = "Caps Lock is on";
+$GLOBALS['strSupport'] = "Support";
+$GLOBALS['strClose'] = "Close";
 $GLOBALS['strAccessDenied'] = "Access denied";
 $GLOBALS['strUsernameOrPasswordWrong'] = "The username and/or password were not correct. Please try again.";
 $GLOBALS['strPasswordWrong'] = "The password is not correct";
@@ -195,6 +196,7 @@ $GLOBALS['strNotAdmin'] = "Your user does not have the required permissions to u
 $GLOBALS['strDuplicateClientName'] = "The username you provided already exists, please use a different username.";
 $GLOBALS['strInvalidPassword'] = "The new password is invalid, please use a different password.";
 $GLOBALS['strInvalidEmail'] = "The email address is not correctly formatted, please enter a correctly formatted email address.";
+$GLOBALS['strEmailTooLong'] = "Email addresses can be at most %d characters long";
 $GLOBALS['strNotSamePasswords'] = "The two passwords you supplied are not the same";
 $GLOBALS['strRepeatPassword'] = "Repeat Password";
 $GLOBALS['strDeadLink'] = "Your link is invalid.";
@@ -217,11 +219,8 @@ $GLOBALS['strTrackerName'] = "Tracker Name";
 $GLOBALS['strTrackerImageTag'] = "Image Tag";
 $GLOBALS['strTrackerJsTag'] = "Javascript Tag";
 $GLOBALS['strTrackerAlwaysAppend'] = "Always display appended code, even if no conversion is recorded by the tracker?";
-$GLOBALS['strBanners'] = "Banners";
-$GLOBALS['strCampaigns'] = "Campaigns";
 $GLOBALS['strCampaignID'] = "Campaign ID";
 $GLOBALS['strCampaignName'] = "Campaign Name";
-$GLOBALS['strCountry'] = "Country";
 $GLOBALS['strStatsAction'] = "Action";
 $GLOBALS['strWindowDelay'] = "Window delay";
 $GLOBALS['strStatsVariables'] = "Variables";
@@ -311,6 +310,21 @@ $GLOBALS['strCampaignForAdvertiser'] = "for advertiser";
 $GLOBALS['strLinkedCampaigns'] = "Linked Campaigns";
 $GLOBALS['strCampaignProperties'] = "Campaign Properties";
 $GLOBALS['strCampaignOverview'] = "Campaign Overview";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Last 7 days";
+$GLOBALS['strDashboardVsPrevious'] = "vs %s the 7 days before";
+$GLOBALS['strDashboardNoStats'] = "No statistics yet";
+$GLOBALS['strDashboardNoStatsHelp'] = "They appear here once banners are delivered and maintenance has run.";
+$GLOBALS['strDashboardCampaignActivity'] = "Campaign activity";
+$GLOBALS['strDashboardNoCampaignActivity'] = "No campaign has been added, started, paused or completed recently.";
+$GLOBALS['strDashboardNoCampaigns'] = "No campaigns yet";
+$GLOBALS['strDashboardNoCampaignsHelp'] = "Add an advertiser and a campaign to start delivering banners.";
+$GLOBALS['strDashboardRecentChanges'] = "Recent changes";
+$GLOBALS['strDashboardNoChanges'] = "Nothing has changed in the last 7 days.";
+$GLOBALS['strDashboardCampaignAuditOff'] = "Campaign activity comes from the audit trail, which is turned off.";
+$GLOBALS['strDashboardAuditOff'] = "The audit trail is turned off, so changes aren't recorded.";
+$GLOBALS['strDashboardTurnOnAudit'] = "Turn on the audit trail";
 $GLOBALS['strCampaignHistory'] = "Campaign Statistics";
 $GLOBALS['strNoCampaigns'] = "There are currently no campaigns defined for this advertiser.";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "There are currently no campaigns defined, because there are no advertisers. To create a campaign, <a href='advertiser-edit.php'>add a new advertiser</a> first.";
@@ -350,6 +364,8 @@ $GLOBALS['strNoWebsitesAndZonesText'] = "with \"%s\" in name";
 $GLOBALS['strToLink'] = "to link";
 $GLOBALS['strToUnlink'] = "to unlink";
 $GLOBALS['strLinked'] = "Linked";
+$GLOBALS['strLink'] = "Link";
+$GLOBALS['strUnlink'] = "Unlink";
 $GLOBALS['strAvailable'] = "Available";
 $GLOBALS['strShowing'] = "Showing";
 $GLOBALS['strEditZone'] = "Edit zone";
@@ -702,6 +718,7 @@ $GLOBALS['strZoneAppendZoneSelection'] = "Popup or interstitial";
 $GLOBALS['strZoneProbListChain'] = "All the banners linked to the selected zone are currently not active. <br />This is the zone chain that will be followed:";
 $GLOBALS['strZoneProbNullPri'] = "There are no active banners linked to this zone.";
 $GLOBALS['strZoneProbListChainLoop'] = "Following the zone chain would cause a circular loop. Delivery for this zone is halted.";
+$GLOBALS['strZoneProbShareOf'] = "{share} of {total}";
 
 // Linked banners/campaigns/trackers
 $GLOBALS['strSelectZoneType'] = "Please choose what to link to this zone";
@@ -806,6 +823,9 @@ $GLOBALS['strFrameSize'] = "Frame size";
 $GLOBALS['strBannercode'] = "Bannercode";
 $GLOBALS['strTrackercode'] = "Trackercode";
 $GLOBALS['strBackToTheList'] = "Go back to report list";
+$GLOBALS['strNoReports'] = "There are no reports you can run.";
+$GLOBALS['strReportExcelFile'] = "An Excel file is downloaded.";
+$GLOBALS['strReportScope'] = "Limit to";
 $GLOBALS['strCharset'] = "Character set";
 $GLOBALS['strAutoDetect'] = "Auto-detect";
 $GLOBALS['strCacheBusterComment'] = "  * Replace all instances of {random} with
@@ -859,6 +879,8 @@ $GLOBALS['strNumericField'] = "Please enter a number (only digits allowed)";
 $GLOBALS['strGreaterThanZeroField'] = "Must be greater than 0";
 $GLOBALS['strXGreaterThanZeroField'] = "%s must be greater than 0";
 $GLOBALS['strXPositiveWholeNumberField'] = "%s must be a positive whole number";
+$GLOBALS['strXUrlField'] = "%s must start with http:// or https://";
+$GLOBALS['strLocked'] = "This option can't be changed";
 $GLOBALS['strInvalidWebsiteURL'] = "Invalid Website URL";
 $GLOBALS['strUploadedRequired'] = "Uploading a file is required";
 $GLOBALS['strUploadedFileTooBig'] = "The uploaded file is too large. Please ensure it's under %s bytes";
@@ -905,6 +927,10 @@ $GLOBALS['strSourceEdit'] = "Edit Sources";
 
 // Preferences
 $GLOBALS['strPreferences'] = "Preferences";
+$GLOBALS['strTheme'] = "Theme";
+$GLOBALS['strThemeLight'] = "Light";
+$GLOBALS['strThemeDark'] = "Dark";
+$GLOBALS['strThemeSystem'] = "System";
 $GLOBALS['strUserPreferences'] = "User Preferences";
 $GLOBALS['strChangePassword'] = "Change Password";
 $GLOBALS['strChangeEmail'] = "Change E-mail";
@@ -927,6 +953,14 @@ $GLOBALS['strColumnName'] = "Column Name";
 $GLOBALS['strShowColumn'] = "Show Column";
 $GLOBALS['strCustomColumnName'] = "Custom Column Name";
 $GLOBALS['strColumnRank'] = "Column Rank";
+$GLOBALS['strStatsColumnsShown'] = "Shown columns";
+$GLOBALS['strStatsColumnsHidden'] = "Hidden columns";
+$GLOBALS['strStatsColumnsReorder'] = "Drag to reorder, or use the arrow keys on a handle";
+$GLOBALS['strStatsColumnsShow'] = "Show column";
+$GLOBALS['strStatsColumnsHide'] = "Hide column";
+$GLOBALS['strStatsColumnsAdd'] = "Click a column to show it at the end of the list.";
+$GLOBALS['strStatsColumnsNone'] = "No columns are shown: the statistics only list the names.";
+$GLOBALS['strStatsColumnsPreview'] = "Columns of the statistics tables";
 
 // Long names
 $GLOBALS['strRevenue'] = "Revenue";
@@ -975,6 +1009,7 @@ $GLOBALS['strGlobalSettings'] = "Global Settings";
 $GLOBALS['strGeneralSettings'] = "General Settings";
 $GLOBALS['strMainSettings'] = "Main Settings";
 $GLOBALS['strPlugins'] = "Plugins";
+$GLOBALS['strPluginGroups'] = "Component groups";
 $GLOBALS['strChooseSection'] = 'Choose Section';
 
 // Product Updates
@@ -991,6 +1026,12 @@ $GLOBALS['strBackupDeleteConfirm'] = "Do you really want to delete all backups c
 $GLOBALS['strDeleteArtifacts'] = "Delete Artifacts";
 $GLOBALS['strArtifacts'] = "Artifacts";
 $GLOBALS['strBackupDbTables'] = "Backup database tables";
+$GLOBALS['strBackupTableOrigin'] = "Table origin";
+$GLOBALS['strBackupTableName'] = "Backup table";
+$GLOBALS['strBackupTableRows'] = "Rows";
+$GLOBALS['strBackupTablesCount'] = "%d tables";
+$GLOBALS['strNoUpdateHistory'] = "No updates have been recorded.";
+$GLOBALS['strRecommendedUpdate'] = "Recommended";
 $GLOBALS['strLogFiles'] = "Log files";
 $GLOBALS['strConfigBackups'] = "Conf backups";
 $GLOBALS['strUpdatedDbVersionStamp'] = "Updated database version stamp";
@@ -1014,6 +1055,9 @@ $GLOBALS['strSwitchAccount'] = "Switch to this account";
 $GLOBALS['strAgencyStatusRunning'] = "Active";
 $GLOBALS['strAgencyStatusInactive'] = "Inactive";
 $GLOBALS['strAgencyStatusPaused'] = "Suspended";
+$GLOBALS['strAgencies'] = "Accounts";
+$GLOBALS['strAllAgencies'] = "All Accounts";
+$GLOBALS['strActiveAgencies'] = "Active Accounts";
 
 // Channels
 $GLOBALS['strChannel'] = "Delivery Rule Set";
@@ -1058,16 +1102,15 @@ $GLOBALS['strVariableCode'] = "Javascript tracking code";
 $GLOBALS['strForgotPassword'] = "Request a password reset email";
 $GLOBALS['strPasswordRecovery'] = "Password reset";
 $GLOBALS['strWelcomePage'] = "Welcome new user!";
-$GLOBALS['strWelcomePageText'] = "<b>Welcome to {$PRODUCT_NAME}.</b><br>As a new user, start by setting your first password. Please make sure to select a safe and unique password.";
+$GLOBALS['strWelcomeSetPassword'] = "To get started, choose a password for your account. Pick a strong one that you don't use anywhere else.";
 $GLOBALS['strEmailRequired'] = "Email is a required field";
 $GLOBALS['strPwdRecWrongExpired'] = "Wrong or expired password reset link, please request a new one";
 $GLOBALS['strPwdRecEnterEmail'] = "Enter your email address below to receive a password reset email";
 $GLOBALS['strPwdRecEnterPassword'] = "Enter your new password below";
 $GLOBALS['strProceed'] = "Proceed >";
-$GLOBALS['strNotifyPageMessage'] = "An e-mail has been sent to you, which includes a link that will allow you
-                                         to reset your password and log in.<br />Please allow a few minutes for the e-mail to arrive.<br />
-                                         If you do not receive the e-mail, please check your spam folder.<br />
-                                         <a href=\"index.php\">Return to the main login page.</a>";
+$GLOBALS['strPwdRecEmailSent'] = "We have sent you an email with a link to reset your password.";
+$GLOBALS['strPwdRecEmailWait'] = "It may take a few minutes to arrive.";
+$GLOBALS['strPwdRecEmailSpam'] = "If you can't find it, please check your spam folder.";
 
 // Password recovery - Default
 $GLOBALS['strPwdRecEmailPwdRecovery'] = "Reset Your %s Password";
@@ -1137,12 +1180,9 @@ Thanks for helping to make {application_name} safer for everyone!
 {admin_signature}";
 
 // Password reset warning
-$GLOBALS['strPasswordResetRequiredTitle'] = "Important note about improved password security";
-$GLOBALS['strPasswordResetRequired'] = "
-Recently, the {$PRODUCT_NAME} software has been updated to a new version, which implements a more modern and much safer method of storing passwords. To be able to log in and continue using {$PRODUCT_NAME} you must set a new password first.
-Check your inbox for a password reset email!
-A password reset email has been sent to the email address associated with your username. Please open the email, and click the link in it. This will display a screen that enables you to enter your new password.
-It can take a few minutes before the email arrives. If you don't see the email in your inbox, make sure to also check your spam folder.";
+$GLOBALS['strPwdResetRequiredTitle'] = "Please set a new password";
+$GLOBALS['strPwdResetRequiredReason'] = "{$PRODUCT_NAME} has been updated and now stores passwords in a safer way. Before you can log in again, you need to set a new password.";
+$GLOBALS['strPwdResetRequiredEmail'] = "We have sent you an email with a link to choose it.";
 $GLOBALS['strPasswordUnsafeWarning'] = "Your password is not considered to be safe enough. Please <a href='%s'>change it</a> as soon as possible.";
 
 // Audit
@@ -1183,6 +1223,7 @@ $GLOBALS['strDeliveryLimitationsInputErrors'] = "Some delivery rules report inco
 
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "You are now working as <b>%s</b>";
+$GLOBALS['strFormExpired'] = "This form has expired, so your changes haven't been saved: check them and save again.";
 $GLOBALS['strYouDontHaveAccess'] = "You don't have access to that page. You have been re-directed.";
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "Advertiser <a href='%s'>%s</a> has been added, <a href='%s'>add a campaign</a>";

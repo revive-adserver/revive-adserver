@@ -42,28 +42,27 @@ foreach (glob($readPath . '/*_upgrade_*.xml') as $file) {
     $file = basename($file);
 
     if (preg_match('/_upgrade_[\w\W]+\.xml$/', $file, $aMatches)) {
-        preg_match('/(?P<release>[\d]+)\.(?P<major>[\d]+)\.(?P<minor>[\d]+)(?P<beta>\-beta)?(?P<rc>\-rc)?(?P<build>[\d]+)?(?P<toversion>_to_)?/i', $file, $aParsed);
+        preg_match('/(?P<release>[\d]+)\.(?P<major>[\d]+)\.(?P<minor>[\d]+)(?P<status>\-(?:alpha|beta\-rc|beta|rc))?(?P<build>[\d]+)?(?P<toversion>_to_)?/i', $file, $aParsed);
 
         // we don't want *milestone* packages included in this array  (openads_upgrade_n.n.nn_to_n.n.nn.xml)
         if (empty($aParsed['toversion'])) {
             $release = $aParsed['release'] ?? null;
             $major = $aParsed['major'] ?? null;
             $minor = $aParsed['minor'] ?? null;
-            $beta = $aParsed['beta'] ?? null;
-            $rc = $aParsed['rc'] ?? null;
-            $build = $aParsed['build'] ?? null;
+            $status = $aParsed['status'] ?? '';
+            $build = $aParsed['build'] ?? '';
 
             $aVersions[$release] ??= [];
             $aVersions[$release][$major] ??= [];
             $aVersions[$release][$major][$minor] ??= [];
-            if ($rc && $beta) {
-                $aVersions[$release][$major][$minor][$beta . $rc][$build]['file'] = $file;
-            } elseif ($beta) {
-                $aVersions[$release][$major][$minor][$beta]['file'] = $file;
-            } elseif ($rc) {
-                $aVersions[$release][$major][$minor][$rc][$build]['file'] = $file;
-            } else {
+            if ('' === $status) {
                 $aVersions[$release][$major][$minor]['file'] = $file;
+            } elseif ('' === $build) {
+                // e.g. -alpha, -beta
+                $aVersions[$release][$major][$minor][$status]['file'] = $file;
+            } else {
+                // e.g. -alpha1, -beta-rc2, -beta3, -rc4
+                $aVersions[$release][$major][$minor][$status][$build]['file'] = $file;
             }
         }
     }

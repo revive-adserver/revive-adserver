@@ -34,8 +34,9 @@
         "ext-tokenizer": "*",
         "ext-xml": "*",
         "ext-zip": "*",
-        "bower-asset/tinymce": "^5.9",
-        "bower-asset/zxcvbn": "^4.4",
+        "bower-asset/tinymce": "^7.9",
+        "npm-asset/zxcvbn-ts--core": "^4.3",
+        "npm-asset/zxcvbn-ts--language-common": "^4.2",
         "guzzlehttp/guzzle": "^7.8",
         "jeremykendall/php-domain-parser": "^6.0",
         "league/flysystem": "^3.36",
@@ -60,7 +61,8 @@
         "symfony/http-client": "^7.4",
         "symfony/serializer": "^7.4",
         "symfony/property-info": "^7.4",
-        "symfony/property-access": "^7.4"
+        "symfony/property-access": "^7.4",
+        "twig/twig": "^3.21"
     },
     "require-dev": {
         "phpcompatibility/php-compatibility": "dev-develop",
@@ -85,7 +87,8 @@
     "extra": {
         "copy-file": {
             "lib/vendor/bower-asset/tinymce#((\\.min|index)\\.(js|css)|\\.(eot|ttf|svg|woff))$": "www/admin/assets/tinymce/?",
-            "lib/vendor/bower-asset/zxcvbn/dist#\\.js(.map)?$": "www/admin/assets/js/?"
+            "lib/vendor/npm-asset/zxcvbn-ts--core/dist/zxcvbn-ts.js": "www/admin/assets/js/zxcvbn-ts-core.js",
+            "lib/vendor/npm-asset/zxcvbn-ts--language-common/dist/zxcvbn-ts.js": "www/admin/assets/js/zxcvbn-ts-common.js"
         },
         "symfony": {
             "allow-contrib": false,

@@ -1,0 +1,21 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+A maintenance page with a form (e.g. maintenance-user-passwords-check.php).
+Besides the variables of maintenance/page.html.twig:
+
+  form  null, or the form (\RV\Admin\Template::assignForm())
+#}
+{% extends 'maintenance/page.html.twig' %}
+
+{% block results %}
+{% if form|default(null) %}
+{% include 'form/form.html.twig' with {form: form} only %}
+{% endif %}
+{% endblock %}

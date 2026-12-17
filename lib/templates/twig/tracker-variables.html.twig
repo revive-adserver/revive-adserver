@@ -1,0 +1,159 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Variables of a tracker (tracker-variables.php). The page keeps the variables
+in the session until saved: adding (action[new]) and deleting
+(action[del][k]) post the form back. The fields keep the legacy names
+(name<k>, description<k>, ..., uniquewindow<k>[day]); the websites a
+variable is hidden from are posted as p_hide<k>[] with p_default<k> = 1.
+rv-admin-tracker-variables.js shows the code fields of the custom method,
+the website list of "Some websites" and the unique window, and keeps a
+single variable unique.
+
+Variables:
+  clientid, trackerid, token, variablemethod
+  variables   [{k, name, description, datatype, purpose, reject_if_empty,
+                is_unique, window: {days, hours, minutes, seconds},
+                visibility: none|some|all, hiddenFrom: [publisher ids],
+                code, error}]
+  publishers  {id: name}, the websites linked to the tracker's campaigns
+  canAdd      fewer than 10 variables
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+<script src="{{ asset('js/rv-admin-tracker-variables.js') }}?v={{ version|url_encode }}" defer></script>
+{% set row = 'grid items-start gap-x-6 gap-y-1.5 px-5 py-3 md:grid-cols-[13rem_minmax(0,1fr)]' %}
+{% set label = 'text-sm font-medium md:pt-2' %}
+
+{% include 'partials/page_head.html.twig' with {entity_id: trackerid} %}
+
+<form method="post" action="tracker-variables.php?clientid={{ clientid }}&amp;trackerid={{ trackerid }}" data-rv-busy data-rv-tracker-variables>
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="submit" value="true">
+  {# Enter in a field posts the form back, as the legacy dummy image button did #}
+  <button type="submit" name="refresh" value="1" class="hidden" tabindex="-1" aria-hidden="true"></button>
+
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_settings">
+    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_settings">{{ t('TrackingSettings') }}</h2>
+    <div class="{{ row }}">
+      <label class="{{ label }}" for="variablemethod">{{ t('TrackerType') }}</label>
+      <select class="select w-full max-w-sm" name="variablemethod" id="variablemethod">
+        {% for value, key in {js: 'TrackerTypeJS', default: 'TrackerTypeDefault', dom: 'TrackerTypeDOM', custom: 'TrackerTypeCustom'} %}
+        <option value="{{ value }}"{% if variablemethod == value %} selected{% endif %}>{{ t(key) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </section>
+
+  <h2 class="mb-2 mt-6 text-[15px] font-semibold">{{ t('Variables') }}</h2>
+  {% if not variables %}
+  <div class="card mb-4 border border-dashed border-base-300 bg-base-100 px-6 py-10 text-center text-base-content/70">{{ t('NoVarsToTrack') }}</div>
+  {% endif %}
+
+  {% for v in variables %}
+  {% set k = v.k %}
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_var{{ k }}">
+    <div class="flex items-center gap-3 border-b border-base-300 px-5 py-2.5">
+      <h3 class="me-auto flex min-w-0 items-center gap-2 text-sm font-semibold" id="h_var{{ k }}">
+        {{ icons.svg('code', 'size-4 shrink-0 text-base-content/50') }}
+        <span class="truncate">{{ v.name ?: t('TrackFollowingVars') }}</span>
+      </h3>
+      <button class="btn btn-ghost btn-sm text-error" type="submit" name="action[del][{{ k }}]" value="1" formnovalidate>{{ icons.svg('trash') }} {{ t('Delete') }}</button>
+    </div>
+    {% if v.error %}
+    <div class="alert alert-error alert-soft mx-5 mt-3" role="alert">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ v.error }}</span></div>
+    {% endif %}
+    <div class="divide-y divide-base-200">
+      <div class="{{ row }}">
+        <label class="{{ label }}" for="name{{ k }}">{{ t('VariableName') }}</label>
+        <input class="input w-full max-w-sm font-mono{{ v.error ? ' input-error' }}" type="text" name="name{{ k }}" id="name{{ k }}" value="{{ v.name }}" pattern="[a-zA-Z_]\w*" required dir="ltr" spellcheck="false"{% if v.error %} aria-invalid="true"{% endif %}>
+      </div>
+      <div class="{{ row }}">
+        <label class="{{ label }}" for="description{{ k }}">{{ t('VariableDescription') }}</label>
+        <input class="input w-full max-w-xl" type="text" name="description{{ k }}" id="description{{ k }}" value="{{ v.description }}">
+      </div>
+      <div class="{{ row }}">
+        <label class="{{ label }}" for="datatype{{ k }}">{{ t('VariableDataType') }}</label>
+        <select class="select w-full max-w-sm" name="datatype{{ k }}" id="datatype{{ k }}">
+          {% for value, key in {string: 'String', numeric: 'Number', date: 'Date'} %}
+          <option value="{{ value }}"{% if v.datatype == value %} selected{% endif %}>{{ t(key) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="{{ row }}">
+        <label class="{{ label }}" for="purpose{{ k }}">{{ t('VariablePurpose') }}</label>
+        <select class="select w-full max-w-sm" name="purpose{{ k }}" id="purpose{{ k }}">
+          {% for value, key in {'': 'Generic', basket_value: 'BasketValue', num_items: 'NumItems', post_code: 'Postcode'} %}
+          <option value="{{ value }}"{% if (v.purpose ?: '') == value %} selected{% endif %}>{{ t(key) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="{{ row }}">
+        <span class="{{ label }}" id="l_reject{{ k }}">{{ t('VariableRejectEmpty') }}</span>
+        <div class="md:pt-2"><input type="checkbox" class="checkbox checkbox-sm" name="reject_if_empty{{ k }}" value="1" aria-labelledby="l_reject{{ k }}"{% if v.reject_if_empty %} checked{% endif %}></div>
+      </div>
+      <div class="{{ row }}">
+        <span class="{{ label }}" id="l_unique{{ k }}">{{ t('VariableIsUnique') }}</span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 md:pt-1.5">
+          <input type="checkbox" class="checkbox checkbox-sm" name="is_unique{{ k }}" id="is_unique{{ k }}" value="1" aria-labelledby="l_unique{{ k }}" data-rv-unique{% if v.is_unique %} checked{% endif %}>
+          <fieldset class="flex flex-wrap items-center gap-2" data-rv-unique-window="is_unique{{ k }}">
+            <legend class="float-left me-1 text-sm text-base-content/70">{{ t('UniqueWindow') }}</legend>
+            {% for unit, key in {day: 'Days', hour: 'Hours', minute: 'Minutes', second: 'Seconds'} %}
+            <label class="input input-sm w-32">
+              <input type="number" name="uniquewindow{{ k }}[{{ unit }}]" min="0" step="1" value="{{ v.window[unit ~ 's'] }}" class="text-end" inputmode="numeric">
+              <span class="label">{{ t(key)|lower }}</span>
+            </label>
+            {% endfor %}
+          </fieldset>
+        </div>
+      </div>
+      <div class="{{ row }}">
+        <label class="{{ label }}" for="visibility{{ k }}">Variable hidden to</label>
+        <div class="min-w-0">
+          <select class="select w-full max-w-sm" name="visibility{{ k }}" id="visibility{{ k }}" data-rv-visibility>
+            <option value="none"{% if v.visibility == 'none' %} selected{% endif %}>No websites</option>
+            <option value="some"{% if v.visibility == 'some' %} selected{% endif %}>Some websites</option>
+            <option value="all"{% if v.visibility == 'all' %} selected{% endif %}>All websites</option>
+          </select>
+          <fieldset class="mt-3" data-rv-visibility-some="visibility{{ k }}">
+            <input type="hidden" name="p_default{{ k }}" value="1">
+            <legend class="mb-1.5 text-[13px] text-base-content/70">Hide:</legend>
+            {% if publishers %}
+            <div class="grid max-h-56 gap-1 overflow-y-auto rounded-box border border-base-300 p-2 sm:grid-cols-2">
+              {% for publisherId, publisherName in publishers %}
+              <label class="flex cursor-pointer items-center gap-2 rounded-field px-2 py-1 text-sm hover:bg-base-200">
+                <input type="checkbox" class="checkbox checkbox-xs" name="p_hide{{ k }}[]" value="{{ publisherId }}"{% if (publisherId ~ '') in v.hiddenFrom %} checked{% endif %}>
+                <bdi class="truncate">{{ publisherName }}</bdi>
+              </label>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-[13px] text-base-content/60">–</p>
+            {% endif %}
+          </fieldset>
+        </div>
+      </div>
+      <div class="{{ row }}" data-rv-custom-code>
+        <label class="{{ label }}" for="variablecode{{ k }}">{{ t('VariableCode') }}</label>
+        <div class="flex min-w-0 items-start gap-2">
+          <span class="pt-2 font-mono text-[13px] text-base-content/60" dir="ltr">variable&nbsp;=</span>
+          <textarea class="textarea w-full max-w-xl font-mono text-[13px]" name="variablecode{{ k }}" id="variablecode{{ k }}" rows="3" dir="ltr" spellcheck="false">{{ v.code }}</textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+
+  {% if canAdd %}
+  <button class="btn btn-sm mb-4" type="submit" name="action[new]" value="1" formnovalidate>{{ icons.svg('plus') }} {{ t('AddVariable') }}</button>
+  {% endif %}
+
+  <div class="rv-action-bar mt-2">
+    <button class="btn btn-primary" type="submit" name="action[save]" value="1"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}</button>
+  </div>
+</form>

@@ -48,7 +48,7 @@ $aEntities = ['affiliateid' => $affiliateid, 'zoneid' => $zoneid];
 
 $aOtherPublishers = Admin_DA::getPublishers(['agency_id' => $agencyId]);
 $aOtherZones = Admin_DA::getZones(['publisher_id' => $affiliateid]);
-MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities);
+MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
@@ -65,11 +65,16 @@ if ($zone = $dalZones->getZoneForInvocationForm($zoneid)) {
     ];
 
     $maxInvocation = new MAX_Admin_Invocation();
-    echo $maxInvocation->placeInvocationForm($extra, true);
+    $aInvocation = $maxInvocation->presentInvocationForm($extra, true);
 }
+
+(new \RV\Admin\Template('invocation/zone-invocation.html.twig'))->assign([
+    'zoneid' => $zoneid,
+    'invocation' => $aInvocation ?? null,
+])->display();
 
 /*-------------------------------------------------------*/
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

@@ -18,7 +18,6 @@ require_once MAX_PATH . '/www/admin/lib-gui.inc.php';
 require_once MAX_PATH . '/lib/OA/Permission.php';
 
 require_once MAX_PATH . '/lib/OA/Admin/Statistics/Daily.php';
-require_once MAX_PATH . '/lib/OA/Admin/Statistics/Flexy.php';
 require_once MAX_PATH . '/lib/OA/Admin/Statistics/History.php';
 
 /**
@@ -28,8 +27,48 @@ require_once MAX_PATH . '/lib/OA/Admin/Statistics/History.php';
  * @package    OpenXAdmin
  * @subpackage Statistics
  */
-abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
+abstract class OA_Admin_Statistics_Common
 {
+    /**
+     * A local instance of the Admin_UI_DaySpanField object, which reads
+     * the period of the page.
+     *
+     * @var Admin_UI_DaySpanField
+     */
+    public $oDaySpanSelector;
+
+    /**
+     * The name of the page displaying the statistics (eg. "stats.php").
+     *
+     * @var string
+     */
+    public $pageName;
+
+    /**
+     * An array of the $_GET page parameters.
+     *
+     * @var array
+     */
+    public $aPageParams;
+
+    /**
+     * The current page URI, ending with "?" or "&" so that a parameter can
+     * be appended.
+     *
+     * @var string
+     */
+    public $pageURI;
+
+    /**
+     * @var string
+     */
+    public $listOrderField;
+
+    /**
+     * @var string
+     */
+    public $listOrderDirection;
+
     public $welcomeText;
     /**
      * @var string[]
@@ -40,11 +79,6 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
      * @var string
      */
     public $phpAds_TextDirection;
-
-    /**
-     * @var string
-     */
-    public $statsIcon;
 
     /**
      * The ID "number" of the page (eg. "2.1.2").
@@ -62,20 +96,6 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
      * @var Array
      */
     public $aPageSections;
-
-    /**
-     * The template file to use for displaying the statistics.
-     *
-     * @var string
-     */
-    public $template;
-
-    /**
-     * The template directory that $this->template can be found in.
-     *
-     * @var string
-     */
-    public $templateDir;
 
     /**
      * An array for storing the user's global preferences.
@@ -144,7 +164,7 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
 
     /**
      * A boolean to determine if the {@link $this->aTotal}
-     * array should be used in the Flexy template to show
+     * array should be used in the templates to show
      * total values.
      *
      * @var boolean
@@ -215,15 +235,8 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
     public $oDaily;
 
     /**
-     * A path for static assets (images, CSS, JavaScripts).
-     *
-     * @var string
-     */
-    public $assetPath = ".";
-
-    /**
      * An array for storing information about the statistics to display
-     * for use in the Flexy template.
+     * for the templates.
      *
      * @var array
      */
@@ -344,12 +357,6 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
         // Set the column totals to the empty row value
         $this->aTotal = $this->aEmptyRow;
 
-        // Set the tab index.
-        if (empty($GLOBALS['tabindex'])) {
-            $GLOBALS['tabindex'] = 1;
-        }
-        $this->tabindex = &$GLOBALS['tabindex'];
-
         // Initialise the day span selector element, if required
         if ($this->showDaySpanSelector) {
             $this->_initDaySpanSelector();
@@ -420,7 +427,7 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
 
     /**
      * A method that can be inherited and used by children classes to output the
-     * required statistics to the screen, using the set Flexy template.
+     * required statistics to the screen, in the Twig layout.
      */
     public function output()
     {
@@ -430,87 +437,25 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
         $this->_showShortcuts();
 
         if ($this->outputType == 'deliveryEntity' && $this instanceof OA_Admin_Statistics_Delivery_CommonEntity) {
-            // Display the entity delivery stats
-            $this->template = 'breakdown_by_entity.html';
             $this->flattenEntities();
-            $this->_output();
-        } elseif ($this->outputType == 'deliveryHistory') {
-            $aDisplayData = &$this->aStatsData;
-            if ($this->outputType == 'deliveryHistory') {
-                $weekTemplate = 'breakdown_by_week.html';
-                $dateTemplate = 'breakdown_by_date.html';
-            }
-
+        } elseif ($this->outputType == 'deliveryHistory' && preg_match('/daily$/', $this->breakdown)) {
             // Add the day as a breadcrumb trail if looking at a day breakdown
-            if (preg_match('/daily$/', $this->breakdown)) {
-                $oDate = new Date($this->aDates['day_begin']);
-                $this->_addBreadcrumb($oDate->format($GLOBALS['date_format']), OX::assetPath() . '/images/icon-date.gif', 'day');
-            }
-
-            // Display the delivery history or targeting history stats
-            if ($this->statsBreakdown == 'week') {
-                $this->template = $weekTemplate;
-                if ($aDisplayData !== []) {
-                    // Fix htmlclass to match the weekly template
-                    $aRows = ['date'];
-                    foreach (array_keys($this->aColumns) as $v) {
-                        if ($this->showColumn($v)) {
-                            $aRows[] = $v;
-                        }
-                    }
-                    $aRows = array_reverse($aRows);
-                    foreach (array_keys($aDisplayData) as $k) {
-                        $htmlclass = $aDisplayData[$k]['htmlclass'];
-                        $aTmpHtmlclass = [];
-                        foreach ($aRows as $r => $v) {
-                            $aTmpHtmlclass[$v] = ($r ? 'nb' : '') . $htmlclass;
-                        }
-                        $aDisplayData[$k]['htmlclass'] = $aTmpHtmlclass;
-                    }
-                }
-            } else {
-                $this->template = $dateTemplate;
-            }
-
-            // Set the appopriate icon for the breakdown type
-            $this->statsIcon = $this->statsBreakdown == 'hour' ? 'images/icon-time.gif' : 'images/icon-date.gif';
-
-            $aElements = [
-                'statsBreakdown' => new HTML_Template_Flexy_Element(),
-            ];
-            $aElements['statsBreakdown']->setOptions(
-                [
-                    'day' => $GLOBALS['strBreakdownByDay'],
-                    'week' => $GLOBALS['strBreakdownByWeek'],
-                    'month' => $GLOBALS['strBreakdownByMonth'],
-                    'dow' => $GLOBALS['strBreakdownByDow'],
-                    'hour' => $GLOBALS['strBreakdownByHour'],
-                ],
-            );
-            $aElements['statsBreakdown']->setValue($this->statsBreakdown);
-            $aElements['statsBreakdown']->setAttributes(['onchange' => 'this.form.submit()']);
-
-            $this->_output($aElements);
+            $oDate = new Date($this->aDates['day_begin']);
+            $this->_addBreadcrumb($oDate->format($GLOBALS['date_format']), '', 'day');
         }
+
+        $this->_output();
     }
 
     /**
      * A private method to do part of the work of the
-     * {@link OA_Admin_Statistics_Common::output()} method.
+     * {@link OA_Admin_Statistics_Common::output()} method: the page in the
+     * Twig layout (stats/*.html.twig, data from RV\Admin\UI\Stats\StatsPresenter).
      *
      * @access private
-     * @param array $aElements An optional array of output elements to display.
      */
-    public function _output($aElements = [])
+    public function _output()
     {
-        global $graphFilter;
-
-        // Prepare the Flexy output object
-        $oOutput = new HTML_Template_Flexy([
-            'templateDir' => $this->templateDir,
-            'compileDir' => MAX_PATH . '/var/templates_compiled',
-        ]);
-
         // Add global variables for backwards compatibility
         if (OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)) {
             $GLOBALS['clientid'] = OA_Permission::getEntityId();
@@ -525,31 +470,41 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
 
         // Generate URI used to add other parameters
         $this->_generatePageURI();
-        $this->assetPath = OX::assetPath();
 
-        phpAds_PageHeader($this->pageId, $this->getHeaderModel());
+        \RV\Admin\UI\Layout::showHeader($this->pageId, $this->getHeaderModel());
 
-        // Welcome text
-        if (!empty($this->welcomeText)) {
-            echo "<br/>";
-            echo $this->welcomeText;
-            echo "<br/><br/><br/>";
-        }
-
-        // Show the page sections
-        phpAds_ShowSections($this->aPageSections, $this->aPageParams, $openNewTable = false);
-
-        // Display page content
-        $oOutput->compile($this->template);
-        $oOutput->outputObject($this, $aElements);
+        $stats = \RV\Admin\UI\Stats\StatsPresenter::present($this);
+        $oTpl = new \RV\Admin\Template($stats['type'] === 'entity' ? 'stats/entity.html.twig' : 'stats/history.html.twig');
+        $oTpl->assign('stats', $stats);
+        $oTpl->display();
 
         $this->_savePrefs();
 
-        phpAds_PageFooter();
+        \RV\Admin\UI\Layout::showFooter();
     }
 
     /**
-     * A method that can be used in both the Flexy template and the
+     * The link sorting the page by a field: by the field in the other
+     * direction when already sorted by it, else ascending (descending when
+     * $reverse, as for the numbers)
+     *
+     * @param string $fieldname
+     * @param bool $reverse
+     * @return string
+     */
+    public function listOrderHref($fieldname, $reverse = false)
+    {
+        if ($this->listOrderField == $fieldname) {
+            $orderdirection = $this->listOrderDirection == 'up' ? 'down' : 'up';
+        } else {
+            $orderdirection = $reverse ? 'down' : 'up';
+        }
+
+        return "{$this->pageURI}listorder={$fieldname}&orderdirection={$orderdirection}";
+    }
+
+    /**
+     * A method that can be used by the presenter and the
      * output() method to determine if a column should be visible,
      * or not.
      *
@@ -852,7 +807,7 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
         $oCurrentSection = $oMenu->get($this->pageId);
 
         $oHeader = new OA_Admin_UI_Model_PageHeaderModel($oCurrentSection->getName());
-        $oHeader->setIconClass('iconTargetingChannelsLarge');
+        $oHeader->setIconClass('iconStatisticsLarge');
 
         foreach ($this->aPageBreadcrumbs as $v) {
             $headerMeta = $builder->getEntityHeaderMeta($v['type']);
@@ -1124,6 +1079,12 @@ abstract class OA_Admin_Statistics_Common extends OA_Admin_Statistics_Flexy
      */
     public function _formatStatsRow(&$aRow, $isTotal = false)
     {
+        // Keep the numbers, for the chart and the share bars of the Twig pages
+        $aRow['_raw'] ??= array_map(floatval(...), array_filter(
+            array_intersect_key($aRow, $this->aColumns),
+            is_numeric(...),
+        ));
+
         foreach ($this->aPlugins as $oPlugin) {
             $oPlugin->_formatStats($aRow, $isTotal);
         }

@@ -1,0 +1,34 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: the plugins and post-upgrade tasks (InstallController::jobsAction()).
+rv-admin-install.js (data-rv-install-jobs) runs them one by one through
+install-job.php, then sends the form, with the errors of the requests that
+failed altogether as jobError[job id]: those of the jobs are kept by
+install-job.php. The finish step lists both.
+
+  jobs  list of {id, type, name, label} (RV\Upgrade\InstallJobs)
+#}
+{% extends 'install/_step.html.twig' %}
+
+{% block title %}{{ t(isUpgrade ? 'JobsUpgradeTitle' : 'JobsInstallTitle') }}{% endblock %}
+
+{% block intro %}<p class="mt-2 text-base-content/80">{{ t_html(isUpgrade ? 'JobsUpgradeIntro' : 'JobsInstallIntro') }}</p>{% endblock %}
+
+{% block content %}
+<form id="jobsForm" method="post" action=""
+      data-rv-install-jobs="{{ jobs|map(job => {id: job.id, label: job.label})|json_encode }}"
+      data-rv-install-endpoint="install-job.php"
+      data-rv-install-message="{{ t(isUpgrade ? 'JobsProgressUpgradeMessage' : 'JobsProgressInstallMessage') }}">
+  <input type="hidden" name="action" value="pluginTask">
+  <noscript>
+    <div class="flex justify-end"><button type="submit" class="btn btn-primary" name="continue" value="1">{{ t('BtnContinue') }}</button></div>
+  </noscript>
+</form>
+{% endblock %}

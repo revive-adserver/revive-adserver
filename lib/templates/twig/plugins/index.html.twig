@@ -1,0 +1,77 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The installed plugins (plugin-index.php), and installing a new one.
+
+  packages       list of {name, title, description, version, author, email,
+                 enabled}
+  config_locked  whether the configuration file can't be written: no changes
+  notices        list of {type: error|success, text}
+  token          the session token
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'plugins/_macros.html.twig' as m %}
+{% include 'partials/page_head.html.twig' %}
+
+{{ m.notices(notices, config_locked) }}
+
+{% if not config_locked %}
+<form class="mb-4 flex flex-wrap items-end gap-3 rounded-box border border-base-300 bg-base-100 p-4" method="post" action="plugin-index.php" enctype="multipart/form-data">
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="flex min-w-0 flex-1 basis-80 flex-col gap-1">
+    <label class="text-sm font-semibold" for="plugin-file">{{ t('PluginInstallNew') }}</label>
+    <input class="file-input w-full max-w-md" type="file" id="plugin-file" name="filename" accept=".zip,application/zip" required aria-describedby="plugin-file-help">
+    <span class="text-[13px] text-base-content/60" id="plugin-file-help">{{ t('PluginInstallHelp') }}</span>
+  </div>
+  <div class="flex gap-2 pb-6">
+    <button type="submit" class="btn btn-primary" name="install" value="1">{{ icons.svg('download', 'size-4') }}{{ t('Install') }}</button>
+    <button type="submit" class="btn" name="import" value="1">{{ t('PluginImport') }}</button>
+  </div>
+</form>
+{% endif %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ t('Name') }}</th>
+          <th>{{ t('PluginAuthor') }}</th>
+          <th>{{ t('Status') }}</th>
+          <th class="text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in packages %}
+        <tr class="hover:bg-base-200/50">
+          <td class="min-w-64">
+            <a class="font-medium hover:text-primary" href="plugin-index.php?action=info&amp;package={{ p.name|url_encode }}">{{ p.title }}</a>
+            {% if p.version %}<span class="ms-1 text-[13px] text-base-content/50 tabular-nums">{{ p.version }}</span>{% endif %}
+            {% if p.description %}<div class="text-[13px] text-base-content/70">{{ p.description }}</div>{% endif %}
+          </td>
+          <td class="whitespace-nowrap">{{ m.author(p) }}</td>
+          <td>{{ m.status(p.enabled ? 'enabled' : 'disabled') }}</td>
+          <td class="whitespace-nowrap text-end">
+            {% if not config_locked %}
+              {% if p.enabled %}
+              <a class="btn btn-ghost btn-xs" href="plugin-index.php?action=disable&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}">{{ icons.svg('pause', 'size-3.5') }}{{ t('PluginDisable') }}</a>
+              {% else %}
+              <a class="btn btn-ghost btn-xs" href="plugin-index.php?action=enable&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}">{{ icons.svg('play', 'size-3.5') }}{{ t('PluginEnable') }}</a>
+              {% endif %}
+              <a class="btn btn-ghost btn-xs text-error" href="plugin-index.php?action=uninstall&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}">{{ icons.svg('trash', 'size-3.5') }}{{ t('PluginUninstall') }}</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="py-8 text-center text-base-content/60">{{ t('NoPluginsInstalled') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

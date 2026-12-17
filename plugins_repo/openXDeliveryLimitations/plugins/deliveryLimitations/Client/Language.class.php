@@ -41,16 +41,9 @@ class Plugins_DeliveryLimitations_Client_Language extends Plugins_DeliveryLimita
         $this->setAValues(array_keys($this->res));
     }
 
-    public function displayArrayData()
+    public function getTemplate(): ?string
     {
-        $tabindex = &$GLOBALS['tabindex'];
-
-        echo "<div class='box'>";
-        foreach ($this->res as $code => $name) {
-            echo "<div class='boxrow'>";
-            echo "<input tabindex='" . ($tabindex++) . "' ";
-            echo "type='checkbox' id='c_{$this->executionorder}_{$code}' name='acl[{$this->executionorder}][data][]' value='{$code}'" . (in_array($code, $this->data) ? ' CHECKED' : '') . ">{$name}</div>";
-        }
-        echo "</div>";
+        return 'acl/data-checklist.html.twig';
     }
+
 }

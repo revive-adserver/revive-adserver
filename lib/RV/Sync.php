@@ -76,12 +76,15 @@ class Sync
     /**
      * Returns phpAdsNew style config version.
      *
-     * The OpenX version "number" is converted to an int using the following table:
+     * The version "number" is converted to a float using the following table,
+     * where N is the optional pre-release number (max 99):
      *
-     * 'beta-rc' => 0.1
-     * 'beta'    => 0.2
-     * 'rc'      => 0.3
-     * ''        => 0.4
+     * 'dev'      => -0.001
+     * 'alpha[N]' =>  0.0 + N / 1000
+     * 'beta-rcN' =>  0.1 + N / 1000   (legacy)
+     * 'beta[N]'  =>  0.2 + N / 1000
+     * 'rcN'      =>  0.3 + N / 1000
+     * ''         =>  0.4
      *
      * i.e.
      * v0.3.29-beta-rc10 becomes:
@@ -97,6 +100,7 @@ class Sync
     {
         $a = [
             'dev' => -0.001,
+            'alpha' => 0.0,
             'beta-rc' => 0.1,
             'beta' => 0.2,
             'rc' => 0.3,
@@ -105,46 +109,33 @@ class Sync
 
         $version = Revive::stripVersion(strtolower($version), ['dev', 'stable']);
 
-        if (preg_match('/^v/', $version)) {
-            $v = preg_split('/[.-]/', substr($version, 1));
-        } else {
-            $v = preg_split('/[.-]/', $version);
-        }
-
-        if (count($v) < 3) {
+        if (!preg_match('/^v?(\d+)\.(\d+)\.(\d+)(?:-(dev|stable|alpha|beta-rc|beta|rc)(\d*))?$/', $version, $m)) {
             return false;
         }
+
+        $status = $m[4] ?? 'stable';
+        $number = $m[5] ?? '';
 
         // Prepare value from the first 3 items
-        $returnValue = $v[0] * 1000 + $v[1] * 100 + $v[2];
-        // How many items were there?
-        if (count($v) == 5) {
-            // Check that it is a beta-rc release
-            if ((!$v[3] == 'beta') || (!preg_match('/^rc(\d+)/', $v[4], $aMatches))) {
-                return false;
-            }
-            // Add the beta-rc
-            $returnValue += $a['beta-rc'] + $aMatches[1] / 1000;
-            return $returnValue;
-        }
+        $returnValue = $m[1] * 1000 + $m[2] * 100 + $m[3];
 
-        if (count($v) == 4) {
-            // Check that it is a tag or rc numer
-            if (isset($a[$v[3]])) {
-                // Add the beta
-                $returnValue += $a[$v[3]];
-                return $returnValue;
-            }
-            if (preg_match('/^rc(\d+)/', $v[3], $aMatches)) {
-                // Add the rc
-                $returnValue += $a['rc'] + $aMatches[1] / 1000;
-                return $returnValue;
-            }
-            return false;
+        switch ($status) {
+            case 'dev':
+            case 'stable':
+                if ('' !== $number) {
+                    return false;
+                }
+                return $returnValue + $a[$status];
+
+            case 'beta-rc':
+            case 'rc':
+                if ('' === $number) {
+                    return false;
+                }
+                // no break
+            default:
+                return $returnValue + ($a[$status] + (int) $number / 1000);
         }
-        // Stable release
-        $returnValue += $a['stable'];
-        return $returnValue;
     }
 
     /**

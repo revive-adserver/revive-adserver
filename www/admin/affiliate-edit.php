@@ -116,6 +116,7 @@ function buildWebsiteForm($affiliate)
     $emailRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strEMail']]);
     $form->addRule('email', $emailRequiredMsg, 'required');
     $form->addRule('email', $GLOBALS['strEmailField'], 'email');
+    $form->addRule('email', sprintf($GLOBALS['strEmailTooLong'], OA_Auth::MAX_EMAIL_LENGTH), 'maxlength', OA_Auth::MAX_EMAIL_LENGTH);
 
     //set form  values
     $form->setDefaults($affiliate);
@@ -149,7 +150,6 @@ function processForm($affiliateid, $form)
                 htmlspecialchars($oPublisher->publisherName),
                 MAX::constructURL(MAX_URL_ADMIN, 'zone-edit.php?affiliateid=' . $oPublisher->publisherId),
             ]);
-            OA_Admin_UI::queueMessage($translated_message, 'local', 'confirm', 0);
             $redirectURL = "website-index.php";
         } else {
             $translated_message = $translation->translate($GLOBALS['strWebsiteHasBeenUpdated'], [
@@ -174,15 +174,15 @@ function displayAffiliateEditPage($affiliateid, $form, $oPublisherDll = null)
     if ($affiliateid != "") {
         OA_Admin_Menu::setPublisherPageContext($affiliateid, 'affiliate-edit.php');
         addWebsitePageTools($affiliateid);
-        phpAds_PageHeader(null, $oHeaderModel);
+        \RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
     } else {
-        phpAds_PageHeader("affiliate-edit_new", $oHeaderModel);
+        \RV\Admin\UI\Layout::showHeader("affiliate-edit_new", $oHeaderModel);
     }
 
     //get template and display form
-    $oTpl = new OA_Admin_Template('affiliate-edit.html');
+    $oTpl = new \RV\Admin\Template('affiliate-edit.html.twig');
     $oTpl->assign('affiliateid', $affiliateid);
-    $oTpl->assign('form', $form->serialize());
+    $oTpl->assignForm('form', $form);
 
     if (isset($oPublisherDll)) {
         $oTpl->assign('error', $oPublisherDll->_errorMessage);
@@ -195,5 +195,5 @@ function displayAffiliateEditPage($affiliateid, $form, $oPublisherDll = null)
     $oTpl->display();
 
     //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }

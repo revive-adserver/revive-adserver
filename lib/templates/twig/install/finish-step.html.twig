@@ -1,0 +1,51 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: done (InstallController::finishAction()), with the tasks that
+failed, if any.
+
+  aStatuses  list of {type (plugin or task), name, errors: list}
+  logPath    the install log
+#}
+{% extends 'install/_step.html.twig' %}
+
+{# The steps above, then the card: no title and introduction of their own #}
+{% block title %}{% endblock %}
+{% block messages %}{% endblock %}
+
+{% block content %}
+{% set failed = aStatuses|default([]) is not empty %}
+{% set body %}
+{% if failed %}
+<div class="alert alert-warning alert-soft w-full text-start text-sm" role="alert"><div>{{ t_html('InstallNonBlockingErrors', [logPath]) }}</div></div>
+<div class="w-full overflow-hidden rounded-box border border-base-300 text-start" id="error-details" hidden>
+  <h2 class="border-b border-base-300 bg-base-200 px-4 py-2 text-sm font-semibold">{{ t('DetailedTaskErrorList') }}</h2>
+  <ul class="divide-y divide-base-300">
+    {% for status in aStatuses %}
+    <li class="px-4 py-3">
+      <h3 class="text-sm font-semibold text-error">{{ t(status.type == 'plugin' ? 'PluginInstallFailed' : 'TaskInstallFailed', [status.name]) }}</h3>
+      <ul class="mt-1 list-disc ps-5 text-sm">
+        {% for message in status.errors %}<li>{{ message }}</li>{% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<p class="text-sm text-base-content/70">{{ t('ContinueToLogin') }}</p>
+{% endset %}
+{% include 'install/_card.html.twig' with {
+  tone: failed ? 'warning' : 'success',
+  title: failed
+    ? t(isUpgrade ? 'FinishUpgradeWithErrorsTitle' : 'FinishInstallWithErrorsTitle')
+    : t(isUpgrade ? 'FinishUpgradeTitle' : 'FinishInstallTitle'),
+  body: body,
+  action: 'finish', name: 'continue', label: t('BtnContinue'),
+} only %}
+{% endblock %}

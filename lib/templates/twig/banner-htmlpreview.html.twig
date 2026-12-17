@@ -1,0 +1,37 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The "Show banner" pop-up (banner-htmlpreview.php): the banner's sandboxed
+preview frame, with rulers in the 32px margins around it, as
+MAX_bannerPreviewWindowSize() expects, and its size below. A whole document
+of its own: no navigation. Laid out left to right whatever the language, as
+the rulers measure from the frame's left edge.
+
+  page_title  the window title, the banner's name
+  preview     the frame (MAX_bannerPreview())
+  size        "width × height", null for text banners and banners without a size
+#}
+{% extends 'layout/base.html.twig' %}
+
+{% block body_class %}m-0 min-h-screen overflow-hidden bg-base-200{% endblock %}
+{% block body_attributes %} data-rv-preview-popup{% endblock %}
+
+{% block body %}
+<div class="inline-grid grid-cols-[2rem_auto_2rem] grid-rows-[2rem_auto_2rem]" dir="ltr">
+  <div></div>
+  <div class="rv-ruler-x" aria-hidden="true"></div>
+  <div></div>
+  <div class="rv-ruler-y" aria-hidden="true"></div>
+  <div class="bg-white leading-none outline outline-base-300">{{ preview|raw }}</div>
+  <div></div>
+  <div></div>
+  <p class="flex items-center text-xs text-base-content/60">{{ size ?? '' }}</p>
+  <div></div>
+</div>
+{% endblock %}

@@ -182,6 +182,31 @@ class Admin_UI_DaySpanField extends Admin_UI_Field
     /**
      * A method that echos the HTML for this field.
      */
+    /**
+     * The period as RV\Admin\UI\PeriodPresenter fields (only for a field
+     * named "period", the names those fields use).
+     */
+    public function present(): array
+    {
+        if ('period' !== $this->_name) {
+            return parent::present();
+        }
+
+        $oStart = $this->getStartDate();
+        $oEnd = $this->getEndDate();
+
+        return [
+            'kind' => 'period',
+            'period' => \RV\Admin\UI\PeriodPresenter::present(
+                '',
+                $this->_fieldSelectionNames,
+                (string) $this->_fieldSelectionValue,
+                $oStart ? $oStart->format('%Y-%m-%d') : null,
+                $oEnd ? $oEnd->format('%Y-%m-%d') : null,
+            ),
+        ];
+    }
+
     public function display()
     {
         $formatter = new \RV\Admin\DatePickerFormatter();

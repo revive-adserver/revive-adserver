@@ -22,28 +22,13 @@ require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+phpAds_MaintenanceHeader('banners');
 
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("banners");
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign([
+        'intro' => [$strBannerCacheExplaination],
+        'actions' => [['url' => 'maintenance-banners-check.php', 'label' => $strCheckBannerCache]],
+    ])
+    ->display();
 
-
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-echo "<br />";
-echo $strBannerCacheExplaination;
-echo "<br /><br />";
-
-phpAds_ShowBreak();
-echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/icon-undo.gif' border='0' align='absmiddle'>&nbsp;<a href='maintenance-banners-check.php'>$strCheckBannerCache</a>&nbsp;&nbsp;";
-phpAds_ShowBreak();
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

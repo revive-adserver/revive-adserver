@@ -50,3 +50,12 @@ $GLOBALS['strUserlog'][phpAds_actionPriorityCalculation] = "Priority recalculate
 $GLOBALS['strUserlog'][phpAds_actionPublisherReportMailed] = "Report for website {id} send by email";
 $GLOBALS['strUserlog'][phpAds_actionWarningMailed] = "Deactivation warning for campaign {id} send by email";
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Activation notification for campaign {id} send by email";
+
+// Audit trail and maintenance log pages
+$GLOBALS['strTimestamp'] = "Timestamp";
+$GLOBALS['strEvent'] = "Event";
+$GLOBALS['strEventHistory'] = "Event history";
+$GLOBALS['strRelatedEvents'] = "Related events";
+$GLOBALS['strAuditEmptyValue'] = "empty";
+$GLOBALS['strPagerRange'] = "%1\$s–%2\$s of %3\$s";
+$GLOBALS['strDeleteLogConfirm'] = "Do you really want to delete the whole maintenance log?";

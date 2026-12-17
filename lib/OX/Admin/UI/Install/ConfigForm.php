@@ -10,6 +10,7 @@
 +---------------------------------------------------------------------------+
 */
 
+require_once MAX_PATH . '/lib/OA/Auth.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI/component/Form.php';
 require_once 'BaseForm.php';
 
@@ -63,12 +64,22 @@ class OX_Admin_UI_Install_ConfigForm extends OX_Admin_UI_Install_BaseForm
 
         $this->addElement('hidden', 'moreFieldsShown', 0, ['id' => 'moreFieldsShown']);
 
-        $this->addElement('static', 'zxcvbn', '<script src="assets/js/zxcvbn.js"></script>');
 
         //build form
         $this->addElement('header', 'h_admin', $GLOBALS['strAdminAccount']);
         $this->addElement('text', 'adminName', $GLOBALS['strAdminUsername'], ['class' => 'medium', 'autocomplete' => 'username']);
-        $this->addElement('password', 'adminPassword', $GLOBALS['strAdminPassword'], ['class' => 'medium zxcvbn-check', 'autocomplete' => 'new-password']);
+        // The strength meter of form.html.twig (rv-admin-password.js)
+        $this->addElement('password', 'adminPassword', $GLOBALS['strAdminPassword'], [
+            'class' => 'medium',
+            'id' => 'adminPassword',
+            'autocomplete' => 'new-password',
+            'aria-describedby' => 'adminPassword-strength',
+            'data-rv-password-strength' => json_encode([
+                'minLength' => (int) ($aConf['security']['passwordMinLength'] ?? 0),
+                'tooShort' => $GLOBALS['strPasswordTooShort'],
+                'scores' => array_values($GLOBALS['strPasswordScore']),
+            ]),
+        ]);
         $this->addElement('password', 'adminPassword2', $GLOBALS['strRepeatPassword'], ['class' => 'medium', 'autocomplete' => 'new-password']);
         $this->addElement('text', 'adminEmail', $GLOBALS['strAdministratorEmail'], ['class' => 'medium']);
         $this->addElement('select', 'adminLanguage', $GLOBALS['strLanguage'], $this->aLanguages, ['class' => 'small']);
@@ -85,6 +96,7 @@ class OX_Admin_UI_Install_ConfigForm extends OX_Admin_UI_Install_BaseForm
 
         $this->addRule(['adminPassword2', 'adminPassword'], $GLOBALS['strNotSamePasswords'], 'compare');
         $this->addRule('adminEmail', $GLOBALS['strEmailField'], 'email');
+        $this->addRule('adminEmail', sprintf($GLOBALS['strEmailTooLong'], OA_Auth::MAX_EMAIL_LENGTH), 'maxlength', OA_Auth::MAX_EMAIL_LENGTH);
 
         if (!empty($aConf['security']['passwordMinLength'])) {
             $this->addRule('adminPassword', $GLOBALS['strPasswordTooShort'], 'minlength', $aConf['security']['passwordMinLength']);

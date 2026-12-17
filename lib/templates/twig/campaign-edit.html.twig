@@ -1,0 +1,76 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Campaign properties (campaign-edit.php), rendered inside layout/app.html.twig.
+Same forms as admin/campaign-edit.html; rv-admin-campaign.js shows and hides
+the sections and rows by their decorator ids, rv-admin-capping.js handles
+the delivery capping fields and rv-admin-date.js the date pickers.
+#}
+{% include 'partials/page_head.html.twig' with {entity_id: campaignid} %}
+
+{% include 'form/general-errors.html.twig' with {errors: campaignErrors, title: 'ErrorEditingCampaign', text: 'UnableToChangeCampaign'} only %}
+
+{% if inactiveReasons is not null %}
+{% import 'layout/_icons.html.twig' as icons %}
+<div class="alert alert-warning alert-soft mb-4 items-start" role="status">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div>
+    <p>{{ t('ClientDeactivated') }}{% if inactiveReasons %}:{% endif %}</p>
+    {% if inactiveReasons %}
+    <ul class="mt-1 list-disc ps-5">
+      {% for reason in inactiveReasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if statusForm is defined and statusForm %}
+{% include 'form/form.html.twig' with {form: statusForm} only %}
+{% endif %}
+
+{% include 'form/form.html.twig' with {form: campaignForm} only %}
+
+{% set separators = number_separators() %}
+<script type="application/json" id="rv-campaign-config">
+{{ {
+    formId: campaignFormId,
+    CAMPAIGN_TYPE_CONTRACT_NORMAL: CAMPAIGN_TYPE_CONTRACT_NORMAL,
+    CAMPAIGN_TYPE_OVERRIDE: CAMPAIGN_TYPE_OVERRIDE,
+    CAMPAIGN_TYPE_REMNANT: CAMPAIGN_TYPE_REMNANT,
+    CAMPAIGN_TYPE_ECPM: CAMPAIGN_TYPE_ECPM,
+    CAMPAIGN_TYPE_CONTRACT_ECPM: CAMPAIGN_TYPE_CONTRACT_ECPM,
+    PRIORITY_ECPM_FROM: PRIORITY_ECPM_FROM,
+    PRIORITY_ECPM_TO: PRIORITY_ECPM_TO,
+    MODEL_CPM: MODEL_CPM,
+    MODEL_CPC: MODEL_CPC,
+    MODEL_CPA: MODEL_CPA,
+    MODEL_MT: MODEL_MT is defined and MODEL_MT != '' ? MODEL_MT : null,
+    delivered: {
+        impressions: impressionsDelivered|number_format(0, '.', '') + 0,
+        clicks: clicksDelivered|number_format(0, '.', '') + 0,
+        conversions: conversionsDelivered|number_format(0, '.', '') + 0
+    },
+    thousands: separators.thousands,
+    decimal: separators.decimal,
+    strings: {
+        noTarget: t('CampaignWarningNoTarget'),
+        remnantNoWeight: t('CampaignWarningRemnantNoWeight'),
+        ecpmNoRevenue: t('CampaignWarningEcpmNoRevenue'),
+        overrideNoWeight: t('CampaignWarningOverrideNoWeight'),
+        invalidStart: 'The start date of this campaign is not a valid date',
+        invalidEnd: 'The end date of this campaign is not a valid date',
+        endBeforeStart: "The selected dates for this campaign are invalid\n(Campaign ends before it starts!).\n"
+    }
+}|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}
+</script>
+<script src="{{ asset('vanilla-calendar-pro/vanilla-calendar-pro.js') }}?v=3.4.2" defer></script>
+<script src="{{ asset('js/rv-admin-date.js') }}?v={{ version|url_encode }}" defer></script>
+<script src="{{ asset('js/rv-admin-campaign.js') }}?v={{ version|url_encode }}" defer></script>
+<script src="{{ asset('js/rv-admin-capping.js') }}?v={{ version|url_encode }}" defer></script>

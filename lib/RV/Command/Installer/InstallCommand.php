@@ -195,7 +195,7 @@ class InstallCommand extends AbstractInstallerCommand
     {
         $this->oController->process($oRequest);
 
-        $form = $this->oController->getModelProperty('form');
+        $form = $this->oController->getModelProperty('form')->serialize();
 
         // The form's errors, or the upgrader's when the form was valid
         $aMessages = $this->oController->getModelProperty('aMessages') ?: [];

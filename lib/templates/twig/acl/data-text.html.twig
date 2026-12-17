@@ -1,0 +1,14 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Shared delivery rule data template: one text input. The default for plugins
+that keep the base displayData(). Variables: see RV\Admin\UI\Acl\AclPresenter.
+#}
+{% import 'acl/widgets.html.twig' as w %}
+{{ w.text(name, data is iterable ? '' : data, {'aria-label': rule.displayName}) }}

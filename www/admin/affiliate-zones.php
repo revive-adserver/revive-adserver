@@ -88,10 +88,10 @@ if (!isset($orderdirection)) {
 
 $oHeaderModel = buildAffiliateZonesHeaderModel($affiliateid);
 if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-    phpAds_PageHeader(null, $oHeaderModel);
+    \RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 } else {
     $sections = ["2.1"];
-    phpAds_PageHeader(null, $oHeaderModel);
+    \RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 }
 
 
@@ -99,9 +99,7 @@ if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('zone-index.html');
+$oTpl = new \RV\Admin\Template('zone-index.html.twig');
 
 
 // Get websites and build the tree
@@ -160,7 +158,7 @@ phpAds_SessionDataStore();
 
 $oTpl->display();
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();
 
 
 function buildAffiliateZonesHeaderModel($websiteId)

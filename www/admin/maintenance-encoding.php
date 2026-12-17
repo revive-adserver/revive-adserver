@@ -21,13 +21,6 @@ require_once LIB_PATH . '/Extension/invocationTags/InvocationTagsOptions.php';
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
 /*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("encoding");
-
-/*-------------------------------------------------------*/
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
@@ -108,7 +101,7 @@ if (!empty($_POST['encConfirm'])) {
     OA_Permission::checkSessionToken();
 
     _iterateTableFields($aTableFields, true);
-    Header("Location: maintenance-maintenance.php");
+    OX_Admin_Redirect::redirect('maintenance-maintenance.php');
 }
 
 /**
@@ -130,7 +123,8 @@ function _iterateTableFields($aTableFields, $execute = false)
             $changed = false;
             foreach ($tableData['fields'] as $field) {
                 $converted = MAX_commonConvertEncoding($doTable->$field, $encTo, $encFrom);
-                if ($converted === $doTable->$field) {
+                // NULLs come back as empty strings: nothing to convert
+                if ($converted === (string) $doTable->$field) {
                     continue;
                 }
                 $id = [];
@@ -156,60 +150,36 @@ function _iterateTableFields($aTableFields, $execute = false)
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-echo "<br />";
-echo $strEncodingExplaination;
-echo "<br /><br />";
-
-phpAds_ShowBreak();
-echo "<form action='maintenance-encoding.php' method='POST'>";
 $oOptions = new Plugins_InvocationTagsOptions();
-$aEncodings = $oOptions->_getAvailableCharsets();
 
-$selectedFrom = (empty($_POST['encFrom'])) ? 'UTF-8' : $_POST['encFrom'];
-$selectedTo = (empty($_POST['encTo'])) ? 'UTF-8' : $_POST['encTo'];
-
-echo $strEncodingConvertFrom . " <select name='encFrom'>\n";
-foreach ($aEncodings as $encCode => $encName) {
-    $selected = ($encCode == $selectedFrom) ? " selected='selected'" : '';
-    echo "    <option value='{$encCode}' {$selected}>{$encName}</option>\n";
-}
-echo "</select> ";
-
-//echo $strEncodingConvertTo . " <select name='encTo'>\n";
-//foreach ($aEncodings as $encCode => $encName) {
-//    $selected = ($encCode == $selectedTo) ? " selected='selected'" : '';
-//    echo "    <option value='{$encCode}' {$selected}>{$encName}</option>\n";
-//}
-//echo "</select> ";
-
-echo "<input type='submit' name='encTest' value='{$strEncodingConvertTest}' />";
-
-// Show the results of the encoding
+// The changes a conversion would make, to choose from
+$aChanges = null;
 if (!empty($_POST['encTest'])) {
-    phpAds_ShowBreak();
-
-    $aChanged = _iterateTableFields($aTableFields, false);
-
-    echo "{$GLOBALS['strConvertThese']}<br /><br />
-        <table border='1' padding='1'>
-            <tr><th>{$GLOBALS['strInclude']}</th><th>{$GLOBALS['strFrom']}</th><th>" . ucfirst($GLOBALS['strTo']) . "</th></tr>\n";
-
-    foreach ($aChanged as $table => $aFields) {
+    $aChanges = [];
+    foreach (_iterateTableFields($aTableFields, false) as $table => $aFields) {
         foreach ($aFields as $field => $aItems) {
-            foreach ($aItems as $idx => $aItem) {
-                echo "<tr>
-                            <td><input type='checkbox' name='aExecute[{$table}][{$field}][]' value='" . implode('.', $aItem['id']) . "' checked='checked' /></td>
-                            <td>" . (htmlspecialchars($aItem['from'])) . "</td>
-                            <td>" . (htmlspecialchars($aItem['to'])) . "</td>
-                        </tr>\n";
+            foreach ($aItems as $aItem) {
+                $aChanges[] = [
+                    'name' => "aExecute[{$table}][{$field}][]",
+                    'value' => implode('.', $aItem['id']),
+                    'from' => $aItem['from'],
+                    'to' => $aItem['to'],
+                ];
             }
         }
     }
-    echo "</table><br />";
-    echo "<input type='hidden' name='token' value='" . htmlspecialchars(phpAds_SessionGetToken(), ENT_QUOTES) . "' />";
-    echo "<input type='submit' name='encConfirm' value='{$GLOBALS['strConvert']}' /> <input type='button' name='encCancel' value='{$GLOBALS['strCancel']}' onclick='javascript:document.location = \"" . $_SERVER['SCRIPT_NAME'] . "\";' />";
 }
 
-phpAds_ShowBreak();
+phpAds_MaintenanceHeader('encoding');
 
-phpAds_PageFooter();
+(new \RV\Admin\Template('maintenance/encoding.html.twig'))
+    ->assign([
+        'intro' => [$strEncodingExplaination],
+        'encodings' => $oOptions->_getAvailableCharsets(),
+        'selected' => empty($_POST['encFrom']) ? 'UTF-8' : $_POST['encFrom'],
+        'changes' => $aChanges,
+        'token' => phpAds_SessionGetToken(),
+    ])
+    ->display();
+
+\RV\Admin\UI\Layout::showFooter();

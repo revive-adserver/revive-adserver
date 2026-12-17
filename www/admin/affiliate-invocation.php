@@ -58,14 +58,14 @@ if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
         );
     }
     addWebsitePageTools($affiliateid);
-    phpAds_PageHeader("4.2.5", $oHeaderModel);
+    MAX_showPageHeader("4.2.5", $oHeaderModel, \RV\Admin\UI\Layout::CONTENT_TWIG);
 } else {
     $sections = [];
     $sections[] = "2.1";
     if (OA_Permission::hasPermission(OA_PERM_ZONE_INVOCATION)) {
         $sections[] = "2.2";
     }
-    phpAds_PageHeader('2.2', $oHeaderModel);
+    MAX_showPageHeader('2.2', $oHeaderModel, \RV\Admin\UI\Layout::CONTENT_TWIG);
     phpAds_ShowSections($sections);
 }
 
@@ -76,10 +76,13 @@ if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
 require_once MAX_PATH . '/lib/max/Admin/Invocation/Publisher.php';
 $maxInvocation = new MAX_Admin_Invocation_Publisher();
 
-$maxInvocation->placeInvocationForm();
+(new \RV\Admin\Template('invocation/affiliate-invocation.html.twig'))->assign([
+    'affiliateid' => $affiliateid,
+    'invocation' => $maxInvocation->presentInvocationForm(),
+])->display();
 
 /*-------------------------------------------------------*/
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

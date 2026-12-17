@@ -1,0 +1,17 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Zone invocation code (zone-invocation.php).
+
+  zoneid      the zone
+  invocation  the form (see invocation/_form.html.twig), null when the zone
+              cannot be found
+#}
+{% include 'partials/page_head.html.twig' with {entity_id: zoneid} %}
+{% if invocation %}{% include 'invocation/_form.html.twig' %}{% endif %}

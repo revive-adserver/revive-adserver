@@ -50,18 +50,18 @@ class Test_OX_Plugin_ComponentGroupManager extends UnitTestCase
             $this->assertTrue($oPluginManager->_checkOpenXCompatibility('testPlugin', $version));
         }
 
-        $aFail[] = '6.8.0';
-        $aFail[] = '6.8.1-dev';
-        $aFail[] = '6.8.1-alpha';
-        $aFail[] = '6.8.1-beta-rc1';
-        $aFail[] = '6.8.1-beta-rc2';
-        $aFail[] = '6.8.1-beta';
-        $aFail[] = '6.8.1-RC1';
-        $aFail[] = '6.8.1';
-        $aFail[] = '6.9.5';
-        $aFail[] = '6.9.50-dev';
-        $aFail[] = '6.9.50-beta-rc1';
-        $aFail[] = '6.9.50';
+        $aFail[] = '7.8.0';
+        $aFail[] = '7.8.1-dev';
+        $aFail[] = '7.8.1-alpha';
+        $aFail[] = '7.8.1-beta-rc1';
+        $aFail[] = '7.8.1-beta-rc2';
+        $aFail[] = '7.8.1-beta';
+        $aFail[] = '7.8.1-RC1';
+        $aFail[] = '7.8.1';
+        $aFail[] = '7.9.5';
+        $aFail[] = '7.9.50-dev';
+        $aFail[] = '7.9.50-beta-rc1';
+        $aFail[] = '7.9.50';
         foreach ($aFail as $version) {
             $this->assertFalse($oPluginManager->_checkOpenXCompatibility('testPlugin', $version));
         }

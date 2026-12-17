@@ -126,7 +126,7 @@ $aOtherCampaigns = Admin_DA::getPlacements([$entityType => $entityId]);
 $aOtherBanners = Admin_DA::getAds(['placement_id' => $campaignid], false);
 // Setup a fake record for the "Apply to all" entry
 $aOtherBanners[-1] = ['name' => '--' . $GLOBALS['strAllBannersInCampaign'] . '--', 'ad_id' => -1, 'placement_id' => $campaignid];
-MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities);
+MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
 /*-------------------------------------------------------*/
 /* Main code                                             */
@@ -136,39 +136,22 @@ $aBanner = MAX_cacheGetAd($bannerid, false);
 
 $aParams = ['clientid' => $clientid, 'campaignid' => $campaignid, 'bannerid' => $bannerid];
 
-MAX_displayAcls($acl, $aParams);
-
-echo "
-<table border='0' width='100%' cellpadding='0' cellspacing='0' bgcolor='#FFFFFF'>";
-
-$aParams = [
-    'title' => $GLOBALS['strCampaign'],
-    'titleLink' => "campaign-edit.php?clientid=$clientid&campaignid=$campaignid",
-    'aText' => $GLOBALS['strCappingCampaign'],
-    'aCappedObject' => $aBanner,
-    'type' => 'Campaign',
-];
-
+$capping = null;
 if (empty($conf['cookie']['disabled'])) {
-    $tabindex = _echoDeliveryCappingHtml($tabindex, $GLOBALS['strCappingBanner'], $aBanner, 'Ad', $aParams);
+    $capping = _getDeliveryCappingModel($GLOBALS['strCappingBanner'], $aBanner, 'Ad', [
+        'title' => $GLOBALS['strCampaign'],
+        'titleLink' => "campaign-edit.php?clientid=$clientid&campaignid=$campaignid",
+        'aText' => $GLOBALS['strCappingCampaign'],
+        'aCappedObject' => $aBanner,
+        'type' => 'Campaign',
+    ]);
 }
 
-echo "
-</table>
-<br /><br /><br />
-<input type='submit' name='submit' value='{$GLOBALS['strSaveChanges']}' tabindex='" . ($tabindex++) . "'>
+$oTpl = new \RV\Admin\Template('acl-edit.html.twig');
+$oTpl->assign('entityId', $bannerid);
+$oTpl->assign('token', phpAds_SessionGetToken());
+$oTpl->assign('acl', \RV\Admin\UI\Acl\AclPresenter::present($acl, $aParams, $pageName, !empty($action)));
+$oTpl->assign('capping', $capping);
+$oTpl->display();
 
-</form>";
-
-
-/*-------------------------------------------------------*/
-/* Form requirements                                     */
-/*-------------------------------------------------------*/
-?>
-<?php
-
-_echoDeliveryCappingJs();
-
-phpAds_PageFooter();
-
-?>
+\RV\Admin\UI\Layout::showFooter();

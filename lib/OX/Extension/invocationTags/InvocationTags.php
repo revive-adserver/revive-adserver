@@ -283,18 +283,19 @@ abstract class Plugins_InvocationTags extends OX_Component
     }
 
     /**
-     * Generate all the options for plugin settings and return as HTML
+     * The options of the invocation form: the fields described by the standard
+     * options (Plugins_InvocationTagsOptions) and by the plugin's own option
+     * methods, which return a field, a list of fields or, for plugins that
+     * do not describe their fields, legacy markup (table rows).
      *
-     * @param MAX_Admin_Invocation $maxInvocation    MAX_Admin_Invocation object
-     *
-     * @return string
+     * @return list<array<string, mixed>>
      */
-    public function generateOptions(&$maxInvocation)
+    public function presentOptions(&$maxInvocation): array
     {
         $this->setInvocation($maxInvocation);
 
-        // Here I would like to set commonOptions on the invocationTag option prior to calling getOptionList
-        // This means that within the invocationTag option I can remove common options where necessary
+        // The default options are set before getOptionsList() is called, so that
+        // a plugin can remove the ones it does not use
         $this->defaultOptions = $maxInvocation->getDefaultOptionsList();
         $show = $this->getOptionsList($maxInvocation);
         $show += $this->defaultOptions;
@@ -302,21 +303,26 @@ abstract class Plugins_InvocationTags extends OX_Component
         $invocationOptions = new Plugins_InvocationTagsOptions();
         $invocationOptions->setInvocation($maxInvocation);
 
-        $htmlOptions = '';
+        $aOptions = [];
         foreach ($show as $optionToShow => $methodType) {
-            if ($methodType == MAX_PLUGINS_INVOCATION_TAGS_STANDARD) {
-                if (!method_exists($invocationOptions, $optionToShow)) {
-                    MAX::raiseError("Method '$optionToShow' doesn't exists");
-                } else {
-                    $htmlOptions .= $invocationOptions->$optionToShow();
-                }
-            } elseif (!method_exists($this, $optionToShow)) {
+            $object = $methodType == MAX_PLUGINS_INVOCATION_TAGS_STANDARD ? $invocationOptions : $this;
+            if (!method_exists($object, $optionToShow)) {
                 MAX::raiseError("Method '$optionToShow' doesn't exists");
-            } else {
-                $htmlOptions .= $this->$optionToShow();
+                continue;
+            }
+            $option = $object->$optionToShow();
+            if (is_string($option)) {
+                if ('' !== trim($option)) {
+                    $aOptions[] = ['type' => 'html', 'html' => $option];
+                }
+            } elseif (is_array($option) && isset($option['type'])) {
+                $aOptions[] = $option;
+            } elseif (is_array($option)) {
+                // A list of fields
+                array_push($aOptions, ...array_values(array_filter($option, is_array(...))));
             }
         }
 
-        return $htmlOptions;
+        return $aOptions;
     }
 }

@@ -1,0 +1,89 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Accounts list (agency-index.php, Admin only), rendered inside layout/app.html.twig.
+Same data, filter, sorting and per-row actions as the legacy page.
+No bulk delete: agency-delete.php deletes a single agencyid.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: aCount.agencies} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    <a class="btn btn-primary" href="agency-edit.php"{% if keyAddNew %} accesskey="{{ keyAddNew }}"{% endif %}>{{ icons.svg('plus') }} {{ t('AddAgency') }}</a>
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+    {{ list.show_filter('agency-index.php?', hideinactive, aCount.agencies_hidden, t('InactiveAgenciesHidden')) }}
+
+    {{ list.pager_top(topPager) }}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {{ list.sort_header('name', t('Name'), 'agency-index.php', listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('id', t('ID'), 'agency-index.php', listorder, orderdirection, false) }}
+          {{ list.sort_header('status', t('Status'), 'agency-index.php', listorder, orderdirection, false) }}
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for agencyId, agency in aAgencies %}
+        <tr>
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('users') }}
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <a class="font-semibold text-base-content hover:text-primary" href="agency-edit.php?agencyid={{ agencyId }}"><bdi>{{ agency.name }}</bdi></a>
+              </div>
+            </div>
+          </td>
+          <td class="font-mono tabular-nums text-base-content/70">{{ agencyId }}</td>
+          <td>
+            {% if agency.status != 0 %}<span class="badge badge-sm badge-ghost">{{ agency.status_label }}</span>{% else %}{{ agency.status_label }}{% endif %}
+          </td>
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {% if agency.can_switch %}
+              {{ list.row_action('account-switch.php?account_id=' ~ (agency.account_id), 'switch', t('SwitchAccount')) }}
+              {% endif %}
+              <a class="btn btn-sm" href="agency-delete.php?{{ session_token() }}&amp;agencyid={{ agencyId }}&amp;returnurl=agency-index.php" title="{{ t('Delete') }}" data-rv-confirm="{{ t('ConfirmDeleteAgency') }}">{{ icons.svg('trash') }}<span class="max-xl:sr-only">{{ t('Delete') }}</span></a>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="4" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('users', 'size-7 shrink-0') }}</div>
+              {% if hideinactive and aCount.agencies_hidden %}
+                <p>{{ aCount.agencies_hidden }} {{ t('InactiveAgenciesHidden') }}</p>
+                <a class="btn btn-sm" href="agency-index.php?hideinactive=0">{{ t('AllAgencies') }}</a>
+              {% else %}
+                <p>{{ t('NoAgencies') }}</p>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ list.pager_foot(pager) }}
+</div>
+
+{{ view_after_content|raw }}

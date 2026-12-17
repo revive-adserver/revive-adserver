@@ -67,7 +67,7 @@ if (empty($clientid)) {
 /*-------------------------------------------------------*/
 
 $oHeaderModel = buildAdvertiserCampaignsHeaderModel($clientid, $aAdvertisers);
-phpAds_PageHeader(null, $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
 
 
 /*-------------------------------------------------------*/
@@ -104,9 +104,7 @@ if (!isset($orderdirection)) {
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('campaign-index.html');
+$oTpl = new \RV\Admin\Template('campaign-index.html.twig');
 
 
 // Get clients & campaign and build the tree
@@ -226,14 +224,10 @@ phpAds_SessionDataStore();
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 /** add view hooks **/
-OX_Admin_UI_ViewHooks::registerPageView(
-    $oTpl,
-    'advertiser-campaigns',
-    ['advertiserId' => $clientid],
-);
+$oTpl->registerPageView('advertiser-campaigns', ['advertiserId' => $clientid]);
 
 $oTpl->display();
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();
 
 
 

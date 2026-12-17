@@ -1,0 +1,76 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Append tracker code (tracker-append.php, MAX_Admin_Inventory_TrackerAppend):
+the codes appended to a tracker, edited in place until saved. Each row
+button posts the form with t_button = "<action>:<id>" (pause, restart, up,
+down, del; "new" adds a code), as the legacy MMM_trackerAction() did with
+t_action and t_id. Same fields and texts as the legacy Flexy template.
+
+Variables:
+  clientid, trackerid, token
+  codes         [{id, tagcode, paused, autotrack, move_up, move_down}]
+  pausedCodes   ids of the paused codes, comma separated
+  showReminder  there are unsaved changes
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: trackerid} %}
+
+{% if showReminder %}
+<div class="alert alert-warning alert-soft mb-4" role="status">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span>You have unsaved changes on this page, make sure you press &quot;Save Changes&quot; when finished</span>
+</div>
+{% endif %}
+
+<form class="rv-form" method="post" action="tracker-append.php" data-rv-busy>
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="clientid" value="{{ clientid }}">
+  <input type="hidden" name="trackerid" value="{{ trackerid }}">
+  <input type="hidden" name="t_paused" value="{{ pausedCodes }}">
+
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="h_append">
+    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="h_append">{{ t('AppendTrackerCode') }}</h2>
+    <div class="divide-y divide-base-200">
+      {% for code in codes %}
+      <div class="grid gap-x-6 gap-y-1.5 px-5 py-4 md:grid-cols-[13rem_minmax(0,1fr)]{{ code.paused ? ' bg-base-200/50' }}">
+        <label class="pt-2 text-sm font-medium" for="tag_{{ code.id }}">
+          {{ loop.index }}. Tracker code
+          {% if code.paused %}<span class="badge badge-sm badge-ghost ms-1">Paused</span>{% endif %}
+        </label>
+        <div class="min-w-0">
+          <textarea class="textarea w-full font-mono text-[13px]{{ code.paused ? ' opacity-60' }}" name="tag[{{ code.id }}]" id="tag_{{ code.id }}" rows="4" dir="ltr" wrap="off" spellcheck="false">{{ code.tagcode }}</textarea>
+          <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" class="checkbox checkbox-sm" name="autotrack[{{ code.id }}]" id="autotrack_{{ code.id }}"{% if code.autotrack %} checked{% endif %}>
+            Automatically change the HTML code to track the same variables
+          </label>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {% if code.paused %}
+            <button class="btn btn-sm" type="submit" name="t_button" value="restart:{{ code.id }}">{{ icons.svg('play') }} Restart</button>
+            {% else %}
+            <button class="btn btn-sm" type="submit" name="t_button" value="pause:{{ code.id }}">{{ icons.svg('pause') }} Pause</button>
+            {% endif %}
+            <button class="btn btn-sm" type="submit" name="t_button" value="up:{{ code.id }}"{% if not code.move_up %} disabled{% endif %}>{{ icons.svg('up') }} Move up</button>
+            <button class="btn btn-sm" type="submit" name="t_button" value="down:{{ code.id }}"{% if not code.move_down %} disabled{% endif %}>{{ icons.svg('down') }} Move down</button>
+            <button class="btn btn-sm text-error" type="submit" name="t_button" value="del:{{ code.id }}">{{ icons.svg('trash') }} {{ t('Delete') }}</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="px-5 py-3">
+        <button class="btn btn-sm" type="submit" name="t_action" value="new">{{ icons.svg('plus') }} Append new tag</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rv-action-bar mt-2">
+    {% if showReminder %}<span class="me-auto text-[13px] text-warning">{{ icons.svg('warning', 'inline size-4 shrink-0') }} Unsaved changes</span>{% endif %}
+    <button class="btn btn-primary" type="submit" name="save" value="1"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ t('SaveChanges') }}</button>
+  </div>
+</form>

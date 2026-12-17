@@ -1,0 +1,35 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+An entry of the maintenance log (userlog-details.php), with its details.
+
+  entry  phpAds_UserlogEntry()
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% embed 'partials/page_head.html.twig' %}
+  {% block actions %}<a class="btn btn-sm" href="userlog-maintenance.php">{{ icons.svg('prev', 'size-4') }}{{ t('MaintenanceLog') }}</a>{% endblock %}
+{% endembed %}
+
+<section class="card mb-4 border border-base-300 bg-base-100">
+  <dl class="grid gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-[max-content_1fr]">
+    <dt class="text-base-content/60">{{ t('Date') }}</dt>
+    <dd class="tabular-nums">{{ entry.date }}</dd>
+    <dt class="text-base-content/60">{{ t('User') }}</dt>
+    <dd>{% if entry.user_icon %}<span class="inline-flex items-center gap-1.5">{{ icons.svg(entry.user_icon, 'size-4 opacity-60') }}{{ entry.user }}</span>{% endif %}</dd>
+    <dt class="text-base-content/60">{{ t('Action') }}</dt>
+    <dd>{{ entry.action }}</dd>
+  </dl>
+</section>
+
+{% if entry.details %}
+<section class="card overflow-hidden border border-base-300 bg-base-100" aria-labelledby="entry-details">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="entry-details">{{ t('Details') }}</h2>
+  <pre class="overflow-x-auto p-5 text-[13px] leading-relaxed">{{ entry.details }}</pre>
+</section>
+{% endif %}

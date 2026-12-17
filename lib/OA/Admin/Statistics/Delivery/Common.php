@@ -10,7 +10,7 @@
 +---------------------------------------------------------------------------+
 */
 
-require_once MAX_PATH . '/lib/OA/Admin/Statistics/Delivery/Flexy.php';
+require_once MAX_PATH . '/lib/OA/Admin/Statistics/Common.php';
 require_once 'Image/Graph.php';
 
 /**
@@ -20,7 +20,7 @@ require_once 'Image/Graph.php';
  * @package    OpenXAdmin
  * @subpackage StatisticsDelivery
  */
-abstract class OA_Admin_Statistics_Delivery_Common extends OA_Admin_Statistics_Delivery_Flexy
+abstract class OA_Admin_Statistics_Delivery_Common extends OA_Admin_Statistics_Common
 {
     /**
      * @var mixed
@@ -48,8 +48,6 @@ abstract class OA_Admin_Statistics_Delivery_Common extends OA_Admin_Statistics_D
      */
     public function __construct($aParams)
     {
-        // Set the template directory for delivery statistcs
-        $this->templateDir = MAX_PATH . '/lib/OA/Admin/Statistics/Delivery/themes/';
         parent::__construct($aParams);
         // Delivery statistics columns can be enabled/disabled and re-ordered
         // via user preferences - set the preference column, and sort accordingly
@@ -57,6 +55,23 @@ abstract class OA_Admin_Statistics_Delivery_Common extends OA_Admin_Statistics_D
             $this->aPrefNames += $oPlugin->getPreferenceNames();
         }
         uksort($this->aColumns, $this->_columnSort(...));
+    }
+
+    /**
+     * The link of a column's value (e.g. the conversions), when the column
+     * has one and the row has link parameters
+     *
+     * @param array $aEntity The row
+     * @param string $column
+     * @return string
+     */
+    public function showColumnLink($aEntity, $column)
+    {
+        if (empty($this->aColumnLinks[$column]) || empty($aEntity['linkparams'])) {
+            return '';
+        }
+
+        return $this->aColumnLinks[$column];
     }
 
     /**

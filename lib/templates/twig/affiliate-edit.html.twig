@@ -1,0 +1,43 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Website properties (affiliate-edit.php), rendered inside layout/app.html.twig.
+Same form as admin/affiliate-edit.html.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' with {entity_id: affiliateid} %}
+
+{% if error %}
+<div class="alert alert-error alert-soft mb-4" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div>{{ error|raw }}</div>
+</div>
+{% endif %}
+{% if notice %}
+<div class="alert alert-warning alert-soft mb-4" role="status">
+  {{ icons.svg('info', 'size-5 shrink-0') }}
+  <div>{{ notice|raw }}</div>
+</div>
+{% endif %}
+
+{% include 'form/form.html.twig' with {form: form} only %}
+
+<script>
+// Suggest the name from the URL when it is left empty
+(function () {
+    var url = document.getElementById('website');
+    var name = document.getElementById('name');
+    if (!url || !name) { return; }
+    name.addEventListener('focus', function () {
+        if (name.value.trim() === '') {
+            name.value = url.value.replace(/^https?:\/\//, '');
+        }
+    });
+}());
+</script>

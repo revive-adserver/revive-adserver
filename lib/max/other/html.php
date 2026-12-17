@@ -88,26 +88,6 @@ function MAX_getEntityIcon($entity, $active = true, $type = '')
     return str_starts_with($icon, 'http') ? $icon : (OX::assetPath() . "/" . $icon);
 }
 
-function MAX_displayZoneHeader($pageName, $listorder, $orderdirection, $entityIds = null, $anonymous = false)
-{
-    global $phpAds_TextAlignRight;
-    $column1 = _getHtmlHeaderColumn($GLOBALS['strName'], 'name', $pageName, $entityIds, $listorder, $orderdirection);
-    $column2 = _getHtmlHeaderColumn($GLOBALS['strID'], 'id', $pageName, $entityIds, $listorder, $orderdirection, ($anonymous == false));
-    $column3 = _getHtmlHeaderColumn($GLOBALS['strDescription'], 'description', $pageName, $entityIds, $listorder, $orderdirection);
-    echo "
-    <tr height='1'>
-        <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='300' height='1' border='0' alt='' title=''></td>
-        <td><img src='" . OX::assetPath() . "/images/spacer.gif' width='80' height='1' border='0' alt='' title=''></td>
-        <td width='100%'><img src='" . OX::assetPath() . "/images/spacer.gif' width='80' height='1' border='0' alt='' title=''></td>
-    </tr>
-    <tr height='25'>
-        <td>$column1</td>
-        <td>$column2</td>
-        <td>$column3</td>
-    </tr>
-    <tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-}
-
 function MAX_displayStatsHeader($pageName, $listorder, $orderdirection, $entityIds = null, $anonymous = false)
 {
     global $phpAds_TextAlignRight;
@@ -714,554 +694,6 @@ function MAX_displayWebsiteBreadcrumbs($affiliateid)
 
 
 
-function MAX_displayZoneEntitySelection($entity, $aOtherAdvertisers, $aOtherPlacements, $aOtherAds, $advertiserId, $placementId, $adId, $publisherId, $zoneId, $title, $pageName, &$tabIndex)
-{
-    echo "
-<br />$title<br /><br />
-<table cellpadding='0' cellspacing='0' border='0'>
-<tr>";
-    $aSavedEntities = ['affiliateid' => $publisherId, 'zoneid' => $zoneId];
-    _displayZoneEntitySelectionCell('advertiser', $advertiserId, $aOtherAdvertisers, 'clientid', $aSavedEntities, ($entity != 'advertiser'), $pageName, $tabIndex);
-
-    if (!empty($advertiserId) && $entity != 'advertiser') {
-        $aSavedEntities['clientid'] = $advertiserId;
-        _displayZoneEntitySelectionCell('placement', $placementId, $aOtherPlacements, 'campaignid', $aSavedEntities, ($entity != 'placement'), $pageName, $tabIndex);
-
-        if (!empty($placementId) && $entity != 'placement') {
-            $aSavedEntities['campaignid'] = $placementId;
-            _displayZoneEntitySelectionCell('ad', $adId, $aOtherAds, 'bannerid', $aSavedEntities, ($entity != 'ad'), $pageName, $tabIndex);
-        }
-    }
-    echo "
-</tr>
-</table>
-<br /><br />";
-}
-
-function _displayZoneEntitySelectionCell($entity, $entityId, $aOtherEntities, $entityIdName, $aSavedEntities, $autoSubmit, $pageName, &$tabIndex)
-{
-    global $phpAds_TextDirection;
-
-    $onChange = $autoSubmit ? " onChange='this.form.submit();'" : '';
-    $submitIcon = $autoSubmit ? '' : "&nbsp;<input type='hidden' name='action' value='set'><input id='link_submit' name='submitimage' id='submitimage' type='image' src='" . OX::assetPath() . "/images/$phpAds_TextDirection/go_blue.gif' border='0' tabindex='" . ($tabIndex++) . "'>";
-    $tabInfo = " tabindex='" . ($tabIndex++) . "'";
-    $entityIcon = MAX_getEntityIcon($entity);
-    echo "
-<td>
-<form name='zonetypeselection' method='get' action='$pageName'>";
-    foreach ($aSavedEntities as $savedEntityName => $savedEntityId) {
-        echo "
-<input type='hidden' name='$savedEntityName' value='$savedEntityId'>";
-    }
-    echo "
-    &nbsp;&nbsp;<img src='$entityIcon' align='absmiddle'>&nbsp;
-    <select name='$entityIdName'{$onChange}{$tabInfo}>";
-    // Show an empty value in the dropdown if none is selected
-    if (empty($entityId)) {
-        $description = match ($entity) {
-            'advertiser' => "-- {$GLOBALS['strSelectAdvertiser']} --",
-            'placement' => "-- {$GLOBALS['strSelectPlacement']} --",
-            'ad' => "-- {$GLOBALS['strSelectAd']} --",
-            default => '',
-        };
-        echo "
-        <option value='' selected>$description</option>";
-    }
-
-    $aOtherEntities = _multiSort($aOtherEntities, 'name', 'advertiser_id');
-    foreach ($aOtherEntities as $aOtherEntity) {
-        switch ($entity) {
-            case 'advertiser':
-                $otherEntityId = $aOtherEntity['advertiser_id'];
-                break;
-            case 'placement':
-                $otherEntityId = $aOtherEntity['placement_id'];
-                break;
-            case 'ad':
-                $otherEntityId = $aOtherEntity['ad_id'];
-                break;
-        }
-        $selected = $otherEntityId == $entityId ? ' selected' : '';
-
-        $adsCount = '';
-        if ($entity == 'placement') {
-            $aParams = ['placement_id' => $otherEntityId];
-            $aParams += MAX_getLinkedAdParams($GLOBALS['zoneId']);
-
-            $doCampaign = OA_Dal::factoryDO('campaigns');
-            $doCampaign->campaignid = $otherEntityId;
-            $doCampaign->find();
-            $doCampaign->fetch();
-
-            if ($doCampaign->type == DataObjects_Campaigns::CAMPAIGN_TYPE_DEFAULT) {
-                $translation = new OX_Translation();
-                $aStringParams["bannerCount"] = count(Admin_DA::getAds($aParams));
-                $translated = $translation->translate($GLOBALS['strWithXBanners'], $aStringParams);
-                $adsCount = "(" . $translated . ")";
-            }
-        }
-
-        echo "<option value='$otherEntityId'{$selected}>" . htmlspecialchars($aOtherEntity['name']) . " $adsCount</option>";
-    }
-    echo "
-    </select>
-    $submitIcon
-    <input type='hidden' name='token' value='" . htmlspecialchars(phpAds_SessionGetToken(), ENT_QUOTES) . "'>
-</form>
-</td>";
-}
-
-function MAX_displayLinkedAdsPlacements($aParams, $publisherId, $zoneId, $hideInactive, $showParentPlacements, $pageName, &$tabIndex)
-{
-    global $phpAds_TextDirection, $phpAds_TextAlignRight;
-
-    $token = urlencode(phpAds_SessionGetToken());
-
-    echo "
-<table id='linked-banners' width='100%' border='0' align='center' cellspacing='0' cellpadding='0'>
-<tr height='25'>
-<td width='40%'><b>&nbsp;&nbsp;{$GLOBALS['strName']}</b></td>
-<td><b>{$GLOBALS['strID']}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></td>
-<td>&nbsp;</td>
-</tr>
-<tr height='1'>
-<td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td>
-</tr>";
-    $i = 0;
-    $inactive = 0;
-    $aPlacements = empty($aParams) ? [] : Admin_DA::getPlacements($aParams);
-    foreach ($aPlacements as $placementId => $aPlacement) {
-        $aAds = Admin_DA::getAds($aParams + ['placement_id' => $placementId], true);
-        $placementActive = $aPlacement['status'] == OA_ENTITY_STATUS_RUNNING;
-        if (!$hideInactive || $placementActive) {
-            $bgcolor = $i % 2 == 0 ? " bgcolor='#F6F6F6'" : '';
-            if ($showParentPlacements) {
-                $placementIcon = MAX_getEntityIcon('placement', $placementActive);
-                $placementName = htmlspecialchars(MAX_getDisplayName($aPlacement['name']));
-                $placementLink = (OA_Permission::isAccount(OA_ACCOUNT_ADMIN) || OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) ? "<a href='campaign-edit.php?clientid={$aPlacement['advertiser_id']}&campaignid=$placementId'>$placementName</a>" : $placementName;
-                if ($i > 0) {
-                    echo "
-<tr height='1'>
-<td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-l.gif' height='1' width='100%'></td>
-</tr>";
-                }
-                echo "
-<tr height='25'$bgcolor>
-<td>
-    &nbsp;&nbsp;<img src='$placementIcon' align='absmiddle'>
-    &nbsp;$placementLink
-</td>
-<td>$placementId</td>
-<td>&nbsp;</td>
-</tr>";
-            }
-            foreach ($aAds as $adId => $aAd) {
-                $adActive = ($aAd['status'] == OA_ENTITY_STATUS_RUNNING && $aPlacement['status'] == OA_ENTITY_STATUS_RUNNING);
-                if (!$hideInactive || $adActive) {
-                    $adIcon = MAX_getEntityIcon('ad', $adActive, $aAd['type']);
-                    $adName = htmlspecialchars(MAX_getDisplayName($aAd['name']));
-                    $adLink = (OA_Permission::isAccount(OA_ACCOUNT_ADMIN) || OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) ? "<a href='banner-edit.php?clientid={$aPlacement['advertiser_id']}&campaignid=$placementId&bannerid=$adId'>$adName</a>" : $adName;
-                    [$adWidth, $adHeight] = MAX_bannerPreviewWindowSize($aAd);
-                    echo "
-<tr height='1'>
-<td$bgcolor><img src='" . OX::assetPath() . "/images/spacer.gif' width='1' height='1'></td>
-<td colspan='2' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-el.gif' height='1' width='100%'></td>
-</tr>
-<tr height='25'$bgcolor>
-<td>
-    &nbsp;&nbsp;<a href='$pageName?affiliateid=$publisherId&zoneid=$zoneId&bannerid=$adId&action=remove&token=$token'><img src='" . OX::assetPath() . "/images/caret-l.gif' border='0' align='absmiddle'></a>
-    &nbsp;&nbsp;&nbsp;&nbsp;<img src='$adIcon' align='absmiddle'>&nbsp;$adLink</td>
-<td>$adId</td>
-<td align='$phpAds_TextAlignRight'>
-    <img src='" . OX::assetPath() . "/images/icon-zoom.gif' align='absmiddle' border='0'>&nbsp;<a href='banner-htmlpreview.php?bannerid=$adId' target='_new' onClick=\"return openWindow('banner-htmlpreview.php?bannerid=$adId', '', 'status=no,scrollbars=no,resizable=no,width=$adWidth,height=$adHeight');\">{$GLOBALS['strShowBanner']}</a>&nbsp;&nbsp;
-</td>
-</tr>";
-                } else {
-                    $inactive++;
-                }
-            }
-            $i++;
-        } else {
-            $inactive += count($aAds);
-        }
-    }
-    $showParentText = $showParentPlacements ? $GLOBALS['strHideParentCampaigns'] : $GLOBALS['strShowParentCampaigns'];
-    $showParentValue = $showParentPlacements ? '0' : '1';
-    $hideInactiveText = $hideInactive ? $GLOBALS['strShowAll'] : $GLOBALS['strHideInactiveBanners'];
-    $hideInactiveStats = $hideInactive ? "&nbsp;&nbsp;|&nbsp;&nbsp;$inactive {$GLOBALS['strInactiveBannersHidden']}" : '';
-    $hideInactiveValue = $hideInactive ? '0' : '1';
-    $hideInactiveIcon = OX::assetPath($hideInactive ? 'images/icon-activate.gif' : 'images/icon-hideinactivate.gif');
-    echo "
-<tr height='1'>
-<td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td>
-</tr>
-<tr height='25'>
-<td colspan='2'>
-    <img src='$hideInactiveIcon' align='absmiddle' border='0'>
-    <a href='$pageName?affiliateid=$publisherId&zoneid=$zoneId&hideinactive=$hideInactiveValue'>$hideInactiveText</a>$hideInactiveStats
-</td>
-<td align='right'>
-    <img src='" . OX::assetPath() . "/images/icon-campaign-d.gif' align='absmiddle' border='0'>
-    <a href='$pageName?affiliateid=$publisherId&zoneid=$zoneId&showcampaigns=$showParentValue'>$showParentText</a>
-</table>";
-}
-
-function MAX_displayLinkedPlacementsAds($aParams, $publisherId, $zoneId, $hideInactive, $showMatchingAds, $pageName, &$tabIndex, $directLinkedAds = false)
-{
-    $token = urlencode(phpAds_SessionGetToken());
-
-    echo "
-    <br /><strong>{$GLOBALS['strCampaignLinkedAds']}:</strong><br />
-    <table id='linked-campaigns' width='100%' border='0' align='center' cellspacing='0' cellpadding='0'>
-    <tr height='25'>
-        <td width='40%'><b>&nbsp;&nbsp;{$GLOBALS['strName']}</b></td>
-        <td width='20%'><b>&nbsp;&nbsp;{$GLOBALS['strType']}</b></td>
-        <td><b>{$GLOBALS['strID']}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></td>
-        <td>&nbsp;</td>
-    </tr>
-    <tr height='1'>
-        <td colspan='4' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td>
-    </tr>";
-
-    $i = 0;
-    $inactive = 0;
-    $aPlacements = (empty($aParams)) ? [] : Admin_DA::getPlacements($aParams);
-    foreach ($aPlacements as $placementId => $aPlacement) {
-        $placementActive = $aPlacement['status'] == OA_ENTITY_STATUS_RUNNING;
-        if (!$hideInactive || $placementActive) {
-            $pParams = $aParams;
-            $pParams['placement_id'] = $placementId;
-            $aAds = Admin_DA::getAds($pParams, true);
-            $bgcolor = $i % 2 == 0 ? " bgcolor='#F6F6F6'" : '';
-            // Remove these ad(s) from the direct linked ads
-            foreach ($aAds as $dAdId) {
-                unset($directLinkedAds[$dAdId['ad_id']]);
-            }
-
-            // Remove from array any ads not linked to the zone.
-            // These might exist if campaign has been linked to zone
-            // and indivual ads have then been unlinked
-            $pParams = ['zone_id' => $zoneId];
-            $aAdZones = Admin_DA::getAdZones($pParams, true);
-            $aAdZoneLinks = [];
-            foreach ($aAdZones as $aAdZone) {
-                $aAdZoneLinks[] = $aAdZone['ad_id'];
-            }
-            foreach ($aAds as $adId => $aAd) {
-                if (!in_array($adId, $aAdZoneLinks)) {
-                    unset($aAds[$adId]);
-                }
-            }
-
-            $placementIcon = MAX_getEntityIcon('placement', $placementActive);
-            $placementName = htmlspecialchars(MAX_getDisplayName($aPlacement['name']));
-            $placementLink = (OA_Permission::isAccount(OA_ACCOUNT_ADMIN) || OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) ? "<a href='campaign-edit.php?clientid={$aPlacement['advertiser_id']}&campaignid=$placementId'>$placementName</a>" : $placementName;
-            $placementTypeName = OX_Util_Utils::getCampaignTypeName($aPlacement['priority']);
-            $adCount = empty($aAds) ? 0 : count($aAds);
-            $placementDescription = $showMatchingAds ? '&nbsp;' : str_replace('{count}', $adCount, $GLOBALS['strMatchingBanners']);
-            if ($i > 0) {
-                echo "
-    <tr height='1'>
-        <td colspan='4' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-l.gif' height='1' width='100%'></td>
-    </tr>";
-            }
-            echo "
-    <tr height='25'$bgcolor>
-        <td>
-            &nbsp;&nbsp;<a href='$pageName?affiliateid=$publisherId&zoneid=$zoneId&campaignid=$placementId&action=remove&token=$token'><img src='" . OX::assetPath() . "/images/caret-l.gif' border='0' align='absmiddle'></a>
-            &nbsp;&nbsp;<img src='$placementIcon' align='absmiddle'>
-            &nbsp;$placementLink
-        </td>
-        <td><span class='campaign-type'>$placementTypeName</span></td>
-        <td>$placementId</td>
-        <td>$placementDescription</td>
-    </tr>";
-            if ($showMatchingAds && !empty($aAds)) {
-                foreach ($aAds as $adId => $aAd) {
-                    $adActive = ($aAd['status'] == OA_ENTITY_STATUS_RUNNING && $aPlacement['status'] == OA_ENTITY_STATUS_RUNNING);
-                    if (!$hideInactive || $adActive) {
-                        $adIcon = MAX_getEntityIcon('ad', $adActive, $aAd['type']);
-                        $adName = htmlspecialchars(MAX_getDisplayName($aAd['name']));
-                        $adLink = (OA_Permission::isAccount(OA_ACCOUNT_ADMIN) || OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) ? "<a href='banner-edit.php?clientid={$aPlacement['advertiser_id']}&campaignid=$placementId&bannerid=$adId'>$adName</a>" : $adName;
-                        [$adWidth, $adHeight] = MAX_bannerPreviewWindowSize($aAd);
-                        echo "
-    <tr height='1'>
-        <td$bgcolor><img src='" . OX::assetPath() . "/images/spacer.gif' width='1' height='1'></td>
-        <td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-el.gif' height='1' width='100%'></td>
-    </tr>
-    <tr height='25'$bgcolor>
-        <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src='$adIcon' align='absmiddle'>&nbsp;$adLink</td>
-        <td></td>
-        <td>$adId</td>
-        <td align=" . $GLOBALS['phpAds_TextAlignRight'] . ">
-            <img src='" . OX::assetPath() . "/images/icon-zoom.gif' align='absmiddle' border='0'>&nbsp;<a href='banner-htmlpreview.php?bannerid=$adId' target='_new' onClick=\"return openWindow('banner-htmlpreview.php?bannerid=$adId', '', 'status=no,scrollbars=no,resizable=no,width=$adWidth,height=$adHeight');\">{$GLOBALS['strShowBanner']}</a>&nbsp;&nbsp;
-        </td>
-    </tr>";
-                    } else {
-                        $inactive++;
-                    }
-                }
-            }
-            $i++;
-        } else {
-            $inactive++;
-        }
-    }
-    $showMatchingText = $showMatchingAds ? $GLOBALS['strHideMatchingBanners'] : $GLOBALS['strShowMatchingBanners'];
-    $showMatchingValue = $showMatchingAds ? '0' : '1';
-    $hideInactiveText = $hideInactive ? $GLOBALS['strShowAll'] : $GLOBALS['strHideInactiveCampaigns'];
-    $hideInactiveStats = $hideInactive ? "&nbsp;&nbsp;|&nbsp;&nbsp;$inactive {$GLOBALS['strInactiveCampaignsHidden']}" : '';
-    $hideInactiveValue = $hideInactive ? '0' : '1';
-    $hideInactiveIcon = OX::assetPath($hideInactive ? 'images/icon-activate.gif' : 'images/icon-hideinactivate.gif');
-    echo "
-    <tr height='1'>
-        <td colspan='4' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td>
-    </tr>
-    <tr height='25'>
-        <td colspan='3'>
-            <img src='$hideInactiveIcon' align='absmiddle' border='0'>
-            <a href='$pageName?affiliateid=$publisherId&zoneid=$zoneId&hideinactive=$hideInactiveValue'>$hideInactiveText</a>$hideInactiveStats
-        </td>
-        <td align='right'>
-            <img src='" . OX::assetPath() . "/images/icon-banner-stored-d.gif' align='absmiddle' border='0'>
-            <a href='$pageName?affiliateid=$publisherId&zoneid=$zoneId&showbanners=$showMatchingValue'>$showMatchingText</a>
-    </table>";
-    if (!empty($directLinkedAds)) {
-        echo "<br /><strong>{$GLOBALS['strBannerLinkedAds']}:</strong><br />";
-        $aParams = ['ad_id' => implode(',', array_keys($directLinkedAds))];
-        MAX_displayLinkedAdsPlacements($aParams, $publisherId, $zoneId, $hideInactive, false, $pageName, $tabIndex);
-    }
-}
-
-function MAX_displayPlacementAdSelectionViewForm($publisherId, $zoneId, $view, $pageName, &$tabIndex, $aOtherZones = [])
-{
-    global $phpAds_TextDirection;
-
-    $disabled = null;
-    $disabledHidden = null;
-    if (!empty($aOtherZones[$zoneId]['type'])) {
-        if ($aOtherZones[$zoneId]['type'] == MAX_ZoneEmail) {
-            $view = 'ad';
-            $disabled = ' disabled';
-            $disabledHidden = "<input type='hidden' name='view' value='ad' />";
-        }
-    }
-    $placementSelected = $view == 'placement' ? ' selected' : '';
-    $adSelected = $view == 'ad' ? ' selected' : '';
-
-    echo "
-<form name='zoneview' method='post' action='$pageName'>
-<input type='hidden' name='zoneid' value='$zoneId'>
-<input type='hidden' name='affiliateid' value='$publisherId'>
-<input type='hidden' name='token' value='" . htmlspecialchars(phpAds_SessionGetToken(), ENT_QUOTES) . "'>
-<table border='0' width='100%' cellpadding='0' cellspacing='0'>
-<tr height='25'>
-<td colspan='3'><b>{$GLOBALS['strSelectZoneType']}</b></td>
-</tr>
-<tr height='25'>
-<td>
-    <select name='view' onchange='this.form.submit();' $disabled>
-        <option value='placement'$placementSelected>{$GLOBALS['strCampaignDefaults']}</option>
-        <option value='ad'$adSelected>{$GLOBALS['strLinkedBanners']}</option>
-    </select>
-    &nbsp;<input type='image' id='link_type_submit' src='" . OX::assetPath() . "/images/$phpAds_TextDirection/go_blue.gif' border='0'>
-    $disabledHidden
-</td>
-</tr>
-</table>
-</form>";
-    phpAds_ShowBreak();
-    echo "
-<br />";
-}
-
-function MAX_displayAcls($acls, $aParams)
-{
-    global $session;
-
-    $tabindex = &$GLOBALS['tabindex'];
-    $page = basename($_SERVER['SCRIPT_NAME']);
-    $conf = $GLOBALS['_MAX']['CONF'];
-
-    echo "<form action='{$page}' method='post'>";
-    echo "<input type='hidden' name='token' value='" . urlencode(phpAds_SessionGetToken()) . "' />";
-
-    echo "<label><img src='" . OX::assetPath() . "/images/icon-acl-add.gif' align='absmiddle'>&nbsp;" . $GLOBALS['strACLAdd'] . ": &nbsp;";
-    echo "<select name='type' accesskey='{$GLOBALS['keyAddNew']}' tabindex='" . ($tabindex++) . "'>";
-
-    $deliveryLimitations = OX_Component::getComponents('deliveryLimitations', null, false);
-    foreach ($deliveryLimitations as $pluginName => $plugin) {
-        if ($plugin->isAllowed($page)) {
-            echo "<option value='{$pluginName}'>" . $plugin->getName() . "</option>";
-        }
-    }
-
-    echo "</select></label>";
-    echo "&nbsp;";
-    echo "<input type='submit' class='flat' name='action[new]' value='" . $GLOBALS['strAdd'] . "'";
-
-    phpAds_ShowBreak();
-    echo "<br />";
-    $aErrors = OX_AclCheckInputsFields($acls, $page);
-    if (!empty($GLOBALS['action'])) {
-        // We are part way through making changes, show a message
-        echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/warning.gif' align='absmiddle'>";
-        echo "<span class='tab-s'>{$GLOBALS['strUnsavedChanges']}</span><br>";
-        echo "</div>";
-    } elseif ($session['aclsDbError']) {
-        unset($session['aclsDbError']);
-        phpAds_SessionDataStore();
-        echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/warning.gif' align='absmiddle'>";
-        echo "<span class='tab-r'>{$GLOBALS['strDeliveryRulesDbError']}</span><br>";
-        echo "</div>";
-    } elseif ($session['aclsTruncation']) {
-        unset($session['aclsTruncation']);
-        phpAds_SessionDataStore();
-        echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/warning.gif' align='absmiddle'>";
-        echo "<span class='tab-r'>{$GLOBALS['strDeliveryRulesTruncation']}</span><br>";
-        echo "</div>";
-    } elseif (!MAX_AclValidate($page, $aParams)) {
-        echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/warning.gif' align='absmiddle'>";
-        echo "<span class='tab-r'>{$GLOBALS['strDeliveryLimitationsDisagree']}</span><br>";
-        echo "</div>";
-    }
-
-    if ($aErrors !== true) {
-        echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/warning.gif' align='absmiddle'>";
-        echo "<span class='tab-s'>{$GLOBALS['strDeliveryLimitationsInputErrors']}</span><br><ul>";
-        foreach ($aErrors as $error) {
-            echo "<li><span class='tab-s'>{$error}</span><br></li>";
-        }
-        echo "</ul></div>";
-    }
-
-    foreach ($aParams as $name => $value) {
-        echo "<input type='hidden' name='{$name}' value='{$value}' />";
-    }
-    echo "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-    echo "<tr><td height='25' colspan='4' bgcolor='#FFFFFF'><b>{$GLOBALS['strDeliveryLimitations']}</b></td></tr>";
-    echo "<tr><td height='1' colspan='4' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-
-    if (empty($acls)) {
-        echo "<tr><td height='24' colspan='4' bgcolor='#F6F6F6'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{$GLOBALS['strNoLimitations']}</td></tr>";
-        echo "<tr><td height='1' colspan='4' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-    } else {
-        echo "<tr><td height='25' colspan='4' bgcolor='#F6F6F6'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{$GLOBALS['strOnlyDisplayWhen']}</td></tr>";
-        echo "<tr><td colspan='4'><img src='" . OX::assetPath() . "/images/break-el.gif' width='100%' height='1'></td></tr>";
-
-        foreach ($acls as $aclId => $acl) {
-            if ($deliveryLimitationPlugin = OA_aclGetComponentFromRow($acl)) {
-                $deliveryLimitationPlugin->init($acl);
-                $deliveryLimitationPlugin->count = count($acls);
-                if ($deliveryLimitationPlugin->isAllowed($page)) {
-                    $deliveryLimitationPlugin->display();
-                }
-            }
-        }
-    }
-
-    echo "<tr><td height='30' colspan='2'>";
-
-    if (!empty($acls)) {
-        $url = $page . '?';
-        foreach ($aParams as $name => $value) {
-            $url .= "{$name}={$value}&";
-        }
-        $url .= "action[clear]=true";
-        echo "<img src='" . OX::assetPath() . "/images/icon-recycle.gif' border='0' align='absmiddle'>&nbsp;
-                <a href='{$url}'>{$GLOBALS['strRemoveAllLimitations']}</a>&nbsp;&nbsp;&nbsp;&nbsp;
-        ";
-    }
-
-    echo "</td><td height='30' colspan='2' align='{$GLOBALS['phpAds_TextAlignRight']}'>";
-    echo "</td></tr>";
-
-    echo "</table>";
-}
-
-function MAX_displayChannels($channels, $aParams)
-{
-    $entityString = _getEntityString($aParams);
-    echo "<table border='0' width='100%' cellpadding='0' cellspacing='0'>";
-
-    echo "<tr height='25'><td height='25'><b>&nbsp;&nbsp;{$GLOBALS['strName']}</a></b></td>";
-
-    echo "<td height='25'><b>{$GLOBALS['strID']}</a></td>";
-    echo "<td height='25'>&nbsp;</td>";
-    echo "</tr>";
-
-    echo "<tr height='1'><td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-
-    if (empty($channels)) {
-        echo "<tr height='25' bgcolor='#F6F6F6'><td height='25' colspan='3'>";
-        echo "&nbsp;&nbsp;{$GLOBALS['strNoChannels']}</td></tr>";
-
-        echo "<td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-    } else {
-        $i = 0;
-        foreach ($channels as $channelId => $channel) {
-            if ($i > 0) {
-                echo "<td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td>";
-            }
-            echo "<tr height='25' " . ($i % 2 == 0 ? "bgcolor='#F6F6F6'" : "") . ">";
-            echo "<td height='25'>&nbsp;&nbsp;";
-            echo "<img src='" . OX::assetPath() . "/images/icon-channel.gif' align='absmiddle'>&nbsp;";
-
-            // set channel ownership info for display
-            if ($GLOBALS['pageName'] != 'affiliate-channels.php') {
-                if (!empty($channel['publisher_id'])) {
-                    $ownerTypeStr = 'Publisher: ';
-                    $publisher = Admin_DA::getPublisher($channel['publisher_id']);
-                    $ownerNameStr = '[id' . $channel['publisher_id'] . '] ' . $publisher['name'];
-                } elseif (!empty($channel['agency_id']) && empty($channel['publisher_id'])
-                       && !OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-                    $ownerTypeStr = 'Agency: ';
-                    $agency = Admin_DA::getAgency($channel['agency_id']);
-                    $ownerNameStr = '[id' . $channel['agency_id'] . '] ' . $agency['name'];
-                } else {
-                    $ownerTypeStr = '';
-                    $ownerNameStr = '';
-                }
-            }
-            $ownerStr = empty($ownerTypeStr) ? '' : '&nbsp&nbsp<i>' . $ownerTypeStr . '</i>' . htmlspecialchars($ownerNameStr);
-
-            echo "<a href='channel-edit.php?{$entityString}channelid={$channel['channel_id']}'>" . htmlspecialchars($channel['name'] . $ownerStr) . "</a>";
-            echo "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-            echo "</td>";
-            echo "<td height='25'>{$channel['channel_id']}</td>";
-            echo "<td>&nbsp;</td></tr>";
-
-            // Description
-            echo "<tr height='25' " . ($i % 2 == 0 ? "bgcolor='#F6F6F6'" : "") . ">";
-            echo "<td>&nbsp;</td>";
-            echo "<td height='25' colspan='3'>" . htmlspecialchars(stripslashes($channel['description'])) . "</td>";
-            echo "</tr>";
-
-            echo "<tr height='1'>";
-            echo "<td " . ($i % 2 == 0 ? "bgcolor='#F6F6F6'" : "") . "><img src='" . OX::assetPath() . "/images/spacer.gif' width='1' height='1'></td>";
-            echo "<td colspan='3' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break-l.gif' height='1' width='100%'></td>";
-            echo "</tr>";
-            echo "<tr height='25' " . ($i % 2 == 0 ? "bgcolor='#F6F6F6'" : "") . ">";
-
-            // Empty
-            echo "<td>&nbsp;</td>";
-
-            // Buttons
-            echo "<td height='25' colspan='3'>";
-
-            echo "<img src='" . OX::assetPath() . "/images/icon-acl.gif' border='0' align='absmiddle' alt='{$GLOBALS['strIncludedBanners']}'>&nbsp;<a href='channel-acl.php?{$entityString}channelid={$channel['channel_id']}'>{$GLOBALS['strEditChannelLimitations']}</a>&nbsp;&nbsp;&nbsp;&nbsp;";
-            echo "<img src='" . OX::assetPath() . "/images/icon-recycle.gif' border='0' align='absmiddle' alt='{$GLOBALS['strDelete']}'>&nbsp;<a href='channel-delete.php?token=" . urlencode(phpAds_SessionGetToken()) . "&{$entityString}channelid={$channel['channel_id']}&returnurl=" . (empty($aParams['affiliateid']) ? 'channel-index.php' : 'affiliate-channels.php') . "'" . phpAds_DelConfirm($GLOBALS['strConfirmDeleteChannel']) . ">{$GLOBALS['strDelete']}</a>&nbsp;&nbsp;&nbsp;&nbsp;";
-
-            echo "</td></tr>";
-            $i++;
-        }
-        if (!empty($channels)) {
-            echo "<tr height='1'><td colspan='4' bgcolor='#888888'><img src='" . OX::assetPath() . "/images/break.gif' height='1' width='100%'></td></tr>";
-        }
-    }
-    echo "</table>";
-}
-
 /**
  * Show a confirm message for zone delete
  *
@@ -1369,15 +801,34 @@ function _multiSort($array, $arg1, $arg2)
 }
 
 /** Tools and Breadcrumbs **/
-function MAX_displayNavigationTracker($advertiserId, $trackerId, $aOtherAdvertisers)
+
+/**
+ * Prints the page header in the layout the page uses.
+ *
+ * @param string|int|null $ID
+ * @param OA_Admin_UI_Model_PageHeaderModel|null $oHeaderModel
+ * @param string|null $layout null for content that is not a Twig template
+ *                            (phpAds_PageHeader(), see \RV\Admin\UI\Layout::showLegacyHeader()),
+ *                            or \RV\Admin\UI\Layout::CONTENT_TWIG
+ */
+function MAX_showPageHeader($ID, $oHeaderModel, $layout = null)
+{
+    if (null === $layout) {
+        phpAds_PageHeader($ID, $oHeaderModel);
+    } else {
+        \RV\Admin\UI\Layout::showHeader($ID, $oHeaderModel);
+    }
+}
+
+function MAX_displayNavigationTracker($advertiserId, $trackerId, $aOtherAdvertisers, $layout = null)
 {
     addTrackerPageTools($advertiserId, $trackerId, $aOtherAdvertisers);
     $oHeaderModel = MAX_displayTrackerBreadcrumbs($advertiserId, $trackerId);
-    phpAds_PageHeader(null, $oHeaderModel);
+    MAX_showPageHeader(null, $oHeaderModel, $layout);
 }
 
 
-function MAX_displayNavigationCampaign($campaignId, $aOtherAdvertisers, $aOtherCampaigns, $aEntities)
+function MAX_displayNavigationCampaign($campaignId, $aOtherAdvertisers, $aOtherCampaigns, $aEntities, $layout = null)
 {
     $advertiserId = $aEntities['clientid'];
 
@@ -1404,11 +855,11 @@ function MAX_displayNavigationCampaign($campaignId, $aOtherAdvertisers, $aOtherC
         "campaign",
         "edit",
     );
-    phpAds_PageHeader(null, $oHeaderModel);
+    MAX_showPageHeader(null, $oHeaderModel, $layout);
 }
 
 
-function MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities)
+function MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners, $aEntities, $layout = null)
 {
     global $phpAds_TextDirection;
 
@@ -1469,14 +920,15 @@ function MAX_displayNavigationBanner($pageName, $aOtherCampaigns, $aOtherBanners
     }
 
     addBannerPageTools($advertiserId, $campaignId, $bannerId, $aOtherCampaigns, $aOtherBanners, $aEntities);
-    phpAds_PageHeader($tabValue, $oHeaderModel);
+    MAX_showPageHeader($tabValue, $oHeaderModel, $layout);
 }
 
 /**
  * Returns the size of the sandboxed preview frame for a banner.
  *
  * Banners without a specified size get a default frame which the
- * ox.bannerpreview.js listener resizes to fit the rendered creative.
+ * rv-admin.js listener (ox.bannerpreview.js on legacy pages) resizes to fit
+ * the rendered creative.
  *
  * @param array $aBanner A banner row, as returned by Admin_DA::getAd() or the banners DataObject.
  * @return array{0: int, 1: int, 2: bool} Width, height and whether the frame should resize to its content.
@@ -1498,7 +950,7 @@ function MAX_bannerPreviewSize(array $aBanner): array
 /**
  * Returns the initial size of the banner-htmlpreview.php popup window for a banner.
  *
- * The popup adds 32px rulers on each side of the preview frame, and a taller bottom
+ * The popup adds a 32px margin on each side of the preview frame, and a taller bottom
  * row when the banner has text below it. Popups of banners without a specified size
  * grow to fit the frame once it has been resized to its content.
  *
@@ -1513,7 +965,8 @@ function MAX_bannerPreviewWindowSize(array $aBanner): array
 }
 
 /**
- * Builds a "Show banner" link opening the banner-htmlpreview.php popup.
+ * Builds a "Show banner" link opening the banner-htmlpreview.php popup,
+ * for the page head of the banner pages when previews are disabled.
  *
  * @param int $bannerId
  * @param array|null $aBanner The banner row, if already loaded by the caller. Loaded from the database when null.
@@ -1529,11 +982,10 @@ function MAX_bannerPreviewLink($bannerId, ?array $aBanner = null)
     $bannerId = (int) ($aBanner['ad_id'] ?? $aBanner['bannerid'] ?? $bannerId);
     [$width, $height] = MAX_bannerPreviewWindowSize($aBanner);
     $url = "banner-htmlpreview.php?bannerid={$bannerId}";
-    $features = "status=no,scrollbars=no,resizable=no,width={$width},height={$height}";
 
-    return "<img src='" . htmlspecialchars(OX::assetPath() . "/images/icon-zoom.gif", ENT_QUOTES) . "' align='absmiddle' border='0' alt=''>&nbsp;"
-        . "<a href='" . htmlspecialchars($url, ENT_QUOTES) . "' target='_new'"
-        . " onclick=\"return openWindow('{$url}', '', '{$features}');\">"
+    // A pop-up of that size, opened by rv-admin.js (data-rv-popup)
+    return "<a class='link link-primary' href='" . htmlspecialchars($url, ENT_QUOTES) . "' target='_new'"
+        . " data-rv-popup='width={$width},height={$height}'>"
         . htmlspecialchars($GLOBALS['strShowBanner'], ENT_QUOTES) . "</a>";
 }
 
@@ -1588,7 +1040,7 @@ function MAX_bannerPreview($bannerId, ?array $aBanner = null, ?bool $anonymous =
     return $html . '></iframe>';
 }
 
-function MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities)
+function MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities, $layout = null)
 {
     global $phpAds_TextDirection;
 
@@ -1661,11 +1113,11 @@ function MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $
     if (!empty($zoneId)) {
         addZonePageTools($websiteId, $zoneId, $aOtherPublishers, $aEntities);
     }
-    phpAds_PageHeader($tabValue, $oHeaderModel);
+    MAX_showPageHeader($tabValue, $oHeaderModel, $layout);
     phpAds_ShowSections($tabSections);
 }
 
-function MAX_displayNavigationChannel($pageName, $aOtherChannels, $aEntities)
+function MAX_displayNavigationChannel($pageName, $aOtherChannels, $aEntities, $layout = null)
 {
     global $phpAds_TextDirection;
 
@@ -1718,24 +1170,24 @@ function MAX_displayNavigationChannel($pageName, $aOtherChannels, $aEntities)
             $oHeaderModel = $builder->buildEntityHeader([
                 ["name" => $publisherName, 'url' => $publisherEditUrl],
                 ["name" => $channelName]], "channel", "edit");
-            phpAds_PageHeader($tabValue, $oHeaderModel);
+            MAX_showPageHeader($tabValue, $oHeaderModel, $layout);
         } else {
             $builder = new OA_Admin_UI_Model_InventoryPageHeaderModelBuilder();
             $oHeaderModel = $builder->buildEntityHeader([
                 ["name" => $publisherName, 'url' => $publisherEditUrl],
                 ["name" => $channelName]], "channel", "edit-new");
-            phpAds_PageHeader($tabValue, $oHeaderModel);
+            MAX_showPageHeader($tabValue, $oHeaderModel, $layout);
         }
     } elseif (!empty($channelId)) {
         $builder = new OA_Admin_UI_Model_InventoryPageHeaderModelBuilder();
         $oHeaderModel = $builder->buildEntityHeader([
             ["name" => $channelName]], "global-channel", "edit");
-        phpAds_PageHeader($tabValue, $oHeaderModel);
+        MAX_showPageHeader($tabValue, $oHeaderModel, $layout);
     } else {
         $builder = new OA_Admin_UI_Model_InventoryPageHeaderModelBuilder();
         $oHeaderModel = $builder->buildEntityHeader([
             ["name" => ""]], "global-channel", "edit-new");
-        phpAds_PageHeader($tabValue, $oHeaderModel);
+        MAX_showPageHeader($tabValue, $oHeaderModel, $layout);
     }
 }
 

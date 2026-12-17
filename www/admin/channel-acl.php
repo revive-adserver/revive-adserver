@@ -95,9 +95,7 @@ if (!empty($action)) {
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-MAX_displayNavigationChannel($pageName, $aOtherChannels, $aEntities);
-
-$aChannel = Admin_DA::getChannel($channelid);
+MAX_displayNavigationChannel($pageName, $aOtherChannels, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
 if (!empty($affiliateid)) {
     $aParams = ['affiliateid' => $affiliateid, 'channelid' => $channelid];
@@ -105,8 +103,11 @@ if (!empty($affiliateid)) {
     $aParams = ['agencyid' => $agencyId, 'channelid' => $channelid];
 }
 
-MAX_displayAcls($acl, $aParams);
+$oTpl = new \RV\Admin\Template('acl-edit.html.twig');
+$oTpl->assign('entityId', $channelid);
+$oTpl->assign('token', phpAds_SessionGetToken());
+$oTpl->assign('acl', \RV\Admin\UI\Acl\AclPresenter::present($acl, $aParams, $pageName, !empty($action)));
+$oTpl->assign('capping', null);
+$oTpl->display();
 
-echo "<br /><input type='submit' name='submit' value='{$GLOBALS['strSaveChanges']}' tabindex='" . ($tabindex++) . "'></form>";
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

@@ -1,0 +1,27 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The VAST 2.0 tag of a video zone (zone-invocation.php), for video players.
+
+  message    what the tag is for
+  url        the tag
+  entity_id  the zone
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% include 'partials/page_head.html.twig' %}
+
+<section class="card max-w-4xl border border-base-300 bg-base-100" aria-labelledby="h_code">
+  <div class="flex items-center gap-3 border-b border-base-300 px-5 py-2.5">
+    <h2 class="me-auto text-[15px] font-semibold" id="h_code">{{ message }}</h2>
+    <button class="btn btn-sm" type="button" data-rv-copy="vastcode">{{ icons.svg('copy') }} <span>{{ t('CopyToClipboard') }}</span></button>
+  </div>
+  <div class="p-4">
+    <textarea class="textarea w-full font-mono text-[13px]" id="vastcode" rows="3" dir="ltr" spellcheck="false" readonly aria-labelledby="h_code" data-rv-select>{{ url }}</textarea>
+  </div>
+</section>

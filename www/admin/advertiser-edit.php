@@ -131,6 +131,7 @@ function buildAdvertiserForm($aAdvertiser)
     $emailRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strEMail']]);
     $form->addRule('email', $emailRequiredMsg, 'required');
     $form->addRule('email', $GLOBALS['strEmailField'], 'email');
+    $form->addRule('email', sprintf($GLOBALS['strEmailTooLong'], OA_Auth::MAX_EMAIL_LENGTH), 'maxlength', OA_Auth::MAX_EMAIL_LENGTH);
     $form->addRule('reportinterval', $GLOBALS['strNumericField'], 'numeric');
     $form->addRule('reportinterval', $GLOBALS['strGreaterThanZeroField'], 'min', 1);
 
@@ -225,21 +226,19 @@ function displayAdvertiserEditPage($aAdvertiser, $form)
         if (OA_Permission::isAccount(OA_ACCOUNT_ADMIN) || OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
             OA_Admin_Menu::setAdvertiserPageContext($aAdvertiser['clientid'], 'advertiser-index.php');
             addAdvertiserPageToolsAndShortcuts($aAdvertiser['clientid']);
-            phpAds_PageHeader(null, $oHeaderModel);
-        } else {
-            phpAds_PageHeader(null, $oHeaderModel);
         }
+        \RV\Admin\UI\Layout::showHeader(null, $oHeaderModel);
     } else { //new advertiser
-        phpAds_PageHeader('advertiser-edit_new', $oHeaderModel);
+        \RV\Admin\UI\Layout::showHeader('advertiser-edit_new', $oHeaderModel);
     }
 
     //get template and display form
-    $oTpl = new OA_Admin_Template('advertiser-edit.html');
+    $oTpl = new \RV\Admin\Template('advertiser-edit.html.twig');
 
     $oTpl->assign('clientid', $aAdvertiser['clientid']);
-    $oTpl->assign('form', $form->serialize());
+    $oTpl->assignForm('form', $form);
     $oTpl->display();
 
     //footer
-    phpAds_PageFooter();
+    \RV\Admin\UI\Layout::showFooter();
 }

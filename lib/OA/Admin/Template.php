@@ -146,6 +146,16 @@ class OA_Admin_Template extends Smarty
      *
      * @param mixed $cacheId Either a string or an array of parameters
      */
+    /**
+     * Assigns an HTML_QuickForm based form, prepared by the presenter for this kind of template.
+     *
+     * @param string $name
+     */
+    public function assignForm($name, OA_Admin_UI_Component_Form $form)
+    {
+        $this->assign($name, \RV\Admin\UI\Form\FormPresenterFactory::forTemplate($this)->present($form));
+    }
+
     public function setCacheId($cacheId = null)
     {
         if (is_null($cacheId)) {

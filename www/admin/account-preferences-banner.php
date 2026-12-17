@@ -77,7 +77,7 @@ $title = $setPref[$prefSection]['name'];
 
 // Display the settings page's header and sections
 $oHeaderModel = new OA_Admin_UI_Model_PageHeaderModel($title);
-phpAds_PageHeader('account-preferences-index', $oHeaderModel);
+\RV\Admin\UI\Layout::showHeader('account-preferences-index', $oHeaderModel);
 
 
 // Prepare an array of HTML elements to display for the form, and
@@ -131,4 +131,4 @@ $aSettings = [
 $oOptions->show($aSettings, $aErrormessage);
 
 // Display the page footer
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

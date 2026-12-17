@@ -22,26 +22,14 @@ require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+phpAds_MaintenanceHeader('security');
 
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("security");
+(new \RV\Admin\Template('maintenance/security.html.twig'))
+    ->assign([
+        'intro' => [$GLOBALS['strSecurityExplanation']],
+        'admin_url' => MAX::constructURL(MAX_URL_ADMIN, ''),
+        'how_to' => 'https://' . PRODUCT_URL . '/how-to/secure-your-installation/',
+    ])
+    ->display();
 
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('maintenance-security.html');
-
-$oTpl->assign("securityHowTo", 'https://' . PRODUCT_URL . '/how-to/secure-your-installation/');
-$oTpl->display();
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

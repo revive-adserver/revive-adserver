@@ -35,7 +35,7 @@ OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER);
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
 
-phpAds_PageHeader(null, buildAdvertiserIndexHeaderModel());
+\RV\Admin\UI\Layout::showHeader(null, buildAdvertiserIndexHeaderModel());
 
 
 /*-------------------------------------------------------*/
@@ -72,9 +72,7 @@ if (!isset($orderdirection)) {
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-require_once MAX_PATH . '/lib/OA/Admin/Template.php';
-
-$oTpl = new OA_Admin_Template('advertiser-index.html');
+$oTpl = new \RV\Admin\Template('advertiser-index.html.twig');
 
 // Get clients & campaigns and build the tree
 // XXX: Now that the two are next to each other, some silliness
@@ -154,10 +152,10 @@ phpAds_SessionDataStore();
 /*-------------------------------------------------------*/
 /* HTML framework                                        */
 /*-------------------------------------------------------*/
-OX_Admin_UI_ViewHooks::registerPageView($oTpl, 'advertiser-index');
+$oTpl->registerPageView('advertiser-index');
 
 $oTpl->display();
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();
 
 
 function buildAdvertiserIndexHeaderModel()

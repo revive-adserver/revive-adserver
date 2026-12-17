@@ -60,54 +60,14 @@ class Plugins_DeliveryLimitations_Time_Date extends Plugins_DeliveryLimitations
         return ($page != 'channel-acl.php');
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayData()
+    public function getTemplate(): ?string
     {
-        $this->data = $this->_expandData($this->data);
-        $tabindex = &$GLOBALS['tabindex'];
+        return 'acl/data-date.html.twig';
+    }
 
-        if ($this->data['day'] == 0 && $this->data['month'] == 0 && $this->data['year'] == 0) {
-            $set = false;
-        } else {
-            $set = true;
-        }
-
-        echo "<table><tr><td>";
-
-        if ($set) {
-            $oDate = new Date($this->data['year'] . '-' . $this->data['month'] . '-' . $this->data['day']);
-        }
-        $dateStr = is_null($oDate) ? '' : $oDate->format('%d %B %Y ');
-
-        echo "
-        <input class='date' name='acl[{$this->executionorder}][data][date]' id='acl[{$this->executionorder}][data][day]' type='text' value='$dateStr' tabindex='" . $tabindex++ . "' />
-        <input type='image' src='" . OX::assetPath() . "/images/icon-calendar.gif' id='{$this->executionorder}_button' align='absmiddle' border='0' tabindex='" . $tabindex++ . "' />
-        <script type='text/javascript'>
-        Calendar.setup({
-            inputField : 'acl[{$this->executionorder}][data][day]',
-            ifFormat   : '%d %B %Y',
-            button     : '{$this->executionorder}_button',
-            align      : 'Bl',
-            weekNumbers: false,
-            firstDay   : " . ($GLOBALS['pref']['begin_of_week'] ? 1 : 0) . ",
-            electric   : false
-        });
-
-        (function () {
-            var i = document.getElementById('acl[{$this->executionorder}][data][day]');
-            i.form.addEventListener('submit', function() {
-                i.value = Date.parseDate(i.value, '%d %B %Y').print('%Y-%m-%d');
-            })
-        })();
-        </script>";
-
-        echo "</td></tr></table>";
-
-        $this->data = $this->_flattenData($this->data);
+    public function getTemplateVars(): array
+    {
+        return ['first_weekday' => empty($GLOBALS['pref']['begin_of_week']) ? 0 : 1];
     }
 
     /**

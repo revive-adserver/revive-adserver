@@ -15,6 +15,7 @@ phpinfo.php
 /var/plugins
 /var/templates_compiled/*.php
 /var/templates_compiled/*.serial
+/var/templates_compiled/twig
 /www/admin/plugins/*
 /www/admin/assets/tinymce
 /www/api/rest
@@ -24,9 +25,10 @@ phpinfo.php
 /plugins_repo/release/*.zip
 /lib/vendor/
 /www/devel/schema.js
-/www/admin/assets/js/zxcvbn.js*
+/www/admin/assets/js/zxcvbn-ts-*.js
 /tools
 /.phive
 /devel.xml
 /tests.xml
 /tests/*.ini
+/tests/js/node_modules

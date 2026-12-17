@@ -1,0 +1,93 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Advertisers list (advertiser-index.php), rendered inside layout/app.html.twig.
+Same data, filters, sorting, pager and delete URL as admin/advertiser-index-list.html.
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
+
+{{ view_before_content|raw }}
+
+{% embed 'partials/page_head.html.twig' with {count: aCount.advertisers} %}
+  {% block actions %}
+    {% import 'layout/_icons.html.twig' as icons %}
+    <a class="btn btn-primary" href="advertiser-edit.php">{{ icons.svg('plus') }} {{ t('AddClient') }}</a>
+  {% endblock %}
+{% endembed %}
+
+<div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
+    {{ list.show_filter('advertiser-index.php?', hideinactive, aCount.advertisers_hidden, t('InactiveAdvertisersHidden')) }}
+
+    {% if canDelete %}
+    {{ list.bulk_delete('advertiser-delete.php?' ~ (session_token()) ~ '&clientid=', t('ConfirmDeleteClients')) }}
+    {% endif %}
+
+    {{ list.pager_top(topPager) }}
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          {% if canDelete %}
+          {{ list.check_all(t('Clients')) }}
+          {% endif %}
+          {{ list.sort_header('name', t('Name'), 'advertiser-index.php', listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('updated', t('Updated'), 'advertiser-index.php', listorder, orderdirection, false, 'w-48 max-md:hidden') }}
+          <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for clientId, client in aAdvertisers %}
+        <tr>
+          {% if canDelete %}
+          {{ list.row_check(clientId, client.clientname) }}
+          {% endif %}
+          <td>
+            <div class="flex min-w-0 items-center gap-2">
+              {{ list.ent_icon('advertiser') }}
+              <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <a class="font-semibold text-base-content hover:text-primary" href="advertiser-edit.php?clientid={{ clientId }}"><bdi>{{ client.clientname }}</bdi></a>
+                {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Advertiser') }} {{ t('ID') }}: {{ clientId }}">[{{ clientId }}]</span>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ client.updated|utc_to_local }}</td>
+          <td class="w-px whitespace-nowrap text-end">
+            <div class="inline-flex gap-1.5">
+              {{ list.row_action('campaign-edit.php?clientid=' ~ (clientId), 'plus', t('AddCampaign')) }}
+              {{ list.row_action('advertiser-campaigns.php?clientid=' ~ (clientId), 'campaign', t('Campaigns')) }}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ canDelete ? 4 : 3 }}" class="px-6 py-14 text-center text-base-content/70">
+            <div class="mx-auto flex max-w-md flex-col items-center gap-4">
+              <div class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-brand-navy">{{ icons.svg('advertiser', 'size-7 shrink-0') }}</div>
+              {% if hideinactive and aCount.advertisers_hidden %}
+                <p>{{ aCount.advertisers_hidden }} {{ t('InactiveAdvertisersHidden') }}</p>
+                <a class="btn btn-sm" href="advertiser-index.php?hideinactive=0">{{ t('AllAdvertisers') }}</a>
+              {% else %}
+                <p>{{ t_html('NoClients') }}</p>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ list.pager_foot(pager) }}
+</div>
+
+{{ view_after_content|raw }}

@@ -21,30 +21,13 @@ require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
+phpAds_MaintenanceHeader('storage');
 
-phpAds_PageHeader("maintenance-index");
-phpAds_MaintenanceSelection("storage");
+(new \RV\Admin\Template('maintenance/page.html.twig'))
+    ->assign([
+        'intro' => [$strStorageExplaination],
+        'actions' => [['url' => 'maintenance-storage-move.php?token=' . urlencode(phpAds_SessionGetToken()), 'label' => $strMoveToDirectory]],
+    ])
+    ->display();
 
-
-/*-------------------------------------------------------*/
-/* Main code                                             */
-/*-------------------------------------------------------*/
-
-echo "<br />";
-echo $strStorageExplaination;
-echo "<br /><br />";
-
-phpAds_ShowBreak();
-echo "<img src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/icon-undo.gif' border='0' align='absmiddle'>&nbsp;<a href='maintenance-storage-move.php?token=" . urlencode(phpAds_SessionGetToken()) . "'>$strMoveToDirectory</a>&nbsp;&nbsp;";
-phpAds_ShowBreak();
-
-
-
-/*-------------------------------------------------------*/
-/* HTML framework                                        */
-/*-------------------------------------------------------*/
-
-phpAds_PageFooter();
+\RV\Admin\UI\Layout::showFooter();

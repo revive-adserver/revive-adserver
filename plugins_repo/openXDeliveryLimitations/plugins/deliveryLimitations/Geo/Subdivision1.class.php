@@ -59,56 +59,21 @@ class Plugins_DeliveryLimitations_Geo_Subdivision1 extends Plugins_DeliveryLimit
         return $this->hasCapability('subdivision_1');
     }
 
-    /**
-     * Outputs the HTML to display the data for this limitation
-     *
-     * @return void
-     */
-    public function displayArrayData()
+    public function getTemplate(): ?string
     {
-        $tabindex = &$GLOBALS['tabindex'];
+        return 'acl/data-country.html.twig';
+    }
 
-        // The region plugin is slightly different since we need to allow for multiple regions in different countries
-        echo "
-            <table border='0' cellpadding='2'>
-                <tr>
-                    <th>" . $this->translate('Country') . "</th>
-                    <td>
-                        <select name='acl[{$this->executionorder}][data][]'>
-        ";
+    public function getTemplateVars(): array
+    {
+        $country = $this->_expandData()[0] ?? '';
 
-        foreach ($this->res[0] as $countryCode => $countryName) {
-            $countryName = htmlspecialchars($countryName);
-            $selected = ($this->data[0] == $countryCode) ? 'selected="selected"' : '';
-            echo "<option value='{$countryCode}' {$selected}>{$countryName}</option>";
-        }
-
-        echo "
-                        </select>
-                    &nbsp;<input type='image' name='action[none]' src='" . OX::assetPath() . "/images/{$GLOBALS['phpAds_TextDirection']}/go_blue.gif' border='0' align='absmiddle' alt='{$GLOBALS['strSave']}'></td>
-                </tr>
-        ";
-
-        if (!empty($this->data[0])) {
-            // A country has been selected, show level 1 subdivisions list for this country...
-            echo "<tr><th>" . $this->translate('Subdivision(s)') . "</th><td><div class='box'>";
-
-            $aSelectedRegions = array_flip($this->data);
-            array_shift($aSelectedRegions);
-
-            foreach ($this->getSubdivisions($this->data[0]) as $sCode => $sName) {
-                $sName = htmlspecialchars($sName);
-                echo "<div class='boxrow'>";
-                echo "<input tabindex='" . ($tabindex++) . "' ";
-                echo "type='checkbox' id='c_{$this->executionorder}_{$sCode}' name='acl[{$this->executionorder}][data][]' value='{$sCode}'" . (isset($aSelectedRegions[$sCode]) ? ' CHECKED' : '') . ">{$sName}</div>";
-            }
-
-            echo "</div></td></tr>";
-        }
-
-        echo "
-            </table>
-        ";
+        return [
+            'countries' => $this->res[0],
+            'country_label' => $this->translate('Country'),
+            'label' => $this->translate('Subdivision(s)'),
+            'options' => '' === $country ? [] : $this->getSubdivisions($country),
+        ];
     }
 
     /**

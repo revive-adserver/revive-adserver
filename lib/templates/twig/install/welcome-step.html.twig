@@ -1,0 +1,34 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+Installer: welcome and license (InstallController::welcomeAction()).
+#}
+{% extends 'install/_step.html.twig' %}
+
+{% block title %}{{ t('WelcomeTitle') }} {{ oxVersion }}{% endblock %}
+
+{% block intro %}
+<div class="mt-2 flex flex-col gap-2 text-base-content/80">
+  <p>{{ t(isUpgrade ? 'UpgradeIntro' : 'InstallIntro') }}</p>
+  <p>{{ t_html('InstallerHelpIntro') }}</p>
+  <p>{{ t('TermsIntro') }}</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4 border border-base-300 bg-base-100">
+  {# LICENSE.txt reflowed by RV\Admin\Install\LicenseText #}
+  <div class="max-h-96 space-y-3 overflow-auto px-6 py-5 text-sm leading-relaxed text-base-content/80" tabindex="0" role="document" aria-label="{{ t('TermsIntro') }}">
+    {% for block in aLicense %}
+    <p class="{{ {heading: 'whitespace-pre-line text-center font-semibold text-base-content', centered: 'text-center', indented: 'ps-6', paragraph: ''}[block.kind] }}">{{ block.text }}</p>
+    {% endfor %}
+  </div>
+</div>
+{% include 'install/_actions.html.twig' with {action: 'welcome', name: 'continue', label: t('BtnAgree')} %}
+{% endblock %}

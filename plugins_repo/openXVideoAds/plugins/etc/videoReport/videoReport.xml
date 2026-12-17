@@ -4,14 +4,14 @@
 <plugin>
     <name>videoReport</name>
     <displayName>IAB VAST Report Plugin</displayName>
-    <creationDate>2026-11-23</creationDate>
+    <creationDate>2026-12-17</creationDate>
     <author>Revive Adserver</author>
     <authorEmail>revive@revive-adserver.com</authorEmail>
     <authorUrl>http://www.revive-adserver.com</authorUrl>
     <license>LICENSE.txt</license>
     <description>Plugin that provides IAB VAST video ad support.</description>
-    <version>1.15.14</version>
-    <oxversion>5.6.0-beta-rc3</oxversion>
+    <version>1.15.15</version>
+    <oxversion>6.2.0-dev</oxversion>
 
     <install>
         <syscheck>
@@ -24,31 +24,9 @@
             <file path="{ADMINPATH}/">stats-video.php</file>
             <file path="{ADMINPATH}/">stats-debug.php</file>
             <file path="{ADMINPATH}/">zone-invocation-code.php</file>
-            <file path="{ADMINPATH}/templates/">video-report.html</file>
-            <file path="{ADMINPATH}/templates/">table.html</file>
-            <file path="{ADMINPATH}/templates/">row.html</file>
-            <file path="{ADMINPATH}/js/">json2.js</file>
+            <file path="{ADMINPATH}/templates/">stats-video.html.twig</file>
+            <file path="{ADMINPATH}/templates/">zone-invocation.html.twig</file>
             <file path="{ADMINPATH}/lib/Csv/">Csv.php</file>
-            <file path="{ADMINPATH}/lib/Url/">Url.php</file>
-            <file path="{ADMINPATH}/lib/SmartyFunctions/">function.url.php</file>
-            <file path="{ADMINPATH}/lib/SmartyFunctions/">modifier.formatNumber.php</file>
-            <file path="{ADMINPATH}/css/">graph.css</file>
-            <file path="{ADMINPATH}/css/">icons.css</file>
-            <file path="{ADMINPATH}/css/">report.css</file>
-            <file path="{ADMINPATH}/css/">ui.datepicker.css</file>
-            <file path="{ADMINPATH}/images/">arrow-blue-left.gif</file>
-            <file path="{ADMINPATH}/images/">button-arrow-left.gif</file>
-            <file path="{ADMINPATH}/images/">button-arrow-right.gif</file>
-            <file path="{ADMINPATH}/images/">corner_diagram.png</file>
-            <file path="{ADMINPATH}/images/">icon-calendar.gif</file>
-            <file path="{ADMINPATH}/images/">icon-csv.gif</file>
-            <file path="{ADMINPATH}/images/">icon-video-plugin-large.png</file>
-            <file path="{ADMINPATH}/images/">message-background.png</file>
-            <file path="{ADMINPATH}/js/">ox.reports.js</file>
-            <file path="{ADMINPATH}/js/">ui.core.js</file>
-            <file path="{ADMINPATH}/js/">ui.datepicker-mod.js</file>
-            <file path="{ADMINPATH}/js/">ui.core.js</file>
-            <file path="{ADMINPATH}/js/">ui.datepicker-mod.js</file>
         </files>
 
         <configuration>
@@ -63,23 +41,23 @@
             </checkers>
 
             <manager>
-                <menu addto="2.1" index="stats-vast-advertiser" link="plugins/videoReport/stats-video.php?entity=advertiser&amp;entityId={clientid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Advertiser Video Report</menu>
-                <menu addto="2.1.2" index="stats-vast-campaign" link="plugins/videoReport/stats-video.php?entity=campaign&amp;entityId={campaignid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Campaign Video Report</menu>
-                <menu addto="2.1.2.2" index="stats-vast-banner" link="plugins/videoReport/stats-video.php?entity=banner&amp;entityId={bannerid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Ad Video Report</menu>
-                <menu addto="2.4.2" index="stats-vast-zone" link="plugins/videoReport/stats-video.php?entity=zone&amp;entityId={zoneid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Zone Video Report</menu>
-                <menu addto="2.4" index="stats-vast-website" link="plugins/videoReport/stats-video.php?entity=website&amp;entityId={affiliateid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Website Video Report</menu>
+                <menu addto="2.1" index="stats-vast-advertiser" link="plugins/videoReport/stats-video.php?entity=advertiser&amp;entityId={clientid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Advertiser Video Report</menu>
+                <menu addto="2.1.2" index="stats-vast-campaign" link="plugins/videoReport/stats-video.php?entity=campaign&amp;entityId={campaignid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Campaign Video Report</menu>
+                <menu addto="2.1.2.2" index="stats-vast-banner" link="plugins/videoReport/stats-video.php?entity=banner&amp;entityId={bannerid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Ad Video Report</menu>
+                <menu addto="2.4.2" index="stats-vast-zone" link="plugins/videoReport/stats-video.php?entity=zone&amp;entityId={zoneid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Zone Video Report</menu>
+                <menu addto="2.4" index="stats-vast-website" link="plugins/videoReport/stats-video.php?entity=website&amp;entityId={affiliateid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Website Video Report</menu>
                 <menu replace="zone-invocation" checker="Plugins_admin_openXVideoAds_vastMenuChecker"></menu>
             </manager>
 
             <advertiser>
-                <menu addto="1" index="stats-vast-advertiser" link="plugins/videoReport/stats-video.php?entity=advertiser&amp;entityId={clientid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Advertiser Video Report</menu>
-                <menu addto="1.2" index="stats-vast-campaign" link="plugins/videoReport/stats-video.php?entity=campaign&amp;entityId={campaignid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Campaign Video Report</menu>
-                <menu addto="1.2.2" index="stats-vast-banner" link="plugins/videoReport/stats-video.php?entity=banner&amp;entityId={bannerid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Ad Video Report</menu>
+                <menu addto="1" index="stats-vast-advertiser" icon="play" link="plugins/videoReport/stats-video.php?entity=advertiser&amp;entityId={clientid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Advertiser Video Report</menu>
+                <menu addto="1.2" index="stats-vast-campaign" link="plugins/videoReport/stats-video.php?entity=campaign&amp;entityId={campaignid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Campaign Video Report</menu>
+                <menu addto="1.2.2" index="stats-vast-banner" link="plugins/videoReport/stats-video.php?entity=banner&amp;entityId={bannerid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Ad Video Report</menu>
             </advertiser>
 
             <trafficker>
-                <menu addto="1" index="stats-vast-website" link="plugins/videoReport/stats-video.php?entity=website&amp;entityId={affiliateid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Website Video Report</menu>
-                <menu addto="1.2" index="stats-vast-zone" link="plugins/videoReport/stats-video.php?entity=zone&amp;entityId={zoneid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="statistics/videoEvents">Zone Video Report</menu>
+                <menu addto="1" index="stats-vast-website" icon="play" link="plugins/videoReport/stats-video.php?entity=website&amp;entityId={affiliateid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Website Video Report</menu>
+                <menu addto="1.2" index="stats-vast-zone" link="plugins/videoReport/stats-video.php?entity=zone&amp;entityId={zoneid}&amp;clientid={clientid}&amp;campaignid={campaignid}&amp;bannerid={bannerid}&amp;affiliateid={affiliateid}&amp;zoneid={zoneid}" checker="Plugins_admin_openXVideoAds_vastMenuChecker" helplink="721150/User+Guide">Zone Video Report</menu>
                 <menu replace="zone-invocation" checker="Plugins_admin_openXVideoAds_vastMenuChecker"></menu>
             </trafficker>
         </navigation>

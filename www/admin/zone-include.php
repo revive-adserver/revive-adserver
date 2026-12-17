@@ -16,7 +16,6 @@ require_once '../../init.php';
 // Required files
 require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/lib/max/other/common.php';
-;
 require_once MAX_PATH . '/lib/max/other/html.php';
 require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
@@ -68,7 +67,6 @@ if ($aZone['type'] == MAX_ZoneEmail) {
 
 // Initialise some parameters
 $pageName = basename($_SERVER['SCRIPT_NAME']);
-$tabIndex = 1;
 $agencyId = OA_Permission::getAgencyId();
 $aEntities = ['affiliateid' => $publisherId, 'zoneid' => $zoneId];
 
@@ -191,111 +189,65 @@ if (isset($submit)) {
     exit;
 }
 // Display initial parameters...
-$tabIndex = 1;
-
 $aOtherPublishers = Admin_DA::getPublishers(['agency_id' => $agencyId]);
 $aOtherZones = Admin_DA::getZones(['publisher_id' => $publisherId]);
-MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities);
+MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $aEntities, \RV\Admin\UI\Layout::CONTENT_TWIG);
 
-if (!empty($action) && PEAR::isError($result)) {
-    // Message
-    echo "<br>";
-    echo "<div class='errormessage'><img class='errormessage' src='" . OX::assetPath() . "/images/errormessage.gif' align='absmiddle'>";
-    echo "<span class='tab-r'> {$GLOBALS['strUnableToLinkBanner']}</span><br /><br />";
-    echo "{$GLOBALS['strErrorLinkingBanner']} <br />" . $result->message . "</div><br />";
+// Email zones only link banners
+$viewLocked = ($aOtherZones[$zoneId]['type'] ?? null) == MAX_ZoneEmail;
+if ($viewLocked) {
+    $view = 'ad';
 }
 
-MAX_displayPlacementAdSelectionViewForm($publisherId, $zoneId, $view, $pageName, $tabIndex, $aOtherZones);
-
+$oPresenter = new \RV\Admin\UI\Zone\LinkedBannersPresenter($publisherId, $zoneId, (bool) $hideInactive);
 $aParams = MAX_getLinkedAdParams($zoneId);
+$aOtherAdvertisers = Admin_DA::getAdvertisers($aParams + ['agency_id' => $agencyId], false);
+$aOtherPlacements = empty($advertiserId) ? null : Admin_DA::getPlacements($aParams + ['advertiser_id' => $advertiserId], false);
 
 if ($view == 'placement') {
     $aDirectLinkedAds = Admin_DA::getAdZones(['zone_id' => $zoneId], true, 'ad_id');
-    $aOtherAdvertisers = Admin_DA::getAdvertisers($aParams + ['agency_id' => $agencyId], false);
-    $aOtherPlacements = empty($advertiserId) ? null : Admin_DA::getPlacements($aParams + ['advertiser_id' => $advertiserId], false);
     $aZonesPlacements = Admin_DA::getPlacementZones(['zone_id' => $zoneId], true, 'placement_id');
-    MAX_displayZoneEntitySelection('placement', $aOtherAdvertisers, $aOtherPlacements, null, $advertiserId, $placementId, $adId, $publisherId, $zoneId, $GLOBALS['strSelectCampaignToLink'], $pageName, $tabIndex);
+    $aSelection = $oPresenter->selection('placement', $aOtherAdvertisers, $aOtherPlacements, null, $advertiserId, $placementId, $adId);
     if (!empty($aZonesPlacements)) {
         $aParams = ['placement_id' => implode(',', array_keys($aZonesPlacements))];
         $aParams += MAX_getLinkedAdParams($zoneId);
     } else {
         $aParams = null;
     }
-    MAX_displayLinkedPlacementsAds($aParams, $publisherId, $zoneId, $hideInactive, $showMatchingAds, $pageName, $tabIndex, $aDirectLinkedAds);
-} elseif ($view == 'ad') {
-    $aOtherAdvertisers = Admin_DA::getAdvertisers($aParams + ['agency_id' => $agencyId], false);
-    $aOtherPlacements = empty($advertiserId) ? null : Admin_DA::getPlacements($aParams + ['advertiser_id' => $advertiserId], false);
+    $aLinked = $oPresenter->linkedCampaigns($aParams, $aDirectLinkedAds ?: [], (bool) $showMatchingAds);
+} else {
     $aOtherAds = empty($placementId) ? null : Admin_DA::getAds($aParams + ['placement_id' => $placementId], false);
     $aAdsZones = Admin_DA::getAdZones(['zone_id' => $zoneId], true, 'ad_id');
-    MAX_displayZoneEntitySelection('ad', $aOtherAdvertisers, $aOtherPlacements, $aOtherAds, $advertiserId, $placementId, $adId, $publisherId, $zoneId, $GLOBALS['strSelectBannerToLink'], $pageName, $tabIndex);
+    $aSelection = $oPresenter->selection('ad', $aOtherAdvertisers, $aOtherPlacements, $aOtherAds, $advertiserId, $placementId, $adId);
     $aParams = empty($aAdsZones) ? null : ['ad_id' => implode(',', array_keys($aAdsZones))];
-    MAX_displayLinkedAdsPlacements($aParams, $publisherId, $zoneId, $hideInactive, $showParentPlacements, $pageName, $tabIndex);
+    $aLinked = $oPresenter->linkedBanners($aParams);
 }
-?>
 
-    <script language='Javascript'>
-    <!--
-        function toggleall()
-        {
-            allchecked = false;
+$oTpl = new \RV\Admin\Template('zone-include.html.twig');
+$oTpl->assign([
+    'affiliateid' => $publisherId,
+    'zoneid' => $zoneId,
+    'token' => phpAds_SessionGetToken(),
+    'view' => $view,
+    'viewLocked' => $viewLocked,
+    'selection' => $aSelection,
+    'linked' => $aLinked,
+    'hideinactive' => (bool) $hideInactive,
+    'showbanners' => (bool) $showMatchingAds,
+    'showcampaigns' => (bool) $showParentPlacements,
+    'linkError' => !empty($action) && PEAR::isError($result) ? $result->message : null,
+]);
+$oTpl->display();
 
-            for (var i=0; i<document.zonetypeselection.elements.length; i++)
-            {
-                if (document.zonetypeselection.elements[i].name == 'bannerid[]' ||
-                    document.zonetypeselection.elements[i].name == 'campaignid[]')
-                {
-                    if (document.zonetypeselection.elements[i].checked == false)
-                    {
-                        allchecked = true;
-                    }
-                }
-            }
-
-            for (var i=0; i<document.zonetypeselection.elements.length; i++)
-            {
-                if (document.zonetypeselection.elements[i].name == 'bannerid[]' ||
-                    document.zonetypeselection.elements[i].name == 'campaignid[]')
-                {
-                    document.zonetypeselection.elements[i].checked = allchecked;
-                }
-            }
-        }
-
-        function reviewall()
-        {
-            allchecked = true;
-
-            for (var i=0; i<document.zonetypeselection.elements.length; i++)
-            {
-                if (document.zonetypeselection.elements[i].name == 'bannerid[]' ||
-                    document.zonetypeselection.elements[i].name == 'campaignid[]')
-                {
-                    if (document.zonetypeselection.elements[i].checked == false)
-                    {
-                        allchecked = false;
-                    }
-                }
-            }
-
-
-            document.zonetypeselection.checkall.checked = allchecked;
-        }
-    //-->
-    </script>
-
-    <?php
-
-    $session['prefs'][$pageName]['hideinactive'] = $hideInactive;
+$session['prefs'][$pageName]['hideinactive'] = $hideInactive;
 $session['prefs'][$pageName]['showbanners'] = $showMatchingAds;
 $session['prefs'][$pageName]['showcampaigns'] = $showParentPlacements;
 $session['prefs'][$pageName]['listorder'] = $listorder;
 $session['prefs'][$pageName]['orderdirection'] = $orderdirection;
-if ($aOtherZones[$zoneId]['type'] != MAX_ZoneEmail) {
+if (!$viewLocked) {
     $session['prefs'][$pageName]['view'] = $view;
 }
 
 phpAds_SessionDataStore();
 
-phpAds_PageFooter();
-
-?>
+\RV\Admin\UI\Layout::showFooter();
