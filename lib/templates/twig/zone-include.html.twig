@@ -118,7 +118,7 @@ Variables:
         <tr>
           <th>{{ t('Name') }}</th>
           {% if kind == 'placement' %}<th class="max-md:hidden">{{ t('Type') }}</th>{% endif %}
-          <th class="w-24">{{ t('ID') }}</th>
+          <th class="w-24 max-sm:hidden">{{ t('ID') }}</th>
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
@@ -134,7 +134,7 @@ Variables:
             </div>
           </td>
           {% if kind == 'placement' %}<td class="max-md:hidden"><span class="badge badge-sm badge-ghost whitespace-nowrap">{{ campaign.type }}</span></td>{% endif %}
-          <td class="font-mono text-xs text-base-content/60">{{ campaign.id }}</td>
+          <td class="font-mono text-xs text-base-content/60 max-sm:hidden">{{ campaign.id }}</td>
           <td class="w-px whitespace-nowrap text-end">{{ zi.unlink(campaign) }}</td>
         </tr>
         {% endif %}
@@ -147,7 +147,7 @@ Variables:
             </div>
           </td>
           {% if kind == 'placement' %}<td class="max-md:hidden"></td>{% endif %}
-          <td class="font-mono text-xs text-base-content/60">{{ banner.id }}</td>
+          <td class="font-mono text-xs text-base-content/60 max-sm:hidden">{{ banner.id }}</td>
           <td class="w-px whitespace-nowrap text-end">
             <div class="inline-flex gap-1.5">
               {{ list.row_action('banner-htmlpreview.php?bannerid=' ~ banner.id, 'eye', t('ShowBanner'), null,

@@ -31,12 +31,11 @@ A whole document of its own: no navigation.
 <header class="border-b border-base-300 bg-base-100">
   <div class="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3">
     {% if branding.logo_url %}
-      <img class="max-h-7 max-w-52" src="{{ branding.logo_url }}" alt="{{ branding.application_name ?: branding.product_name }}">
+      <img class="{{ branding.logo_opaque ? '' : 'rv-logo ' }}max-h-7 max-w-52" src="{{ branding.logo_url }}" alt="{{ branding.application_name ?: branding.product_name }}">
     {% elseif branding.application_name %}
       <span class="whitespace-nowrap text-lg font-bold text-brand-navy">{{ branding.application_name }}</span>
     {% else %}
-      <img class="rv-logo-light h-7 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
-      <img class="rv-logo-dark h-7 w-auto" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+      <img class="rv-logo h-7 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
     {% endif %}
   </div>
 </header>

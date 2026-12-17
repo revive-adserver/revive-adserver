@@ -39,7 +39,8 @@ Same data, sorting, pager and delete URL as admin/website-index-list.html.
           {% if canDelete %}
           {{ list.check_all(t('Affiliates')) }}
           {% endif %}
-          {{ list.sort_header('name', t('Name'), 'website-index.php', listorder, orderdirection, true, 'min-w-48') }}
+          {# On phones the name wraps, even within a domain name, so that the actions fit #}
+          {{ list.sort_header('name', t('Name'), 'website-index.php', listorder, orderdirection, true, 'min-w-48 max-sm:min-w-0') }}
           {{ list.sort_header('updated', t('Updated'), 'website-index.php', listorder, orderdirection, false, 'w-48 max-md:hidden') }}
           {% if showAdDirect %}<th>{{ t('AdvertiserSignup') }}</th>{% endif %}
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
@@ -55,7 +56,7 @@ Same data, sorting, pager and delete URL as admin/website-index-list.html.
             <div class="flex min-w-0 items-center gap-2">
               {{ list.ent_icon('website') }}
               <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                <a class="font-semibold text-base-content hover:text-primary" href="affiliate-edit.php?affiliateid={{ affiliateId }}"><bdi>{{ affiliate.name }}</bdi></a>
+                <a class="font-semibold text-base-content hover:text-primary max-sm:wrap-anywhere" href="affiliate-edit.php?affiliateid={{ affiliateId }}"><bdi>{{ affiliate.name }}</bdi></a>
                 {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Website') }} {{ t('ID') }}: {{ affiliateId }}">[{{ affiliateId }}]</span>{% endif %}
               </div>
             </div>

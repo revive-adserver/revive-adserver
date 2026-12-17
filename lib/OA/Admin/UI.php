@@ -428,6 +428,8 @@ class OA_Admin_UI
 
         foreach ($aRootPages as $i => $aRootPage) {
             $aMainNav[] = [
+                'id' => $aRootPage->getId(),
+                'icon' => $aRootPage->getIcon(),
                 'title' => $aRootPage->getName(),
                 'filename' => $aRootPage->getLink($this->getLinkParams()),
                 'selected' => $aRootPage->getId() == $rootParentId,

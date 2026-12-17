@@ -29,8 +29,7 @@ reloads the results (rv-admin.js, data-rv-opener).
   <input type="hidden" name="compact" value="{{ compact ? 't' : 'f' }}">
 {% endset %}
 <header class="rv-topbar sticky top-0 z-10 flex items-center gap-4 border-b border-base-300 bg-base-100 px-4 py-2.5">
-  <img class="rv-logo-light h-6 w-auto" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ product_name }}">
-  <img class="rv-logo-dark h-6 w-auto" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="{{ product_name }}">
+  <img class="rv-logo h-6 w-auto" src="{{ asset('images/logo-adserver.svg') }}?v={{ version|url_encode }}" width="209" height="31" alt="{{ product_name }}">
   <form class="ms-auto flex w-full max-w-sm items-center gap-2" role="search" action="admin-search.php" method="get">
     {{ hidden }}
     <label class="input input-sm w-full">

@@ -42,8 +42,9 @@ as admin/zone-index-list.html.
           {% if canDelete %}
           {{ list.check_all(t('Zones')) }}
           {% endif %}
-          {{ list.sort_header('name', t('Name'), baseUrl, listorder, orderdirection, true, 'min-w-48') }}
-          {{ list.sort_header('size', t('Size'), baseUrl, listorder, orderdirection) }}
+          {{ list.sort_header('name', t('Name'), baseUrl, listorder, orderdirection, true, 'min-w-48 max-sm:min-w-0') }}
+          {# Phones show the size with the name #}
+          {{ list.sort_header('size', t('Size'), baseUrl, listorder, orderdirection, false, 'max-sm:hidden') }}
           {{ list.sort_header('update', t('Updated'), baseUrl, listorder, orderdirection, false, 'w-48 max-md:hidden') }}
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
         </tr>
@@ -68,11 +69,12 @@ as admin/zone-index-list.html.
                 {% if zone.lowPriorityWarning %}<span class="badge badge-sm badge-soft badge-warning">{{ icons.svg('warning', 'size-3 shrink-0') }} {{ t('Warning') }}</span>{% endif %}
               </div>
             </div>
-            {% if zone.description %}
-            <div class="rv-row-meta"><span>{{ zone.description }}</span></div>
-            {% endif %}
+            <div class="rv-row-meta{{ not zone.description ? ' sm:hidden' }}">
+              <span class="sm:hidden">{{ zone_size(zone.width, zone.height, zone.delivery) }}</span>
+              {% if zone.description %}<span>{{ zone.description }}</span>{% endif %}
+            </div>
           </td>
-          <td class="whitespace-nowrap">{{ zone_size(zone.width, zone.height, zone.delivery) }}</td>
+          <td class="whitespace-nowrap max-sm:hidden">{{ zone_size(zone.width, zone.height, zone.delivery) }}</td>
           <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ zone.updated|utc_to_local }}</td>
           <td class="w-px whitespace-nowrap text-end">
             <div class="inline-flex gap-1.5">

@@ -36,8 +36,9 @@ delete URL as admin/advertiser-trackers-list.html.
       <thead>
         <tr>
           {% if canDelete %}{{ list.check_all(t('Trackers')) }}{% endif %}
-          {{ list.sort_header('name', t('Name'), url, listorder, orderdirection, true, 'min-w-48') }}
-          <th>{{ t('ConversionType') }}</th>
+          {{ list.sort_header('name', t('Name'), url, listorder, orderdirection, true, 'min-w-48 max-sm:min-w-0') }}
+          {# Phones show the conversion type with the name #}
+          <th class="max-sm:hidden">{{ t('ConversionType') }}</th>
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
@@ -55,9 +56,12 @@ delete URL as admin/advertiser-trackers-list.html.
               {% endif %}
               {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50">[{{ trackerId }}]</span>{% endif %}
             </div>
-            {% if tracker.description %}<div class="rv-row-meta"><span><bdi>{{ tracker.description }}</bdi></span></div>{% endif %}
+            <div class="rv-row-meta{{ not tracker.description ? ' sm:hidden' }}">
+              <span class="sm:hidden">{{ tracker_type(tracker.type) }}</span>
+              {% if tracker.description %}<span><bdi>{{ tracker.description }}</bdi></span>{% endif %}
+            </div>
           </td>
-          <td><span class="badge badge-sm badge-ghost whitespace-nowrap">{{ tracker_type(tracker.type) }}</span></td>
+          <td class="max-sm:hidden"><span class="badge badge-sm badge-ghost whitespace-nowrap">{{ tracker_type(tracker.type) }}</span></td>
           <td class="w-px whitespace-nowrap text-end">
             {% if canLink %}
             {{ list.row_action('tracker-campaigns.php?clientid=' ~ clientId ~ '&trackerid=' ~ trackerId, 'link', t('LinkedCampaigns')) }}

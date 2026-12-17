@@ -40,7 +40,7 @@ Same data, filters, sorting, pager and delete URL as admin/advertiser-index-list
           {% if canDelete %}
           {{ list.check_all(t('Clients')) }}
           {% endif %}
-          {{ list.sort_header('name', t('Name'), 'advertiser-index.php', listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('name', t('Name'), 'advertiser-index.php', listorder, orderdirection, true, 'min-w-48 max-sm:min-w-0') }}
           {{ list.sort_header('updated', t('Updated'), 'advertiser-index.php', listorder, orderdirection, false, 'w-48 max-md:hidden') }}
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
         </tr>

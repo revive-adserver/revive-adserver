@@ -68,7 +68,7 @@ Variables:
           <tr>
             <th class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" data-rv-tree-all aria-label="{{ t('SelectUnselectAll') }}" title="{{ t('SelectUnselectAll') }}"{% if not websites %} disabled{% endif %}></th>
             {{ list.sort_header('name', t('Name'), 'banner-zone.php?' ~ ids, listorder, orderdirection, true) }}
-            {{ list.sort_header('id', t('ID'), 'banner-zone.php?' ~ ids, listorder, orderdirection, false, 'w-24') }}
+            {{ list.sort_header('id', t('ID'), 'banner-zone.php?' ~ ids, listorder, orderdirection, false, 'w-24 max-sm:hidden') }}
             {{ list.sort_header('description', t('Description'), 'banner-zone.php?' ~ ids, listorder, orderdirection, false, 'max-md:hidden') }}
           </tr>
         </thead>
@@ -82,7 +82,7 @@ Variables:
                 <a class="min-w-0 truncate font-semibold text-base-content hover:text-primary" href="affiliate-edit.php?affiliateid={{ website.id }}"><bdi>{{ website.name }}</bdi></a>
               </div>
             </td>
-            <td class="font-mono text-xs text-base-content/60">{{ website.id }}</td>
+            <td class="font-mono text-xs text-base-content/60 max-sm:hidden">{{ website.id }}</td>
             <td class="max-md:hidden"></td>
           </tr>
           {% for zone in website.zones %}
@@ -95,7 +95,7 @@ Variables:
                 <a class="btn btn-ghost btn-xs btn-square" href="zone-edit.php?affiliateid={{ website.id }}&amp;zoneid={{ zone.id }}" title="{{ t('EditZone') }}">{{ icons.svg('edit') }}</a>
               </div>
             </td>
-            <td class="font-mono text-xs text-base-content/60">{{ zone.id }}</td>
+            <td class="font-mono text-xs text-base-content/60 max-sm:hidden">{{ zone.id }}</td>
             <td class="text-base-content/70 max-md:hidden"><bdi>{{ zone.description }}</bdi></td>
           </tr>
           {% endfor %}

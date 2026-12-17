@@ -46,7 +46,7 @@ the size/URL/weight details of the legacy hover panel are shown under the name.
           {% if canDelete %}
           {{ list.check_all(t('Banners')) }}
           {% endif %}
-          {{ list.sort_header('name', t('Name'), baseUrl, listorder, orderdirection, true, 'min-w-48') }}
+          {{ list.sort_header('name', t('Name'), baseUrl, listorder, orderdirection, true, 'min-w-48 max-sm:min-w-0') }}
           {{ list.sort_header('updated', t('Updated'), baseUrl, listorder, orderdirection, false, 'w-48 max-md:hidden') }}
           {% if hasPreview %}<th><span class="sr-only">{{ t('ShowBanner') }}</span></th>{% endif %}
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>

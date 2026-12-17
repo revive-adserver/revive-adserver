@@ -28,9 +28,9 @@ rv-admin-date.js, loaded here.
   <label class="text-sm text-base-content/70" for="period_start">{{ t('From') }}</label>
   <input class="input w-48" type="date" id="period_start" name="period_start" value="{{ period.start }}" data-rv-date data-rv-first-weekday="{{ period.first_weekday }}">
 </div>
-<span class="pb-2.5 text-base-content/50" aria-hidden="true">–</span>
+<span class="pb-2.5 text-base-content/50 max-sm:hidden" aria-hidden="true">–</span>
 <div class="flex flex-col gap-1">
-  <label class="text-sm text-base-content/70" for="period_end"><span class="sr-only">{{ t('To') }}</span>&nbsp;</label>
+  <label class="text-sm text-base-content/70 first-letter:uppercase" for="period_end"><span class="sr-only max-sm:not-sr-only">{{ t('To') }}</span>&nbsp;</label>
   <input class="input w-48" type="date" id="period_end" name="period_end" value="{{ period.end }}" data-rv-date data-rv-first-weekday="{{ period.first_weekday }}">
 </div>
 <script src="{{ asset('vanilla-calendar-pro/vanilla-calendar-pro.js') }}?v=3.4.2" defer></script>

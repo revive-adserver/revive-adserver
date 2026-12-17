@@ -82,8 +82,8 @@ Variables:
         <thead>
           <tr>
             {% if rows %}{{ list.check_all(t('CheckAllNone')) }}{% else %}<th class="w-10 pe-0"></th>{% endif %}
-            {{ list.sort_header('name', t('Name'), url, listorder, orderdirection, true, 'min-w-48') }}
-            {{ list.sort_header('id', t('ID'), url, listorder, orderdirection, false, 'w-20') }}
+            {{ list.sort_header('name', t('Name'), url, listorder, orderdirection, true, 'min-w-48 max-sm:min-w-0') }}
+            {{ list.sort_header('id', t('ID'), url, listorder, orderdirection, false, 'w-20 max-sm:hidden') }}
             <th class="w-44">{{ statusLabel }}</th>
             {% if filter %}<th>{{ t('ConversionWindow') }}</th>{% endif %}
           </tr>
@@ -104,7 +104,7 @@ Variables:
                 {% endif %}
               </div>
             </td>
-            <td class="font-mono text-xs text-base-content/60">{{ row.id }}</td>
+            <td class="font-mono text-xs text-base-content/60 max-sm:hidden">{{ row.id }}</td>
             <td>
               <select class="select select-sm w-40" name="statusids[{{ row.id }}]" aria-label="{{ statusLabel }}: {{ row.name }}" data-rv-enabled-by="link_{{ row.id }}">
                 {% for statusId, statusName in statuses %}

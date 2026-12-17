@@ -30,7 +30,7 @@ The banners a zone can deliver and their probability (zone-probability.php).
         <tr>
           <th>{{ t('Name') }}</th>
           <th class="max-md:hidden">{{ t('CampaignName') }}</th>
-          <th class="w-20">{{ t('ID') }}</th>
+          <th class="w-20 max-sm:hidden">{{ t('ID') }}</th>
           {% if kind != 'override' %}<th class="text-end">{{ t('Probability') }}</th>{% endif %}
           {% if kind == 'contract' %}<th class="text-end">{{ t('Priority') }}</th>{% endif %}
           {% if kind == 'remnant' %}
@@ -51,7 +51,7 @@ The banners a zone can deliver and their probability (zone-probability.php).
             </div>
           </td>
           <td class="max-md:hidden">{% if row.campaign_url %}<a class="link link-hover" href="{{ row.campaign_url }}">{{ row.campaign }}</a>{% else %}{{ row.campaign }}{% endif %}</td>
-          <td class="font-mono text-xs text-base-content/60">{{ row.id }}</td>
+          <td class="font-mono text-xs text-base-content/60 max-sm:hidden">{{ row.id }}</td>
           {% if kind != 'override' %}
           <td class="whitespace-nowrap text-end tabular-nums">
             <span title="{{ row.exact }}">{{ row.probability }}</span>

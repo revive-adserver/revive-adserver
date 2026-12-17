@@ -31,10 +31,25 @@ scripts/admin-css/rv-admin.css): write them out in full.
     var closeDropdowns = function (except) {
         dropdowns.forEach(function (dd) { if (dd !== except) { dd.open = false; } });
     };
+    /* A menu that opens past the edge of a narrow window (a breadcrumb's switcher
+       on a phone) is moved back in, with a small margin */
+    var keepInWindow = function (dd) {
+        var menu = dd.querySelector('.dropdown-content');
+        if (!menu) { return; }
+        menu.style.translate = '';
+        var rect = menu.getBoundingClientRect();
+        var margin = 8;
+        var width = document.documentElement.clientWidth;
+        var shift = 0;
+        if (rect.right > width - margin) { shift = width - margin - rect.right; }
+        if (rect.left + shift < margin) { shift = margin - rect.left; }
+        if (shift) { menu.style.translate = shift + 'px 0'; }
+    };
     dropdowns.forEach(function (dd) {
         dd.addEventListener('toggle', function () {
             if (!dd.open) { return; }
             closeDropdowns(dd);
+            keepInWindow(dd);
             var search = dd.querySelector('[data-rv-account-search], [data-rv-filter-list]');
             if (search) { search.focus(); }
         });
@@ -47,12 +62,37 @@ scripts/admin-css/rv-admin.css): write them out in full.
         if (dismiss) { (dismiss.closest('[data-rv-toast]') || dismiss.closest('[role=status], [role=alert], .alert')).remove(); }
     });
 
+    /* Section tabs scroll sideways when they don't fit (phones): the current one is
+       brought into view, without moving the page */
+    $$('.tabs.overflow-x-auto').forEach(function (tabs) {
+        var active = tabs.querySelector('.tab-active');
+        if (active && tabs.scrollWidth > tabs.clientWidth) {
+            var start = active.getBoundingClientRect().left - tabs.getBoundingClientRect().left + tabs.scrollLeft;
+            tabs.scrollLeft = start - (tabs.clientWidth - active.offsetWidth) / 2;
+        }
+    });
+
+    /* The menu of small screens opens under the top bar, which a custom header
+       pushes down until the page is scrolled; wide screens show no open menu */
+    var nav = document.getElementById('rv-nav');
+    if (nav) {
+        nav.addEventListener('change', function () {
+            var bar = document.querySelector('.rv-topbar');
+            if (nav.checked && bar) {
+                nav.parentNode.style.setProperty('--rv-nav-top', bar.getBoundingClientRect().bottom + 'px');
+            }
+        });
+        window.matchMedia('(min-width: 64rem)').addEventListener('change', function () {
+            nav.checked = false;
+            nav.parentNode.style.removeProperty('--rv-nav-top');
+        });
+    }
+
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             var open = dropdowns.filter(function (dd) { return dd.open; });
             closeDropdowns(null);
             if (open.length) { open[0].querySelector('summary').focus(); }
-            var nav = document.getElementById('rv-nav');
             if (nav) { nav.checked = false; }
         }
         var tag = document.activeElement && document.activeElement.tagName;
@@ -129,19 +169,19 @@ scripts/admin-css/rv-admin.css): write them out in full.
        by RV\Admin\Template to render data-theme. The cookie is limited to the
        admin pages (the folder above assets/js/), not to go with ad delivery */
     var themeButtons = $$('[data-rv-theme]');
-    var themePath = new URL('../../', document.currentScript.src).pathname;
-    var themeCookie = function (value, maxAge) {
-        document.cookie = 'rv_theme=' + value + '; Path=' + themePath + '; Max-Age=' + maxAge + '; SameSite=Lax'
+    var cookiePath = new URL('../../', document.currentScript.src).pathname;
+    var setCookie = function (name, value, maxAge) {
+        document.cookie = name + '=' + value + '; Path=' + cookiePath + '; Max-Age=' + maxAge + '; SameSite=Lax'
             + (window.location.protocol === 'https:' ? '; Secure' : '');
     };
     themeButtons.forEach(function (button) {
         button.addEventListener('click', function () {
             var value = button.getAttribute('data-rv-theme');
             if (value === 'system') {
-                themeCookie('', 0);
+                setCookie('rv_theme', '', 0);
                 document.documentElement.removeAttribute('data-theme');
             } else {
-                themeCookie(value, 31536000);
+                setCookie('rv_theme', value, 31536000);
                 document.documentElement.setAttribute('data-theme', value === 'dark' ? 'revive-dark' : 'revive');
             }
             themeButtons.forEach(function (b) {
@@ -151,6 +191,23 @@ scripts/admin-css/rv-admin.css): write them out in full.
                 b.classList.toggle('btn-primary', on);
                 b.classList.toggle('btn-ghost', !on);
                 b.classList.toggle('border-base-300', !on);
+            });
+        });
+    });
+
+    /* Collapses the sidebar of wide screens to its icons, and back. Kept per
+       browser in the rv_sidebar cookie, read by RV\Admin\UI\Layout. The notices
+       of plugins can then get the focus, to pop out without a mouse */
+    $$('[data-rv-sidebar]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var collapsed = button.closest('.rv-drawer').classList.toggle('rv-rail');
+            setCookie('rv_sidebar', collapsed ? 'collapsed' : '', collapsed ? 31536000 : 0);
+            button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            var title = button.title;
+            button.title = button.getAttribute('data-rv-title');
+            button.setAttribute('data-rv-title', title);
+            $$('.rv-notice').forEach(function (notice) {
+                if (collapsed) { notice.tabIndex = 0; } else { notice.removeAttribute('tabindex'); }
             });
         });
     });

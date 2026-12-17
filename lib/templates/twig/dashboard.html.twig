@@ -55,7 +55,7 @@ in the audit trail. Data from RV\Admin\Dashboard:
   {# One bar per day from a zero baseline; the value on hover #}
   <div class="group/chart mt-3 flex h-20 items-end gap-2 border-b border-base-300" role="img" aria-label="{{ title }}: {% for v in values %}{{ days[loop.index0].date }} {{ format == 'percent' ? v|number_format(2, sep.decimal, sep.thousands) ~ '%' : v|number_format(0, sep.decimal, sep.thousands) }}{{ loop.last ? '' : ', ' }}{% endfor %}">
     {% for v in values %}
-    <div class="tooltip flex h-full flex-1 items-end" data-tip="{{ days[loop.index0].date }}: {{ format == 'percent' ? v|number_format(2, sep.decimal, sep.thousands) ~ '%' : v|number_format(0, sep.decimal, sep.thousands) }}">
+    <div class="tooltip{{ loop.last ? ' tooltip-left' }} flex h-full flex-1 items-end" data-tip="{{ days[loop.index0].date }}: {{ format == 'percent' ? v|number_format(2, sep.decimal, sep.thousands) ~ '%' : v|number_format(0, sep.decimal, sep.thousands) }}">
       <div class="w-full rounded-t bg-primary transition-opacity group-hover/chart:opacity-40 hover:opacity-100!" style="height: {{ max > 0 ? max(2, (v / max * 100)|round(1)) : 2 }}%"></div>
     </div>
     {% endfor %}
@@ -101,7 +101,7 @@ in the audit trail. Data from RV\Admin\Dashboard:
 } %}
 
 <div class="grid gap-6 lg:grid-cols-2">
-  <section class="card border border-base-300 bg-base-100" aria-labelledby="dashboard-campaigns">
+  <section class="card min-w-0 border border-base-300 bg-base-100" aria-labelledby="dashboard-campaigns">
     <div class="flex items-baseline justify-between gap-2 border-b border-base-300 px-5 py-3">
       <h2 class="text-[15px] font-semibold" id="dashboard-campaigns">{{ t('DashboardCampaignActivity') }}</h2>
       {% if audit_enabled and has_campaigns %}<a class="link link-primary text-sm" href="{{ admin_url('advertiser-index.php') }}">{{ t('Clients') }} →</a>{% endif %}
@@ -140,7 +140,7 @@ in the audit trail. Data from RV\Admin\Dashboard:
     {% endif %}
   </section>
 
-  <section class="card border border-base-300 bg-base-100" aria-labelledby="dashboard-changes">
+  <section class="card min-w-0 border border-base-300 bg-base-100" aria-labelledby="dashboard-changes">
     <div class="flex items-baseline justify-between gap-2 border-b border-base-300 px-5 py-3">
       <h2 class="text-[15px] font-semibold" id="dashboard-changes">{{ t('DashboardRecentChanges') }}</h2>
       {% if audit_enabled %}<a class="link link-primary text-sm" href="{{ admin_url('userlog-index.php') }}">{{ t('AuditTrail') }} →</a>{% endif %}

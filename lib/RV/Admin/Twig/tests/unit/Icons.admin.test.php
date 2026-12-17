@@ -60,6 +60,27 @@ class Test_RV_Admin_Twig_Icons extends UnitTestCase
         $this->assertEqual($this->forItem('no-such-icon', 'advertiser-index.php'), $this->svg('advertiser'));
     }
 
+    public function testMainTabs()
+    {
+        $forMain = fn(array $item): string => $this->twig->createTemplate(
+            "{% import 'layout/_icons.html.twig' as icons %}{{ icons.for_main(item) }}",
+        )->render(['item' => $item + ['icon' => null, 'filename' => 'index.php']]);
+
+        // The ids of the standard sections, numeric ones included
+        $this->assertEqual($forMain(['id' => 'dashboard']), $this->svg('home'));
+        $this->assertEqual($forMain(['id' => '2']), $this->svg('stats'));
+        $this->assertEqual($forMain(['id' => 2]), $this->svg('stats'));
+        $this->assertEqual($forMain(['id' => 'inventory']), $this->svg('inventory'));
+
+        // The tabs of plugins, unless they set an icon
+        $this->assertEqual($forMain(['id' => 'my-plugin']), $this->svg('plugin'));
+        $this->assertEqual($forMain(['id' => 'my-plugin', 'icon' => 'calendar']), $this->svg('calendar'));
+
+        foreach (['home', 'stats', 'inventory', 'plugin'] as $icon) {
+            $this->assertNotEqual($this->svg($icon), $this->svg('dot'));
+        }
+    }
+
     public function testImagePath()
     {
         $html = $this->forItem('plugins/test/images/icon.svg');

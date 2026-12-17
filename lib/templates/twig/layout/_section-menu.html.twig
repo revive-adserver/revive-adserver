@@ -1,0 +1,30 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The pages of the current section, as items of a daisyUI menu: in the sidebar,
+and under their section in the menu of small screens (layout/app.html.twig).
+In the collapsed sidebar only the icons show: the name, or the sub-pages with the
+name above them (rv-rail-only), pop out (see rv-admin.css).
+#}
+{% import 'layout/_icons.html.twig' as icons %}
+{% for item in nav.left %}
+  <li{% if item.first and not loop.first %} class="mt-1 border-t border-base-300 pt-1"{% endif %}>
+    {# The section of the selected sub-page is only highlighted, so that it does not look like a second selected item #}
+    {% set in_sub = item.selected and nav.left_sub and nav.left_sub|filter(sub => sub.selected)|length > 0 %}
+    <a href="{{ admin_url(item.filename) }}"{% if in_sub %} class="font-semibold text-primary"{% elseif item.selected %} class="menu-active" aria-current="page"{% endif %}>{{ icons.for_item(item) }}<span class="rv-nav-label">{{ item.title }}</span></a>
+    {% if item.selected and nav.left_sub %}
+    <ul>
+      <li class="rv-rail-only menu-title">{{ item.title }}</li>
+      {% for sub in nav.left_sub %}
+        <li><a href="{{ admin_url(sub.filename) }}"{% if sub.selected %} class="menu-active" aria-current="page"{% endif %}>{{ sub.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+{% endfor %}

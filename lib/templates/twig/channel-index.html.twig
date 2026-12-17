@@ -42,8 +42,9 @@ Same data, links, row action and delete URL as admin/channel-index-list.html:
       <thead>
         <tr>
           {{ list.check_all(t('Channels')) }}
-          <th class="min-w-48">{{ t('Name') }}</th>
-          <th>{{ t('Description') }}</th>
+          <th class="min-w-48 max-sm:min-w-0">{{ t('Name') }}</th>
+          {# Phones show the description with the name #}
+          <th class="max-sm:hidden">{{ t('Description') }}</th>
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">&nbsp;</span></th>
         </tr>
       </thead>
@@ -60,8 +61,9 @@ Same data, links, row action and delete URL as admin/channel-index-list.html:
                 {% if show_entity_ids() %}<span class="font-mono text-xs text-base-content/50" title="{{ t('Channel') }} {{ t('ID') }}: {{ channelId }}">[{{ channelId }}]</span>{% endif %}
               </div>
             </div>
+            {% if channel.description %}<div class="rv-row-meta sm:hidden"><span>{{ channel.description }}</span></div>{% endif %}
           </td>
-          <td>{{ channel.description }}</td>
+          <td class="max-sm:hidden">{{ channel.description }}</td>
           <td class="w-px whitespace-nowrap text-end">
             <div class="inline-flex gap-1.5">
               {{ list.row_action('channel-acl.php?' ~ (channelUrl), 'rules', t('DeliveryLimitations'), (t('EditChannelLimitations'))) }}

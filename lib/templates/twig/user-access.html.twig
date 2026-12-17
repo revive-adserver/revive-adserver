@@ -46,10 +46,11 @@ Variables:
       <thead>
         <tr>
           {% if not sso %}<th class="min-w-40">{{ t('Username') }}</th>{% endif %}
-          <th>{{ t('EMail') }}</th>
-          <th>{{ t('ContactName') }}</th>
-          <th>{{ t('LastLoggedIn') }}</th>
-          <th>{{ t('DateLinked') }}</th>
+          {# Phones show the e-mail with the user name, when there is one #}
+          <th{% if not sso %} class="max-sm:hidden"{% endif %}>{{ t('EMail') }}</th>
+          <th class="max-sm:hidden">{{ t('ContactName') }}</th>
+          <th class="w-48 max-md:hidden">{{ t('LastLoggedIn') }}</th>
+          <th class="w-48 max-md:hidden">{{ t('DateLinked') }}</th>
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
@@ -63,10 +64,11 @@ Variables:
               {{ list.ent_icon('user') }}
               <a class="font-semibold text-base-content hover:text-primary" href="{{ editUrl }}"><bdi>{{ user.username }}</bdi></a>
             </div>
+            <div class="rv-row-meta sm:hidden"><span class="wrap-anywhere"><bdi>{{ user.email_address }}</bdi></span></div>
           </td>
           {% endif %}
-          <td><a href="{{ editUrl }}"><bdi>{{ user.email_address }}</bdi></a></td>
-          <td><bdi>{{ user.contact_name }}</bdi></td>
+          <td{% if not sso %} class="max-sm:hidden"{% endif %}><a href="{{ editUrl }}"><bdi>{{ user.email_address }}</bdi></a></td>
+          <td class="max-sm:hidden"><bdi>{{ user.contact_name }}</bdi></td>
           <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ user.date_last_login|utc_to_local }}</td>
           <td class="w-48 whitespace-nowrap tabular-nums text-base-content/70 max-md:hidden">{{ user.date_created|utc_to_local }}</td>
           <td class="w-px whitespace-nowrap text-end">

@@ -54,6 +54,9 @@ final class Layout
 
     private const CONTENT_MARKER = '<!--rv:layout:content-->';
 
+    /** Where showFooter() prints the custom footer, which runs after the content */
+    private const FOOTER_MARKER = '<!--rv:layout:footer-->';
+
     /** The main menu sections shown in the user menu (see splitUserMenuTabs()):
         the user log is "userlog" for the administrator, with the audit trail
         and the maintenance log, "userlog-index" for the other accounts */
@@ -147,10 +150,16 @@ final class Layout
         $tpl = new Template($isInstalling ? self::LAYOUT_INSTALL : ($isStandalone ? self::LAYOUT_MINIMAL : self::LAYOUT_APP));
         $tpl->assign([
             'content_marker' => self::CONTENT_MARKER,
+            // The files of the User Interface settings, as in OA_Admin_UI's layout, but not
+            // in the installer: one that no longer works must not prevent an upgrade
+            'custom_header' => $isInstalling ? '' : insert_OA_Admin_UI_CustomHeader(),
+            'footer_marker' => self::FOOTER_MARKER,
             'page_title' => $pageTitle,
             'header_model' => $oHeaderModel,
             'nav' => $nav,
             'show_sidebar' => $showSidebar && !$isStandalone && [] !== $nav['left'],
+            // Kept per browser, as the theme: see rv-admin.js
+            'sidebar_collapsed' => 'collapsed' === ($_COOKIE['rv_sidebar'] ?? null),
             'show_main_navigation' => $showMainNavigation,
             'branding' => self::getBranding($conf['ui']),
             // The login page greets with the brand: "Welcome to" above the logo or name
@@ -214,7 +223,11 @@ final class Layout
         if (self::$legacy && null !== self::$footer) {
             echo '</div>';
         }
-        echo self::$footer ?? '';
+        $footer = self::$footer ?? '';
+        if (str_contains($footer, self::FOOTER_MARKER)) {
+            $footer = str_replace(self::FOOTER_MARKER, insert_OA_Admin_UI_CustomFooter(), $footer);
+        }
+        echo $footer;
         self::$footer = null;
         self::$legacy = false;
 
@@ -418,10 +431,9 @@ final class Layout
         return [
             'application_name' => ($uiConf['applicationName'] ?? '') ?: null,
             'logo_url' => $logoUrl,
+            // Logos turn white on the dark theme, but a JPEG always has a background: it would be a white box
+            'logo_opaque' => 1 === preg_match('/\.jpe?g(?:[?#]|$)/i', (string) $logoUrl),
             'product_name' => PRODUCT_NAME,
-            'header_background_color' => ($uiConf['headerBackgroundColor'] ?? '') ?: null,
-            'header_foreground_color' => ($uiConf['headerForegroundColor'] ?? '') ?: null,
-            'header_text_color' => ($uiConf['headerTextColor'] ?? '') ?: null,
         ];
     }
 
@@ -429,9 +441,9 @@ final class Layout
      * Preferences and Configuration are in the user menu rather than with the
      * main tabs: the pages of their sections are in the left menu as usual
      *
-     * @param list<array{title: string, filename: string, selected: bool}> $tabs
+     * @param list<array{id: int|string, icon: ?string, title: string, filename: string, selected: bool}> $tabs
      *
-     * @return array{0: list<array{title: string, filename: string, selected: bool}>, 1: list<array{id: string, title: string, filename: string, selected: bool}>}
+     * @return array{0: list<array{id: int|string, icon: ?string, title: string, filename: string, selected: bool}>, 1: list<array{id: int|string, icon: ?string, title: string, filename: string, selected: bool}>}
      *               The main tabs, and those for the user menu
      */
     private static function splitUserMenuTabs(array $tabs, \OA_Admin_Menu $oMenu, \OA_Admin_UI $oUI): array
@@ -448,7 +460,7 @@ final class Layout
         $main = $user = [];
         foreach ($tabs as $tab) {
             if (isset($links[$tab['filename']])) {
-                $user[] = $tab + ['id' => $links[$tab['filename']]];
+                $user[] = ['id' => $links[$tab['filename']]] + $tab;
             } else {
                 $main[] = $tab;
             }

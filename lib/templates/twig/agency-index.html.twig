@@ -34,9 +34,10 @@ No bulk delete: agency-delete.php deletes a single agencyid.
     <table class="table">
       <thead>
         <tr>
-          {{ list.sort_header('name', t('Name'), 'agency-index.php', listorder, orderdirection, true, 'min-w-48') }}
-          {{ list.sort_header('id', t('ID'), 'agency-index.php', listorder, orderdirection, false) }}
-          {{ list.sort_header('status', t('Status'), 'agency-index.php', listorder, orderdirection, false) }}
+          {{ list.sort_header('name', t('Name'), 'agency-index.php', listorder, orderdirection, true, 'min-w-48 max-sm:min-w-0') }}
+          {# Phones have room for the name and the actions only: no ID, and the status is next to the name #}
+          {{ list.sort_header('id', t('ID'), 'agency-index.php', listorder, orderdirection, false, 'max-sm:hidden') }}
+          {{ list.sort_header('status', t('Status'), 'agency-index.php', listorder, orderdirection, false, 'max-sm:hidden') }}
           <th class="w-px whitespace-nowrap text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
@@ -48,11 +49,12 @@ No bulk delete: agency-delete.php deletes a single agencyid.
               {{ list.ent_icon('users') }}
               <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                 <a class="font-semibold text-base-content hover:text-primary" href="agency-edit.php?agencyid={{ agencyId }}"><bdi>{{ agency.name }}</bdi></a>
+                {% if agency.status != 0 %}<span class="badge badge-sm badge-ghost sm:hidden">{{ agency.status_label }}</span>{% endif %}
               </div>
             </div>
           </td>
-          <td class="font-mono tabular-nums text-base-content/70">{{ agencyId }}</td>
-          <td>
+          <td class="font-mono tabular-nums text-base-content/70 max-sm:hidden">{{ agencyId }}</td>
+          <td class="max-sm:hidden">
             {% if agency.status != 0 %}<span class="badge badge-sm badge-ghost">{{ agency.status_label }}</span>{% else %}{{ agency.status_label }}{% endif %}
           </td>
           <td class="w-px whitespace-nowrap text-end">

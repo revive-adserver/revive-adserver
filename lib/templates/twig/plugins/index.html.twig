@@ -42,7 +42,7 @@ The installed plugins (plugin-index.php), and installing a new one.
       <thead>
         <tr>
           <th>{{ t('Name') }}</th>
-          <th>{{ t('PluginAuthor') }}</th>
+          <th class="max-sm:hidden">{{ t('PluginAuthor') }}</th>
           <th>{{ t('Status') }}</th>
           <th class="text-end"><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
@@ -50,21 +50,21 @@ The installed plugins (plugin-index.php), and installing a new one.
       <tbody>
         {% for p in packages %}
         <tr class="hover:bg-base-200/50">
-          <td class="min-w-64">
+          <td class="min-w-64 max-sm:min-w-0">
             <a class="font-medium hover:text-primary" href="plugin-index.php?action=info&amp;package={{ p.name|url_encode }}">{{ p.title }}</a>
             {% if p.version %}<span class="ms-1 text-[13px] text-base-content/50 tabular-nums">{{ p.version }}</span>{% endif %}
             {% if p.description %}<div class="text-[13px] text-base-content/70">{{ p.description }}</div>{% endif %}
           </td>
-          <td class="whitespace-nowrap">{{ m.author(p) }}</td>
+          <td class="whitespace-nowrap max-sm:hidden">{{ m.author(p) }}</td>
           <td>{{ m.status(p.enabled ? 'enabled' : 'disabled') }}</td>
           <td class="whitespace-nowrap text-end">
             {% if not config_locked %}
               {% if p.enabled %}
-              <a class="btn btn-ghost btn-xs" href="plugin-index.php?action=disable&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}">{{ icons.svg('pause', 'size-3.5') }}{{ t('PluginDisable') }}</a>
+              <a class="btn btn-ghost btn-xs" href="plugin-index.php?action=disable&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}" title="{{ t('PluginDisable') }}">{{ icons.svg('pause', 'size-3.5') }}<span class="max-sm:sr-only">{{ t('PluginDisable') }}</span></a>
               {% else %}
-              <a class="btn btn-ghost btn-xs" href="plugin-index.php?action=enable&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}">{{ icons.svg('play', 'size-3.5') }}{{ t('PluginEnable') }}</a>
+              <a class="btn btn-ghost btn-xs" href="plugin-index.php?action=enable&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}" title="{{ t('PluginEnable') }}">{{ icons.svg('play', 'size-3.5') }}<span class="max-sm:sr-only">{{ t('PluginEnable') }}</span></a>
               {% endif %}
-              <a class="btn btn-ghost btn-xs text-error" href="plugin-index.php?action=uninstall&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}">{{ icons.svg('trash', 'size-3.5') }}{{ t('PluginUninstall') }}</a>
+              <a class="btn btn-ghost btn-xs text-error" href="plugin-index.php?action=uninstall&amp;package={{ p.name|url_encode }}&amp;{{ session_token() }}" title="{{ t('PluginUninstall') }}">{{ icons.svg('trash', 'size-3.5') }}<span class="max-sm:sr-only">{{ t('PluginUninstall') }}</span></a>
             {% endif %}
           </td>
         </tr>

@@ -24,24 +24,29 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
 {%- endblock %}
 
 {% block body %}
-{% set custom_branding = branding.header_background_color or branding.header_foreground_color or branding.header_text_color %}
-<header class="navbar rv-topbar{{ custom_branding ? ' rv-branded' }} sticky top-0 z-30 min-h-14 gap-2 border-b border-base-300 bg-base-100 px-3 py-0">
-  {% if show_sidebar %}
-  <label for="rv-nav" class="btn btn-ghost btn-square btn-sm lg:hidden" aria-label="{{ t('Navigation')|default('Navigation') }}">{{ icons.svg('menu', 'size-5') }}</label>
+{# Small screens have the main tabs in the menu the top bar opens, so also on pages without a sidebar, such as Home #}
+{% set has_main_tabs = show_main_navigation and nav.main is not empty %}
+{% set has_menu = show_sidebar or has_main_tabs %}
+{# The custom header file scrolls away, then the top bar sticks #}
+{% if custom_header %}<div>{{ custom_header|raw }}</div>{% endif %}
+<header class="navbar rv-topbar sticky top-0 z-30 min-h-14 gap-2 border-b border-base-300 bg-base-100 px-3 py-0 max-sm:gap-1">
+  {% if has_menu %}
+  <label for="rv-nav" class="rv-nav-button btn btn-ghost btn-square btn-sm lg:hidden">{{ icons.svg('menu', 'rv-nav-open size-5') }}{{ icons.svg('close', 'rv-nav-close size-5') }}</label>
   {% endif %}
   {# On wide screens the separator lines up with the sidebar's border (14rem less the px-3 of the bar) and
      the default logo is as wide as the sidebar's menu items. Pages without a sidebar, such as Home, keep
      the same size, so the logo and the menu don't move between pages. An application name shown instead
      of a logo is never cut: a longer one pushes the separator and the menu along. #}
   {% set brand_width = not branding.logo_url and branding.application_name ? ' lg:min-w-[calc(14rem-0.75rem)]' : ' lg:w-[calc(14rem-0.75rem)]' %}
-  <a class="me-1 flex h-7 shrink-0 items-center border-e border-base-300 pe-3 hover:no-underline{{ brand_width }}" href="{{ admin_url('index.php') }}">
+  {# A custom logo narrower than that is centred in it #}
+  {% set brand_width = brand_width ~ (branding.logo_url ? ' lg:justify-center' : '') %}
+  <a class="flex h-7 shrink-0 items-center hover:no-underline sm:me-1 sm:border-e sm:border-base-300 sm:pe-3{{ brand_width }}" href="{{ admin_url('index.php') }}">
     {% if branding.logo_url %}
-      <img class="max-h-7 max-w-52 lg:max-w-full" src="{{ branding.logo_url }}" alt="{{ branding.application_name ?: branding.product_name }}">
+      <img class="{{ branding.logo_opaque ? '' : 'rv-logo ' }}max-h-7 max-w-34 max-[22rem]:max-w-26 sm:max-w-52 lg:max-w-full" src="{{ branding.logo_url }}" alt="{{ branding.application_name ?: branding.product_name }}">
     {% elseif branding.application_name %}
-      <span class="rv-brand-name whitespace-nowrap text-lg font-bold">{{ branding.application_name }}</span>
+      <span class="truncate text-lg font-bold text-brand-navy max-sm:max-w-34 max-[22rem]:max-w-26">{{ branding.application_name }}</span>
     {% else %}
-      <img class="rv-logo-light h-7 w-auto -translate-y-0.5 lg:h-auto lg:w-full" src="{{ asset('images/logo-adserver.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
-      <img class="rv-logo-dark h-7 w-auto -translate-y-0.5 lg:h-auto lg:w-full" src="{{ asset('images/logo-adserver-dark.svg') }}" width="211" height="31" alt="{{ branding.product_name }}">
+      <img class="rv-logo h-5 w-auto max-[22rem]:h-4 sm:h-7 lg:h-auto lg:w-full" src="{{ asset('images/logo-adserver.svg') }}?v={{ version|url_encode }}" width="209" height="31" alt="{{ branding.product_name }}">
     {% endif %}
   </a>
 
@@ -53,7 +58,7 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
   </nav>
   {% endif %}
 
-  <div class="ms-auto flex items-center gap-1">
+  <div class="ms-auto flex min-w-0 items-center gap-1">
   {% if user and user.show_search %}
   <form class="me-1 hidden md:block" role="search" action="{{ admin_url('admin-search.php') }}" method="get" target="SearchWindow" data-rv-search>
     <label class="input input-sm w-60">
@@ -66,12 +71,13 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
 
   {% if user and user.accounts %}
   {% set acc = user.accounts %}
-  <details class="dropdown dropdown-end" data-rv-dropdown>
-    <summary class="btn btn-ghost btn-sm h-auto min-h-10 gap-1 py-1 text-start font-normal">
-      <span class="hidden flex-col leading-tight sm:flex"><small class="text-[11px] opacity-60">{{ t('WorkingAs') }}</small><b class="max-w-44 truncate font-semibold">{{ user.account_name }}</b></span>
+  {# On phones the account name takes the space left by the logo #}
+  <details class="dropdown dropdown-end min-w-0" data-rv-dropdown>
+    <summary class="btn btn-ghost btn-sm h-auto min-h-10 max-w-full gap-1 py-1 text-start font-normal max-sm:px-1" title="{{ t('WorkingAs') ~ ' ' ~ user.account_name }}">
+      <span class="flex min-w-0 flex-col leading-tight"><small class="text-[11px] opacity-60 max-sm:hidden">{{ t('WorkingAs') }}</small><b class="truncate font-semibold sm:max-w-44">{{ user.account_name }}</b></span>
       {{ icons.chevron() }}
     </summary>
-    <div class="dropdown-content z-40 mt-1 w-75 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+    <div class="dropdown-content z-40 mt-1 w-[min(18.75rem,100vw-4.5rem)] rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
       {% if acc.showSearchAndRecent %}
       <input class="input input-sm mb-2 w-full" type="search" data-rv-account-search="{{ admin_url('account-switch-search.php') }}" placeholder="{{ t('Search')|striptags }}…" aria-label="{{ t('Search')|striptags }}">
       {% endif %}
@@ -83,10 +89,10 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
   {% endif %}
 
   {% if user %}
-  <details class="dropdown dropdown-end" data-rv-dropdown>
-    <summary class="btn btn-ghost btn-sm gap-1 px-1.5" aria-label="{{ user.username }}">
+  <details class="dropdown dropdown-end shrink-0" data-rv-dropdown>
+    <summary class="btn btn-ghost btn-sm gap-1 px-1.5 max-sm:px-0.5" aria-label="{{ user.username }}">
       <span class="grid size-7 place-items-center rounded-full bg-neutral text-xs font-bold text-neutral-content">{{ user.username|first|upper }}</span>
-      {{ icons.chevron() }}
+      {{ icons.chevron('size-3.5 shrink-0 opacity-60 max-sm:hidden') }}
     </summary>
     <div class="dropdown-content z-40 mt-1 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
       <div class="truncate px-3 py-2 text-sm font-semibold">{{ user.username }}</div>
@@ -110,43 +116,52 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
   </div>
 </header>
 
-<div class="drawer{{ show_sidebar ? ' lg:drawer-open' }} rv-drawer">
-  <input id="rv-nav" type="checkbox" class="drawer-toggle">
+<div class="drawer{{ show_sidebar ? ' lg:drawer-open' }} rv-drawer{{ sidebar_collapsed ? ' rv-rail' }}">
+  {% if has_menu %}<input id="rv-nav" type="checkbox" class="drawer-toggle lg:hidden" autocomplete="off" aria-label="{{ t('Navigation')|default('Navigation') }}">{% endif %}
   <main class="drawer-content min-w-0 p-4 pb-24 lg:px-7 lg:py-6" id="main">
     <div class="relative mx-auto max-w-[1200px]">
 {{ content_marker|raw }}
+{{ footer_marker|raw }}
     </div>
   </main>
-  {% if show_sidebar %}
-  <div class="drawer-side z-40 lg:z-20">
+  {% if has_menu %}
+  <div class="drawer-side z-20{{ show_sidebar ? '' : ' lg:hidden' }}">
     <label for="rv-nav" class="drawer-overlay" aria-label="{{ t('Close')|default('Close') }}"></label>
-    <aside class="min-h-full w-56 border-e border-base-300 bg-base-100 p-3"{% if section_title %} aria-label="{{ section_title }}"{% endif %}>
-      {% if show_main_navigation and nav.main %}
-      <ul class="menu mb-2 w-full border-b border-base-300 p-0 pb-2 lg:hidden">
-        {% for item in nav.main %}
-          <li><a href="{{ admin_url(item.filename) }}"{% if item.selected %} class="menu-active" aria-current="page"{% endif %}>{{ item.title }}</a></li>
-        {% endfor %}
-      </ul>
+    <aside id="rv-sidebar" class="min-h-full w-56 border-e border-base-300 bg-base-100 p-3"{% if section_title %} aria-label="{{ section_title }}"{% endif %}>
+      {% if user and user.accounts %}
+      <div class="mb-2 border-b border-base-300 px-3 pb-3 leading-tight lg:hidden">
+        <small class="text-[11px] opacity-60">{{ t('WorkingAs') }}</small>
+        <div class="break-words font-semibold">{{ user.account_name }}</div>
+      </div>
       {% endif %}
-      <ul class="menu w-full whitespace-normal p-0 [&_ul]:whitespace-normal">
-        {% if section_title %}<li class="menu-title">{{ section_title }}</li>{% endif %}
-        {% for item in nav.left %}
-          <li{% if item.first and not loop.first %} class="mt-1 border-t border-base-300 pt-1"{% endif %}>
-            {# The section of the selected sub-page is only highlighted, so that it does not look like a second selected item #}
-            {% set in_sub = item.selected and nav.left_sub and nav.left_sub|filter(sub => sub.selected)|length > 0 %}
-            <a href="{{ admin_url(item.filename) }}"{% if in_sub %} class="font-semibold text-primary"{% elseif item.selected %} class="menu-active" aria-current="page"{% endif %}>{{ icons.for_item(item) }}{{ item.title }}</a>
-            {% if item.selected and nav.left_sub %}
-            <ul>
-              {% for sub in nav.left_sub %}
-                <li><a href="{{ admin_url(sub.filename) }}"{% if sub.selected %} class="menu-active" aria-current="page"{% endif %}>{{ sub.title }}</a></li>
-              {% endfor %}
-            </ul>
-            {% endif %}
+      {# Small screens: the main tabs too, with the pages of the current section under its own. Those
+         of the user menu's sections, such as Configuration, have no main tab: they follow as a group #}
+      {% set in_main_tab = has_main_tabs and nav.main|filter(i => i.selected)|length > 0 %}
+      {% if has_main_tabs %}
+      <ul class="menu w-full whitespace-normal p-0 lg:hidden [&_ul]:whitespace-normal">
+        {% for item in nav.main %}
+          <li>
+            <a href="{{ admin_url(item.filename) }}"{% if item.selected and nav.left %} class="font-semibold text-primary"{% elseif item.selected %} class="menu-active" aria-current="page"{% endif %}>{{ icons.for_main(item) }}{{ item.title }}</a>
+            {% if item.selected and nav.left %}<ul>{% include 'layout/_section-menu.html.twig' with {nav: nav} only %}</ul>{% endif %}
           </li>
         {% endfor %}
       </ul>
+      {% if not in_main_tab and nav.left %}<div class="my-2 border-t border-base-300 lg:hidden"></div>{% endif %}
+      {% endif %}
+      {% if nav.left %}
+      {# Wide screens: collapses the sidebar to its icons (rv-admin.js) #}
+      <div class="rv-rail-head mb-1 hidden items-center justify-between gap-1 lg:flex">
+        <span class="rv-rail-title min-w-0 truncate px-3 text-sm font-semibold text-base-content/60">{{ section_title }}</span>
+        <button type="button" class="btn btn-ghost btn-square btn-sm" data-rv-sidebar aria-controls="rv-sidebar" aria-expanded="{{ sidebar_collapsed ? 'false' : 'true' }}" aria-label="{{ t('Sidebar') }}" title="{{ sidebar_collapsed ? t('SidebarExpand') : t('SidebarCollapse') }}" data-rv-title="{{ sidebar_collapsed ? t('SidebarCollapse') : t('SidebarExpand') }}">{{ icons.svg('sidebar', 'size-4') }}</button>
+      </div>
+      <ul class="menu w-full whitespace-normal p-0 [&_ul]:whitespace-normal{{ in_main_tab ? ' max-lg:hidden' }}">
+        {% if section_title %}<li class="menu-title lg:hidden">{{ section_title }}</li>{% endif %}
+        {% include 'layout/_section-menu.html.twig' with {nav: nav} only %}
+      </ul>
+      {% endif %}
       {# Notifications of plugins (OA_Admin_NotificationManager): free text with links, so not a
-         daisyUI alert, whose grid splits text and links into columns in the narrow sidebar #}
+         daisyUI alert, whose grid splits text and links into columns in the narrow sidebar. The
+         collapsed sidebar shows their icons, and the text pops out #}
       {% set notice_style = {
           warning: ['border-warning/40 bg-warning/10', 'text-warning', 'warning'],
           error: ['border-error/40 bg-error/10', 'text-error', 'warning'],
@@ -155,9 +170,9 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
       } %}
       {% for n in messages.notifications %}
         {% set style = notice_style[n.type|default('info')]|default(notice_style.info) %}
-        <div class="mt-4 flex items-start gap-2.5 rounded-box border {{ style[0] }} p-3 text-[13px] leading-snug" role="{{ n.type|default('') in ['warning', 'error'] ? 'alert' : 'status' }}">
+        <div class="rv-notice mt-4 flex items-start gap-2.5 rounded-box border {{ style[0] }} p-3 text-[13px] leading-snug" role="{{ n.type|default('') in ['warning', 'error'] ? 'alert' : 'status' }}"{% if sidebar_collapsed %} tabindex="0"{% endif %}>
           {{ icons.svg(style[2], 'mt-px size-4 shrink-0 ' ~ style[1]) }}
-          <div class="min-w-0 break-words text-base-content/80 [&_a]:font-semibold [&_a]:whitespace-nowrap [&_a]:text-base-content [&_a]:underline [&_a]:decoration-base-content/30 [&_a]:underline-offset-2 [&_a:hover]:decoration-current">{{ n.text|raw }}</div>
+          <div class="rv-notice-text min-w-0 break-words text-base-content/80 [&_a]:font-semibold [&_a]:whitespace-nowrap [&_a]:text-base-content [&_a]:underline [&_a]:decoration-base-content/30 [&_a]:underline-offset-2 [&_a:hover]:decoration-current">{{ n.text|raw }}</div>
         </div>
       {% endfor %}
     </aside>

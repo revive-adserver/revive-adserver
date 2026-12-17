@@ -45,12 +45,9 @@ if ($oSettings->isFormSubmitted()) {
             'bool' => true,
         ],
         'ui_applicationName' => ['ui' => 'applicationName'],
+        'ui_logoFilePath' => ['ui' => 'logoFilePath'],
         'ui_headerFilePath' => ['ui' => 'headerFilePath'],
         'ui_footerFilePath' => ['ui' => 'footerFilePath'],
-        'ui_logoFilePath' => ['ui' => 'logoFilePath'],
-        'ui_headerForegroundColor' => ['ui' => 'headerForegroundColor'],
-        'ui_headerBackgroundColor' => ['ui' => 'headerBackgroundColor'],
-        'ui_headerTextColor' => ['ui' => 'headerTextColor'],
         'ui_supportLink' => ['ui' => 'supportLink'],
         'cookie_adminDomain' => ['cookie' => 'adminDomain'],
         'ui_loaderDelay' => ['ui' => 'loaderDelay'],
@@ -142,6 +139,16 @@ $aSettings = [
             ],
             [
                 'type' => 'text',
+                'name' => 'ui_logoFilePath',
+                'text' => $strCustomLogo,
+                'size' => 35,
+                'hint' => $strCustomLogoHint,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
                 'name' => 'ui_headerFilePath',
                 'text' => $strMyHeader,
                 'size' => 35,
@@ -153,42 +160,6 @@ $aSettings = [
                 'type' => 'text',
                 'name' => 'ui_footerFilePath',
                 'text' => $strMyFooter,
-                'size' => 35,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
-                'name' => 'ui_logoFilePath',
-                'text' => $strMyLogo,
-                'size' => 35,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
-                'name' => 'ui_headerForegroundColor',
-                'text' => $strGuiHeaderForegroundColor,
-                'size' => 35,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
-                'name' => 'ui_headerBackgroundColor',
-                'text' => $strGuiHeaderBackgroundColor,
-                'size' => 35,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
-                'name' => 'ui_headerTextColor',
-                'text' => $strGuiHeaderTextColor,
                 'size' => 35,
             ],
             [

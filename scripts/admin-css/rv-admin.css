@@ -124,25 +124,25 @@
   name: "revive-dark";
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #1b2430;
-  --color-base-200: #131a23;
-  --color-base-300: #2d3946;
-  --color-base-content: #dce3ea;
-  --color-primary: #5d9ad6;
+  --color-base-100: #263240;
+  --color-base-200: #1a232e;
+  --color-base-300: #435265;
+  --color-base-content: #f1f5f9;
+  --color-primary: #78afe5;
   --color-primary-content: #08182a;
-  --color-secondary: #8d99a6;
+  --color-secondary: #a3aeba;
   --color-secondary-content: #11161c;
-  --color-accent: #72bf4a;
+  --color-accent: #80ca5a;
   --color-accent-content: #0d1a06;
-  --color-neutral: #2c4d70;
+  --color-neutral: #35608c;
   --color-neutral-content: #ffffff;
-  --color-info: #5d9ad6;
+  --color-info: #78afe5;
   --color-info-content: #08182a;
-  --color-success: #62b84d;
+  --color-success: #72c45d;
   --color-success-content: #0b1a06;
-  --color-warning: #e2a72c;
+  --color-warning: #e8b03a;
   --color-warning-content: #231800;
-  --color-error: #f06a5f;
+  --color-error: #f58379;
   --color-error-content: #2a0603;
   --radius-selector: .25rem;
   --radius-field: .375rem;
@@ -162,16 +162,13 @@
 }
 
 /* Brand colours readable on the dark theme, picked or from the system while
-   no theme is picked; the bundled logo has a variant for each theme. */
+   no theme is picked. The logo (rv-logo), custom ones included, turns white on it. */
 @layer base {
-  .rv-logo-dark { display: none; }
-  [data-theme="revive-dark"] { --color-brand-navy: #a9c9ea; --color-brand-green: #7fcb57; }
-  [data-theme="revive-dark"] .rv-logo-light { display: none; }
-  [data-theme="revive-dark"] .rv-logo-dark { display: block; }
+  [data-theme="revive-dark"] { --color-brand-navy: #b4d1ee; --color-brand-green: #7fcb57; }
+  [data-theme="revive-dark"] .rv-logo { filter: brightness(0) invert(1); }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) { --color-brand-navy: #a9c9ea; --color-brand-green: #7fcb57; }
-    :root:not([data-theme]) .rv-logo-light { display: none; }
-    :root:not([data-theme]) .rv-logo-dark { display: block; }
+    :root:not([data-theme]) { --color-brand-navy: #b4d1ee; --color-brand-green: #7fcb57; }
+    :root:not([data-theme]) .rv-logo { filter: brightness(0) invert(1); }
   }
 }
 
@@ -184,16 +181,56 @@
   .icon { display: inline-block; flex: none; width: 1rem; height: 1rem; }
 }
 
-@layer components {
-  /* Shell: the sidebar sits under the sticky top bar on wide screens */
-  @media (width >= 64rem) {
-    .rv-drawer > .drawer-side { position: sticky; top: 3.5rem; height: calc(100dvh - 3.5rem); }
+/* Shell: the sidebar, and the menu it is on small screens, sits under the sticky
+   top bar (min-h-14). That is lower under a custom header file: rv-admin.js sets
+   --rv-nav-top as it opens the menu. Unlayered, as daisyUI places .drawer-side in
+   a later layer */
+.rv-drawer > .drawer-side { top: var(--rv-nav-top, 3.5rem); height: calc(100dvh - var(--rv-nav-top, 3.5rem)); }
+
+/* The sidebar collapsed to its icons (rv-rail, set by its button). The name of a page,
+   its sub-pages and the notices of plugins pop out on hover or focus: out of sight
+   rather than hidden until then, so that they can be reached with the keyboard.
+   Pop-outs need the overflow, so a window too low for them keeps the sidebar.
+   Unlayered, as above */
+.rv-rail-only { display: none; }
+@media (width >= 64rem) and (height < 36rem) {
+  .rv-rail .rv-rail-head .btn { display: none; }
+}
+@media (width >= 64rem) and (height >= 36rem) {
+  .rv-rail > .drawer-side { overflow: visible; }
+  .rv-rail #rv-sidebar { width: 3.5rem; padding-inline: .5rem; }
+  .rv-rail .rv-rail-head { justify-content: center; }
+  .rv-rail .rv-rail-title { display: none; }
+  .rv-rail .rv-rail-only { display: flex; }
+
+  .rv-rail #rv-sidebar .menu > li { position: relative; }
+  .rv-rail #rv-sidebar .menu > li > a { display: flex; justify-content: center; height: 2.25rem; padding: 0; }
+  .rv-rail #rv-sidebar .menu > li:has(> ul .menu-active) > a { background: var(--color-neutral); color: var(--color-neutral-content); }
+
+  .rv-rail #rv-sidebar :is(.menu > li > ul, .menu > li > a > .rv-nav-label, .rv-notice-text) {
+    position: absolute; inset-inline-start: calc(100% + .75rem); top: 0; z-index: 1; margin: 0;
+    border: var(--border) solid var(--color-base-300); border-radius: var(--radius-box);
+    background: var(--color-base-100); color: var(--color-base-content); box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+  }
+  .rv-rail #rv-sidebar .menu > li > ul { width: 15rem; padding: .5rem; }
+  .rv-rail #rv-sidebar .menu > li > a > .rv-nav-label { padding: .4375rem .75rem; font-weight: 500; white-space: nowrap; pointer-events: none; }
+  .rv-rail #rv-sidebar .rv-notice-text { width: 17rem; padding: .75rem; }
+  .rv-rail #rv-sidebar .rv-notice { position: relative; justify-content: center; margin-top: .75rem; padding: .625rem 0; }
+
+  /* The mouse crosses the gap without closing them */
+  .rv-rail #rv-sidebar :is(.menu > li > ul, .rv-notice-text)::before {
+    content: ""; position: absolute; inset-block: 0; inset-inline-start: -.875rem; width: .875rem; background: none; opacity: 1;
   }
 
-  /* Custom branding colours (Configuration > Interface), set on .rv-topbar by layout/base */
-  .rv-topbar.rv-branded { background-color: var(--rv-header-bg, var(--color-base-100)); color: var(--rv-header-text, inherit); }
-  .rv-topbar.rv-branded .tab { color: var(--rv-header-text, inherit); }
-  .rv-brand-name { color: var(--rv-header-fg, var(--color-brand-navy)); }
+  .rv-rail #rv-sidebar :is(.menu > li:not(:hover, :focus-within) > ul, .menu > li:not(:hover, :focus-within) > a > .rv-nav-label, .menu > li:has(> ul) > a > .rv-nav-label, .rv-notice:not(:hover, :focus, :focus-within) > .rv-notice-text) {
+    width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}
+
+@layer components {
+  /* The button opening the menu of small screens (#rv-nav) closes it again */
+  body:has(#rv-nav:checked) .rv-nav-open, body:not(:has(#rv-nav:checked)) .rv-nav-close { display: none; }
+  body:has(#rv-nav:focus-visible) .rv-nav-button { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
   /* Standalone pages: login, password recovery, errors */
   .rv-standalone { background: radial-gradient(1200px 500px at 50% -200px, color-mix(in oklab, var(--color-primary) 13%, var(--color-base-200)) 0%, transparent 70%), var(--color-base-200); }
@@ -236,6 +273,14 @@
 .rv-busy-spinner { display: none; }
 [aria-busy="true"] > .rv-busy-spinner { display: inline-block; }
 [aria-busy="true"] { pointer-events: none; }
+
+/* Tables on phones: half the cell padding, which leaves the names room next to
+   the actions. Unlayered, as daisyUI places .table in the utilities layer */
+@media (width < 40rem) {
+  .table :is(th, td) { padding-inline: .5rem; }
+  /* The details under a name may wrap too: sizes, URLs */
+  .rv-row-meta > span { white-space: normal; overflow-wrap: anywhere; }
+}
 
 /* List pages: details under an entity name, and the PEAR pager's markup
    (OX_buildPager(): a.page, span.current, span.summary) */
