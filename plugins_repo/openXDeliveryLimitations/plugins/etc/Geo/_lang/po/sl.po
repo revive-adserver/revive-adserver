@@ -14,12 +14,12 @@ msgstr ""
 "X-Crowdin-File: /openXDeliveryLimitations/plugins/etc/Geo/_lang/po/en.po\n"
 "X-Crowdin-File-ID: 366\n"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/City.class.php:75
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/Subdivision1.class.php:75
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/City.class.php:70
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/Subdivision1.class.php:73
 msgid "Country"
 msgstr "Država"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/City.class.php:90
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/City.class.php:71
 msgid "City(s)"
 msgstr "Mesto(a)"
 
@@ -51,15 +51,7 @@ msgstr "Je znotraj"
 msgid "Is not within"
 msgstr "Ni znotraj"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/Latlong.class.php:90
-msgid "Latitude"
-msgstr "Zemljepisna širina"
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/Latlong.class.php:96
-msgid "Longitude"
-msgstr "Zemljepisna dolžina"
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/Subdivision1.class.php:94
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Geo/Subdivision1.class.php:74
 msgid "Subdivision(s)"
 msgstr "Poddelitev"
 

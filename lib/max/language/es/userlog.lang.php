@@ -50,3 +50,5 @@ $GLOBALS['strUserlog'][phpAds_actionPriorityCalculation] = "Prioridad recalculad
 $GLOBALS['strUserlog'][phpAds_actionPublisherReportMailed] = "Informe para el sitio web {id} enviado por correo electrónico";
 $GLOBALS['strUserlog'][phpAds_actionWarningMailed] = "Advertencia de desactivación para la campaña {id} enviada por correo electrónico";
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Notificación de activación de la campaña {id} enviada por e-mail";
+
+// Audit trail and maintenance log pages

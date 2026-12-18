@@ -278,10 +278,6 @@ $GLOBALS['strSSLSettings'] = "SSL nastavitve";
 $GLOBALS['requireSSL'] = "Vsili SSL dostop do uporabniškega vmesnika";
 $GLOBALS['sslPort'] = "SSL port, ki ga uporablja Web Server";
 $GLOBALS['strDashboardSettings'] = "Nastavitve Nadzorne plošče";
-$GLOBALS['strMyLogo'] = "Ime datoteke po meri za logotip";
-$GLOBALS['strGuiHeaderForegroundColor'] = "Barva header-ja v ospredju";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Barva header-ja v ozadju";
-$GLOBALS['strGuiHeaderTextColor'] = "Barva besedila v header-ju";
 $GLOBALS['strGzipContentCompression'] = "Uporabi GZIP za stiskanje vsebine";
 
 // Regenerate Platfor Hash script

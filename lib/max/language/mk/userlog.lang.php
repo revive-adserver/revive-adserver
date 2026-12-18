@@ -18,3 +18,5 @@ $GLOBALS['strDeliveryEngine'] = "Мотор за испорака";
 if (!isset($GLOBALS['strUserlog'])) {
     $GLOBALS['strUserlog'] = [];
 }
+
+// Audit trail and maintenance log pages

@@ -108,7 +108,6 @@ $GLOBALS['strDashboardSystemMessage'] = "Wiadomość systemowa";
 $GLOBALS['strDashboardErrorHelp'] = "Jeśli błąd będzie się powtarzał proszę opisz problem szczegółowo na <a href='http://forum.openx.org/'>forum OpenX</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Priorytet";
 $GLOBALS['strPriorityLevel'] = "Poziom priorytetu";
 $GLOBALS['strCapping'] = "Ograniczenia";
 
@@ -124,7 +123,6 @@ $GLOBALS['strVariables'] = "Zmienne";
 $GLOBALS['strComments'] = "Komentarze";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Działasz jako";
 $GLOBALS['strWorkingAs'] = "Działasz jako";
 $GLOBALS['strSwitchTo'] = "Przełącz na";
 $GLOBALS['strWorkingFor'] = "%s dla...";
@@ -178,11 +176,8 @@ $GLOBALS['strTrackerID'] = "ID trackera";
 $GLOBALS['strTrackerName'] = "Nazwa trackera";
 $GLOBALS['strTrackerImageTag'] = "Znacznik obrazka";
 $GLOBALS['strTrackerJsTag'] = "Znacznik Javascript";
-$GLOBALS['strBanners'] = "Banery";
-$GLOBALS['strCampaigns'] = "Kampanie";
 $GLOBALS['strCampaignID'] = "ID kampanii";
 $GLOBALS['strCampaignName'] = "Nazwa kampanii";
-$GLOBALS['strCountry'] = "Kraj";
 $GLOBALS['strStatsAction'] = "Akcja";
 $GLOBALS['strWindowDelay'] = "Opóźnienie okna";
 $GLOBALS['strStatsVariables'] = "Zmienne";
@@ -255,6 +250,9 @@ $GLOBALS['strAddCampaign_Key'] = "Dodaj <u>n</u>ową kampanię";
 $GLOBALS['strLinkedCampaigns'] = "Kampanie podłączone";
 $GLOBALS['strCampaignProperties'] = "Właściwości kampanii";
 $GLOBALS['strCampaignOverview'] = "Przegląd kampanii";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "W ciągu ostatnich 7 dni";
 $GLOBALS['strNoCampaigns'] = "Obecnie brak kampanii zdefiniowanych dla tego reklamodawcy.";
 $GLOBALS['strConfirmDeleteCampaign'] = "Czy na pewno chcesz usunąć tę kampanię?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Czy na pewno chcesz usunąć wybrane kampanie?";
@@ -829,6 +827,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Aktywuj opcję Audyt, aby uruchomić p
 $GLOBALS['strUnsavedChanges'] = "Nie zapisałeś zmian na tej stronie. Pamiętaj, aby nacisnąć przycisk \"Zapisz zmiany\" kiedy skończysz.";
 
 //confirmation messages
+
 
 
 

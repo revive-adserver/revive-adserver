@@ -68,6 +68,10 @@ $GLOBALS['strDeliveryLimitations'] = "Leveransregler";
 //  Append codes
 
 $GLOBALS['strPlugins'] = "Tillägg";
+$GLOBALS['strPluginVersion'] = "Version";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Webbsida";
 
 
 // Users

@@ -91,7 +91,6 @@ $GLOBALS['strNotice'] = "Įspėjimas";
 // Dashboard Errors
 
 // Priority
-$GLOBALS['strPriority'] = "Pirmenybė";
 $GLOBALS['strPriorityLevel'] = "Pirmumo lygmuo";
 
 // Properties
@@ -106,7 +105,6 @@ $GLOBALS['strVariables'] = "Kintamieji";
 $GLOBALS['strComments'] = "Komentarai";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Dirbama kaip";
 $GLOBALS['strWorkingAs'] = "Dirbama kaip";
 $GLOBALS['strWorkingFor'] = "%s skirta...";
 $GLOBALS['strLinkUser_Key'] = "Susieti <u>v</u>artotojus";
@@ -150,11 +148,8 @@ $GLOBALS['strTotalConversions'] = "Viso konvertavimų";
 $GLOBALS['strDateTime'] = "Data Laikas";
 $GLOBALS['strTrackerID'] = "Agento ID";
 $GLOBALS['strTrackerName'] = "Agento vardas";
-$GLOBALS['strBanners'] = "Baneriai";
-$GLOBALS['strCampaigns'] = "Kampanija";
 $GLOBALS['strCampaignID'] = "Kampanijos ID";
 $GLOBALS['strCampaignName'] = "Kampanijos pavadinimas";
-$GLOBALS['strCountry'] = "Šalis";
 $GLOBALS['strStatsAction'] = "Veiksmas";
 $GLOBALS['strWindowDelay'] = "Lango atidėjimas";
 $GLOBALS['strStatsVariables'] = "Kintamieji";
@@ -228,6 +223,9 @@ $GLOBALS['strCampaigns'] = "Kampanija";
 $GLOBALS['strAddCampaign'] = "pridėti naują kampaniją";
 $GLOBALS['strAddCampaign_Key'] = "Pridėti <u>n</u>ają kampaniją";
 $GLOBALS['strCampaignOverview'] = "Kampanijos peržiūra";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Paskutinias septynias dienas";
 $GLOBALS['strConfirmDeleteCampaign'] = "Ar tikrai norite ištrinti šią kampaniją?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Ar tikrai norite ištrinti šią kampaniją?";
 $GLOBALS['strShowParentAdvertisers'] = "Rodyti pagrindinius reklamos skleidėjus";
@@ -723,6 +721,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Aktyvuokite Audit Trail norėdami prad
 
 
 //confirmation messages
+
 
 
 

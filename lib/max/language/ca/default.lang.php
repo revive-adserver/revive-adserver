@@ -107,12 +107,10 @@ $GLOBALS['strDashboardErrorCode'] = "codi";
 $GLOBALS['strDashboardSystemMessage'] = "Missatge del sistema";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioritat";
 $GLOBALS['strPriorityLevel'] = "Nivell de prioritat";
 $GLOBALS['strOverrideAds'] = "Anuncis de campanyes de substitució";
 $GLOBALS['strHighAds'] = "Anuncis de campanyes de contracte";
 $GLOBALS['strLowAds'] = "Anuncis de campanyes romanents";
-$GLOBALS['strLimitations'] = "Regles d'entrega";
 $GLOBALS['strNoLimitations'] = "No hi ha regles d'entrega";
 $GLOBALS['strCapping'] = "Limitació";
 
@@ -129,7 +127,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Comentaris";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Treballant com";
 $GLOBALS['strWorkingAs_Key'] = "<u>T</u>reballant com";
 $GLOBALS['strWorkingAs'] = "Treballant com";
 $GLOBALS['strSwitchTo'] = "Canvia a";
@@ -184,11 +181,8 @@ $GLOBALS['strTotalConversions'] = "Conversions totals";
 $GLOBALS['strDateTime'] = "Data i hora";
 $GLOBALS['strTrackerImageTag'] = "Etiqueta d'imatge";
 $GLOBALS['strTrackerJsTag'] = "Etiqueta de Javascript";
-$GLOBALS['strBanners'] = "Bàners";
-$GLOBALS['strCampaigns'] = "Campanyes";
 $GLOBALS['strCampaignID'] = "Identificador de campanya";
 $GLOBALS['strCampaignName'] = "Nom de la campanya";
-$GLOBALS['strCountry'] = "País";
 $GLOBALS['strStatsAction'] = "Acció";
 $GLOBALS['strStatsVariables'] = "Variables";
 
@@ -262,6 +256,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "per anunciant";
 $GLOBALS['strLinkedCampaigns'] = "Campanyes vinculades";
 $GLOBALS['strCampaignProperties'] = "Propietats de la campanya";
 $GLOBALS['strCampaignOverview'] = "Visió general de la campanya";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Darrers 7 dies";
 $GLOBALS['strCampaignHistory'] = "Estadístiques de la campanya";
 $GLOBALS['strNoCampaigns'] = "Actualment no hi ha cap campanya per a aquest anunciant.";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Actualment no hi ha cap campanya, perquè no hi ha anunciants. Per crear una campanya <a href='advertiser-edit.php'>afegeix un nou anunciant</a> primer.";
@@ -570,6 +567,7 @@ $GLOBALS['strPriority'] = "Prioritat";
 
 // Preferences
 $GLOBALS['strPreferences'] = "Preferències";
+$GLOBALS['strThemeSystem'] = "Sistema";
 $GLOBALS['strUserPreferences'] = "Preferències de l'usuari";
 $GLOBALS['strChangePassword'] = "Canvia la contrasenya";
 $GLOBALS['strChangeEmail'] = "Canvia el correu electrònic";
@@ -653,6 +651,7 @@ $GLOBALS['strCampaignGoTo'] = "Vés a la pàgina de campanyes";
 
 
 //confirmation messages
+
 
 
 

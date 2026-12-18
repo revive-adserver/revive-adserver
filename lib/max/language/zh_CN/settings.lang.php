@@ -125,10 +125,6 @@ $GLOBALS['strSSLSettings'] = "HTTPS";
 $GLOBALS['requireSSL'] = "强制使用 HTTPS 登录用户界面";
 $GLOBALS['sslPort'] = "HTTPS 端口";
 $GLOBALS['strDashboardSettings'] = "首页仪表盘";
-$GLOBALS['strMyLogo'] = "Logo 文件名或 URL";
-$GLOBALS['strGuiHeaderForegroundColor'] = "页眉前景色";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "页眉背景色";
-$GLOBALS['strGuiHeaderTextColor'] = "页眉文本颜色";
 $GLOBALS['strGzipContentCompression'] = "使用 GZIP 压缩";
 
 // Regenerate Platfor Hash script

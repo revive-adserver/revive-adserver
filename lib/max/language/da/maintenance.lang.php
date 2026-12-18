@@ -95,6 +95,10 @@ $GLOBALS['strAndPlain'] = "og";
 
 //  Append codes
 
+$GLOBALS['strPluginFile'] = "Fil";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Webside";
 
 
 // Users

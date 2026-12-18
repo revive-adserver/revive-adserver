@@ -215,10 +215,6 @@ $GLOBALS['strDefaultTrackerType'] = "默認跟蹤模式";
 $GLOBALS['strSSLSettings'] = "SSL設置";
 $GLOBALS['requireSSL'] = "強制使用SSL訪問用戶介面(UI)";
 $GLOBALS['sslPort'] = "Web伺服器使用的SSL端口";
-$GLOBALS['strMyLogo'] = "自定義logo文件名";
-$GLOBALS['strGuiHeaderForegroundColor'] = "頁眉前景顏色";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "頁眉背景顏色";
-$GLOBALS['strGuiHeaderTextColor'] = "頁眉文本的顏色";
 $GLOBALS['strGzipContentCompression'] = "使用GZIP進行壓縮";
 
 // Regenerate Platfor Hash script

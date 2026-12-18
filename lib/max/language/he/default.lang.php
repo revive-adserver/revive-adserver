@@ -117,13 +117,11 @@ $GLOBALS['strDashboardSystemMessage'] = "הודעת מערכת";
 $GLOBALS['strDashboardErrorHelp'] = "אם שגיאה זו חוזררת אנא תאר את הבעיה שלך בפירוט, ניתן לדווח את זה בכתובת <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "קדימויות";
 $GLOBALS['strPriorityLevel'] = "רמת קידמות";
 $GLOBALS['strOverrideAds'] = "לעקוף את קמפיין פרסומי";
 $GLOBALS['strHighAds'] = "חוזה לקמפיין פרסומי";
 $GLOBALS['strECPMAds'] = "eCPM קמפיין פרסומי";
 $GLOBALS['strLowAds'] = "שריד קמפיין פרסומי";
-$GLOBALS['strLimitations'] = "כללי משלוח";
 $GLOBALS['strNoLimitations'] = "אין חוקים למשלוח";
 $GLOBALS['strCapping'] = "מיצוי";
 
@@ -140,7 +138,6 @@ $GLOBALS['strID'] = "מזהה";
 $GLOBALS['strComments'] = "הערות";
 
 // User access
-$GLOBALS['strWorkingAs'] = "עובד כ";
 $GLOBALS['strWorkingAs_Key'] = "<u>ע</u>ובד כ";
 $GLOBALS['strWorkingAs'] = "עובד כ";
 $GLOBALS['strSwitchTo'] = "עבור ל";
@@ -206,11 +203,8 @@ $GLOBALS['strTrackerName'] = "שם רכיב המעקב";
 $GLOBALS['strTrackerImageTag'] = "תג התמונה";
 $GLOBALS['strTrackerJsTag'] = "תג Javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = "תמיד להציג קוד המצורפות, גם אם ללא המרה נרשם על-ידי המעקב?";
-$GLOBALS['strBanners'] = "באנרים";
-$GLOBALS['strCampaigns'] = "קמפיינים";
 $GLOBALS['strCampaignID'] = "מס' קמפיין";
 $GLOBALS['strCampaignName'] = "שם קמפיין";
-$GLOBALS['strCountry'] = "מדינה";
 $GLOBALS['strStatsAction'] = "פעולה";
 $GLOBALS['strWindowDelay'] = "תצוגת חלון";
 $GLOBALS['strStatsVariables'] = "משתנים";
@@ -298,6 +292,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "עבור המפרסם";
 $GLOBALS['strLinkedCampaigns'] = "קמפיינים מקושרים";
 $GLOBALS['strCampaignProperties'] = "מאפייני קמפיין";
 $GLOBALS['strCampaignOverview'] = "קמפיין מבט כולל";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "7 ימים אחרונים";
 $GLOBALS['strCampaignHistory'] = "סטטיסטיקת קמפיין";
 $GLOBALS['strNoCampaigns'] = "אין כעת אף קמפיין מוגדר";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "יש כרגע אין קמפיינים מוגדרים, כי אין מפרסמים. כדי ליצור קמפיין, יש <a href='advertiser-edit.php'> להוסיף מפרסם חדש </a> קודם.";
@@ -1023,6 +1020,7 @@ $GLOBALS['strUnsavedChanges'] = "You have unsaved changes on this page, make sur
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "You are now working as <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "You don't have access to that page. You have been re-directed.";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "Advertiser <a href='%s'>%s</a> has been added, <a href='%s'>add a campaign</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "Advertiser <a href='%s'>%s</a> has been updated";

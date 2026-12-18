@@ -234,10 +234,6 @@ $GLOBALS['strSSLSettings'] = "Setări SSL";
 $GLOBALS['requireSSL'] = "Forţează Accesul prin SSL la Interfaţa Utilizatorului";
 $GLOBALS['sslPort'] = "Port SSL Folosit de Server-ul Web";
 $GLOBALS['strDashboardSettings'] = "Setări Panou Principal";
-$GLOBALS['strMyLogo'] = "Numele fişierului cu emblema personalizată";
-$GLOBALS['strGuiHeaderForegroundColor'] = "Culoarea de prim-plan a antetului";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Culoarea de fundal a antetului";
-$GLOBALS['strGuiHeaderTextColor'] = "Culoarea textului din antet";
 $GLOBALS['strGzipContentCompression'] = "Foloseşte Compresia GZIP pentru Conţinut";
 
 // Regenerate Platfor Hash script

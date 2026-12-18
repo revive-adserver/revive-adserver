@@ -99,7 +99,6 @@ $GLOBALS['strDashboardErrorCode'] = "κώδικας";
 $GLOBALS['strDashboardSystemMessage'] = "Μήνυμα συστήματος";
 
 // Priority
-$GLOBALS['strPriority'] = "Προτεραιότητα";
 $GLOBALS['strPriorityLevel'] = "Επίπεδο Προτεραιότητας";
 $GLOBALS['strCapping'] = "Υπερκάληψη";
 
@@ -143,10 +142,8 @@ $GLOBALS['strRequests'] = "Αιτήματα";
 $GLOBALS['strImpressions'] = "Εντυπώσεις";
 $GLOBALS['strCTR'] = "CTR";
 $GLOBALS['strTotalClicks'] = "Συνολικά Clicks";
-$GLOBALS['strCampaigns'] = "Καμπάνια";
 $GLOBALS['strCampaignID'] = "Κωδικός Καμπάνιας";
 $GLOBALS['strCampaignName'] = "Όνομα Καμπάνιας";
-$GLOBALS['strCountry'] = "Χώρα";
 $GLOBALS['strStatsAction'] = "Ενέργεια";
 $GLOBALS['strWindowDelay'] = "Καθυστέρηση παραθύρου";
 $GLOBALS['strStatsVariables'] = "Μεταβλητές";
@@ -206,6 +203,9 @@ $GLOBALS['strAddCampaign_Key'] = "Προσθήκη <u>ν</u>έας καμπάν�
 $GLOBALS['strLinkedCampaigns'] = "Συνδεδεμένες Καμπάνιες";
 $GLOBALS['strCampaignProperties'] = "Ιδιότητες Καμπάνιας";
 $GLOBALS['strCampaignOverview'] = "Σύνοψη Καμπάνιας";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Τελευταίες 7 ημέρες";
 $GLOBALS['strHiddenCampaign'] = "Καμπάνια";
 $GLOBALS['strHiddenAd'] = "Διαφήμιση";
 $GLOBALS['strHiddenAdvertiser'] = "Διαφημιζόμενος";
@@ -416,6 +416,7 @@ $GLOBALS['strVariableDescription'] = "Περιγραφή";
 
 
 //confirmation messages
+
 
 
 

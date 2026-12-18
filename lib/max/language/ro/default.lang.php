@@ -96,7 +96,6 @@ $GLOBALS['strDashboardSystemMessage'] = "Mesaj al sistemului";
 $GLOBALS['strDashboardErrorHelp'] = "Daca această eroare se va repeta te rugăm să descrii problema detaliat şi să o postezi în <a href='http://forum.openx.org/'>forumul OpenX</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioritate";
 $GLOBALS['strPriorityLevel'] = "Nivel prioritate";
 $GLOBALS['strCapping'] = "Limitare";
 
@@ -112,7 +111,6 @@ $GLOBALS['strVariables'] = "Variabile";
 $GLOBALS['strComments'] = "Comentarii";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Lucrezi ca";
 $GLOBALS['strWorkingAs'] = "Lucrezi ca";
 $GLOBALS['strSwitchTo'] = "Schimbă către";
 $GLOBALS['strWorkingFor'] = "%s pentru...";
@@ -170,11 +168,8 @@ $GLOBALS['strTrackerID'] = "ID Contor";
 $GLOBALS['strTrackerName'] = "Nume Contor";
 $GLOBALS['strTrackerImageTag'] = "Tag Imagine";
 $GLOBALS['strTrackerJsTag'] = "Tag Javascript";
-$GLOBALS['strBanners'] = "Bannere";
-$GLOBALS['strCampaigns'] = "Campanii";
 $GLOBALS['strCampaignID'] = "ID Campanie";
 $GLOBALS['strCampaignName'] = "Nume Campanie";
-$GLOBALS['strCountry'] = "Ţara";
 $GLOBALS['strStatsAction'] = "Acţiune";
 $GLOBALS['strWindowDelay'] = "Întârziere fereastră";
 $GLOBALS['strStatsVariables'] = "Variabile";
@@ -251,6 +246,9 @@ $GLOBALS['strAddCampaign_Key'] = "Adaugă campanie <u>n</u>ouă";
 $GLOBALS['strLinkedCampaigns'] = "Campanii asociate";
 $GLOBALS['strCampaignProperties'] = "Proprietăţi campanie";
 $GLOBALS['strCampaignOverview'] = "Vizualizare Campanie";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Ultimele 7 zile";
 $GLOBALS['strNoCampaigns'] = "Momentan nu este definită nici o campanie activă";
 $GLOBALS['strConfirmDeleteCampaign'] = "Eşti sigur că vrei să ştergi aceasta campanie?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Eşti sigur că vrei să ştergi aceasta campanie?";
@@ -817,6 +815,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Activează Urmărirea Bilanţului pent
 $GLOBALS['strUnsavedChanges'] = "Nu ai salvat schimbările din această pagină, asigură-te că vei apăsa \"Salvează Shimbări\" când ai terminat";
 
 //confirmation messages
+
 
 
 

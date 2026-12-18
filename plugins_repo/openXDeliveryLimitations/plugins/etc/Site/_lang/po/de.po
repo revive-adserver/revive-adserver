@@ -18,27 +18,35 @@ msgstr ""
 msgid "Is all of"
 msgstr "Ist alles von"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:72
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Channel.class.php:183
+msgid "Site - Delivery Rule Set"
+msgstr ""
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:54
 msgid "Enter hostnames below to remove matching entries from the list"
 msgstr "Geben Sie unten Host-Namen ein, um entsprechende Einträge aus der Liste zu entfernen"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:75
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:55
 msgid "Remove Hostnames"
 msgstr "Host-Namen entfernen"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:77
-msgid "Enter domains below to remove matching entries from the list"
-msgstr "Geben Sie Domains unten ein, um entsprechende Einträge aus der Liste zu entfernen"
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:80
-msgid "Remove Domains"
-msgstr "Domänen entfernen"
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:96
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:55
 msgid "WARNING"
 msgstr "WARNUNG"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:97
-msgid "The Registerable Domain List delivery rule cannot be used; it requires that the PHP <i>intl</i> extension be installed."
-msgstr "Die Auslieferungsregel \"Registrierbare Domänenliste\" kann nicht verwendet werden; sie erfordert die Installation der <i>intl</i> PHP-Erweiterung."
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:59
+msgid "Enter domains below to remove matching entries from the list"
+msgstr "Geben Sie Domains unten ein, um entsprechende Einträge aus der Liste zu entfernen"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:60
+msgid "Remove Domains"
+msgstr "Domänen entfernen"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Variable.class.php:62
+msgid "Name"
+msgstr "Name"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Variable.class.php:63
+msgid "Value"
+msgstr "Wert"
 

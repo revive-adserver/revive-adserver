@@ -18,27 +18,35 @@ msgstr ""
 msgid "Is all of"
 msgstr ""
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:72
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Channel.class.php:183
+msgid "Site - Delivery Rule Set"
+msgstr ""
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:54
 msgid "Enter hostnames below to remove matching entries from the list"
 msgstr ""
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:75
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:55
 msgid "Remove Hostnames"
 msgstr ""
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:77
-msgid "Enter domains below to remove matching entries from the list"
-msgstr "Eşleşen girdileri listeden kaldırmak için aşağıdaki alan adlarını girin"
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:80
-msgid "Remove Domains"
-msgstr ""
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:96
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:55
 msgid "WARNING"
 msgstr ""
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:97
-msgid "The Registerable Domain List delivery rule cannot be used; it requires that the PHP <i>intl</i> extension be installed."
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:59
+msgid "Enter domains below to remove matching entries from the list"
+msgstr "Eşleşen girdileri listeden kaldırmak için aşağıdaki alan adlarını girin"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:60
+msgid "Remove Domains"
 msgstr ""
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Variable.class.php:62
+msgid "Name"
+msgstr "İsim"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Variable.class.php:63
+msgid "Value"
+msgstr "Değer"
 

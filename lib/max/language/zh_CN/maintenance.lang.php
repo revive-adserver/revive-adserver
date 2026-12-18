@@ -59,6 +59,10 @@ $GLOBALS['strAndPlain'] = "和";
 //  Append codes
 
 $GLOBALS['strPlugins'] = "插件";
+$GLOBALS['strPluginVersion'] = "版本";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "媒体";
 
 
 // Users

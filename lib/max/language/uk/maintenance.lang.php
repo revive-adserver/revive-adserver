@@ -138,6 +138,11 @@ $GLOBALS['strRepairAppenedCodes'] = "Были найдены некоторые 
 
 $GLOBALS['strPlugins'] = "Плагіни";
 $GLOBALS['strPluginsPrecis'] = "Діагностика та вирішення проблем із плагінами {$PRODUCT_NAME}";
+$GLOBALS['strPluginVersion'] = "Версия";
+$GLOBALS['strPluginFile'] = "Файл";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Вебсайт";
 
 $GLOBALS['strMenus'] = "Меню";
 $GLOBALS['strMenusPrecis'] = "Перебудувати кеш меню";

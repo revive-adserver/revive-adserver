@@ -118,6 +118,10 @@ $GLOBALS['strAppendCodesResult'] = "Estes são os resultados da validação da c
 $GLOBALS['strAppendCodesValid'] = "Todos códigos compilados para os rastreadores são válidos";
 $GLOBALS['strRepairAppenedCodes'] = "Algumas inconsistências foram encontradas acima, você pode reparar estas utilizando botão abaixo, isso irá recompilar todos os códigos de todos rastreadores no sistema";
 
+$GLOBALS['strPluginFile'] = "Arquivo";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Site";
 
 
 // Users

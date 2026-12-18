@@ -89,7 +89,6 @@ $GLOBALS['strNotice'] = "Бележка";
 // Dashboard Errors
 
 // Priority
-$GLOBALS['strPriority'] = "Приоритет";
 $GLOBALS['strPriorityLevel'] = "Ниво на приоритет";
 $GLOBALS['strCapping'] = "Ограничи броя реклами показвани на потребител";
 
@@ -138,10 +137,8 @@ $GLOBALS['strTotalConversions'] = "Общо конверсии";
 $GLOBALS['strDateTime'] = "Дата време";
 $GLOBALS['strTrackerID'] = "Тракер ID";
 $GLOBALS['strTrackerName'] = "Име на тракер";
-$GLOBALS['strCampaigns'] = "Кампания";
 $GLOBALS['strCampaignID'] = "Кампания ID";
 $GLOBALS['strCampaignName'] = "Име на кампания";
-$GLOBALS['strCountry'] = "Страна";
 $GLOBALS['strStatsAction'] = "Действие";
 $GLOBALS['strWindowDelay'] = "Забавяне на прозореца";
 $GLOBALS['strStatsVariables'] = "Променливи";
@@ -206,6 +203,9 @@ $GLOBALS['strAddCampaign_Key'] = "Добави <u>н</u>ова кампания"
 $GLOBALS['strLinkedCampaigns'] = "Свържи кампаниите";
 $GLOBALS['strCampaignProperties'] = "Детайли за кампаниите";
 $GLOBALS['strCampaignOverview'] = "Преглед на кампаниите";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Последните 7 дни";
 $GLOBALS['strConfirmDeleteCampaign'] = "Наистина ли искате да изтриете тази кампания?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Наистина ли искате да изтриете тази кампания?";
 $GLOBALS['strShowParentAdvertisers'] = "Покажи по-горните рекламодатели";
@@ -432,6 +432,7 @@ $GLOBALS['strTrackerType'] = "Име на тракер";
 
 
 //confirmation messages
+
 
 
 

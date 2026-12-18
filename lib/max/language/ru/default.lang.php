@@ -112,7 +112,6 @@ $GLOBALS['strDashboardSystemMessage'] = "Системное собщение";
 $GLOBALS['strDashboardErrorHelp'] = "Если эта ошибка повторяется просьба описать проблему в деталях и разместить её на <a href='http://forum.openx.org/'>OpenX форуме</а>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Приоритет";
 $GLOBALS['strPriorityLevel'] = "Уровень приоритета";
 $GLOBALS['strHighAds'] = "Îые кампании";
 $GLOBALS['strLowAds'] = "Ùе кампании";
@@ -131,7 +130,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Комментарии";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Работает как";
 $GLOBALS['strWorkingAs_Key'] = "<u>Р</u>аботаете как";
 $GLOBALS['strWorkingAs'] = "Работает как";
 $GLOBALS['strSwitchTo'] = "Переключиться в";
@@ -197,11 +195,8 @@ $GLOBALS['strTrackerName'] = "Название трекера";
 $GLOBALS['strTrackerImageTag'] = "Метка изображения";
 $GLOBALS['strTrackerJsTag'] = "Метка JavaScript";
 $GLOBALS['strTrackerAlwaysAppend'] = "Всегда отображать добавленные код, даже если преобразование не регистрируется трекером?";
-$GLOBALS['strBanners'] = "Баннеры";
-$GLOBALS['strCampaigns'] = "Кампании";
 $GLOBALS['strCampaignID'] = "ID кампании";
 $GLOBALS['strCampaignName'] = "Название кампании";
-$GLOBALS['strCountry'] = "Страна";
 $GLOBALS['strStatsAction'] = "Действие";
 $GLOBALS['strWindowDelay'] = "Задержка окна";
 $GLOBALS['strStatsVariables'] = "Переменные";
@@ -288,6 +283,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "для рекламодателя";
 $GLOBALS['strLinkedCampaigns'] = "Связанные кампании";
 $GLOBALS['strCampaignProperties'] = "Параметры кампании";
 $GLOBALS['strCampaignOverview'] = "Обзор кампании";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "За последние 7 дней";
 $GLOBALS['strNoCampaigns'] = "В настоящее время нет активных кампаний";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "В настоящее время не определено ни одной компании, потому что нет рекламодателей. Для созданий компании, сначала <a href='advertiser-edit.php'>добавьте нового рекламодателя</a>.";
 $GLOBALS['strConfirmDeleteCampaign'] = "Вы действительно хотите удалить эту кампанию?";
@@ -897,6 +895,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Активируйте аудит дл
 $GLOBALS['strUnsavedChanges'] = "У вас есть несохраненные изменения. Не забудьте нажать кнопку \"Сохранить\" когда закончите редактирование";
 
 //confirmation messages
+
 
 
 

@@ -82,5 +82,8 @@ $GLOBALS['strDeliveryLimitations'] = "כללי משלוח";
 
 $GLOBALS['strPlugins'] = "Plugins";
 
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "אתר אינטרנט";
+
 
 // Users

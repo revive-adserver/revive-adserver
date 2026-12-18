@@ -25,3 +25,5 @@ $GLOBALS['strAction'] = "Akcia";
 if (!isset($GLOBALS['strUserlog'])) {
     $GLOBALS['strUserlog'] = [];
 }
+
+// Audit trail and maintenance log pages

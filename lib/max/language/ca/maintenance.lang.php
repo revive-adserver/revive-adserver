@@ -62,6 +62,11 @@ $GLOBALS['strErrorsFound'] = "Errors trobats";
 //  Append codes
 
 $GLOBALS['strPlugins'] = "Extensions";
+$GLOBALS['strPluginVersion'] = "Versió";
+$GLOBALS['strPluginFile'] = "Fitxer";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Pàgina web";
 
 $GLOBALS['strMenus'] = "Menús";
 

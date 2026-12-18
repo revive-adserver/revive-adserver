@@ -110,13 +110,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Systemmeddelande";
 $GLOBALS['strDashboardErrorHelp'] = "Om felet upprepas vänligen beskriv ditt problem i detalj och lägg upp den på <a href='http://forum.revive-adserver.com/'>forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioritering";
 $GLOBALS['strPriorityLevel'] = "Prioriteringsnivå";
 $GLOBALS['strOverrideAds'] = "Åsidosätt Kampanjannonser";
 $GLOBALS['strHighAds'] = "Kontrakt Kampanjannonser";
 $GLOBALS['strECPMAds'] = "eCPM Kampanjannonser";
 $GLOBALS['strLowAds'] = "Återstående Kampanjannonser";
-$GLOBALS['strLimitations'] = "Leveransregler";
 $GLOBALS['strNoLimitations'] = "Inga leveransregler";
 $GLOBALS['strCapping'] = "Taksättning";
 
@@ -133,7 +131,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Kommentarer";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Arbetar som";
 $GLOBALS['strWorkingAs_Key'] = "<u>A</u>rbetar som";
 $GLOBALS['strWorkingAs'] = "Arbetar som";
 $GLOBALS['strSwitchTo'] = "Byt till";
@@ -194,11 +191,8 @@ $GLOBALS['strTrackerID'] = "Spårnings ID";
 $GLOBALS['strTrackerName'] = "Spårningsnamn";
 $GLOBALS['strTrackerImageTag'] = "Bildtagg";
 $GLOBALS['strTrackerJsTag'] = "JavaScript-tagg";
-$GLOBALS['strBanners'] = "Banners";
-$GLOBALS['strCampaigns'] = "Kampanj";
 $GLOBALS['strCampaignID'] = "Kampanj ID";
 $GLOBALS['strCampaignName'] = "Kampanjnamn";
-$GLOBALS['strCountry'] = "Land";
 $GLOBALS['strStatsAction'] = "Handling";
 $GLOBALS['strWindowDelay'] = "Fönsterdröjsmål";
 $GLOBALS['strStatsVariables'] = "Variabler";
@@ -281,6 +275,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "för annonsören";
 $GLOBALS['strLinkedCampaigns'] = "Länkade kampanjer";
 $GLOBALS['strCampaignProperties'] = "Kampanjegenskaper";
 $GLOBALS['strCampaignOverview'] = "Kampanjöversikt";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Senaste 7 dagarna";
 $GLOBALS['strCampaignHistory'] = "Kampanjstatistik";
 $GLOBALS['strNoCampaigns'] = "Det finns för närvarande inga kampanjer definierade för denna annonsör.";
 $GLOBALS['strConfirmDeleteCampaign'] = "Vill du verkligen radera den här kampanjen?";
@@ -835,6 +832,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Aktivera revisionsspårning för att b
 
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "Du arbetar nu som <b>%s</b>";
+
 
 
 

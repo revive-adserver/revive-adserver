@@ -27,3 +27,5 @@ if (!isset($GLOBALS['strUserlog'])) {
     $GLOBALS['strUserlog'] = [];
 }
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Dad-ysgogwyd ymgyrch {id}";
+
+// Audit trail and maintenance log pages

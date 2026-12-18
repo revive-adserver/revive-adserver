@@ -41,3 +41,5 @@ if (!isset($GLOBALS['strUserlog'])) {
     $GLOBALS['strUserlog'] = [];
 }
 $GLOBALS['strUserlog'][phpAds_actionAdvertiserReportMailed] = "Сповіщення про активацію кампанії {id} надіслано електронною поштою";
+
+// Audit trail and maintenance log pages

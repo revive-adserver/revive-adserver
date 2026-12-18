@@ -91,6 +91,10 @@ $GLOBALS['strAndPlain'] = "與";
 
 //  Append codes
 
+$GLOBALS['strPluginFile'] = "文件";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "網站";
 
 
 // Users

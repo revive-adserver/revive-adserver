@@ -240,10 +240,6 @@ $GLOBALS['strSSLSettings'] = "Ustawienia SSL";
 $GLOBALS['requireSSL'] = "Wymuś dostęp SSL w interfejsie użytkownika";
 $GLOBALS['sslPort'] = "Port SSL używany przez serwer WWW";
 $GLOBALS['strDashboardSettings'] = "Ustawienia Panelu Nawigacyjnego";
-$GLOBALS['strMyLogo'] = "Nazwa pliku logo";
-$GLOBALS['strGuiHeaderForegroundColor'] = "Kolor planu pierwszego w nagłówku";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Kolor tła nagłówka";
-$GLOBALS['strGuiHeaderTextColor'] = "Kolor tekstu w nagłówku";
 $GLOBALS['strGzipContentCompression'] = "Użyj kompresji zawartości GZIP";
 
 // Regenerate Platfor Hash script

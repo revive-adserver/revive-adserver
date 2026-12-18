@@ -71,6 +71,8 @@ if (!isset($GLOBALS['strDayShortCuts'])) {
 
 // Campaign
 
+// Home (dashboard.php)
+
 // Campaign-zone linking page
 
 
@@ -174,6 +176,7 @@ if (!isset($GLOBALS['strCappingZone'])) {
 
 
 //confirmation messages
+
 
 
 

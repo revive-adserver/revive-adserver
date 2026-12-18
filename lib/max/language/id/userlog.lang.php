@@ -50,3 +50,5 @@ $GLOBALS['strUserlog'][phpAds_actionPriorityCalculation] = "Prioritas dihitung u
 $GLOBALS['strUserlog'][phpAds_actionPublisherReportMailed] = "Laporan untuk situs web {id} dikirim melalui email";
 $GLOBALS['strUserlog'][phpAds_actionWarningMailed] = "Peringatan Deaktivasi untuk kampanye {id} dikirim melalui email";
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Pembersihan database secara otomatis.";
+
+// Audit trail and maintenance log pages

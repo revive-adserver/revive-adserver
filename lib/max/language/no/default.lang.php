@@ -93,9 +93,7 @@ $GLOBALS['strDashboardErrorCode'] = "kode";
 $GLOBALS['strDashboardSystemMessage'] = "Systemmelding";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioritet";
 $GLOBALS['strPriorityLevel'] = "Prioritetsnivå";
-$GLOBALS['strLimitations'] = "Leveranseregler";
 $GLOBALS['strNoLimitations'] = "Ingen leveranseregler";
 
 // Properties
@@ -140,11 +138,8 @@ $GLOBALS['strDeadLink'] = "Linken er ugyldig.";
 $GLOBALS['strRequests'] = "Forespørsler";
 $GLOBALS['strClicks'] = "Klikk";
 $GLOBALS['strConversions'] = "Konverteringer";
-$GLOBALS['strBanners'] = "Bannere";
-$GLOBALS['strCampaigns'] = "Kampanjer";
 $GLOBALS['strCampaignID'] = "Kampanje ID";
 $GLOBALS['strCampaignName'] = "Kampanjenavn";
-$GLOBALS['strCountry'] = "Land";
 $GLOBALS['strStatsAction'] = "Handling";
 $GLOBALS['strStatsVariables'] = "Variabler";
 
@@ -203,6 +198,9 @@ $GLOBALS['strCampaign'] = "Kampanje";
 $GLOBALS['strCampaigns'] = "Kampanjer";
 $GLOBALS['strAddCampaign'] = "Start ny kampanje";
 $GLOBALS['strAddCampaign_Key'] = "Start <u>n</u>y kampanje";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Siste 7 dager";
 $GLOBALS['strHiddenCampaign'] = "Kampanje";
 $GLOBALS['strHiddenAd'] = "Annonse";
 $GLOBALS['strHiddenAdvertiser'] = "Annonsør";
@@ -387,6 +385,7 @@ $GLOBALS['strCampaignSetUp'] = "Sett opp en kampanje i dag";
 
 
 //confirmation messages
+
 
 
 

@@ -212,10 +212,6 @@ $GLOBALS['strMyHeader'] = "Fejléc fájl helye";
 $GLOBALS['strMyFooter'] = "Lábléc fájl helye";
 $GLOBALS['strDefaultTrackerStatus'] = "Alapértelmezett követő státusz";
 $GLOBALS['strDefaultTrackerType'] = "Alapértelmezett követő típus";
-$GLOBALS['strMyLogo'] = "Egyedi logó fájl neve";
-$GLOBALS['strGuiHeaderForegroundColor'] = "Fejléc előtér színe";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Fejléc háttér színe";
-$GLOBALS['strGuiHeaderTextColor'] = "A fejléc szövegének színe";
 $GLOBALS['strGzipContentCompression'] = "GZIP tartalom tömörítés használata";
 
 // Regenerate Platfor Hash script

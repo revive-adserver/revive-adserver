@@ -127,8 +127,6 @@ $GLOBALS['strDashboardErrorHelp'] = "
 اگر این خطا تکرار شد لطفا مشکل خود را با جزییات تشریح دهید و آن را به <a href='http://forum.revive-adserver.com/'>forum.revive-adserver.com/</a> ارسال کنید.";
 
 // Priority
-$GLOBALS['strPriority'] = "
-اولویت";
 $GLOBALS['strPriorityLevel'] = "
 سطح اولویت";
 $GLOBALS['strOverrideAds'] = "نادیده گرفتن کمپین تبلیغات";
@@ -152,8 +150,6 @@ $GLOBALS['strID'] = "شناسه";
 $GLOBALS['strComments'] = "توضیحات";
 
 // User access
-$GLOBALS['strWorkingAs'] = "
-کار به عنوان";
 $GLOBALS['strWorkingAs_Key'] = "<u>
 کار به عنوان</u>";
 $GLOBALS['strWorkingAs'] = "
@@ -225,11 +221,8 @@ $GLOBALS['strTrackerName'] = "ردیاب  اسم";
 $GLOBALS['strTrackerImageTag'] = "برچسب تصویر";
 $GLOBALS['strTrackerJsTag'] = "برچسب Javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = " همیشه  کد منضم را نشان بده, حتی اگر مکالمه ای توسط ردیاب ذخیره نشده باشد?";
-$GLOBALS['strBanners'] = "تبلیغات";
-$GLOBALS['strCampaigns'] = "کمپین ها";
 $GLOBALS['strCampaignID'] = "کمپین ID";
 $GLOBALS['strCampaignName'] = "اسم کمپین";
-$GLOBALS['strCountry'] = "کشور";
 $GLOBALS['strStatsAction'] = "اقدامات";
 $GLOBALS['strWindowDelay'] = "تاخیر پنجره";
 $GLOBALS['strStatsVariables'] = "مقادیر";
@@ -319,6 +312,9 @@ $GLOBALS['strCampaignProperties'] = "
 خواص کمپین";
 $GLOBALS['strCampaignOverview'] = "
 نمای کلی کمپین";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "7 روز گذشته";
 $GLOBALS['strCampaignHistory'] = "آمار کمپین";
 $GLOBALS['strNoCampaigns'] = "در حال حاضر هیچ کمپین تعریف شده برای این تبلیغ کنندگان وجود دارد.";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "در حال حاضر هیچ کمپین تعریف شده وجود ندارد, زیرا هیچ تبلیغ کننده وجود دارد. 
@@ -1073,6 +1069,7 @@ $GLOBALS['strUnsavedChanges'] = "تنظیمات را در این صفحه ذخی
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "شما در حال انجام کار به عنوان <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "شما اجازه دسترسی به صفحه را ندارید و منقل شده اید..";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "تبلیغ دهنده <a href='%s'>%s</a> اضافه شد, <a href='%s'>اضافه کردن یک کمپین</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "Aتبلیغ دهنده <a href='%s'>%s</a> بروزرسانی شد";

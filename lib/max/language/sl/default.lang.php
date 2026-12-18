@@ -109,13 +109,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Sistemsko sporočilo";
 $GLOBALS['strDashboardErrorHelp'] = "Če se ta napaka ponovi, jo prosimo podrobno opišite in objavite na <a href='http://forum.openx.org/'>OpenX forumu</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioriteta";
 $GLOBALS['strPriorityLevel'] = "Prednostna raven";
 $GLOBALS['strOverrideAds'] = "Preglasitveni oglasi";
 $GLOBALS['strHighAds'] = "Pogodbeni oglasi";
 $GLOBALS['strECPMAds'] = "eCPM oglasi";
 $GLOBALS['strLowAds'] = "Preostali oglasi";
-$GLOBALS['strLimitations'] = "Pravila dostave";
 $GLOBALS['strNoLimitations'] = "Brez pravil dostave";
 $GLOBALS['strCapping'] = "Omejitev";
 
@@ -132,7 +130,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Komentarji";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Deluje kot";
 $GLOBALS['strWorkingAs_Key'] = "<u>D</u>elati kot";
 $GLOBALS['strWorkingAs'] = "Deluje kot";
 $GLOBALS['strSwitchTo'] = "Preklopi na";
@@ -202,11 +199,8 @@ $GLOBALS['strTrackerName'] = "Ime sledilnika";
 $GLOBALS['strTrackerImageTag'] = "Zaznamek slike";
 $GLOBALS['strTrackerJsTag'] = "Zaznamek JavaScript";
 $GLOBALS['strTrackerAlwaysAppend'] = "Vedno prikaži pripeto kodo, tudi če sledilnik ne zabeleži konverzije?";
-$GLOBALS['strBanners'] = "Pasice";
-$GLOBALS['strCampaigns'] = "Kampanje";
 $GLOBALS['strCampaignID'] = "ID kampanje";
 $GLOBALS['strCampaignName'] = "Ime kampanje";
-$GLOBALS['strCountry'] = "Država";
 $GLOBALS['strStatsAction'] = "Dejanje";
 $GLOBALS['strWindowDelay'] = "Zamik okna";
 $GLOBALS['strStatsVariables'] = "Spremenljivke";
@@ -296,6 +290,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "za oglaševalca";
 $GLOBALS['strLinkedCampaigns'] = "Kampanje z povezavami";
 $GLOBALS['strCampaignProperties'] = "Lastnosti kampanje";
 $GLOBALS['strCampaignOverview'] = "Pregled kampanje";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Zadnjih 7 dni";
 $GLOBALS['strCampaignHistory'] = "Statistika kampanje";
 $GLOBALS['strNoCampaigns'] = "Trenutno ni definiranih kampanj za tega oglaševalca";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Trenutno ni definiranih nobenih kampanj, ker ni oglaševalcev. Za ustvaritev kampanje, <a href='advertiser-edit.php'>dodajte novega oglaševalca</a> najprej.";
@@ -868,6 +865,7 @@ $GLOBALS['strSourceEdit'] = "Uredi vire";
 
 // Preferences
 $GLOBALS['strPreferences'] = "Možnosti";
+$GLOBALS['strThemeSystem'] = "Sistem";
 $GLOBALS['strUserPreferences'] = "Uporabniške nastavitve";
 $GLOBALS['strChangePassword'] = "Spremeni geslo";
 $GLOBALS['strChangeEmail'] = "Spremeni e-pošto";
@@ -976,6 +974,7 @@ $GLOBALS['strSwitchAccount'] = "Preklopi na ta račun";
 $GLOBALS['strAgencyStatusRunning'] = "Aktivna";
 $GLOBALS['strAgencyStatusInactive'] = "Neaktiven";
 $GLOBALS['strAgencyStatusPaused'] = "Ustavljena";
+$GLOBALS['strAgencies'] = "Računi";
 
 // Channels
 $GLOBALS['strChannel'] = "Nabor pravil dostave";
@@ -1019,15 +1018,10 @@ $GLOBALS['strVariableCode'] = "JavaScript sledilna koda";
 // Password recovery
 $GLOBALS['strPasswordRecovery'] = "Ponastavitev gesla";
 $GLOBALS['strWelcomePage'] = "Dobrodošel novi uporabnik!";
-$GLOBALS['strWelcomePageText'] = "<b>Dobrodošli v {$PRODUCT_NAME}.</b><br>Kot nov uporabnik začnite z nastavitvijo svojega prvega gesla. Poskrbite, da izberete varno in edinstveno geslo.";
 $GLOBALS['strEmailRequired'] = "Polje za vnos e-pošte je potrebno obvezno izpolniti";
 $GLOBALS['strPwdRecWrongExpired'] = "Napačna ali potekla povezava za ponastavitev gesla, prosimo, zahtevajte novo";
 $GLOBALS['strPwdRecEnterPassword'] = "Spodaj vpišite vaše novo geslo";
 $GLOBALS['strProceed'] = "Nadaljuj >";
-$GLOBALS['strNotifyPageMessage'] = "E-pošta je bila poslana na vaš naslov in vsebuje povezavo 
-                                         za ponastavitev gesla in prijavo.<br />Počakajte nekaj minut, da e-pošta prispe.<br />
-                                         Če e-pošte ne prejmete, preverite tudi mapo z neželeno pošto (spam).<br />
-                                         <a href=\"index.php\">Vrnitev na prijavno stran.</a>";
 
 // Password recovery - Default
 $GLOBALS['strPwdRecEmailPwdRecovery'] = "Ponastavite svoje %s geslo";
@@ -1086,11 +1080,6 @@ Hvala, ker pomagate, da je {application_name} varnejši za vse!
 {admin_signature}";
 
 // Password reset warning
-$GLOBALS['strPasswordResetRequiredTitle'] = "Pomembno obvestilo o izboljšani varnosti gesel";
-$GLOBALS['strPasswordResetRequired'] = "Pred kratkim je bila programska oprema {$PRODUCT_NAME} posodobljena na novo različico, ki uvaja sodobnejši in veliko varnejši način shranjevanja gesel. Da se boste lahko prijavili in nadaljevali z uporabo {$PRODUCT_NAME}, morate najprej nastaviti novo geslo.
-Preverite svoj e-poštni predal za ponastavitev gesla!
-E-pošta za ponastavitev gesla je bila poslana na naslov, povezan z vašim uporabniškim imenom. Odprite e-pošto in kliknite na povezavo v njej. S tem se bo odprlo okno, kjer lahko vnesete novo geslo.
-Lahko traja nekaj minut, da prejmete e-pošto. Če e-pošte ne najdete v vašem poštnem predalu, preverite tudi mapo z neželeno pošto (spam).";
 $GLOBALS['strPasswordUnsafeWarning'] = "Vaše geslo ni dovolj varno. Prosimo, <a href='%s'>spremenite ga</a> čim prej.";
 
 // Audit
@@ -1127,6 +1116,7 @@ $GLOBALS['strDeliveryLimitationsInputErrors'] = "Nekatera pravila dostave poroč
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "Zdaj delujte kot <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "Nimate dostopa do te strani. Bili ste preusmerjeni.";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "Oglaševalec <a href='%s'>%s</a> je bil dodan, <a href='%s'>dodaj kampanjo</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "Oglaševalec <a href='%s'>%s</a> je bil posodobljen";

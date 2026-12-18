@@ -114,7 +114,3 @@ $GLOBALS['strUnableToCreateAdmin'] = "تعذّر علينا إنشاء حساب 
 $GLOBALS['strTimezoneLocal'] = "اكتشف {$PRODUCT_NAME} أن PHP المثبّت لديك يعيد القيمة \"System/Localtime\" على أنها المنطقة الزمنية
 لخادمك. ويعود ذلك إلى تعديل (patch) تطبّقه بعض توزيعات Linux على PHP.
 لكن هذه القيمة ليست منطقة زمنية صالحة في PHP. يُرجى تعديل ملف php.ini وضبط الخاصية \"date.timezone\" على القيمة الصحيحة لخادمك.";
-
-$GLOBALS['strInstallNonBlockingErrors'] = "حدث خطأ أثناء تنفيذ مهام التثبيت. للاطلاع على التفاصيل، راجع 
-<a class=\"show-errors\" href=\"#\">قائمة الأخطاء</a> وسجل التثبيت في \\'%s\\'.
-ومع ذلك، ستتمكن من تسجيل الدخول إلى نسختك من {$PRODUCT_NAME}.";

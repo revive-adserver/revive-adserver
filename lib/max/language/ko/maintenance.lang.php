@@ -99,6 +99,9 @@ $GLOBALS['strClickToVisitWebsite'] = "	Click here to visit our website";
 
 $GLOBALS['strPlugins'] = "플러그인";
 
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "웹사이트";
+
 $GLOBALS['strMenus'] = "메뉴";
 $GLOBALS['strMenusPrecis'] = "메뉴 캐시를 다시 작성";
 $GLOBALS['strMenusCachedOk'] = "메뉴 캐시가 다시 작성됨";

@@ -84,6 +84,10 @@ $GLOBALS['strAndPlain'] = "Ir";
 
 //  Append codes
 
+$GLOBALS['strPluginFile'] = "Failas";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Internetinis puslapis";
 
 
 // Users

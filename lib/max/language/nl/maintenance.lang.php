@@ -155,6 +155,11 @@ $GLOBALS['strRepairAppenedCodes'] = "Er zijn enkele inconsistenties gevonden (zi
 
 $GLOBALS['strPlugins'] = "Plugins";
 $GLOBALS['strPluginsPrecis'] = "Diagnosticeren en herstellen van problemen met {$PRODUCT_NAME} plugins";
+$GLOBALS['strPluginVersion'] = "Versie";
+$GLOBALS['strPluginFile'] = "Bestand";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Website";
 
 $GLOBALS['strMenus'] = "Menu's";
 $GLOBALS['strMenusPrecis'] = "Wederopbouw van de menu-cache";

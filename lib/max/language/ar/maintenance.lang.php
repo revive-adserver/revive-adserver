@@ -155,6 +155,10 @@ $GLOBALS['strRepairAppenedCodes'] = "ظهرت أعلاه بعض حالات عد�
 
 $GLOBALS['strPlugins'] = "الإضافات";
 $GLOBALS['strPluginsPrecis'] = "تشخيص مشكلات إضافات {$PRODUCT_NAME} وإصلاحها";
+$GLOBALS['strPluginFile'] = "ملف";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "الموقع";
 
 $GLOBALS['strMenus'] = "القوائم";
 $GLOBALS['strMenusPrecis'] = "إعادة بناء كاش القوائم";

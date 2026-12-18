@@ -111,13 +111,11 @@ $GLOBALS['strDashboardSystemMessage'] = "رسالة من النظام";
 $GLOBALS['strDashboardErrorHelp'] = "إذا تكرر هذا الخطأ الرجاء وصف المشكلة بالتفصيل على <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "الأهمية";
 $GLOBALS['strPriorityLevel'] = "مستوى الأهمية";
 $GLOBALS['strOverrideAds'] = "تجاوز إعلانات الحملة";
 $GLOBALS['strHighAds'] = "إعلانات الحملات التعاقدية";
 $GLOBALS['strECPMAds'] = "إعلانات حملات eCPM";
 $GLOBALS['strLowAds'] = "إعلانات الحملات الاحتياطية";
-$GLOBALS['strLimitations'] = "قواعد التوصيل";
 $GLOBALS['strNoLimitations'] = "لا توجد قواعد توصيل";
 $GLOBALS['strCapping'] = "حد التكرار";
 
@@ -134,7 +132,6 @@ $GLOBALS['strID'] = "الرقم";
 $GLOBALS['strComments'] = "التعليقات";
 
 // User access
-$GLOBALS['strWorkingAs'] = "العمل بحساب";
 $GLOBALS['strWorkingAs_Key'] = "العمل بحساب";
 $GLOBALS['strWorkingAs'] = "العمل بحساب";
 $GLOBALS['strSwitchTo'] = "قم بالتبديل إلى";
@@ -206,11 +203,8 @@ $GLOBALS['strTrackerName'] = "اسم المتتبع";
 $GLOBALS['strTrackerImageTag'] = "كود الصورة";
 $GLOBALS['strTrackerJsTag'] = "كود Javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = "عرض الكود الملحق دائمًا حتى لو لم يسجل المتتبع أي تحويل؟";
-$GLOBALS['strBanners'] = "بنرات";
-$GLOBALS['strCampaigns'] = "الحملات الإعلانية";
 $GLOBALS['strCampaignID'] = "رقم الحملة الاعلانية";
 $GLOBALS['strCampaignName'] = "اسم الحملة الاعلانية";
-$GLOBALS['strCountry'] = "الدولة";
 $GLOBALS['strStatsAction'] = "الفعل";
 $GLOBALS['strWindowDelay'] = "تأخير الشاشة";
 $GLOBALS['strStatsVariables'] = "المتغيرات";
@@ -300,6 +294,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "للمعلن";
 $GLOBALS['strLinkedCampaigns'] = "الحملات الاعلانية المرتبطة";
 $GLOBALS['strCampaignProperties'] = "خواص الحملة الإعلانية";
 $GLOBALS['strCampaignOverview'] = "نظرة عامة على الحملة الإعلانية";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "آخر 7 أيام";
 $GLOBALS['strCampaignHistory'] = "إحصائيات الحملة";
 $GLOBALS['strNoCampaigns'] = "لا يوجد حاليا حملات لهذا المعلن.";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "لا توجد حاليًا حملات إعلانية لأنه لا يوجد معلنون. لإنشاء حملة، <a href='advertiser-edit.php'>أضف معلنًا جديدًا</a> أولًا.";
@@ -894,6 +891,7 @@ $GLOBALS['strSourceEdit'] = "تعديل المصادر";
 
 // Preferences
 $GLOBALS['strPreferences'] = "الخيارات";
+$GLOBALS['strThemeSystem'] = "النظام";
 $GLOBALS['strUserPreferences'] = "خيارات المستخدم";
 $GLOBALS['strChangePassword'] = "تغيير كلمة المرور";
 $GLOBALS['strChangeEmail'] = "تغيير البريد الإلكتروني";
@@ -1003,6 +1001,7 @@ $GLOBALS['strSwitchAccount'] = "التبديل إلى هذا الحساب";
 $GLOBALS['strAgencyStatusRunning'] = "نشط";
 $GLOBALS['strAgencyStatusInactive'] = "غير نشطة";
 $GLOBALS['strAgencyStatusPaused'] = "معلّق";
+$GLOBALS['strAgencies'] = "الحسابات";
 
 // Channels
 $GLOBALS['strChannel'] = "مجموعة قواعد التوصيل";
@@ -1047,16 +1046,11 @@ $GLOBALS['strVariableCode'] = "كود تتبع JavaScript";
 $GLOBALS['strForgotPassword'] = "طلب رسالة إعادة تعيين كلمة السر";
 $GLOBALS['strPasswordRecovery'] = "إعادة تعيين كلمة السر";
 $GLOBALS['strWelcomePage'] = "مرحبا بك أيها المستخدم الجديد!";
-$GLOBALS['strWelcomePageText'] = "<b>مرحبا بك في {$PRODUCT_NAME}.</b><br>بصفتك مستخدما جديدا، ابدأ بتعيين أول كلمة سر لك. احرص على اختيار كلمة سر قوية وفريدة.";
 $GLOBALS['strEmailRequired'] = "البريد الإلكتروني حقل إلزامي";
 $GLOBALS['strPwdRecWrongExpired'] = "رابط إعادة تعيين كلمة السر غير صحيح أو منتهي الصلاحية، يرجى طلب رابط جديد";
 $GLOBALS['strPwdRecEnterEmail'] = "أدخل بريدك الإلكتروني أدناه لتصلك رسالة إعادة تعيين كلمة السر";
 $GLOBALS['strPwdRecEnterPassword'] = "أدخل كلمة السر الجديدة أدناه";
 $GLOBALS['strProceed'] = "متابعة >";
-$GLOBALS['strNotifyPageMessage'] = "أرسلنا إليك رسالة بريد إلكتروني فيها رابط يتيح لك
-                                         إعادة تعيين كلمة السر وتسجيل الدخول.<br />قد تستغرق الرسالة بضع دقائق حتى تصل.<br />
-                                         إن لم تصلك الرسالة، فتحقق من مجلد الرسائل غير المرغوب فيها.<br />
-                                         <a href=\"index.php\">العودة إلى صفحة تسجيل الدخول الرئيسية.</a>";
 
 // Password recovery - Default
 $GLOBALS['strPwdRecEmailPwdRecovery'] = "إعادة تعيين كلمة السر في %s";
@@ -1126,12 +1120,6 @@ $GLOBALS['strPasswordUpdateEmailBody'] = "عزيزي {name}،
 {admin_signature}";
 
 // Password reset warning
-$GLOBALS['strPasswordResetRequiredTitle'] = "ملاحظة مهمة حول تحسين أمان كلمات السر";
-$GLOBALS['strPasswordResetRequired'] = "
-انتقل {$PRODUCT_NAME} مؤخرا إلى إصدار جديد يعتمد طريقة أحدث وأكثر أمانا بكثير لتخزين كلمات السر. ولتتمكن من تسجيل الدخول ومواصلة استخدام {$PRODUCT_NAME}، عليك أولا تعيين كلمة سر جديدة.
-تحقق من وصول رسالة إعادة تعيين كلمة السر إلى صندوق الوارد!
-أرسلنا رسالة إعادة تعيين كلمة السر إلى البريد الإلكتروني المرتبط باسم المستخدم. افتح الرسالة واضغط على الرابط الذي فيها لتظهر لك شاشة تتيح لك إدخال كلمة السر الجديدة.
-قد تستغرق الرسالة بضع دقائق حتى تصل. وإن لم تجدها في صندوق الوارد، فتحقق أيضا من مجلد الرسائل غير المرغوب فيها.";
 $GLOBALS['strPasswordUnsafeWarning'] = "كلمة السر الحالية ليست آمنة بما يكفي. يرجى <a href='%s'>تغييرها</a> في أقرب وقت ممكن.";
 
 // Audit
@@ -1173,6 +1161,7 @@ $GLOBALS['strDeliveryLimitationsInputErrors'] = "تحتوي بعض قواعد ا
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "تعمل الآن بحساب <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "لا تملك صلاحية الوصول إلى تلك الصفحة، لذا نقلناك إلى صفحة أخرى.";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "أضيف المعلن <a href='%s'>%s</a>، <a href='%s'>أضف حملة إعلانية</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "حفظت تعديلات المعلن <a href='%s'>%s</a>";

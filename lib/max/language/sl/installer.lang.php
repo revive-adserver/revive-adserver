@@ -113,7 +113,3 @@ $GLOBALS['strUnableCreateConfFile'] = "Vaša konfiguracijska datoteka ni bila us
 $GLOBALS['strUnableUpdateConfFile'] = "Vaša konfiguracijska datoteka ni bila posodobljena. Prosimo, preverite dovoljenja {$PRODUCT_NAME} v var mapi, kakor tudi dovoljenja prejšnje namestitve konfiguracijske datoteke, ki ste jo kopirali v to mapo.";
 $GLOBALS['strUnableToCreateAdmin'] = "Ne moremo ustvariti račun sistemskega skrbnika, ali je vaša podatkovna baza dostopna?";
 $GLOBALS['strTimezoneLocal'] = "{$PRODUCT_NAME} je zaznal, da vaša PHP namestitev vrača \"System/Localtime\" kot časovni pas vašega strežnika. To je posledica popravka PHP-ja, ki so ga uporabile nekatere distribucije Linuxa. Žal to ni veljaven PHP časovni pas. Prosimo, uredite datoteko php.ini in nastavite lastnost \"date.timezone\" na pravilno vrednost za vaš strežnik.";
-
-$GLOBALS['strInstallNonBlockingErrors'] = "Pri izvajanju nalog namestitve je prišlo do napake. Prosimo, preverite 
-<a class=\"show-errors\" href=\"#\">seznam napak</a> in dnevniško datoteko namestitve v \\'%s\\' za podrobnosti.
-Še vedno se boste lahko prijavili v vašo {$PRODUCT_NAME} instanco.";

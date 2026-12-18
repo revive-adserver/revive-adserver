@@ -282,10 +282,6 @@ $GLOBALS['strSSLSettings'] = "Налаштування SSL";
 $GLOBALS['requireSSL'] = "Примусовио встановити SSL-доступ до інтерфейсу користувача";
 $GLOBALS['sslPort'] = "Порт SSL, який використовується веб-сервером";
 $GLOBALS['strDashboardSettings'] = "Налаштування інформаційної панелі";
-$GLOBALS['strMyLogo'] = "Ім’я/URL-адреса власного файлу логотипу";
-$GLOBALS['strGuiHeaderForegroundColor'] = "Колір переднього плану заголовка";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Колір фону заголовка";
-$GLOBALS['strGuiHeaderTextColor'] = "Колір тексту в заголовку";
 $GLOBALS['strGuiSupportLink'] = "Спеціальна URL-адреса для посилання «Підтримка» в заголовку";
 $GLOBALS['strGzipContentCompression'] = "Використовуйте стиснення вмісту GZIP";
 

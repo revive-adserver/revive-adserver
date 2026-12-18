@@ -114,13 +114,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Системне повідомленн
 $GLOBALS['strDashboardErrorHelp'] = "Якщо ця помилка повторюється, будь ласка, детально опишіть свою проблему та опублікуйте її на <a href='http://forum.revive-adserver.com/'>forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Пріоритет";
 $GLOBALS['strPriorityLevel'] = "Рівень пріоритету";
 $GLOBALS['strOverrideAds'] = "Замінена реклама кампанії";
 $GLOBALS['strHighAds'] = "Контрактна реклама кампанії";
 $GLOBALS['strECPMAds'] = "eCPM реклама кампанії";
 $GLOBALS['strLowAds'] = "Залишки реклами кампанії";
-$GLOBALS['strLimitations'] = "Правила доставки";
 $GLOBALS['strNoLimitations'] = "Правила доставки відсутні";
 $GLOBALS['strCapping'] = "Часткові обмеження";
 
@@ -136,7 +134,6 @@ $GLOBALS['strVariables'] = "Змінні";
 $GLOBALS['strComments'] = "Коментарі";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Працює як";
 $GLOBALS['strWorkingAs_Key'] = "<u>П</u>рацює як";
 $GLOBALS['strWorkingAs'] = "Працює як";
 $GLOBALS['strSwitchTo'] = "Переключитися на";
@@ -204,11 +201,8 @@ $GLOBALS['strTrackerName'] = "Назва трекера";
 $GLOBALS['strTrackerImageTag'] = "Тег зображення";
 $GLOBALS['strTrackerJsTag'] = "Тег Javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = "Завжди відображати доданий код, навіть якщо конверсія не фіксується трекером?";
-$GLOBALS['strBanners'] = "Банери";
-$GLOBALS['strCampaigns'] = "Кампанія";
 $GLOBALS['strCampaignID'] = "ID кампанії";
 $GLOBALS['strCampaignName'] = "Назва кампанії";
-$GLOBALS['strCountry'] = "Країна";
 $GLOBALS['strStatsAction'] = "Дія";
 $GLOBALS['strWindowDelay'] = "Затримка вікна";
 $GLOBALS['strStatsVariables'] = "Змінні";
@@ -296,6 +290,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "для рекламодавця";
 $GLOBALS['strLinkedCampaigns'] = "Зв'язані кампанії";
 $GLOBALS['strCampaignProperties'] = "Параметри кампанії";
 $GLOBALS['strCampaignOverview'] = "Огляд кампанії";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "За останні 7 днів";
 $GLOBALS['strCampaignHistory'] = "Статистика кампанії";
 $GLOBALS['strNoCampaigns'] = "Наразі для цього рекламодавця не визначено жодної кампанії.";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Наразі не визначено жодної кампанії, оскільки немає рекламодавців. Щоб створити кампанію, спочатку <a href='advertiser-edit.php'>додайте нового рекламодавця</a>.";
@@ -992,6 +989,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Активируйте аудит дл
 $GLOBALS['strUnsavedChanges'] = "У вас есть несохраненные изменения. Не забудьте нажать кнопку \"Сохранить\" когда закончите редактирование";
 
 //confirmation messages
+
 
 
 

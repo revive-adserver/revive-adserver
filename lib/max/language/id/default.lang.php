@@ -110,13 +110,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Pesan sistem";
 $GLOBALS['strDashboardErrorHelp'] = "Jika kesalahan ini terulang, jelaskan masalah Anda secara mendetail dan kirimkan di <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com/ </a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioritas";
 $GLOBALS['strPriorityLevel'] = "Tingkat Prioritas";
 $GLOBALS['strOverrideAds'] = "Tangguhkan Iklan Promosi";
 $GLOBALS['strHighAds'] = "Iklan dengan prioritas tinggi";
 $GLOBALS['strECPMAds'] = "eCPM Iklan Kampanye";
 $GLOBALS['strLowAds'] = "Iklan dengan prioritas rendah";
-$GLOBALS['strLimitations'] = "Aturan pengiriman";
 $GLOBALS['strNoLimitations'] = "Tidak ada aturan pengiriman";
 $GLOBALS['strCapping'] = "Pemangkasan";
 
@@ -133,7 +131,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Komentar";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Bekerja sebagai";
 $GLOBALS['strWorkingAs_Key'] = "<u>W</u>bekerja sebagai";
 $GLOBALS['strWorkingAs'] = "Bekerja sebagai";
 $GLOBALS['strSwitchTo'] = "Beralih ke";
@@ -199,11 +196,8 @@ $GLOBALS['strTrackerName'] = "Nama Pelacak";
 $GLOBALS['strTrackerImageTag'] = "Menandai Gambar";
 $GLOBALS['strTrackerJsTag'] = "Menandai Javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = "Selalu tampilkan kode yang ditambahkan, meskipun tidak ada konversi yang dicatat oleh pelacak?";
-$GLOBALS['strBanners'] = "Banner";
-$GLOBALS['strCampaigns'] = "Kampanye";
 $GLOBALS['strCampaignID'] = "ID Kampanye";
 $GLOBALS['strCampaignName'] = "Nama Kampanye";
-$GLOBALS['strCountry'] = "Negara";
 $GLOBALS['strStatsAction'] = "Aksi";
 $GLOBALS['strWindowDelay'] = "Penundaan Jendela";
 $GLOBALS['strStatsVariables'] = "Variabel";
@@ -291,6 +285,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "untuk pengiklan";
 $GLOBALS['strLinkedCampaigns'] = "Kampanye yang diikat";
 $GLOBALS['strCampaignProperties'] = "Properties dari Kampanye";
 $GLOBALS['strCampaignOverview'] = "Rekapitulasi Kampanye";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "7 hari terakhir";
 $GLOBALS['strCampaignHistory'] = "Statistik Kampanye";
 $GLOBALS['strNoCampaigns'] = "Pada saat ini tidak ada kampanye yang ditentukan";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Saat ini tidak ada kampanye yang ditentukan, karena tidak ada pengiklan. Untuk membuat kampanye, <a href='advertiser-edit.php'>tambahkan pengiklan baru</a> terlebih dulu.";
@@ -1067,6 +1064,7 @@ $GLOBALS['strDeliveryLimitationsInputErrors'] = "Beberapa peraturan pengiriman m
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "Anda sekarang bekerja sebagai <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "Anda tidak memiliki akses ke halaman itu. Anda telah diarahkan kembali.";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "Pemasang iklan <a href='%s'>%s</a>telah ditambahkan,<a href='%s'>tambahkan kampanye</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "Pemasang iklan <a href='%s'>%s</a>telah diperbarui";
