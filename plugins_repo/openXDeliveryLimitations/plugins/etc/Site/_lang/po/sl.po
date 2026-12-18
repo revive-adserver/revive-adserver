@@ -18,27 +18,35 @@ msgstr ""
 msgid "Is all of"
 msgstr "Je vse od"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:72
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Channel.class.php:183
+msgid "Site - Delivery Rule Set"
+msgstr ""
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:54
 msgid "Enter hostnames below to remove matching entries from the list"
 msgstr "Vnesite ime gostiteljev spodaj, da odstranite ustrezne vnose s seznama"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:75
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:55
 msgid "Remove Hostnames"
 msgstr "Odstrani imena gostiteljev"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:77
-msgid "Enter domains below to remove matching entries from the list"
-msgstr "Vnesite domene spodaj, da odstranite ustrezne vnose s seznama"
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:80
-msgid "Remove Domains"
-msgstr "Odstrani domene"
-
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:96
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:55
 msgid "WARNING"
 msgstr "OPOZORILO"
 
-#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:97
-msgid "The Registerable Domain List delivery rule cannot be used; it requires that the PHP <i>intl</i> extension be installed."
-msgstr "Pravila dostave \"Seznam domen\" ni mogoče uporabiti; zahteva, da je PHP razširitev <i>intl</i> nameščena."
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:59
+msgid "Enter domains below to remove matching entries from the list"
+msgstr "Vnesite domene spodaj, da odstranite ustrezne vnose s seznama"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Registerabledomainlist.class.php:60
+msgid "Remove Domains"
+msgstr "Odstrani domene"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Variable.class.php:62
+msgid "Name"
+msgstr "Ime"
+
+#: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Variable.class.php:63
+msgid "Value"
+msgstr "Vrednost"
 

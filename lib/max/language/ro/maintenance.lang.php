@@ -123,6 +123,9 @@ $GLOBALS['strAppendCodesResult'] = "Aici sunt rezultatele validării codurilor a
 $GLOBALS['strAppendCodesValid'] = "Toate codurile alăturate ale contorului compilate sunt valide";
 $GLOBALS['strRepairAppenedCodes'] = "Au fost găsite unele incompatibilităţi mai sus, le poţi repara folosind butonul de mai jos, acesta va recompila codurile alăturate pentru fiecare contor din sistem";
 
+$GLOBALS['strPluginFile'] = "Fişier";
+
+// Plugins pages
 
 
 // Users

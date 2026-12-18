@@ -107,7 +107,6 @@ $GLOBALS['strDashboardErrorCode'] = "kód";
 $GLOBALS['strDashboardSystemMessage'] = "Rendszerüzenet";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioritás";
 $GLOBALS['strPriorityLevel'] = "Prioritási szint";
 $GLOBALS['strCapping'] = "Felső határérték";
 
@@ -124,7 +123,6 @@ $GLOBALS['strID'] = "Azonosító";
 $GLOBALS['strComments'] = "Megjegyzések";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Munkavégzés mint";
 $GLOBALS['strWorkingAs'] = "Munkavégzés mint";
 $GLOBALS['strSwitchTo'] = "Átváltás";
 $GLOBALS['strLinkUser'] = "Felhasználó hozzáadása";
@@ -175,11 +173,8 @@ $GLOBALS['strTrackerID'] = "Követőkód ID";
 $GLOBALS['strTrackerName'] = "Követőkód neve";
 $GLOBALS['strTrackerImageTag'] = "Kép címke";
 $GLOBALS['strTrackerJsTag'] = "Javascript címke";
-$GLOBALS['strBanners'] = "Reklámok";
-$GLOBALS['strCampaigns'] = "Kampány";
 $GLOBALS['strCampaignID'] = "Kampány azonosító";
 $GLOBALS['strCampaignName'] = "Kampány név";
-$GLOBALS['strCountry'] = "Ország";
 $GLOBALS['strStatsAction'] = "Művelet";
 $GLOBALS['strStatsVariables'] = "Változók";
 
@@ -261,6 +256,9 @@ $GLOBALS['strAddCampaign_Key'] = "Ú<u>j</u> kampány";
 $GLOBALS['strLinkedCampaigns'] = "Hozzákapcsolt kampányok";
 $GLOBALS['strCampaignProperties'] = "Kampány tulajdonságai";
 $GLOBALS['strCampaignOverview'] = "Kampány áttekintése";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Előző 7 nap";
 $GLOBALS['strCampaignHistory'] = "Kampány statisztika";
 $GLOBALS['strNoCampaigns'] = "Jelenleg nincsenek kampányok";
 $GLOBALS['strConfirmDeleteCampaign'] = "Valóban törli ezt a kampányt?";
@@ -703,6 +701,7 @@ $GLOBALS['strTrackerTypeCustom'] = "Egyedi JS kód";
 
 
 //confirmation messages
+
 
 
 $GLOBALS['strTrackerVarsHaveBeenUpdated'] = "A változó a <a href='%s'>%s</a> követőkódhoz beállítva";

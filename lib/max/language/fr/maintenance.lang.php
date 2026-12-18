@@ -127,6 +127,10 @@ $GLOBALS['strRepairAppenedCodes'] = "Quelques inconsistances ont été trouvées
 
 $GLOBALS['strPlugins'] = "Extensions";
 $GLOBALS['strPluginsPrecis'] = "Diagnostique et répare les problèmes des plugins OpenX";
+$GLOBALS['strPluginFile'] = "Fichier";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Site internet";
 
 $GLOBALS['strMenusPrecis'] = "Reconstruire le cache du menu";
 $GLOBALS['strMenusCachedOk'] = "Le cache du menu a été reconstruit";

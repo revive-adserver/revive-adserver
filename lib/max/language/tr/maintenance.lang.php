@@ -97,6 +97,10 @@ $GLOBALS['strAppendCodesResult'] = "Aşağıda, derlenmiş ek kodlarının doğr
 $GLOBALS['strRepairAppenedCodes'] = "Yukarıda bazı tutarsızlıklar bulundu, bunları aşağıdaki düğmeyi kullanarak onarabilirsiniz, bu sistemdeki her izci için ek kodlarını derleyecektir";
 
 $GLOBALS['strPlugins'] = "Eklentiler";
+$GLOBALS['strPluginFile'] = "Dosya";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Web sitesi";
 
 $GLOBALS['strMenus'] = "Menüler";
 

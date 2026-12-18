@@ -114,13 +114,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Systémová zpráva";
 $GLOBALS['strDashboardErrorHelp'] = "Pokud tato chyba přetrvává popište váš problém podrobně a uveřejněte na <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Priorita";
 $GLOBALS['strPriorityLevel'] = "Úroveň priority";
 $GLOBALS['strOverrideAds'] = "Přepsat reklamní kampaň";
 $GLOBALS['strHighAds'] = "Smlouva reklamní kampaně";
 $GLOBALS['strECPMAds'] = "eCPM reklamní kampaň";
 $GLOBALS['strLowAds'] = "Reklamy s nízkou prioritou";
-$GLOBALS['strLimitations'] = "Pravidla pro doručení";
 $GLOBALS['strNoLimitations'] = "Žádná pravidla pro doručení";
 $GLOBALS['strCapping'] = "Omezení";
 
@@ -137,7 +135,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Komentáře";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Pracovat jako";
 $GLOBALS['strWorkingAs_Key'] = "<u>P</u>racovat jako";
 $GLOBALS['strWorkingAs'] = "Pracovat jako";
 $GLOBALS['strSwitchTo'] = "Přepnout do";
@@ -207,11 +204,8 @@ $GLOBALS['strTrackerName'] = "Název sledování";
 $GLOBALS['strTrackerImageTag'] = "Tag obrázku";
 $GLOBALS['strTrackerJsTag'] = "JavaScript Tag";
 $GLOBALS['strTrackerAlwaysAppend'] = "Vždy zobrazit připojených kód, i v případě, že žádná konverze není zaznamenána trackerem?";
-$GLOBALS['strBanners'] = "Bannery";
-$GLOBALS['strCampaigns'] = "Kampaně";
 $GLOBALS['strCampaignID'] = "ID kampaně";
 $GLOBALS['strCampaignName'] = "Historie kampaně";
-$GLOBALS['strCountry'] = "Země";
 $GLOBALS['strStatsAction'] = "Akce";
 $GLOBALS['strWindowDelay'] = "Zpoždění okna";
 $GLOBALS['strStatsVariables'] = "Proměnné";
@@ -301,6 +295,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "pro inzerenta";
 $GLOBALS['strLinkedCampaigns'] = "Připojené kampaně";
 $GLOBALS['strCampaignProperties'] = "Nastavení kampaně";
 $GLOBALS['strCampaignOverview'] = "Přehled kampaně";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Posledních 7 dní";
 $GLOBALS['strCampaignHistory'] = "Statistiky kampaně";
 $GLOBALS['strNoCampaigns'] = "V tuto chvíli nejsou definované žádné kampaně";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Momentálně zde nejsou žádné kampaně definované, protože zde nejsou žádní inzerenti. Chcete-li vytvořit kampaň, musíte nejdříve <a href='advertiser-edit.php'>přidat nového inzerenta </a>.";
@@ -823,6 +820,7 @@ $GLOBALS['strCampaignGoTo'] = "Přejděte na stránku kampaně";
 
 
 //confirmation messages
+
 
 
 

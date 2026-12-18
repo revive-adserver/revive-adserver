@@ -220,10 +220,6 @@ $GLOBALS['strDefaultTrackerType'] = "Pagrindinis agento tipas";
 $GLOBALS['strSSLSettings'] = "SSL nustatymai";
 $GLOBALS['requireSSL'] = "Leisti SSL priėjimą vartotojo sąsajoje";
 $GLOBALS['sslPort'] = "SSL sotis naudojama internetinio serverio";
-$GLOBALS['strMyLogo'] = "Įprasto logo failo vardas";
-$GLOBALS['strGuiHeaderForegroundColor'] = "Antraštės pirminė spalva";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Antraštės fono spalva";
-$GLOBALS['strGuiHeaderTextColor'] = "Teksto antraštėje spalva";
 $GLOBALS['strGzipContentCompression'] = "Naudokite GZIP turinio suspaudimo programą";
 
 // Regenerate Platfor Hash script

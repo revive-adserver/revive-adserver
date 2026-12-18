@@ -50,3 +50,5 @@ $GLOBALS['strUserlog'][phpAds_actionPriorityCalculation] = "Priorita přepočít
 $GLOBALS['strUserlog'][phpAds_actionPublisherReportMailed] = "Reporty pro web {id} poslat emailem";
 $GLOBALS['strUserlog'][phpAds_actionWarningMailed] = "Upozornění o deaktivaci kampaně {id} poslat emailem";
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Výstraha na deaktivaci kampaně {id} odesláno e-mailem";
+
+// Audit trail and maintenance log pages

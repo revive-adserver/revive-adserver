@@ -104,7 +104,6 @@ $GLOBALS['strDashboardSystemMessage'] = "システムメッセージ";
 $GLOBALS['strDashboardErrorHelp'] = "このエラーが繰り返し発生する場合、問題の詳細を<a href='http://forum.openx.org/'>OpenXフォーラム</a>に投稿してください。";
 
 // Priority
-$GLOBALS['strPriority'] = "優先度";
 $GLOBALS['strPriorityLevel'] = "優先度レベル";
 $GLOBALS['strHighAds'] = "高優先広告";
 $GLOBALS['strLowAds'] = "低優先広告";
@@ -122,7 +121,6 @@ $GLOBALS['strVariables'] = "変数";
 $GLOBALS['strComments'] = "コメント";
 
 // User access
-$GLOBALS['strWorkingAs'] = "以下の通り動作します";
 $GLOBALS['strWorkingAs'] = "以下の通り動作します";
 $GLOBALS['strSwitchTo'] = "動作モード変更";
 $GLOBALS['strWorkingFor'] = "%s とは...";
@@ -180,11 +178,8 @@ $GLOBALS['strTrackerID'] = "トラッカーID";
 $GLOBALS['strTrackerName'] = "トラッカー名";
 $GLOBALS['strTrackerImageTag'] = "イメージタグ";
 $GLOBALS['strTrackerJsTag'] = "JavaScriptタグ";
-$GLOBALS['strBanners'] = "バナー";
-$GLOBALS['strCampaigns'] = "キャンペーン";
 $GLOBALS['strCampaignID'] = "キャンペーンID";
 $GLOBALS['strCampaignName'] = "キャンペーン名";
-$GLOBALS['strCountry'] = "国";
 $GLOBALS['strStatsAction'] = "アクション";
 $GLOBALS['strWindowDelay'] = "遅延ウィンドウ";
 $GLOBALS['strStatsVariables'] = "変数";
@@ -265,6 +260,9 @@ $GLOBALS['strAddCampaign_Key'] = "キャンペーンの追加 (<u>n</u>)";
 $GLOBALS['strLinkedCampaigns'] = "リンク済キャンペーン";
 $GLOBALS['strCampaignProperties'] = "キャンペーン詳細";
 $GLOBALS['strCampaignOverview'] = "キャンペーン概要";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "過去７日間の統計";
 $GLOBALS['strNoCampaigns'] = "キャンペーンが定義されていません";
 $GLOBALS['strConfirmDeleteCampaign'] = "このキャンペーンを本当に削除しますか？";
 $GLOBALS['strConfirmDeleteCampaigns'] = "このキャンペーンを本当に削除しますか？";
@@ -840,6 +838,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "キャンペーンの活動状況を�
 $GLOBALS['strUnsavedChanges'] = "変更が保存されていません。\"保存する\"ボタンを押してください。";
 
 //confirmation messages
+
 
 
 

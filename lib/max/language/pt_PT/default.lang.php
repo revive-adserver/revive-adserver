@@ -110,7 +110,6 @@ $GLOBALS['strDashboardSystemMessage'] = "Mensagem do Sistema";
 $GLOBALS['strDashboardErrorHelp'] = "Caso este erro ocorra novamente, po favor descreva em detalhes no <a href='http://forum.openx.org/'>Fórum OpenX</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioridade";
 $GLOBALS['strPriorityLevel'] = "Nível de prioridade";
 $GLOBALS['strOverrideAds'] = "Substituir peças publicitárias da campanha";
 $GLOBALS['strHighAds'] = "Contratar peças publicitárias de campanha";
@@ -129,7 +128,6 @@ $GLOBALS['strVariables'] = "Variáveis";
 $GLOBALS['strComments'] = "Comentários";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Trabalhando como";
 $GLOBALS['strWorkingAs'] = "Trabalhando como";
 $GLOBALS['strSwitchTo'] = "Alternar para";
 $GLOBALS['strWorkingFor'] = "%s para ....";
@@ -187,10 +185,8 @@ $GLOBALS['strTrackerID'] = "ID do rastreador";
 $GLOBALS['strTrackerName'] = "Nome do rastreador";
 $GLOBALS['strTrackerImageTag'] = "Tag de imagem";
 $GLOBALS['strTrackerJsTag'] = "Tag de javascript";
-$GLOBALS['strCampaigns'] = "Campanhas";
 $GLOBALS['strCampaignID'] = "ID da campanha";
 $GLOBALS['strCampaignName'] = "Nome da campanha";
-$GLOBALS['strCountry'] = "País";
 $GLOBALS['strStatsAction'] = "Ação";
 $GLOBALS['strWindowDelay'] = "Atraso da janela";
 $GLOBALS['strStatsVariables'] = "Variáveis";
@@ -272,6 +268,9 @@ $GLOBALS['strAddCampaign_Key'] = "Adicionar <u>n</u>ova campanha";
 $GLOBALS['strLinkedCampaigns'] = "Campanhas vinculadas";
 $GLOBALS['strCampaignProperties'] = "Dados da campanha";
 $GLOBALS['strCampaignOverview'] = "Visão geral da campanha";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Últimos 7 dias";
 $GLOBALS['strConfirmDeleteCampaign'] = "Deseja realmente remover esta campanha?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Deseja realmente remover esta campanha?";
 $GLOBALS['strShowParentAdvertisers'] = "Mostrar anunciantes superiores";
@@ -829,6 +828,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Ativar rastro de auditoria para começ
 $GLOBALS['strUnsavedChanges'] = "Você tem alterações não salvas nesta página, não esqueça de apertar \"Salvar Alterações\" quando terminar";
 
 //confirmation messages
+
 
 
 

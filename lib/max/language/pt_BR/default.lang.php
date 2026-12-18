@@ -114,7 +114,6 @@ $GLOBALS['strDashboardSystemMessage'] = "Mensagem do Sistema";
 $GLOBALS['strDashboardErrorHelp'] = "Caso este erro ocorra novamente, po favor descreva em detalhes no <a href='http://forum.openx.org/'>Fórum OpenX</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioridade";
 $GLOBALS['strPriorityLevel'] = "Nível de prioridade";
 $GLOBALS['strOverrideAds'] = "Anúncios de Campanhas de Sobreposição";
 $GLOBALS['strHighAds'] = "Anúncios com Alta prioridade";
@@ -135,7 +134,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Comentários";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Trabalhando como";
 $GLOBALS['strWorkingAs_Key'] = "<u>T</u>rabalhando como";
 $GLOBALS['strWorkingAs'] = "Trabalhando como";
 $GLOBALS['strSwitchTo'] = "Alternar para";
@@ -199,11 +197,8 @@ $GLOBALS['strTrackerName'] = "Nome do rastreador";
 $GLOBALS['strTrackerImageTag'] = "Tag de imagem";
 $GLOBALS['strTrackerJsTag'] = "Tag de javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = "Sempre exibir código acrescentado, mesmo se nenhuma conversão for gravada pelo rastreador?";
-$GLOBALS['strBanners'] = "Anúncios";
-$GLOBALS['strCampaigns'] = "Campanhas";
 $GLOBALS['strCampaignID'] = "ID da campanha";
 $GLOBALS['strCampaignName'] = "Nome da campanha";
-$GLOBALS['strCountry'] = "País";
 $GLOBALS['strStatsAction'] = "Ação";
 $GLOBALS['strWindowDelay'] = "Atraso da janela";
 $GLOBALS['strStatsVariables'] = "Variáveis";
@@ -289,6 +284,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "Campanha para anunciante";
 $GLOBALS['strLinkedCampaigns'] = "Campanhas vinculadas";
 $GLOBALS['strCampaignProperties'] = "Dados da campanha";
 $GLOBALS['strCampaignOverview'] = "Visão geral da campanha";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Últimos 7 dias";
 $GLOBALS['strNoCampaigns'] = "Nenhuma campanha ativa definida";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Não há campanhas definidas, porque não há anunciantes. Para criar uma campanha, <a href='advertiser-edit.php'> Adicione um novo anunciante</a> primeiro.";
 $GLOBALS['strConfirmDeleteCampaign'] = "Deseja realmente remover esta campanha?";
@@ -886,6 +884,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Ativar rastro de auditoria para começ
 $GLOBALS['strUnsavedChanges'] = "Você tem alterações não salvas nesta página, não esqueça de apertar \"Salvar Alterações\" quando terminar";
 
 //confirmation messages
+
 
 
 

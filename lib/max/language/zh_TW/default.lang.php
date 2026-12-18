@@ -89,7 +89,6 @@ $GLOBALS['strNotice'] = "提示";
 // Dashboard Errors
 
 // Priority
-$GLOBALS['strPriority'] = "優先";
 $GLOBALS['strPriorityLevel'] = "優先級";
 $GLOBALS['strCapping'] = "上限";
 
@@ -104,7 +103,6 @@ $GLOBALS['strVariables'] = "變量";
 $GLOBALS['strComments'] = "注釋";
 
 // User access
-$GLOBALS['strWorkingAs'] = "用作";
 $GLOBALS['strWorkingAs'] = "用作";
 $GLOBALS['strWorkingFor'] = "%s用於";
 $GLOBALS['strUsernameToLink'] = "將被添加用戶的姓名";
@@ -148,11 +146,8 @@ $GLOBALS['strTrackerID'] = "跟蹤ID";
 $GLOBALS['strTrackerName'] = "跟蹤器名稱";
 $GLOBALS['strTrackerImageTag'] = "图片";
 $GLOBALS['strTrackerJsTag'] = "Javascript";
-$GLOBALS['strBanners'] = "廣告";
-$GLOBALS['strCampaigns'] = "項目";
 $GLOBALS['strCampaignID'] = "項目ID";
 $GLOBALS['strCampaignName'] = "項目名稱";
-$GLOBALS['strCountry'] = "國家";
 $GLOBALS['strStatsAction'] = "操作";
 $GLOBALS['strWindowDelay'] = "窗口延時";
 $GLOBALS['strStatsVariables'] = "變量";
@@ -229,6 +224,9 @@ $GLOBALS['strAddCampaign'] = "新增一個項目";
 $GLOBALS['strAddCampaign_Key'] = "新增<u>n</u>ew 項目";
 $GLOBALS['strCampaignProperties'] = "項目屬性";
 $GLOBALS['strCampaignOverview'] = "項目概要";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "過去7天";
 $GLOBALS['strConfirmDeleteCampaign'] = "你是否希望刪除該項目";
 $GLOBALS['strConfirmDeleteCampaigns'] = "你是否希望刪除該項目";
 $GLOBALS['strShowParentAdvertisers'] = "顯示父客戶";
@@ -686,6 +684,7 @@ $GLOBALS['strAuditTrail'] = "審計跟踪";
 
 
 //confirmation messages
+
 
 
 

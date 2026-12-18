@@ -29,3 +29,5 @@ if (!isset($GLOBALS['strUserlog'])) {
     $GLOBALS['strUserlog'] = [];
 }
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "데이터베이스 자동 정리";
+
+// Audit trail and maintenance log pages

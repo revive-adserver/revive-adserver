@@ -170,6 +170,10 @@ $GLOBALS['strRepairAppenedCodes'] = "برخی از تناقضات بالا پی�
 $GLOBALS['strPlugins'] = "افزونه ها";
 $GLOBALS['strPluginsPrecis'] = "
 تشخیص و تعمیر مشکلات با پلاگین {$PRODUCT_NAME}";
+$GLOBALS['strPluginFile'] = "فایل";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "وب سایت";
 
 $GLOBALS['strMenus'] = "منوها";
 $GLOBALS['strMenusPrecis'] = "بازسازی کش منو";

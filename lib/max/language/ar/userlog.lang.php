@@ -50,3 +50,5 @@ $GLOBALS['strUserlog'][phpAds_actionPriorityCalculation] = "إعادة حساب 
 $GLOBALS['strUserlog'][phpAds_actionPublisherReportMailed] = "إرسال تقرير الموقع {id} بالبريد الإلكتروني";
 $GLOBALS['strUserlog'][phpAds_actionWarningMailed] = "إرسال تحذير بقرب تعطيل الحملة {id} بالبريد الإلكتروني";
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "إرسال إشعار تفعيل الحملة {id} بالبريد الإلكتروني";
+
+// Audit trail and maintenance log pages

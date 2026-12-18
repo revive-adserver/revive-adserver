@@ -109,13 +109,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Thông báo hệ thống";
 $GLOBALS['strDashboardErrorHelp'] = "Nếu lặp đi lặp lại lỗi này xin vui lòng mô tả vấn đề của bạn chi tiết và đăng nó trên <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Độ ưu tiên";
 $GLOBALS['strPriorityLevel'] = "Mức độ ưu tiên";
 $GLOBALS['strOverrideAds'] = "Ghi đè lên các chiến dịch quảng cáo";
 $GLOBALS['strHighAds'] = "Hợp đồng chiến dịch quảng cáo độc quyền";
 $GLOBALS['strECPMAds'] = "eCPM Chiến dịch quảng cáo";
 $GLOBALS['strLowAds'] = "Chiến dịch quảng cáo còn lại";
-$GLOBALS['strLimitations'] = "Quy tắc giao hàng";
 $GLOBALS['strNoLimitations'] = "Không có quy tắc giao hàng";
 $GLOBALS['strCapping'] = "Đóng nắp";
 
@@ -132,7 +130,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Bình luận";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Làm việc như";
 $GLOBALS['strWorkingAs_Key'] = "<u>W</u>orking as";
 $GLOBALS['strWorkingAs'] = "Làm việc như";
 $GLOBALS['strSwitchTo'] = "Chuyển sang";
@@ -222,6 +219,9 @@ $GLOBALS['strAddClient'] = "Thêm nhà quảng cáo mới";
 // Advertisers properties
 
 // Campaign
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "7 ngày qua";
 $GLOBALS['strHiddenAdvertiser'] = "Nhà quảng cáo";
 
 // Campaign-zone linking page
@@ -335,6 +335,7 @@ $GLOBALS['strVariableDescription'] = "Mô tả";
 
 
 //confirmation messages
+
 
 
 

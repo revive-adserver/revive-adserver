@@ -89,7 +89,6 @@ $GLOBALS['strNotice'] = "Hysbysiad";
 // Dashboard Errors
 
 // Priority
-$GLOBALS['strPriority'] = "Blaenoriaeth";
 $GLOBALS['strPriorityLevel'] = "Lefel blaenoriaeth";
 $GLOBALS['strCapping'] = "Terfyn Uchaf";
 
@@ -138,11 +137,8 @@ $GLOBALS['strTotalConversions'] = "Cyfanswm Trawsnewidiadau";
 $GLOBALS['strDateTime'] = "Dyddiad Amser";
 $GLOBALS['strTrackerID'] = "ID Traciwr";
 $GLOBALS['strTrackerName'] = "Enw Traciwr";
-$GLOBALS['strBanners'] = "Baneri";
-$GLOBALS['strCampaigns'] = "Ymgyrch";
 $GLOBALS['strCampaignID'] = "ID Ymgyrch";
 $GLOBALS['strCampaignName'] = "Enw Ymgyrch";
-$GLOBALS['strCountry'] = "Gwlad";
 $GLOBALS['strStatsAction'] = "Gweithred";
 $GLOBALS['strWindowDelay'] = "Oediad Ffenest";
 $GLOBALS['strStatsVariables'] = "Newidynnau";
@@ -208,6 +204,9 @@ $GLOBALS['strAddCampaign_Key'] = "Ychwanegu ymgyrch <u>n</u>ewydd";
 $GLOBALS['strLinkedCampaigns'] = "Ymgyrchoedd Cysylltiedig";
 $GLOBALS['strCampaignProperties'] = "Priodoleddau Ymgyrch";
 $GLOBALS['strCampaignOverview'] = "Trosolwg ymgyrch";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "7 niwrnod diwethaf";
 $GLOBALS['strConfirmDeleteCampaign'] = "Ydych chi wir am ddileu yr ymgyrch yma?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Ydych chi wir am ddileu yr ymgyrch yma?";
 $GLOBALS['strShowParentAdvertisers'] = "Dangos hysbysebwyr rhiant";
@@ -640,6 +639,7 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Ysgogi Trywydd Archwilio er mwyn cychw
 
 
 //confirmation messages
+
 
 
 

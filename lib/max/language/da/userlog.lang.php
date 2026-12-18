@@ -36,3 +36,5 @@ if (!isset($GLOBALS['strUserlog'])) {
     $GLOBALS['strUserlog'] = [];
 }
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Kampagne deaktiveret";
+
+// Audit trail and maintenance log pages

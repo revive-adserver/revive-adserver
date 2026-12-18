@@ -87,7 +87,6 @@ $GLOBALS['strNotice'] = "Poznámka";
 // Dashboard Errors
 
 // Priority
-$GLOBALS['strPriority'] = "Priorita";
 $GLOBALS['strPriorityLevel'] = "Level priority";
 $GLOBALS['strCapping'] = "Obmedzenie zobrazovania reklamného formátu";
 
@@ -135,10 +134,8 @@ $GLOBALS['strTotalConversions'] = "Celkový počet konverzií";
 $GLOBALS['strDateTime'] = "Dátum Čas";
 $GLOBALS['strTrackerID'] = "ID trackeru";
 $GLOBALS['strTrackerName'] = "Názov trackeru";
-$GLOBALS['strCampaigns'] = "Kampaň";
 $GLOBALS['strCampaignID'] = "ID kampane";
 $GLOBALS['strCampaignName'] = "Názov kampane";
-$GLOBALS['strCountry'] = "Krajina";
 $GLOBALS['strStatsAction'] = "Akcia";
 $GLOBALS['strWindowDelay'] = "Oneskorenie okna";
 $GLOBALS['strStatsVariables'] = "Premenné";
@@ -203,6 +200,9 @@ $GLOBALS['strAddCampaign_Key'] = "Pridať novú kampaň";
 $GLOBALS['strLinkedCampaigns'] = "Odkazované kampane";
 $GLOBALS['strCampaignProperties'] = "Charakterisika kampane";
 $GLOBALS['strCampaignOverview'] = "Prehľad kampane";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Posledných 7 dní";
 $GLOBALS['strConfirmDeleteCampaign'] = "Naozaj chcete zmazať túto kampaň?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Naozaj chcete zmazať túto kampaň?";
 $GLOBALS['strShowParentAdvertisers'] = "Ukázať nadradených inzerentov";
@@ -396,6 +396,7 @@ $GLOBALS['strTrackerType'] = "Názov trackeru";
 
 
 //confirmation messages
+
 
 
 

@@ -127,6 +127,11 @@ $GLOBALS['strAppendCodesResult'] = "Результаты пересчета ко
 $GLOBALS['strAppendCodesValid'] = "Все коды корректны";
 $GLOBALS['strRepairAppenedCodes'] = "Были найдены некоторые несовпадения. для их коррекции нажмите пожалуйста кнопку ниже.";
 
+$GLOBALS['strPluginVersion'] = "Версия";
+$GLOBALS['strPluginFile'] = "Файл";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Вебсайт";
 
 
 // Users

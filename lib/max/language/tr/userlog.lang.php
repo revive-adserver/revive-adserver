@@ -35,3 +35,5 @@ if (!isset($GLOBALS['strUserlog'])) {
 }
 $GLOBALS['strUserlog'][phpAds_actionActiveCampaign] = "{id} kampanyası etkinleştirildi";
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Veritabanını otomatik temizle";
+
+// Audit trail and maintenance log pages

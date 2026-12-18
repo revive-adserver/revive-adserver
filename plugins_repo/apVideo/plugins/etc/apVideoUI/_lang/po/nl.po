@@ -23,7 +23,7 @@ msgstr "Alternatieve media"
 msgid "%s Video URL"
 msgstr "%s Video-URL"
 
-#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-alt-media.php:171
+#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-alt-media.php:162
 msgid "Invalid URL"
 msgstr "Ongeldige URL"
 
@@ -36,7 +36,7 @@ msgstr "Extra Trackers"
 msgid "Impression trackers (one URL per line)"
 msgstr "Impressie trackers (één URL per regel)"
 
-#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-trackers.php:154
+#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-trackers.php:155
 msgid "Invalid URL: %s"
 msgstr "Ongeldige URL: %s"
 
@@ -44,7 +44,7 @@ msgstr "Ongeldige URL: %s"
 msgid "VAST2 Invocation Code"
 msgstr "VAST Invocation Code"
 
-#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/zone-invocation.php:55
+#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/zone-invocation.php:52
 msgid "Below you will find the tag that can be used in video players and other systems that are VAST 2.0 compliant:"
 msgstr "Hieronder vind je de tag die kan worden gebruikt in videospelers en andere systemen die VAST 2.0 compliant zijn:"
 

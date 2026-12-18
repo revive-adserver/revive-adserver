@@ -122,13 +122,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Systeemmelding";
 $GLOBALS['strDashboardErrorHelp'] = "Als deze fout vaker voorkomt, beschrijf dan alstublieft uw probleem in detail en plaats het op <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Prioriteit";
 $GLOBALS['strPriorityLevel'] = "Prioriteitsniveau";
 $GLOBALS['strOverrideAds'] = "Banners van Override campagne";
 $GLOBALS['strHighAds'] = "Contract campagne advertenties";
 $GLOBALS['strECPMAds'] = "eCPM campagne advertenties";
 $GLOBALS['strLowAds'] = "Restant campagne advertenties";
-$GLOBALS['strLimitations'] = "Uitleveringsregels";
 $GLOBALS['strNoLimitations'] = "Geen uitleveringsregels";
 $GLOBALS['strCapping'] = "Capping";
 
@@ -145,7 +143,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Notities";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Aan het werken als";
 $GLOBALS['strWorkingAs_Key'] = "<u>W</u>erken als";
 $GLOBALS['strWorkingAs'] = "Aan het werken als";
 $GLOBALS['strSwitchTo'] = "Overschakelen naar";
@@ -217,11 +214,8 @@ $GLOBALS['strTrackerName'] = "Tracker naam";
 $GLOBALS['strTrackerImageTag'] = "Image Tag";
 $GLOBALS['strTrackerJsTag'] = "Javascript Tag";
 $GLOBALS['strTrackerAlwaysAppend'] = "Altijd de toegevoegde code weergeven, zelfs als geen conversie is geconstateerd door de tracker?";
-$GLOBALS['strBanners'] = "Banners";
-$GLOBALS['strCampaigns'] = "Campagnes";
 $GLOBALS['strCampaignID'] = "Campagne-ID";
 $GLOBALS['strCampaignName'] = "Campagne naam";
-$GLOBALS['strCountry'] = "Land";
 $GLOBALS['strStatsAction'] = "Actie";
 $GLOBALS['strWindowDelay'] = "Vertragingsperiode";
 $GLOBALS['strStatsVariables'] = "Variabelen";
@@ -311,6 +305,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "voor adverteerder";
 $GLOBALS['strLinkedCampaigns'] = "Gekoppelde campagnes";
 $GLOBALS['strCampaignProperties'] = "Campagne eigenschappen";
 $GLOBALS['strCampaignOverview'] = "Campagne overzicht";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Afgelopen 7 dagen";
 $GLOBALS['strCampaignHistory'] = "Campagne statistieken";
 $GLOBALS['strNoCampaigns'] = "Er zijn momenteel geen campagnes voor deze adverteerder gedefinieerd.";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Er zijn momenteel geen campagnes beschikbaar. Om een campagne aan te maken, <a href='affiliate-edit.php'>voeg eerst een nieuwe adverteerder toe</a>.";
@@ -899,6 +896,7 @@ $GLOBALS['strSourceEdit'] = "Bronnen bewerken";
 
 // Preferences
 $GLOBALS['strPreferences'] = "Voorkeuren";
+$GLOBALS['strThemeSystem'] = "Systeem";
 $GLOBALS['strUserPreferences'] = "Gebruikersvoorkeuren ";
 $GLOBALS['strChangePassword'] = "Verander wachtwoord";
 $GLOBALS['strChangeEmail'] = "Verander e-mail adres";
@@ -1008,6 +1006,7 @@ $GLOBALS['strSwitchAccount'] = "Overschakelen naar dit account";
 $GLOBALS['strAgencyStatusRunning'] = "Actief";
 $GLOBALS['strAgencyStatusInactive'] = "Niet actief";
 $GLOBALS['strAgencyStatusPaused'] = "Opgeschort";
+$GLOBALS['strAgencies'] = "Accounts";
 
 // Channels
 $GLOBALS['strChannel'] = "Verzameling Uitleveringsregels";
@@ -1052,16 +1051,11 @@ $GLOBALS['strVariableCode'] = "JavaScript tracking-code";
 $GLOBALS['strForgotPassword'] = "Vraag een wachtwoord reset e-mail aan";
 $GLOBALS['strPasswordRecovery'] = "Wachtwoord opnieuw instellen";
 $GLOBALS['strWelcomePage'] = "Welkom nieuwe gebruiker!";
-$GLOBALS['strWelcomePageText'] = "<b>Welkom bij {$PRODUCT_NAME}.</b><br>Als nieuwe gebruiker, begin met het instellen van uw eerste wachtwoord. Zorg ervoor dat u een veilig en uniek wachtwoord kiest.";
 $GLOBALS['strEmailRequired'] = "E-mail is een verplicht veld";
 $GLOBALS['strPwdRecWrongExpired'] = "Onjuiste of verlopen link om het wachtwoord te resetten, vraag een nieuwe aan";
 $GLOBALS['strPwdRecEnterEmail'] = "Voer hieronder uw e-mailadres in om een wachtwoord reset e-mail te ontvangen";
 $GLOBALS['strPwdRecEnterPassword'] = "Voer uw nieuwe wachtwoord hieronder in";
 $GLOBALS['strProceed'] = "Doorgaan >";
-$GLOBALS['strNotifyPageMessage'] = "Er is een e-mail naar u gestuurd, met daarin een link die u in staat stelt
-                                         om uw wachtwoord opnieuw in te stellen.<br />Het kan een paar minuten duren voor de e-ail aankomt.<br />
-                                         Als u de e-mail niet ontvangt, kijk dan alstublieft in uw spam-map.<br />
-                                         <a href=\"index.php\">Terug naar de inlogpagina.</a>";
 
 // Password recovery - Default
 $GLOBALS['strPwdRecEmailPwdRecovery'] = "Uw wachtwoord voor %s opnieuw instellen";
@@ -1120,12 +1114,6 @@ Bedankt voor uw hulp om {application_name} veiliger voor iedereen te maken!
 {admin_signature}";
 
 // Password reset warning
-$GLOBALS['strPasswordResetRequiredTitle'] = "Belangrijke opmerking over verbeterde wachtwoordbeveiliging";
-$GLOBALS['strPasswordResetRequired'] = "
-Onlangs is de {$PRODUCT_NAME} software bijgewerkt naar een nieuwe versie, die een modernere en veiligere methode voor het opslaan van wachtwoorden invoert. Om in te kunnen loggen en door te gaan met {$PRODUCT_NAME} moet u eerst een nieuw wachtwoord instellen.
-Kijk in uw inbox voor een wachtwoord reset e-mail!
-Een wachtwoord reset e-mail is verstuurd naar het e-mailadres dat gekoppeld is aan uw gebruikersnaam. Open de e-mail en klik op de link erin. Dit geeft een scherm weer dat u in staat stelt uw nieuwe wachtwoord in te voeren.
-Het kan enkele minuten duren voordat de e-mail binnenkomt. Als je de e-mail niet in uw inbox ziet, controleer dan ook uw spammap.";
 $GLOBALS['strPasswordUnsafeWarning'] = "Uw wachtwoord is niet veilig genoeg. <a href='%s'>Verander het alstublieft zo snel mogelijk</a>.";
 
 // Audit
@@ -1167,6 +1155,7 @@ $GLOBALS['strDeliveryLimitationsInputErrors'] = "Sommige Uitleveringsregels rapp
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "U werkt nu als <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "U heeft geen toegang tot die pagina. U bent doorgeleid.";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "Adverteerder <a href='%s'>%s</a> is toegevoegd, u kunt nu <a href='%s'>een campagne toevoegen</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "Adverteerder <a href='%s'>%s</a> is bijgewerkt";

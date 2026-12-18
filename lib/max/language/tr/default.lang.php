@@ -115,13 +115,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Sistem mesajı";
 $GLOBALS['strDashboardErrorHelp'] = "Bu hata tekrarlanırsa lütfen sorununuzu ayrıntılı olarak açıklayın ve şuraya gönderin. <a href='http://forum.revive-adserver.com/'>forum.revive-adserver.com/</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Öncelik";
 $GLOBALS['strPriorityLevel'] = "Öncelik düzeyi";
 $GLOBALS['strOverrideAds'] = "Kampanya Reklamlarını Geçersiz Kılma";
 $GLOBALS['strHighAds'] = "Sözleşmeli Kampanya Reklamları";
 $GLOBALS['strECPMAds'] = "eBGBM Kampanya Reklamı";
 $GLOBALS['strLowAds'] = "Boşta Kalan Gösterim Kampanyası";
-$GLOBALS['strLimitations'] = "Teslimat kuralları";
 $GLOBALS['strNoLimitations'] = "Teslimat kuralı yok";
 $GLOBALS['strCapping'] = "Başlıklamak";
 
@@ -138,7 +136,6 @@ $GLOBALS['strID'] = "ID [Sıra No]";
 $GLOBALS['strComments'] = "Yorumlar";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Olarak çalışıyor";
 $GLOBALS['strWorkingAs'] = "Olarak çalışıyor";
 $GLOBALS['strNoAccountWithXInNameFound'] = "\"%s\" adında hiçbir hesap bulunamadı";
 $GLOBALS['strRecentlyUsed'] = "Son zamanlarda kullanılmış";
@@ -196,11 +193,8 @@ $GLOBALS['strTrackerID'] = "İzleme ID";
 $GLOBALS['strTrackerName'] = "İzleme Adı";
 $GLOBALS['strTrackerImageTag'] = "Görüntü Etiketi";
 $GLOBALS['strTrackerJsTag'] = "Javascript Etiketi";
-$GLOBALS['strBanners'] = "Bannerlar";
-$GLOBALS['strCampaigns'] = "Kampanya";
 $GLOBALS['strCampaignID'] = "Kampanya ID";
 $GLOBALS['strCampaignName'] = "Kampanya Adı";
-$GLOBALS['strCountry'] = "Ülke";
 $GLOBALS['strStatsAction'] = "Eylem";
 $GLOBALS['strWindowDelay'] = "Pencere gecikmesi";
 $GLOBALS['strStatsVariables'] = "Değişkenler";
@@ -285,6 +279,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "reklamcı için";
 $GLOBALS['strLinkedCampaigns'] = "Bağlı kampanyalar";
 $GLOBALS['strCampaignProperties'] = "Kampanya Bilgileri";
 $GLOBALS['strCampaignOverview'] = "Kampanya Özeti";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Son 7 gün";
 $GLOBALS['strCampaignHistory'] = "Kampanya İstatistikleri";
 $GLOBALS['strNoCampaigns'] = "Henüz tanımlanmış Kampanya yok";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Şu anda tanımlı kampanya yok, çünkü reklamcı yok. Kampanya oluşturmak için, öncelikle <a href='advertiser-edit.php'>yeni bir reklamcı ekleyin</a>.";
@@ -938,6 +935,7 @@ $GLOBALS['strCampaignAuditNotActivated'] = "<li> Seçtiğiniz zaman aralığınd
 
 
 //confirmation messages
+
 
 
 $GLOBALS['strTrackersHaveBeenDeleted'] = "Seçilen tüm izleyiciler silindi";

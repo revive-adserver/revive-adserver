@@ -92,7 +92,6 @@ $GLOBALS['strNotice'] = "Besked";
 // Dashboard Errors
 
 // Priority
-$GLOBALS['strPriority'] = "Prioritet";
 $GLOBALS['strPriorityLevel'] = "Prioritets niveau";
 $GLOBALS['strCapping'] = "Rammer";
 
@@ -108,7 +107,6 @@ $GLOBALS['strVariables'] = "Variabler";
 $GLOBALS['strComments'] = "Kommentarer";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Arbejder som";
 $GLOBALS['strWorkingAs'] = "Arbejder som";
 $GLOBALS['strSwitchTo'] = "Skift til";
 $GLOBALS['strLinkUser_Key'] = "Link <u>b</u>ruger";
@@ -151,11 +149,8 @@ $GLOBALS['strTotalClicks'] = "Total antal klik";
 $GLOBALS['strTotalConversions'] = "Total Antal Conversions";
 $GLOBALS['strDateTime'] = "Dato tid";
 $GLOBALS['strTrackerName'] = "Tracker navn";
-$GLOBALS['strBanners'] = "Banner";
-$GLOBALS['strCampaigns'] = "Kampagne";
 $GLOBALS['strCampaignID'] = "Kampagne ID";
 $GLOBALS['strCampaignName'] = "Kampagne navn";
-$GLOBALS['strCountry'] = "Land";
 $GLOBALS['strStatsAction'] = "Aktion";
 $GLOBALS['strWindowDelay'] = "Vindues forsinkelse";
 $GLOBALS['strStatsVariables'] = "Variabler";
@@ -233,6 +228,9 @@ $GLOBALS['strAddCampaign_Key'] = "Tilføj <u>n/u>ew kampagne";
 $GLOBALS['strLinkedCampaigns'] = "Relaterede kampagner";
 $GLOBALS['strCampaignProperties'] = "Kampagne egenskaber";
 $GLOBALS['strCampaignOverview'] = "Kampagne oversigt";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Seneste 7 dage";
 $GLOBALS['strConfirmDeleteCampaign'] = "Vil du virkelig slette denne aktive kampagne?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Vil du virkelig slette denne aktive kampagne?";
 $GLOBALS['strShowParentAdvertisers'] = "Vis oprindelig annoncør";
@@ -726,6 +724,7 @@ $GLOBALS['strCampaignNoRecordsAdmin'] = "<li>Der er ikke nogle kampagne aktivite
 
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "Du arbejder nu som <b>%s</b>";
+
 
 
 

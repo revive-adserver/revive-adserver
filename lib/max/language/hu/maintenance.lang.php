@@ -99,6 +99,11 @@ $GLOBALS['strAndPlain'] = ", ";
 
 //  Append codes
 
+$GLOBALS['strPluginVersion'] = "Verzió";
+$GLOBALS['strPluginFile'] = "Fájl";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Weboldal";
 
 
 // Users

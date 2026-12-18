@@ -36,3 +36,5 @@ $GLOBALS['strClear'] = "重置";
 if (!isset($GLOBALS['strUserlog'])) {
     $GLOBALS['strUserlog'] = [];
 }
+
+// Audit trail and maintenance log pages

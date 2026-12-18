@@ -122,13 +122,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Messaggio di sistema";
 $GLOBALS['strDashboardErrorHelp'] = "Se questo errore si ripete per favore descrivi il tuo problema nel dettaglio e pubblicalo sui <a href='http://forum.openx.org/'>forum OpenX</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Priorità";
 $GLOBALS['strPriorityLevel'] = "Livello di priorità";
 $GLOBALS['strOverrideAds'] = "Banner provenienti da campagne \"Override\"";
 $GLOBALS['strHighAds'] = "Banner provenienti da campagne a contratto";
 $GLOBALS['strECPMAds'] = "Banner provenienti da campagne eCPM";
 $GLOBALS['strLowAds'] = "Banner provenienti da campagne Remnant";
-$GLOBALS['strLimitations'] = "Regole di consegna";
 $GLOBALS['strNoLimitations'] = "Nessuna regola di consegna";
 $GLOBALS['strCapping'] = "Capping";
 
@@ -145,7 +143,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Commenti";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Lavora come";
 $GLOBALS['strWorkingAs_Key'] = "<u>L</u>avorando come";
 $GLOBALS['strWorkingAs'] = "Lavora come";
 $GLOBALS['strSwitchTo'] = "Passa a";
@@ -217,11 +214,8 @@ $GLOBALS['strTrackerName'] = "Nome Tracker";
 $GLOBALS['strTrackerImageTag'] = "Tag Immagine";
 $GLOBALS['strTrackerJsTag'] = "Tag Javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = "Mostrare sempre il codice allegato, anche se nessuna conversione è registrata dal tracker?";
-$GLOBALS['strBanners'] = "Banner";
-$GLOBALS['strCampaigns'] = "Campagne";
 $GLOBALS['strCampaignID'] = "ID Campagna";
 $GLOBALS['strCampaignName'] = "Nome Campagna";
-$GLOBALS['strCountry'] = "Stato";
 $GLOBALS['strStatsAction'] = "Azione";
 $GLOBALS['strWindowDelay'] = "Ritardo finestra";
 $GLOBALS['strStatsVariables'] = "Variabili";
@@ -311,6 +305,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "per inserzionista";
 $GLOBALS['strLinkedCampaigns'] = "Campagne collegate";
 $GLOBALS['strCampaignProperties'] = "Impostazioni campagna";
 $GLOBALS['strCampaignOverview'] = "Descrizione campagne";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Ultimi 7 giorni";
 $GLOBALS['strCampaignHistory'] = "Statistiche Campagna";
 $GLOBALS['strNoCampaigns'] = "Attualmente non sono presenti campagne definite";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Al momento non ci sono campagne definite, perché non ci sono inserzionisti. Per creare una campagna, <a href='advertiser-edit.php'>aggiungi prima un nuovo inserzionista</a>.";
@@ -896,6 +893,7 @@ $GLOBALS['strSourceEdit'] = "Modifica risorse";
 
 // Preferences
 $GLOBALS['strPreferences'] = "Preferenze";
+$GLOBALS['strThemeSystem'] = "Sistema";
 $GLOBALS['strUserPreferences'] = "Preferenze utente";
 $GLOBALS['strChangePassword'] = "Cambia password";
 $GLOBALS['strChangeEmail'] = "Cambia email";
@@ -1005,6 +1003,7 @@ $GLOBALS['strSwitchAccount'] = "Passa a questo account";
 $GLOBALS['strAgencyStatusRunning'] = "Attiva";
 $GLOBALS['strAgencyStatusInactive'] = "inattiva";
 $GLOBALS['strAgencyStatusPaused'] = "Sospesa";
+$GLOBALS['strAgencies'] = "Account";
 
 // Channels
 $GLOBALS['strChannel'] = "Set Regole Di Consegna";
@@ -1049,16 +1048,11 @@ $GLOBALS['strVariableCode'] = "Codice tracciamento Javascript";
 $GLOBALS['strForgotPassword'] = "Richiedi un'email per reimpostare la password";
 $GLOBALS['strPasswordRecovery'] = "Reimpostazione password";
 $GLOBALS['strWelcomePage'] = "Benvenuto nuovo utente!";
-$GLOBALS['strWelcomePageText'] = "<b>Benvenuto in {$PRODUCT_NAME}.</b><br>Come nuovo utente, inizia impostando la tua prima password. Assicurati di selezionare una password sicura e unica.";
 $GLOBALS['strEmailRequired'] = "Email è un campo richiesto";
 $GLOBALS['strPwdRecWrongExpired'] = "Link di reimpostazione password errato o scaduto, si prega di richiederne uno nuovo";
 $GLOBALS['strPwdRecEnterEmail'] = "Inserisci il tuo indirizzo email qui sotto per reimpostare la password";
 $GLOBALS['strPwdRecEnterPassword'] = "Inserisci qui sotto la nuova password";
 $GLOBALS['strProceed'] = "Procedi >";
-$GLOBALS['strNotifyPageMessage'] = "Ti è stata inviata una e-mail, che include un link che ti permetterà di
-                                         reimpostare la tua password e accedere.<br />Si prega di consentire alcuni minuti per l'arrivo della e-mail.<br />
-                                         Se non ricevi l'e-mail, per favore controlla la tua cartella spam.<br />
-                                         <a href=\"index.php\">Ritorna alla pagina di accesso principale.</a>";
 
 // Password recovery - Default
 $GLOBALS['strPwdRecEmailPwdRecovery'] = "Reimposta La Tua Password %s";
@@ -1127,12 +1121,6 @@ Grazie per aver contribuito a rendere {application_name} più sicuro per tutti!
 {admin_signature}";
 
 // Password reset warning
-$GLOBALS['strPasswordResetRequiredTitle'] = "Nota importante sul miglioramento della sicurezza delle password";
-$GLOBALS['strPasswordResetRequired'] = "
-Recentemente, il software {$PRODUCT_NAME} è stato aggiornato a una nuova versione, che implementa un metodo più moderno e molto più sicuro di memorizzare le password. Per poter accedere e continuare ad usare {$PRODUCT_NAME} devi prima impostare una nuova password.
-Controlla la tua casella di posta per una email di reimpostazione della password!
-Una email di reimpostazione della password è stata inviata all'indirizzo email associato al tuo nome utente. Si prega di aprire l'e-mail e fare clic sul link in esso. Questo visualizzerà una schermata che consente di inserire la nuova password.
-Ci possono volere alcuni minuti prima che arrivi l'email. Se non vedi l'email nella tua casella di posta, assicurati di controllare anche la tua cartella spam.";
 $GLOBALS['strPasswordUnsafeWarning'] = "La tua password non è considerata abbastanza sicura. Per favore <a href='%s'>cambiala</a> il prima possibile.";
 
 // Audit
@@ -1171,6 +1159,7 @@ $GLOBALS['strDeliveryLimitationsInputErrors'] = "Alcune regole di consegna segna
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "Ora stai lavorando come <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "Non hai accesso a quella pagina. Sei stato reindirizzato.";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "L'inserzionista <a href='%s'>%s</a> è stato aggiunto, <a href='%s'>aggiungi una campagna</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "L'inserzionista <a href='%s'>%s</a> è stato aggiornato";

@@ -245,10 +245,6 @@ $GLOBALS['strSSLSettings'] = "SSL設定";
 $GLOBALS['requireSSL'] = "ユーザインターフェースへのアクセスを強制的にSSLを使う";
 $GLOBALS['sslPort'] = "SSLポート番号";
 $GLOBALS['strDashboardSettings'] = "ダッシュボード設定";
-$GLOBALS['strMyLogo'] = "カスタムロゴファイル名";
-$GLOBALS['strGuiHeaderForegroundColor'] = "ヘッダーのフロント色";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "ヘッダーの背景色";
-$GLOBALS['strGuiHeaderTextColor'] = "ヘッダーのテキスト色";
 $GLOBALS['strGzipContentCompression'] = "GZIP圧縮をする";
 
 // Regenerate Platfor Hash script

@@ -114,13 +114,11 @@ $GLOBALS['strDashboardSystemMessage'] = "Message système";
 $GLOBALS['strDashboardErrorHelp'] = "Si cette erreur se répète, veuillez décrire votre problème en détails en le poster sur le <a href='http://forum.openx.org/'>forum OpenX</a>.";
 
 // Priority
-$GLOBALS['strPriority'] = "Priorité";
 $GLOBALS['strPriorityLevel'] = "Niveau de priorité";
 $GLOBALS['strOverrideAds'] = "Outrepasser la publicité de la campagne";
 $GLOBALS['strHighAds'] = "Publicités sous contrat";
 $GLOBALS['strECPMAds'] = "Publicité de la campagne eCPM";
 $GLOBALS['strLowAds'] = "Publicités restantes";
-$GLOBALS['strLimitations'] = "Règles de livraison";
 $GLOBALS['strNoLimitations'] = "Pas de règles de livraison";
 $GLOBALS['strCapping'] = "Plafonner";
 
@@ -137,7 +135,6 @@ $GLOBALS['strID'] = "Identifiant";
 $GLOBALS['strComments'] = "Commentaires";
 
 // User access
-$GLOBALS['strWorkingAs'] = "Travaille en tant que";
 $GLOBALS['strWorkingAs_Key'] = "<u>T</u>availler comme";
 $GLOBALS['strWorkingAs'] = "Travaille en tant que";
 $GLOBALS['strSwitchTo'] = "Passer à";
@@ -201,11 +198,8 @@ $GLOBALS['strTrackerName'] = "Nom du traceur";
 $GLOBALS['strTrackerImageTag'] = "Balise d'image";
 $GLOBALS['strTrackerJsTag'] = "Balise javascript";
 $GLOBALS['strTrackerAlwaysAppend'] = "Toujours afficher le code joint, même si aucune conversation n'est enregistrée?";
-$GLOBALS['strBanners'] = "Bannières";
-$GLOBALS['strCampaigns'] = "Campagnes";
 $GLOBALS['strCampaignID'] = "ID de la campagne";
 $GLOBALS['strCampaignName'] = "Nom de la campagne";
-$GLOBALS['strCountry'] = "Pays";
 $GLOBALS['strStatsAction'] = "Action";
 $GLOBALS['strWindowDelay'] = "Temps d'affichage";
 $GLOBALS['strStatsVariables'] = "Variables";
@@ -293,6 +287,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "Pour l'annonceur";
 $GLOBALS['strLinkedCampaigns'] = "Campagnes liées";
 $GLOBALS['strCampaignProperties'] = "Propriétés de la campagne";
 $GLOBALS['strCampaignOverview'] = "Vue d'ensemble des campagnes";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "Les 7 derniers jours";
 $GLOBALS['strCampaignHistory'] = "Statistiques des campagnes";
 $GLOBALS['strNoCampaigns'] = "Il n'y a actuellement aucune campagne définie pour cet annonceur.";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "Il n'y a pas de campagnes à présent parce qu'il n'y a pas d'annonceurs. Pour créer une campagne, <a href='advertiser-edit.php'>ajouter un nouvel annonceur</a> premièrement.";
@@ -983,6 +980,7 @@ $GLOBALS['strUnsavedChanges'] = "Vous n'avez pas sauvé les modifications de cet
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "Vous travaillez maintenant en tant que <b>%s</b>";
 $GLOBALS['strYouDontHaveAccess'] = "Vous n'avez pas accès à cette page. Vous avez été redirigé.";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "L'annonceur <a href='%s'>%s</a> a été ajouté, <a href='%s'>ajoutez une campagne</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "L'annonceur <a href='%s'>%s</a> a été mis à jour";

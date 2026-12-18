@@ -69,5 +69,7 @@ $GLOBALS['strAndPlain'] = "dan";
 //  Append codes
 
 
+// Plugins pages
+
 
 // Users

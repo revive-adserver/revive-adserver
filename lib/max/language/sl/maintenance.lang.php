@@ -133,6 +133,11 @@ $GLOBALS['strRepairAppenedCodes'] = "Zgoraj je bilo najdenih nekaj nedoslednosti
 
 $GLOBALS['strPlugins'] = "Vtičniki";
 $GLOBALS['strPluginsPrecis'] = "Diagnosticiraj in popravi težave z OpenX vtičniki";
+$GLOBALS['strPluginVersion'] = "Verzija";
+$GLOBALS['strPluginFile'] = "Datoteka";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Spletna stran";
 
 $GLOBALS['strMenus'] = "Meniji";
 $GLOBALS['strMenusPrecis'] = "Ponovno sestavi menijski pomnilnik";

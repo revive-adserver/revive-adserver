@@ -109,5 +109,3 @@ $GLOBALS['strUnableCreateConfFile'] = "Kami tidak dapat membuat file konfigurasi
 $GLOBALS['strUnableUpdateConfFile'] = "Kami tidak dapat memperbarui file konfigurasi Anda. Harap periksa kembali izin dari map var {$PRODUCT_NAME}, dan periksa juga izin dari file konfigurasi install sebelumnya yang Anda salin ke dalam folder ini.";
 $GLOBALS['strUnableToCreateAdmin'] = "Kami tidak dapat membuat akun administrator sistem, apakah database Anda dapat diakses?";
 $GLOBALS['strTimezoneLocal'] = "{$PRODUCT_NAME} telah mendeteksi bahwa penginstalan PHP Anda mengembalikan \"System/Localtime\" sebagai zona waktu server Anda. Ini karena adanya patch untuk PHP yang diterapkan oleh beberapa distro Linux. Sayangnya, ini bukan zona waktu PHP yang valid. Silahkan edit file php.ini anda dan atur properti \"date.timezone\" ke nilai yang benar untuk server anda.";
-
-$GLOBALS['strInstallNonBlockingErrors'] = "Terjadi kesalahan saat melakukan tugas instalasi. Silakan periksa <a class=\"show-errors\" href=\"#\">daftar kesalahan</a> dan pasang log di \\'%s\\' untuk rinciannya. Anda masih dapat masuk ke instance {$PRODUCT_NAME} Anda.";

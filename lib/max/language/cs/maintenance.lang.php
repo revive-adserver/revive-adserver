@@ -95,6 +95,11 @@ $GLOBALS['strAndPlain'] = "a";
 
 //  Append codes
 
+$GLOBALS['strPluginVersion'] = "Verze";
+$GLOBALS['strPluginFile'] = "Soubory";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Webová stránka";
 
 
 // Users

@@ -271,10 +271,6 @@ $GLOBALS['strSSLSettings'] = "تنظیمات SSL";
 $GLOBALS['requireSSL'] = "اعمال دسترسی SSL به رابط کاربری";
 $GLOBALS['sslPort'] = "پورت SSL استفاده شده توسط وب سرور";
 $GLOBALS['strDashboardSettings'] = "تنظیمات داشبورد";
-$GLOBALS['strMyLogo'] = "نام/ URL لوگو فایل مرسوم";
-$GLOBALS['strGuiHeaderForegroundColor'] = "رنگ پیش زمینه ی هدر";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "رنگ پس زمینه ی هدر";
-$GLOBALS['strGuiHeaderTextColor'] = "رنگ متن هدر";
 $GLOBALS['strGuiSupportLink'] = "URL مرسوم برای لینک Support در هدر";
 $GLOBALS['strGzipContentCompression'] = "استفاده از فشرده سازی محتوای GZIp";
 

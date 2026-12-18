@@ -107,7 +107,6 @@ $GLOBALS['strDashboardSystemMessage'] = "系统消息";
 $GLOBALS['strDashboardErrorHelp'] = "如果此错误重复出现，请描述问题详情并在 <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com/</a> 上发布。";
 
 // Priority
-$GLOBALS['strPriority'] = "优先级";
 $GLOBALS['strPriorityLevel'] = "优先级";
 $GLOBALS['strOverrideAds'] = "优先广告";
 $GLOBALS['strLowAds'] = "普通项目";
@@ -125,7 +124,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "详细描述";
 
 // User access
-$GLOBALS['strWorkingAs'] = "用户组";
 $GLOBALS['strWorkingAs_Key'] = "用户组（<u>W</u>）";
 $GLOBALS['strWorkingAs'] = "用户组";
 $GLOBALS['strSwitchTo'] = "切换到";
@@ -183,11 +181,8 @@ $GLOBALS['strTrackerID'] = "追踪器 ID";
 $GLOBALS['strTrackerName'] = "追踪器名称";
 $GLOBALS['strTrackerImageTag'] = "图片";
 $GLOBALS['strTrackerJsTag'] = "Javascript";
-$GLOBALS['strBanners'] = "素材";
-$GLOBALS['strCampaigns'] = "项目";
 $GLOBALS['strCampaignID'] = "项目 ID";
 $GLOBALS['strCampaignName'] = "项目名称";
-$GLOBALS['strCountry'] = "国家";
 $GLOBALS['strStatsAction'] = "行为";
 $GLOBALS['strWindowDelay'] = "时延";
 $GLOBALS['strStatsVariables'] = "变量";
@@ -271,6 +266,9 @@ $GLOBALS['strCampaignForAdvertiser'] = "到";
 $GLOBALS['strLinkedCampaigns'] = "项目关联";
 $GLOBALS['strCampaignProperties'] = "项目";
 $GLOBALS['strCampaignOverview'] = "项目近况";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "过去 7 天";
 $GLOBALS['strNoCampaigns'] = "您还没有为该客户添加项目。";
 $GLOBALS['strNoCampaignsAddAdvertiser'] = "您还没有添加项目。在添加新的项目前，您需要先<a href='advertiser-edit.php'>添加客户</a>。";
 $GLOBALS['strConfirmDeleteCampaign'] = "您真的要删除该项目吗？";
@@ -813,6 +811,7 @@ $GLOBALS['strUnsavedChanges'] = "该页面上有尚未保存的更新，请在�
 //confirmation messages
 $GLOBALS['strYouAreNowWorkingAsX'] = "您已经成功切换到<b>%s</b>组。";
 $GLOBALS['strYouDontHaveAccess'] = "没有权限访问该页面，已经为您重定向。";
+
 
 $GLOBALS['strAdvertiserHasBeenAdded'] = "新客户<a href='%s'>%s</a>已经成功添加，现在可以<a href='%s'>添加新项目</a>。";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "客户<a href='%s'>%s</a>已经成功更新。";

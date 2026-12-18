@@ -23,7 +23,7 @@ msgstr "Alternativni mediji"
 msgid "%s Video URL"
 msgstr "%s Video URL"
 
-#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-alt-media.php:171
+#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-alt-media.php:162
 msgid "Invalid URL"
 msgstr "Neveljaven URL"
 
@@ -36,7 +36,7 @@ msgstr "Dodatni sledilci"
 msgid "Impression trackers (one URL per line)"
 msgstr "Sledilci prikazov (en URL na vrstico)"
 
-#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-trackers.php:154
+#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/banner-trackers.php:155
 msgid "Invalid URL: %s"
 msgstr "Neveljaven URL: %s"
 
@@ -44,7 +44,7 @@ msgstr "Neveljaven URL: %s"
 msgid "VAST2 Invocation Code"
 msgstr "VAST2 klicna koda"
 
-#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/zone-invocation.php:55
+#: plugins_repo/apVideo/www/admin/plugins/apVideoUI/zone-invocation.php:52
 msgid "Below you will find the tag that can be used in video players and other systems that are VAST 2.0 compliant:"
 msgstr "Spodaj boste našli kodo, ki jo lahko uporabite v predvajalnikih video vsebin in drugih sistemih, ki podpirajo VAST 2.0:"
 

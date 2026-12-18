@@ -110,7 +110,6 @@ $GLOBALS['strDashboardSystemMessage'] = "시스템 메시지";
 $GLOBALS['strDashboardErrorHelp'] = "이 오류가 반복해서 발생하는 경우 <a href='http://forum.revive-adserver.com/'> forum.revive-adserver.com</a>에 자세한 오류 사항을 게시해 주세요.";
 
 // Priority
-$GLOBALS['strPriority'] = "우선순위";
 $GLOBALS['strPriorityLevel'] = "우선 순위";
 $GLOBALS['strOverrideAds'] = "캠페인 광고 재정비";
 $GLOBALS['strHighAds'] = "캠페인 광고 규정";
@@ -130,7 +129,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "댓글";
 
 // User access
-$GLOBALS['strWorkingAs'] = "다음 권한으로 관리중입니다 :";
 $GLOBALS['strWorkingAs_Key'] = "다음 권한으로 관리중 :";
 $GLOBALS['strWorkingAs'] = "다음 권한으로 관리중입니다 :";
 $GLOBALS['strSwitchTo'] = "로 전환";
@@ -180,11 +178,8 @@ $GLOBALS['strTrackerID'] = "추적 ID";
 $GLOBALS['strTrackerName'] = "추적 이름";
 $GLOBALS['strTrackerImageTag'] = "이미지 태그";
 $GLOBALS['strTrackerJsTag'] = "자바 스크립트 태그";
-$GLOBALS['strBanners'] = "배너";
-$GLOBALS['strCampaigns'] = "캠페인";
 $GLOBALS['strCampaignID'] = "캠페인 ID";
 $GLOBALS['strCampaignName'] = "캠페인 이름";
-$GLOBALS['strCountry'] = "국가";
 $GLOBALS['strStatsAction'] = "작업";
 $GLOBALS['strWindowDelay'] = "윈도우 지연";
 $GLOBALS['strStatsVariables'] = "변수";
@@ -254,6 +249,9 @@ $GLOBALS['strAddCampaign'] = "새 캠페인 추가";
 $GLOBALS['strAddCampaign_Key'] = "새 캠페인 추가 (<u>n</u>)";
 $GLOBALS['strCampaignProperties'] = "캠페인 정보";
 $GLOBALS['strCampaignOverview'] = "캠페인 요약";
+
+// Home (dashboard.php)
+$GLOBALS['strDashboardLast7Days'] = "지난 7일간";
 $GLOBALS['strNoCampaigns'] = "해당 광고주에 대한 캠페인이 존재하지 않습니다.";
 $GLOBALS['strConfirmDeleteCampaign'] = "정말로 캠페인을 삭제 하시겠습니까?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "정말로 선택된 캠페인을 삭제 하시겠습니까?";
@@ -559,6 +557,7 @@ $GLOBALS['strVariableDataType'] = "데이터 형식";
 
 
 //confirmation messages
+
 
 
 

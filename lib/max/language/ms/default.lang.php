@@ -90,7 +90,6 @@ $GLOBALS['strOverrideAds'] = "Mengatasi iklan-iklan kempen";
 $GLOBALS['strHighAds'] = "Kontrak iklan-iklan kempen";
 $GLOBALS['strECPMAds'] = "eCPM iklan-iklan kempen";
 $GLOBALS['strLowAds'] = "Remnant iklan-iklan kempen";
-$GLOBALS['strLimitations'] = "Peraturan penhantaran";
 $GLOBALS['strNoLimitations'] = "Tiada peraturan penhantaran";
 $GLOBALS['strCapping'] = "Had";
 
@@ -154,6 +153,8 @@ $GLOBALS['strConfirmDeleteClients'] = "Adakah ada pasti untuk membuang pengiklan
 // Advertisers properties
 
 // Campaign
+
+// Home (dashboard.php)
 $GLOBALS['strConfirmDeleteCampaign'] = "Adakah anda benar-benar mahu untuk memadamkan kempen ini?";
 $GLOBALS['strConfirmDeleteCampaigns'] = "Adakah anda benar-benar mahu untuk memadamkan kempen-kempen yang dipilih?";
 $GLOBALS['strEcpmMinImpsDescription'] = "Setkan ianya kepada dasar minima yang di kehendaki, di mana ianya akan digunakan untuk mengira kempen eCPM.";
@@ -285,6 +286,7 @@ $GLOBALS['strAgencyStatusInactive'] = "Aktif";
 
 
 //confirmation messages
+
 
 
 

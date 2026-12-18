@@ -122,6 +122,10 @@ $GLOBALS['strRepairAppenedCodes'] = "Se encontraron algunas inconsistencias arri
 
 $GLOBALS['strPlugins'] = "Plugins";
 $GLOBALS['strPluginsPrecis'] = "Diagnosticar y reparar problemas con plugins de {$PRODUCT_NAME}";
+$GLOBALS['strPluginFile'] = "Archivo";
+
+// Plugins pages
+$GLOBALS['strPluginWebsite'] = "Página web";
 
 $GLOBALS['strMenus'] = "Menús";
 $GLOBALS['strMenusPrecis'] = "Reconstruir la cache de menú";

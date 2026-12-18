@@ -241,10 +241,6 @@ $GLOBALS['strSSLSettings'] = "Paramètres SSL";
 $GLOBALS['requireSSL'] = "Forcer l'accès SSL pour l'interface utilisateur";
 $GLOBALS['sslPort'] = "Port SSL utilisé par le serveur web";
 $GLOBALS['strDashboardSettings'] = "Paramètres du tableau de bord";
-$GLOBALS['strMyLogo'] = "Nom du fichier du logo personnalisé";
-$GLOBALS['strGuiHeaderForegroundColor'] = "Couleur du premier plan de l'en-tête";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Couleur de l'arrière-plan de l'en-tête";
-$GLOBALS['strGuiHeaderTextColor'] = "Couleur du texte dans l'en-tête";
 $GLOBALS['strGzipContentCompression'] = "Utiliser la compression de contenu GZIP";
 
 // Regenerate Platfor Hash script

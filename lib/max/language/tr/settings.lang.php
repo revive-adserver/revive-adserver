@@ -188,8 +188,6 @@ $GLOBALS['strAppName'] = "Uygulama Adı";
 $GLOBALS['strMyHeader'] = "Altbilgi";
 $GLOBALS['strMyFooter'] = "Altbilgi";
 $GLOBALS['requireSSL'] = "Kullanıcı Arabiriminde SSL Erişimini Zorla";
-$GLOBALS['strGuiHeaderBackgroundColor'] = "Başlık arka planının rengi";
-$GLOBALS['strGuiHeaderTextColor'] = "Başlıktaki metnin rengi";
 $GLOBALS['strGzipContentCompression'] = "Sıkıştırma için GZIP içeriğini kullan";
 
 // Regenerate Platfor Hash script
