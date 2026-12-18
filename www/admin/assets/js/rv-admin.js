@@ -9,7 +9,7 @@
 
 Behaviour for the Twig admin layout (lib/templates/twig/layout).
 Plain JavaScript, no dependencies. It shares nothing with the legacy
-(Smarty) layout's scripts: the hooks the legacy layout ran through xajax and
+(Smarty) layout's scripts: the hooks the legacy layout ran inline and
 its own scripts are read from data-rv-* attributes on <body>.
 
 Classes written here end up in the generated stylesheet (see
@@ -591,7 +591,7 @@ scripts/admin-css/rv-admin.css): write them out in full.
     var autofocus = document.querySelector('[data-rv-autofocus]');
     if (autofocus) { autofocus.focus(); }
 
-    /* Maintenance run on login, as the legacy layout's OA_runMPE() through xajax */
+    /* Maintenance run on login */
     var mpe = body.getAttribute('data-rv-run-mpe');
     if (mpe) { new Image().src = mpe; }
 

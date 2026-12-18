@@ -60,7 +60,6 @@
 {/literal}
 {/if}
 
-{$jsMPE}
 {$jsFlash}
 
 <script>
@@ -197,15 +196,6 @@
 <script>
     RV_securityCheck('{$adminWebPath|escape:js}');
 </script>
-{/if}
-
-{if $jsMPE}
-  <div id="runMpe" name="runMpe">&#160;</div>
-  <script type="text/javascript">
-  <!--
-      xajax_OA_runMPE();
-  //-->
-  </script>
 {/if}
 
 {if $productUpdatesCheck}

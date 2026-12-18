@@ -239,7 +239,7 @@ class xajax
 	{
 		$sVar = 'b' . ucfirst($name);
 		if (array_key_exists($sVar, get_object_vars($this))) {
-			$this->$sVar = (boolean)$value;
+			$this->$sVar = (bool)$value;
 		}
 		else {
 			throw new \RuntimeException("The flag \"$name\" could not be found");
@@ -1284,9 +1284,6 @@ function xajaxErrorHandler($errno, $errstr, $errfile, $errline)
 	}
 	else if ($errno == E_USER_ERROR) {
 		$errTypeStr = "USER FATAL ERROR";
-	}
-	else if ($errno == E_STRICT) {
-		return;
 	}
 	else {
 		$errTypeStr = "UNKNOWN: $errno";

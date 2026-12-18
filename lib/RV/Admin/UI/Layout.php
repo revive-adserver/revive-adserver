@@ -548,7 +548,7 @@ final class Layout
 
     /**
      * The maintenance hooks of the legacy layout, run by rv-admin.js: the
-     * priority engine run after inventory changes (legacy: xajax OA_runMPE()),
+     * priority engine run after inventory changes,
      * the product update check and alert, the maintenance alert and the
      * security check (legacy: ox.security.js).
      */

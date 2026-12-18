@@ -9,7 +9,7 @@
     <authorUrl>http://www.openx.org</authorUrl>
     <license>license.txt</license>
     <description>Schema Editor OpenX</description>
-    <version>0.1.4</version>
+    <version>0.1.5</version>
     <oxversion>6.2.0-dev</oxversion>
     <extends>admin</extends>
 
@@ -26,6 +26,7 @@
             <file path="{ADMINPATH}/assets/images/">triangle-d.gif</file>
             <file path="{ADMINPATH}/assets/images/">triangle-u.gif</file>
             <file path="{ADMINPATH}/assets/css/">mdb2_xsl.css</file>
+            <file path="{ADMINPATH}/assets/js/">xajax.js</file>
             <file path="{ADMINPATH}/templates/">class_migration.tpl</file>
             <file path="{ADMINPATH}/templates/">oxSchema-frame.html</file>
             <file path="{ADMINPATH}/templates/">schema_edit.html</file>
@@ -39,6 +40,10 @@
             <file path="{ADMINPATH}/xsl/">mdb2_changeset.xsl</file>
             <file path="{ADMINPATH}/lib/">oxSchema.inc.php</file>
             <file path="{ADMINPATH}/lib/">oxAjax.inc.php</file>
+            <file path="{ADMINPATH}/lib/xajax/">LICENSE.txt</file>
+            <file path="{ADMINPATH}/lib/xajax/">xajax.inc.php</file>
+            <file path="{ADMINPATH}/lib/xajax/">xajaxResponse.inc.php</file>
+            <file path="{ADMINPATH}/lib/xajax/">xajaxCompress.php</file>
             <file path="{ADMINPATH}/etc/">dd.common.xml</file>
             <file path="{ADMINPATH}/etc/">dd.generic.xml</file>
             <file path="{ADMINPATH}/">oxSchema-index.php</file>

@@ -32,7 +32,6 @@ parameters:
             - lib/smarty
             - lib/vendor
             - lib/wact
-            - lib/xajax
             - lib/Zend
             - www/api/v1
             - constants.php

@@ -371,7 +371,7 @@ function collapseRow($id)
     return $objResponse;
 }
 
-require_once MAX_PATH . '/lib/xajax/xajax.inc.php';
+require_once __DIR__ . '/xajax/xajax.inc.php';
 
 $xajax = new xajax();
 //$xajax->debugOn(); // Uncomment this line to turn debugging on

@@ -15,7 +15,6 @@ require_once '../../init.php';
 require_once MAX_PATH . '/lib/OX/Util/Utils.php';
 
 // Required files
-require_once MAX_PATH . '/www/admin/lib-maintenance-priority.inc.php';
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/Dll.php';
 require_once MAX_PATH . '/lib/max/Dal/DataObjects/Campaigns.php';

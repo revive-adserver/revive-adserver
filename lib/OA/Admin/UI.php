@@ -264,7 +264,6 @@ class OA_Admin_UI
 
         //additional things
         $this->_assignJavascriptDefaults(); //JS validation messages and other defaults
-        $this->_assignAlertMPE(); //mpe xajax
         $this->_assignInstalling(); //install indicator
         $this->_assignMessagesAndNotifications(); //messaging system
 
@@ -381,14 +380,6 @@ class OA_Admin_UI
     }
 
 
-    public function _assignAlertMPE()
-    {
-        global $xajax, $session;
-        if (!empty($session['RUN_MPE']) && $session['RUN_MPE']) {
-            require_once MAX_PATH . '/www/admin/lib-maintenance-priority.inc.php';
-            $this->oTpl->assign('jsMPE', $xajax->getJavascript(OX::assetPath(), 'js/xajax.js'));
-        }
-    }
 
     public function _assignBranding($aConf)
     {
