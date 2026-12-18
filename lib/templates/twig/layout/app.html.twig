@@ -14,6 +14,7 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
 {% import 'layout/_icons.html.twig' as icons %}
 
 {% set alert_class = {error: 'alert-error', confirm: 'alert-success', warning: 'alert-warning', info: 'alert-info'} %}
+{% set alert_icon = {error: 'warning', confirm: 'check', warning: 'warning', info: 'info'} %}
 {% set section_title = (nav.main|merge(nav.user|default([]))|filter(i => i.selected)|first).title|default('') %}
 
 {% block body_class %}min-h-screen{% endblock %}
@@ -180,12 +181,13 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
   {% endif %}
 </div>
 
-{# Confirmations that fade out, top right under the top bar; the lasting messages are in partials/page_head #}
-<div class="toast toast-top toast-end z-50 rv-toasts" aria-live="polite">
+{# Messages that go away, like confirmations, bottom right, clear of the page head's buttons; the lasting ones are in partials/page_head #}
+<div class="toast toast-bottom toast-end z-50 rv-toasts" aria-live="polite">
   {% for m in messages.queue %}
     {# Soft alerts are see-through: the white box keeps the page from showing through #}
     <div class="w-96 max-w-[calc(100vw-2rem)] rounded-box bg-base-100 shadow-md" role="status" data-rv-toast data-rv-timeout="{{ m.timeout|default(0) }}">
       <div class="alert {{ alert_class[m.type|default('info')]|default('alert-info') }} alert-soft">
+        {{ icons.svg(alert_icon[m.type|default('info')]|default('info'), 'size-5 shrink-0') }}
         <span>{{ m.text|raw }}</span>
         <button type="button" class="btn btn-ghost btn-xs btn-square" data-rv-dismiss aria-label="{{ t('Close')|default('Close') }}">&times;</button>
       </div>

@@ -41,8 +41,17 @@ OA_Permission::checkSessionToken();
 if (!empty($agencyid)) {
     $doAgency = OA_Dal::factoryDO('agency');
     $doAgency->agencyid = $agencyid;
-    $doAgency->get($agencyid);
-    $doAgency->delete();
+    if ($doAgency->get($agencyid)) {
+        $name = $doAgency->name;
+        $doAgency->delete();
+
+        // Queue confirmation message
+        $translation = new OX_Translation();
+        $translated_message = $translation->translate($GLOBALS['strAgencyHasBeenDeleted'], [
+            htmlspecialchars($name),
+        ]);
+        OA_Admin_UI::queueMessage($translated_message, 'local', 'confirm', 0);
+    }
 }
 
 // Run the Maintenance Priority Engine process

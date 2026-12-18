@@ -379,10 +379,6 @@
   .rv-hist .rv-hot td, .rv-hist .rv-hot th, .rv-hist tr.rv-hot { background: color-mix(in oklab, var(--color-primary) 12%, transparent); }
 }
 
-/* Pop-up messages: under the sticky top bar (min-h-14). Unlayered, as daisyUI
-   places .toast-top in a later layer */
-.rv-toasts { top: 4.25rem; inset-inline-end: 1rem; padding: 0; }
-
 /* Legacy markup sizes images with attributes (1px dividers of break.gif and the
    like), which Tailwind's base styles override: back to the attributes */
 @layer base {

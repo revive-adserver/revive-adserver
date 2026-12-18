@@ -1229,6 +1229,10 @@ $GLOBALS['strYouAreNowWorkingAsX'] = "You are now working as <b>%s</b>";
 $GLOBALS['strFormExpired'] = "This form has expired, so your changes haven't been saved: check them and save again.";
 $GLOBALS['strYouDontHaveAccess'] = "You don't have access to that page. You have been re-directed.";
 
+$GLOBALS['strAgencyHasBeenAdded'] = "Account <a href='%s'>%s</a> has been added";
+$GLOBALS['strAgencyHasBeenUpdated'] = "Account <a href='%s'>%s</a> has been updated";
+$GLOBALS['strAgencyHasBeenDeleted'] = "Account <b>%s</b> has been deleted";
+
 $GLOBALS['strAdvertiserHasBeenAdded'] = "Advertiser <a href='%s'>%s</a> has been added, <a href='%s'>add a campaign</a>";
 $GLOBALS['strAdvertiserHasBeenUpdated'] = "Advertiser <a href='%s'>%s</a> has been updated";
 $GLOBALS['strAdvertiserHasBeenDeleted'] = "Advertiser <b>%s</b> has been deleted";

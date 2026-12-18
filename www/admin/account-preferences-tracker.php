@@ -49,6 +49,15 @@ if ($oSettings->isFormSubmitted()) {
     // Save the preferences
     $result = OA_Preferences::processPreferencesFromForm($aElements, $aCheckboxes);
     if ($result) {
+        // Queue confirmation message
+        $setPref = $oOptions->getSettingsPreferences($prefSection);
+        $title = $setPref[$prefSection]['name'];
+        $translation = new OX_Translation();
+        $translated_message = $translation->translate(
+            $GLOBALS['strXPreferencesHaveBeenUpdated'],
+            [htmlspecialchars($title)],
+        );
+        OA_Admin_UI::queueMessage($translated_message, 'local', 'confirm', 0);
         OX_Admin_Redirect::redirect('account-preferences-tracker.php');
     }
     // Could not write the preferences to the database, store this

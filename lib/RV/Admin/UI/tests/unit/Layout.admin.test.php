@@ -23,7 +23,7 @@ Language_Loader::load('default');
  * ported, third party plugins' ones included: the legacy scripts, and the
  * stylesheets of the legacy widgets, never the legacy layout's own. Also the
  * custom header and footer files of the User Interface settings, the menu of
- * small screens, and the collapsed sidebar.
+ * small screens, the collapsed sidebar, and the queued messages.
  *
  * @package    RV_Admin
  * @subpackage TestSuite
@@ -219,6 +219,27 @@ class Test_RV_Admin_UI_Layout extends UnitTestCase
         $this->assertPattern('#<li class="rv-rail-only menu-title">page-1</li>\s*<li><a href="[^"]*sub-1\.php"#', $html);
         $this->assertPattern('#class="rv-notice [^>]*tabindex="0"#', $html);
         $this->assertPattern('#class="rv-notice-text [^>]*>Do <a href="x\.php">this</a></div>#', $html);
+    }
+
+    public function testQueuedMessages()
+    {
+        $method = new ReflectionMethod(Layout::class, 'limitConfirmations');
+        $timeout = (new ReflectionClassConstant(Layout::class, 'CONFIRMATION_TIMEOUT'))->getValue();
+        $queue = $method->invoke(null, [
+            ['type' => 'confirm', 'timeout' => 0, 'text' => 'Saved <a href="x.php">it</a>'],
+            ['type' => 'confirm', 'timeout' => 2000, 'text' => 'b'],
+            ['type' => 'warning', 'timeout' => 0, 'text' => 'c'],
+            ['type' => 'error', 'timeout' => 0, 'text' => 'd'],
+            ['type' => 'info', 'timeout' => null, 'text' => 'e'],
+        ]);
+        $this->assertIdentical(array_column($queue, 'timeout'), [$timeout, 2000, 0, 0, null]);
+
+        [$lasting, $toasts] = (new ReflectionMethod(Layout::class, 'splitByTimeout'))->invoke(null, $queue);
+        $this->assertIdentical(array_column($lasting, 'type'), ['warning', 'error', 'info']);
+
+        $html = $this->render(Layout::LAYOUT_APP, '', ['messages' => ['queue' => $toasts, 'notifications' => []]]);
+        $this->assertEqual(substr_count($html, 'data-rv-toast '), 2);
+        $this->assertPattern('#data-rv-timeout="' . $timeout . '">.*?<span>Saved <a href="x\.php">it</a></span>#s', $html);
     }
 
     private function render(string $layout, string $customHeader, array $variables = []): string

@@ -408,10 +408,25 @@ scripts/admin-css/rv-admin.css): write them out in full.
         });
     });
 
-    /* Queued messages: dismissed after their timeout, as the legacy queueMessage() */
+    /* Queued messages: dismissed after their timeout, as the legacy queueMessage(), but
+       not while they are pointed at or focused: they may have links */
     $$('[data-rv-timeout]').forEach(function (toast) {
         var timeout = parseInt(toast.getAttribute('data-rv-timeout'), 10);
-        if (timeout > 0) { setTimeout(function () { toast.remove(); }, timeout); }
+        var timer;
+        var hovered = false;
+        function start() {
+            clearTimeout(timer);
+            if (!hovered && !toast.contains(document.activeElement)) {
+                timer = setTimeout(function () { toast.remove(); }, timeout);
+            }
+        }
+        if (!(timeout > 0)) { return; }
+        toast.addEventListener('mouseenter', function () { hovered = true; clearTimeout(timer); });
+        toast.addEventListener('mouseleave', function () { hovered = false; start(); });
+        toast.addEventListener('focusin', function () { clearTimeout(timer); });
+        // The focus has not moved yet when focusout is fired
+        toast.addEventListener('focusout', function () { setTimeout(start, 0); });
+        start();
     });
 
     /* Password fields: show/hide toggle and Caps Lock hint */

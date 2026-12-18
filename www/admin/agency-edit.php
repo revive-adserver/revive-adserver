@@ -149,11 +149,23 @@ function processForm($aAgency, $form)
     if (empty($aFields['agencyid'])) {
         $doAgency->setFrom($agency);
         $agencyid = $doAgency->insert();
+        $message = $GLOBALS['strAgencyHasBeenAdded'];
     } else {
+        $agencyid = $aFields['agencyid'];
         $doAgency->get($aFields['agencyid']);
         $doAgency->setFrom($agency);
         $doAgency->update();
+        $message = $GLOBALS['strAgencyHasBeenUpdated'];
     }
+
+    // Queue confirmation message
+    $translation = new OX_Translation();
+    $translated_message = $translation->translate($message, [
+        MAX::constructURL(MAX_URL_ADMIN, 'agency-edit.php?agencyid=' . $agencyid),
+        htmlspecialchars($agency['name']),
+    ]);
+    OA_Admin_UI::queueMessage($translated_message, 'local', 'confirm', 0);
+
     // Go to next page
     OX_Admin_Redirect::redirect('agency-index.php');
 }

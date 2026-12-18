@@ -62,6 +62,9 @@ final class Layout
         and the maintenance log, "userlog-index" for the other accounts */
     private const USER_MENU_SECTIONS = ['account-index', 'userlog', 'userlog-index', 'configuration'];
 
+    /** How long the confirmations queued without a timeout are shown, in milliseconds */
+    private const CONFIRMATION_TIMEOUT = 8000;
+
     private static ?string $footer = null;
 
     private static ?array $pageHead = null;
@@ -137,8 +140,8 @@ final class Layout
             ];
         }
 
-        // Messages that stay until closed (no timeout) describe the page: they are
-        // shown in the page head, under the tabs; the others pop up and fade out
+        // Messages that stay until closed (no timeout), like warnings, are shown in the
+        // page head, under the tabs; the others, confirmations included, pop up and go away.
         // Standalone pages (login, password recovery, errors) show none: the queue
         // is left for the next page of the logged in layout
         $messages = $isStandalone ? ['queue' => [], 'notifications' => []] : self::popMessages($oUI);
@@ -502,9 +505,26 @@ final class Layout
         }
 
         return [
-            'queue' => $queue,
+            'queue' => self::limitConfirmations($queue),
             'notifications' => $oUI->getNotificationManager()->getNotifications() ?: [],
         ];
+    }
+
+    /**
+     * Gives a timeout to the confirmations without one: most pages, and the plugins,
+     * queue them to stay until closed.
+     *
+     * @param list<array{type?: string, timeout?: int|string|null}> $queue
+     */
+    private static function limitConfirmations(array $queue): array
+    {
+        return array_map(static function (array $message): array {
+            if ('confirm' === ($message['type'] ?? null) && (int) ($message['timeout'] ?? 0) <= 0) {
+                $message['timeout'] = self::CONFIRMATION_TIMEOUT;
+            }
+
+            return $message;
+        }, $queue);
     }
 
     /**
