@@ -31,44 +31,20 @@ class OA_Upgrade_Login
 
         // Detection needs to happen every time to make sure that database parameters are
         $oUpgrader = new OA_Upgrade();
-        $openadsDetected = $oUpgrader->detectOpenads(true) ||
-            $oUpgrader->existing_installation_status == OA_STATUS_CURRENT_VERSION;
-
-        // Sequentially check, to avoid useless work
-        if (!$openadsDetected) {
-            if (!($panDetected = $oUpgrader->detectPAN(true))) {
-                if (!($maxDetected = $oUpgrader->detectMAX(true))) {
-                    if (!($max01Detected = $oUpgrader->detectMAX01(true))) {
-                        // No upgrade-able version detected, return
-                        return false;
-                    }
-                }
-            }
+        if (!$oUpgrader->detectOpenads(true) && $oUpgrader->existing_installation_status != OA_STATUS_CURRENT_VERSION) {
+            // No upgrade-able version detected, return
+            return false;
         }
 
         phpAds_SessionStart();
-
-        self::readSession($panDetected);
+        phpAds_SessionDataFetch();
 
         $oPlugin = new Plugins_Authentication();
 
-        $hasMd5Password = !$openadsDetected || version_compare($oUpgrader->versionInitialApplication, '5.4.0-beta-rc4', '<');
+        $hasMd5Password = version_compare($oUpgrader->versionInitialApplication, '5.4.0-beta-rc4', '<');
 
         if ($oPlugin->suppliedCredentials()) {
-            // The new Users, Account, Permissions & Preference feature was introduced in OpenX 2.5.46-dev
-            $newLogin = $openadsDetected && version_compare($oUpgrader->versionInitialApplication, '2.5.46-dev', '>=');
-
-            if ($newLogin) {
-                self::_checkLoginNew($hasMd5Password);
-            } elseif ($openadsDetected || $maxDetected) {
-                self::_checkLoginOld('preference', true);
-            } elseif ($max01Detected) {
-                self::_checkLoginOld('config', true);
-            } elseif ($panDetected) {
-                self::_checkLoginOld('config', false);
-            } else {
-                return false;
-            }
+            self::_checkLoginNew($hasMd5Password);
         }
 
         if ($hasMd5Password && empty($GLOBALS['session'][self::SESSION_PASSWORD_HASH])) {
@@ -89,14 +65,10 @@ class OA_Upgrade_Login
 
         $user = OA_Permission::getCurrentUser();
         $doUser = OA_Dal::factoryDO('users');
-        if ($user->aUser['user_id'] == -1 && OA_Permission::isAccount(OA_ACCOUNT_ADMIN) && !empty($user->aUser['username'])) {
-            // PAN and early Openads versions authenticate before the users table exists.
-            $doUser->username = strtolower($user->aUser['username']);
-        } elseif ($user->aUser['user_id'] > 0) {
-            $doUser->user_id = $user->aUser['user_id'];
-        } else {
+        if ($user->aUser['user_id'] <= 0) {
             return false;
         }
+        $doUser->user_id = $user->aUser['user_id'];
 
         $doUser->find();
         if (!$doUser->fetch()) {
@@ -174,87 +146,5 @@ class OA_Upgrade_Login
         }
 
         phpAds_SessionDataStore();
-    }
-
-    private static function _checkLoginOld($tableName, $agencySupport)
-    {
-        if (!isset($_COOKIE['sessionID'])) {
-            return new PEAR_Error($GLOBALS['strEnableCookies']);
-        }
-
-        $prefix = $GLOBALS['_MAX']['CONF']['table']['prefix'];
-
-        $oDbh = OA_DB::singleton();
-        if (!PEAR::isError($oDbh)) {
-            $tblPreferences = $oDbh->quoteIdentifier($prefix . $tableName, true);
-
-            $query = "SELECT admin, admin_pw FROM {$tblPreferences}";
-
-            if ($agencySupport) {
-                $query .= " WHERE agencyid = 0";
-            }
-            $aPref = $oDbh->queryRow($query, null, MDB2_FETCHMODE_ASSOC);
-
-            if (is_array($aPref)) {
-                $oPlugin = OA_Auth::staticGetAuthPlugin('internal');
-                $aCredentials = $oPlugin->_getCredentials(false);
-
-                if (!PEAR::isError($aCredentials)) {
-                    phpAds_SessionRegenerateId();
-
-                    if (
-                        strtolower($aPref['admin']) == strtolower($aCredentials['username']) &&
-                        $aPref['admin_pw'] == md5($aCredentials['password'])
-                    ) {
-                        /** @var DataObjects_Users $doUser */
-                        $doUser = OA_Dal::factoryDO('users');
-                        $doUser->user_id = -1;
-                        $doUser->username = $aPref['admin'];
-
-                        $aSession = OA_Auth::getSessionData($doUser, true);
-                        $aSession['user']->aAccount['account_type'] = OA_ACCOUNT_ADMIN;
-
-                        // Store password hash for later
-                        $aSession[self::SESSION_PASSWORD_HASH] = $oPlugin->getPasswordHash($aCredentials['password']);
-
-                        phpAds_SessionDataRegister($aSession);
-                    }
-                }
-            }
-
-            // Openads for PostgreSQL 2.0 session.last_used field is a
-            // timestamp with timezone, which gives troubles reading back
-            // session data if TZ offset is > 0
-            if ($tableName == 'config' && $oDbh->dbsyntax == 'pgsql') {
-                // Make sure that session time is loaded as UTC
-                $oDbh->exec("SET TIMEZONE TO 'UTC'");
-                phpAds_SessionDataStore();
-                $oDbh->exec("SET TIMEZONE TO DEFAULT");
-                return;
-            }
-
-            phpAds_SessionDataStore();
-        }
-    }
-
-    private static function readSession($panDetected)
-    {
-        // Openads for PostgreSQL 2.0 session.last_used field is a
-        // timestamp with timezone, which gives troubles reading back
-        // session data if TZ offset is > 0
-        if ($panDetected) {
-            $oDbh = OA_DB::singleton();
-            if (!PEAR::isError($oDbh)) {
-                if ($oDbh->dbsyntax == 'pgsql') {
-                    // Make sure that session time is loaded as UTC
-                    $oDbh->exec("SET TIMEZONE TO 'UTC'");
-                    phpAds_SessionDataFetch();
-                    $oDbh->exec("SET TIMEZONE TO DEFAULT");
-                    return;
-                }
-            }
-        }
-
-        phpAds_SessionDataFetch();
     }
 }

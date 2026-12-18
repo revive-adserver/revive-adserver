@@ -30,19 +30,14 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
      * @param array $supportedDbTypes
      * @param array $supportedTableTypes
      * @param boolean $isUpgrade indicates if that's install or upgrade
-     * @param boolean $hasTimezoneError indicates if timezone error during upgrade should be shown
      */
-    public function __construct($oTranslation, $action, $supportedDbTypes, $supportedTableTypes, $isUpgrade, $hasTimezoneError = false)
+    public function __construct($oTranslation, $action, $supportedDbTypes, $supportedTableTypes, $isUpgrade)
     {
         parent::__construct('install-db-form', 'POST', $_SERVER['SCRIPT_NAME'], null, $oTranslation);
         $this->aDbTypes = $supportedDbTypes;
         $this->aTableTypes = $supportedTableTypes;
 
         $this->addElement('hidden', 'action', $action);
-
-        if ($hasTimezoneError) {
-            $this->buildTimezoneSection();
-        }
 
         if ($isUpgrade) {
             $this->buildUpgradeDbViewSection();
@@ -177,13 +172,6 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
     }
 
 
-    protected function buildTimeZoneSection()
-    {
-        $warningMessage = $this->oTranslation->translate('DbTimeZoneWarning', ['http://www.openx.org/en/docs/2.8/adminguide/Upgrade+Time+Zones']);
-        $this->addElement('header', 'h_timezone', $GLOBALS['strTimezone']);
-        $this->addElement('static', 'timezoneWarning', null, '<div class="alert alert-warning alert-soft block" role="alert">' . $warningMessage . '</div>');
-        $this->addElement('advcheckbox', 'noTzAlert', null, $GLOBALS['strDbTimeZoneNoWarnings'], null, [0, 1]);
-    }
 
 
     /**
@@ -218,8 +206,6 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
         $aDatabase['table']['type'] = $aFields['dbTableType'];
         $aDatabase['table']['prefix'] = $aFields['dbTablePrefix'];
 
-        $aDatabase['noTzAlert'] = $aFields['noTzAlert'];
-
         return $aDatabase;
     }
 
@@ -242,7 +228,6 @@ class OX_Admin_UI_Install_DbForm extends OX_Admin_UI_Install_BaseForm
         $aFields['dbTableType'] = $aDbConfig['table']['type'];
         $aFields['dbTablePrefix'] = $aDbConfig['table']['prefix'];
         $aFields['moreFieldsShown'] = false;
-        $aFields['noTzAlert'] = $aDbConfig['noTzAlert'];
 
         $aFields['detectedVersion'] = $aDbConfig['detectedVersion'];
 

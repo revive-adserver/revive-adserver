@@ -74,7 +74,6 @@ final class StatsPresenter
             'type' => $isHistory ? ('week' === $oStats->statsBreakdown ? 'week' : 'history') : 'entity',
             'welcome' => (string) $oStats->welcomeText,
             'period' => self::period($oStats, $isHistory),
-            'inaccurate_warning' => !empty($oStats->displayInaccurateStatsWarning),
             'export_url' => $oStats->noStatsAvailable ? null : $oStats->pageURI . 'plugin=advertiser:statshistory',
             'no_stats' => $oStats->noStatsAvailable ? $oStats->showNoStatsString() : null,
             'columns' => $columns,

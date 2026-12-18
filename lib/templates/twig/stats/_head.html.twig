@@ -45,7 +45,3 @@ and the time zone warning.
   {% endblock %}
 {% endembed %}
 {% endif %}
-
-{% if stats.inaccurate_warning %}
-<div class="alert alert-warning alert-soft mb-4" role="status">{{ icons.svg('warning', 'size-5 shrink-0') }}<span>{{ t_html('WarningInaccurateStats')|raw }}</span></div>
-{% endif %}

@@ -24,7 +24,7 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 /* Main code                                             */
 /*-------------------------------------------------------*/
 
-// Note: Taken from EncodingMigration.php (with the idfields and joinon arrays removed and updated for use with DataObjects)
+// Note: Taken from the former etc/changes/EncodingMigration.php (with the idfields and joinon arrays removed and updated for use with DataObjects)
 /**
  * An array to hold all the tables and fields that should be converted
  *

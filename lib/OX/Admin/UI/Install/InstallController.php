@@ -331,7 +331,6 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
         //setup form
         $aDbTypes = OX_Admin_UI_Install_InstallUtils::getSupportedDbTypes();
         $aTableTypes = OX_Admin_UI_Install_InstallUtils::getSupportedTableTypes();
-        $hasZoneError = $isUpgrade && OX_Admin_UI_Install_InstallUtils::hasZoneError($oUpgrader);
 
         $oForm = new OX_Admin_UI_Install_DbForm(
             $this->oTranslation,
@@ -339,7 +338,6 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
             $aDbTypes,
             $aTableTypes,
             $isUpgrade,
-            $hasZoneError,
         );
 
         //populate form with defaults from upgrader dsn
@@ -715,12 +713,6 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
                     $upgraderSuccess = true;
                 }
             } elseif ($oUpgrader->upgrade($oUpgrader->package_file)) {
-                // Timezone support - hack
-                if ($oUpgrader->versionInitialSchema['tables_core'] < 538
-                    && empty($aDbConfig['noTzAlert'])
-                ) {
-                    OA_Dal_ApplicationVariables::set('utc_update', OA::getNowUTC());
-                }
                 // Clear the menu cache to built a new one with the new settings
                 OA_Admin_Menu::_clearCache(OA_ACCOUNT_ADMIN);
                 OA_Admin_Menu::_clearCache(OA_ACCOUNT_MANAGER);

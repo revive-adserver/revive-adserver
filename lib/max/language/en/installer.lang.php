@@ -65,11 +65,6 @@ $GLOBALS['strDbUpgradeIntro'] = "The following database has been detected for yo
 $GLOBALS['strDbProgressMessageInstall'] = 'Installing database...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'Upgrading database...';
 $GLOBALS['strDbSeeMoreFields'] = 'See more database fields...';
-$GLOBALS['strDbTimeZoneWarning'] = "<p>As of this version {$PRODUCT_NAME} stores dates in UTC time rather than in server time.</p>
-                                                   <p>If you want historical statistics to be displayed with the correct timezone, upgrade your data manually.  Learn more <a target='help' href='%s'>here</a>.
-                                                      Your statistics values will remain accurate even if you leave your data untouched.
-                                                   </p>";
-$GLOBALS['strDbTimeZoneNoWarnings'] = "Do not display timezone warnings in the future";
 $GLOBALS['strDBInstallSuccess'] = "Database created successfully";
 $GLOBALS['strDBUpgradeSuccess'] = "Database upgraded successfully";
 

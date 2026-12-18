@@ -45,13 +45,6 @@ trait ReportTrait
     protected $_oReportWriter;
 
     /**
-     * A variable to decide if the big red TZ inaccuracy warning box should be displayed
-     *
-     * @var bool
-     */
-    protected $_displayInaccurateStatsWarning = false;
-
-    /**
      * A method to set the report writer object to use when generating reports.
      *
      * @param object $oWriter The report writer to use.
@@ -139,11 +132,6 @@ trait ReportTrait
 
     public function _getReportWarningsForDisplay()
     {
-        $aWarnings = [];
-        if ($this->_displayInaccurateStatsWarning) {
-            $aWarnings[] = $GLOBALS['strWarningInaccurateReport'];
-        }
-
-        return $aWarnings;
+        return [];
     }
 }

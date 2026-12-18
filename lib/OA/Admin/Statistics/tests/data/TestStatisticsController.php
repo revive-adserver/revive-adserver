@@ -29,6 +29,4 @@ class OA_Admin_Statistics_Test extends OA_Admin_Statistics_Common
     }
 
     public function _loadPlugins() {}
-
-    public function _checkStatsAccuracy() {}
 }

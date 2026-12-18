@@ -229,21 +229,6 @@ abstract class Plugins_Reports extends OX_Component
             $this->_startDateString = MAX_Plugin_Translation::translate('Beginning', $this->extension, $this->group);
             $this->_endDateString = $oDaySpan->getEndDateString($date_format);
         }
-
-        $utcUpdate = OA_Dal_ApplicationVariables::get('utc_update');
-        if (!empty($utcUpdate)) {
-            $oUpdate = new Date($utcUpdate);
-            $oUpdate->setTZbyID('UTC');
-            // Add 12 hours
-            $oUpdate->addSeconds(3600 * 12);
-
-            $startDate = new Date($oDaySpan->oStartDate);
-            $endDate = new Date($oDaySpan->oEndDate);
-
-            if ($oUpdate->after($endDate) || $oUpdate->after($startDate)) {
-                $this->_displayInaccurateStatsWarning = true;
-            }
-        }
     }
 
     /**

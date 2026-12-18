@@ -22,6 +22,8 @@ All notable changes to Revive Adserver will be documented in this file.
 ### Removed
 
 - The legacy stylesheets, images, scripts and Smarty templates no longer used, and the old dashboard widgets
+- Direct upgrades from versions earlier than Revive Adserver 3.0: phpAdsNew/phpPgAds, Max Media Manager and Openads/OpenX installations must first upgrade to Revive Adserver 6.1.x ([#1815](https://github.com/revive-adserver/revive-adserver/issues/1815))
+- The warning shown in statistics and reports for data logged before the upgrade to UTC timezone support, and the installer option to hide it
 
 ### Fixes
 

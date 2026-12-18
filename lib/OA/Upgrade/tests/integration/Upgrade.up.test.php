@@ -37,7 +37,6 @@ class Test_OA_Upgrade extends UnitTestCase
         $this->assertIsA($oUpgrade->oLogger, 'OA_UpgradeLogger', 'class mismatch: OA_UpgradeLogger');
         $this->assertIsA($oUpgrade->oParser, 'OA_UpgradePackageParser', 'class mismatch: OA_UpgradePackageParser');
         $this->assertIsA($oUpgrade->oVersioner, 'OA_Version_Controller', 'class mismatch: OA_Version_Controller');
-        $this->assertIsA($oUpgrade->oPAN, 'OA_phpAdsNew', 'class mismatch: OA_phpAdsNew');
         $this->assertIsA($oUpgrade->oSystemMgr, 'OA_Environment_Manager', 'class mismatch: OA_Environment_Manager');
         $this->assertIsA($oUpgrade->oConfiguration, 'OA_Upgrade_Config', 'class mismatch: OA_Upgrade_Config');
         $this->assertIsA($oUpgrade->oTable, 'OA_DB_Table', 'class mismatch: OA_DB_Table');
@@ -261,176 +260,13 @@ class Test_OA_Upgrade extends UnitTestCase
     }
 
     /**
-     * testing for invalid version to upgrade and upgrade required
-     * does not test for absent database
-     *
-     */
-    public function test_detectPAN()
-    {
-        Mock::generatePartial(
-            'OA_Upgrade',
-            'OA_Upgrade_for_detectPAN',
-            ['initDatabaseConnection'],
-        );
-        $oUpgrade = new OA_Upgrade_for_detectPAN($this);
-        $oUpgrade->setReturnValue('initDatabaseConnection', true);
-        $oUpgrade->expectCallCount('initDatabaseConnection', 2);
-        (new ReflectionMethod(OA_Upgrade::class, '__construct'))->invoke($oUpgrade);
-
-        Mock::generatePartial(
-            'OA_phpAdsNew',
-            'OA_phpAdsNew_for_detectPAN',
-            ['init', 'getPANversion'],
-        );
-
-        $oUpgrade->oPAN = new OA_phpAdsNew_for_detectPAN($this);
-        $oUpgrade->oPAN->setReturnValue('init', true);
-        $oUpgrade->oPAN->expectCallCount('init', 2);
-        $oUpgrade->oPAN->setReturnValueAt(0, 'getPANversion', '200.311');
-        $oUpgrade->oPAN->expectCallCount('getPANversion', 2);
-        $oUpgrade->oPAN->setReturnValueAt(1, 'getPANversion', '200.313');
-
-        $oUpgrade->oPAN->detected = true;
-        $oUpgrade->oPAN->aDsn['database']['name'] = 'pan_test';
-        $oUpgrade->oPAN->oDbh = null;
-
-        //        Mock::generatePartial(
-        //            'OA_DB_Integrity',
-        //            'OA_DB_Integrity_for_detectPAN',
-        //            array('checkIntegrityQuick')
-        //        );
-        //        $oUpgrade->oIntegrity = new OA_DB_Integrity_for_detectPAN($this);
-        //        $oUpgrade->oIntegrity->setReturnValue('checkIntegrityQuick', true);
-        //        $oUpgrade->oIntegrity->expectOnce('checkIntegrityQuick');
-
-        $this->assertFalse($oUpgrade->detectPAN(true), 'PAN not detected: found application version ' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->versionInitialApplication, '200.311', 'wrong initial application version expected 200.311 got' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_PAN_NOT_INSTALLED, 'wrong upgrade status code, expected ' . OA_STATUS_PAN_NOT_INSTALLED . ' got ' . $oUpgrade->existing_installation_status);
-        $this->assertEqual($oUpgrade->aPackageList, [], 'wrong package file assigned');
-
-        $this->assertTrue($oUpgrade->detectPAN(true), 'PAN not detected: found application version ' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->versionInitialApplication, '200.313', 'wrong initial application version expected 200.313 got' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_CAN_UPGRADE, 'wrong upgrade status code, expected ' . OA_STATUS_CAN_UPGRADE . ' got ' . $oUpgrade->existing_installation_status);
-        $this->assertEqual($oUpgrade->aPackageList[0], 'openads_upgrade_2.0.11_to_2.3.32_beta.xml', 'wrong package file assigned');
-
-        $this->assertEqual($GLOBALS['_MAX']['CONF']['database']['name'], 'pan_test', '');
-
-        $oUpgrade->tally();
-        $oUpgrade->oPAN->tally();
-        //        $oUpgrade->oIntegrity->tally();
-
-        TestEnv::restoreConfig();
-    }
-
-    /**
-     * testing for invalid version to upgrade and upgrade required
-     * does not test for absent database
-     *
-     */
-    public function test_detectMAX01()
-    {
-        Mock::generatePartial(
-            'OA_Upgrade',
-            'OA_Upgrade_for_detectM01',
-            ['initDatabaseConnection'],
-        );
-        $oUpgrade = new OA_Upgrade_for_detectM01($this);
-        $oUpgrade->setReturnValue('initDatabaseConnection', true);
-        $oUpgrade->expectCallCount('initDatabaseConnection', 3);
-        (new ReflectionMethod(OA_Upgrade::class, '__construct'))->invoke($oUpgrade);
-
-        Mock::generatePartial(
-            'OA_phpAdsNew',
-            'OA_phpAdsNew_for_detectM01',
-            ['init', 'getPANversion'],
-        );
-
-        $oUpgrade->oPAN = new OA_phpAdsNew_for_detectPAN($this);
-        $oUpgrade->oPAN->setReturnValue('init', true);
-        $oUpgrade->oPAN->expectCallCount('init', 2);
-        $oUpgrade->oPAN->setReturnValueAt(0, 'getPANversion', '0.000');
-        $oUpgrade->oPAN->expectCallCount('getPANversion', 2);
-        $oUpgrade->oPAN->setReturnValueAt(1, 'getPANversion', '0.100');
-
-        $oUpgrade->oPAN->detected = true;
-        $oUpgrade->oPAN->aDsn['database']['name'] = 'm01_test';
-        $oUpgrade->oPAN->oDbh = null;
-
-        //        Mock::generatePartial(
-        //            'OA_DB_Integrity',
-        //            'OA_DB_Integrity_for_detectM01',
-        //            array('checkIntegrityQuick')
-        //        );
-        //        $oUpgrade->oIntegrity = new OA_DB_Integrity_for_detectPAN($this);
-        //        $oUpgrade->oIntegrity->setReturnValue('checkIntegrityQuick', true);
-        //        $oUpgrade->oIntegrity->expectOnce('checkIntegrityQuick');
-
-        $this->assertFalse($oUpgrade->detectMAX01(true), 'Max 0.1 not detected: found application version ' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->versionInitialApplication, '0.000', 'wrong initial application version expected 0.000 got' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_M01_VERSION_FAILED, 'wrong upgrade status code, expected ' . OA_STATUS_M01_VERSION_FAILED . ' got ' . $oUpgrade->existing_installation_status);
-        $this->assertEqual($oUpgrade->aPackageList, [], 'wrong package file assigned');
-
-        $this->assertTrue($oUpgrade->detectMAX01(true), 'Max 0.1 not detected: found application version ' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->versionInitialApplication, '0.100', 'wrong initial application version expected 0.100 got' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_CAN_UPGRADE, 'wrong upgrade status code, expected ' . OA_STATUS_CAN_UPGRADE . ' got ' . $oUpgrade->existing_installation_status);
-        $this->assertEqual($oUpgrade->aPackageList[0], 'openads_upgrade_2.1.29_to_2.3.32_beta.xml', 'wrong package file assigned');
-
-        $this->assertEqual($GLOBALS['_MAX']['CONF']['database']['name'], 'm01_test', '');
-
-        $oUpgrade->tally();
-        $oUpgrade->oPAN->tally();
-        //        $oUpgrade->oIntegrity->tally();
-
-        TestEnv::restoreConfig();
-    }
-
-    /**
-     * testing for invalid version to upgrade and upgrade required
-     * does not test for absent database
-     *
-     */
-    public function test_detectMax()
-    {
-        $oUpgrade = new OA_Upgrade();
-        $oUpgrade->initDatabaseConnection();
-        $GLOBALS['_MAX']['CONF']['max']['installed'] = 1;
-
-        //        Mock::generatePartial(
-        //            'OA_DB_Integrity',
-        //            'OA_DB_Integrity_for_detectMax',
-        //            array('checkIntegrityQuick')
-        //        );
-        //        $oUpgrade->oIntegrity = new OA_DB_Integrity_for_detectMax($this);
-        //        $oUpgrade->oIntegrity->setReturnValue('checkIntegrityQuick', true);
-        //        $oUpgrade->oIntegrity->expectOnce('checkIntegrityQuick');
-
-        $this->_createTestAppVarRecord('max_version', 'v0.3.30-alpha');
-        $this->assertFalse($oUpgrade->detectMAX(true), 'Max 0.3 not detected: found application version ' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->versionInitialApplication, 'v0.3.30-alpha', 'wrong initial application version expected v0.3.30-alpha got' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_MAX_VERSION_FAILED, 'wrong upgrade status code');
-        $this->assertEqual($oUpgrade->aPackageList, [], 'wrong package file assigned');
-        $this->_deleteTestAppVarRecordAllNames('max_version');
-
-        $this->_createTestAppVarRecord('max_version', 'v0.3.31-alpha');
-        $this->assertTrue($oUpgrade->detectMAX(true), 'Max 0.3 not detected: found application version ' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->versionInitialApplication, 'v0.3.31-alpha', 'wrong initial application version expected v0.3.31-alpha got' . $oUpgrade->versionInitialApplication);
-        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_CAN_UPGRADE, 'wrong upgrade status code, expected ' . OA_STATUS_CAN_UPGRADE . ' got ' . $oUpgrade->existing_installation_status);
-        $this->assertEqual($oUpgrade->aPackageList[0], 'openads_upgrade_2.3.31_to_2.3.32_beta.xml', 'wrong package file assigned');
-        $this->_deleteTestAppVarRecordAllNames('max_version');
-
-        unset($GLOBALS['_MAX']['CONF']['max']['installed']);
-
-        //        $oUpgrade->oIntegrity->tally();
-    }
-
-    /**
      * testing for upgrade required and no upgrade required
      * does not test for absent database
      *
      */
     public function test_detectOpenads()
     {
-        $oUpgrade = new OA_Upgrade();
+        $oUpgrade = new OA_Upgrade_for_fixtures();
         $oUpgrade->upgradePath = MAX_PATH . '/lib/OA/Upgrade/tests/data/changes/';
         $this->assertNull($oUpgrade->versionInitialApplication, 'wrong initial application version expected null got' . $oUpgrade->versionInitialApplication);
 
@@ -468,6 +304,29 @@ class Test_OA_Upgrade extends UnitTestCase
         $this->_deleteTestAppVarRecordAllNames('oa_version');
 
         //        $oUpgrade->oIntegrity->tally();
+    }
+
+    /**
+     * versions earlier than 3.0.0 must first upgrade through an intermediate release
+     */
+    public function test_detectOpenadsMinimumVersion()
+    {
+        $GLOBALS['_MAX']['CONF']['openads']['installed'] = true;
+
+        $oUpgrade = new OA_Upgrade();
+        $this->_createTestAppVarRecord('oa_version', '2.8.11');
+        $this->assertFalse($oUpgrade->detectOpenads(true));
+        $this->assertEqual($oUpgrade->versionInitialApplication, '2.8.11');
+        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_OAD_VERSION_FAILED);
+        $this->assertEqual($oUpgrade->aPackageList, []);
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
+
+        $oUpgrade = new OA_Upgrade();
+        $this->_createTestAppVarRecord('oa_version', '3.0.0');
+        $this->assertTrue($oUpgrade->detectOpenads(true));
+        $this->assertEqual($oUpgrade->existing_installation_status, OA_STATUS_CAN_UPGRADE);
+        $this->assertEqual($oUpgrade->aPackageList[0], 'openads_upgrade_3.1.0-beta-rc1.xml');
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
     }
 
     /**
@@ -522,7 +381,7 @@ class Test_OA_Upgrade extends UnitTestCase
      */
     public function test_upgradeIncremental()
     {
-        $oUpgrade = new OA_Upgrade();
+        $oUpgrade = new OA_Upgrade_for_fixtures();
 
         Mock::generatePartial(
             'OA_Upgrade_Config',
@@ -773,4 +632,12 @@ class Test_OA_Upgrade extends UnitTestCase
             fwrite($fp, $line);
         }
     }
+}
+
+/**
+ * The test packages in lib/OA/Upgrade/tests/data/changes are numbered 2.3.x
+ */
+class OA_Upgrade_for_fixtures extends OA_Upgrade
+{
+    public const MIN_UPGRADE_VERSION = '0';
 }

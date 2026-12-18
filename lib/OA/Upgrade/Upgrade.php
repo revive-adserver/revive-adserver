@@ -12,24 +12,6 @@
 
 define('OA_STATUS_NOT_INSTALLED', -1);
 define('OA_STATUS_CURRENT_VERSION', 0);
-define('OA_STATUS_PAN_NOT_INSTALLED', -1);
-define('OA_STATUS_PAN_CONFIG_DETECTED', 1);
-define('OA_STATUS_PAN_DBCONNECT_FAILED', 2);
-define('OA_STATUS_PAN_VERSION_FAILED', 3);
-define('OA_STATUS_PAN_DBINTEG_FAILED', 5);
-define('OA_STATUS_PAN_CONFINTEG_FAILED', 6);
-define('OA_STATUS_M01_NOT_INSTALLED', -1);
-define('OA_STATUS_M01_CONFIG_DETECTED', 1);
-define('OA_STATUS_M01_DBCONNECT_FAILED', 2);
-define('OA_STATUS_M01_VERSION_FAILED', 3);
-define('OA_STATUS_M01_DBINTEG_FAILED', 5);
-define('OA_STATUS_M01_CONFINTEG_FAILED', 6);
-define('OA_STATUS_MAX_NOT_INSTALLED', -1);
-define('OA_STATUS_MAX_CONFIG_DETECTED', 1);
-define('OA_STATUS_MAX_DBCONNECT_FAILED', 2);
-define('OA_STATUS_MAX_VERSION_FAILED', 3);
-define('OA_STATUS_MAX_DBINTEG_FAILED', 5);
-define('OA_STATUS_MAX_CONFINTEG_FAILED', 6);
 define('OA_STATUS_OAD_NOT_INSTALLED', -1);
 define('OA_STATUS_OAD_CONFIG_DETECTED', 1);
 define('OA_STATUS_OAD_DBCONNECT_FAILED', 2);
@@ -55,7 +37,6 @@ require_once MAX_PATH . '/lib/OA/Upgrade/DB_UpgradeAuditor.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/UpgradePackageParser.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/VersionController.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/EnvironmentManager.php';
-require_once MAX_PATH . '/lib/OA/Upgrade/phpAdsNew.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/Configuration.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/DB_Integrity.php';
 require_once MAX_PATH . '/lib/OA/Preferences.php';
@@ -106,11 +87,6 @@ class OA_Upgrade
     public $oDbh;
 
     /**
-     * @var OA_phpAdsNew
-     */
-    public $oPAN;
-
-    /**
      * @var OA_Upgrade_Config
      */
     public $oConfiguration;
@@ -138,7 +114,6 @@ class OA_Upgrade
     public $can_drop_database = false;
 
     public $existing_installation_status = OA_STATUS_NOT_INSTALLED;
-    public $upgrading_from_milestone_version = false;
     public $aToDoList = [];
 
     /**
@@ -146,6 +121,11 @@ class OA_Upgrade
      * @var array
      */
     protected static $canUpgradeOrInstall;
+
+    /**
+     * The oldest version that can be upgraded directly
+     */
+    public const MIN_UPGRADE_VERSION = '3.0.0';
 
     public function __construct()
     {
@@ -159,7 +139,6 @@ class OA_Upgrade
         $this->oDBUpgrader = new OA_DB_Upgrade($this->oLogger);
         $this->oAuditor = new OA_UpgradeAuditor();
         $this->oVersioner = new OA_Version_Controller();
-        $this->oPAN = new OA_phpAdsNew();
         $this->oSystemMgr = new OA_Environment_Manager();
         $this->oConfiguration = new OA_Upgrade_Config();
         $this->oTable = new OA_DB_Table();
@@ -267,10 +246,6 @@ class OA_Upgrade
         $aRecover = $this->seekRecoveryFile();
         if (is_array($aRecover)) {
             if (!empty($aRecover)) {
-                // hmm, use canUpgrade() instead?
-                $this->detectPAN();
-                $this->detectMAX01();
-                $this->detectMAX();
                 if (!$this->initDatabaseConnection()) {
                     return false;
                 }
@@ -331,28 +306,12 @@ class OA_Upgrade
                             $this->oLogger->log('failed to replace the UPGRADE trigger file');
                         }
                     }
-                    if ($this->upgrading_from_milestone_version) {
-                        if (!$this->_removeInstalledFlagFile()) {
-                            $this->oLogger->log('failed to remove the INSTALLED flag file');
-                        }
-                    }
                     if (!$this->_restoreConfigBackup($aResult[0]['confbackup'], $aRec['auditId'])) {
                         //return false;
                         // do we really want to halt rollback because of a conf file?
                     }
                     if ($this->oVersioner->tableAppVarsExists($this->oDBUpgrader->_listTables())) {
-                        $product = 'oa';
-                        if ($aResult[0]['version_from'] == '2.3.31-alpha-pr3') {
-                            $product = 'max';
-                            $this->oVersioner->removeOpenadsVersion();
-                            $this->oVersioner->putApplicationVersion('v0.3.31-alpha', $product);
-                        } elseif ($aResult[0]['version_from'] == '2.1.29-rc') {
-                            $product = 'max';
-                            $this->oVersioner->removeOpenadsVersion();
-                            $this->oVersioner->putApplicationVersion('v0.1.29-rc', $product);
-                        } else {
-                            $this->oVersioner->putApplicationVersion($aResult[0]['version_from'], $product);
-                        }
+                        $this->oVersioner->putApplicationVersion($aResult[0]['version_from']);
                         $this->oVersioner->putSchemaVersion($schemaName, $versionInitialSchema);
                     }
                     $this->oLogger->log('Finished rolling back package ' . $this->package_file);
@@ -454,29 +413,6 @@ class OA_Upgrade
                     return 'unknown version';
                 }
                 return 'An unknown version';
-            case '0.100':
-                if ($noText) {
-                    return '2.1.29-rc';
-                }
-                return 'Openads 2.1.29-rc';
-            case '200.313':
-            case '200.314':
-                // Upgrade from Openads 2.0, need to know if this
-                // is for MySQL or PostgreSQL
-                if ($this->oDbh->dbsyntax == 'pgsql') {
-                    $dbType = 'PostgreSQL';
-                } else {
-                    $dbType = 'MySQL';
-                }
-                if ($noText) {
-                    return '2.0.11-pr1';
-                }
-                return "Openads for $dbType 2.0.11-pr1";
-            case 'v0.3.31-alpha':
-                if ($noText) {
-                    return '2.3.31-alpha';
-                }
-                return 'Openads 2.3.31-alpha';
             default:
                 if ($noText) {
                     return $this->versionInitialApplication;
@@ -494,9 +430,8 @@ class OA_Upgrade
         }
     }
 
-
     /**
-     * Look for existing installations (phpAdsNew, MMM, Openads)
+     * Look for an existing installation
      * retrieve details and check for errors
      * Allows to limit calls to canUpgradeInit in one thread by storing it's results
      *
@@ -515,7 +450,6 @@ class OA_Upgrade
                 'package0' => $this->aPackageList[0] ?? null,
                 'aDsn-database' => $this->aDsn['database'],
                 'aDsn-table' => $this->aDsn['table'],
-                'upgrading_from_milestone_version' => $this->upgrading_from_milestone_version,
                 'globals-database' => $GLOBALS['_MAX']['CONF']['database'],
                 'globals-table' => $GLOBALS['_MAX']['CONF']['table'],
                 'oLogger' => clone $this->oLogger,
@@ -535,7 +469,6 @@ class OA_Upgrade
             }
             $this->aDsn['database'] = $aResult['aDsn-database'];
             $this->aDsn['table'] = $aResult['aDsn-table'];
-            $this->upgrading_from_milestone_version = $aResult['upgrading_from_milestone_version'];
             $GLOBALS['_MAX']['CONF']['database'] = $aResult['globals-database'];
             $GLOBALS['_MAX']['CONF']['table'] = $aResult['globals-table'];
             $this->oLogger = $aResult['oLogger'];
@@ -549,7 +482,7 @@ class OA_Upgrade
     }
 
     /**
-     * look for existing installations (phpAdsNew, MMM, Openads)
+     * look for an existing installation
      * retrieve details and check for errors
      *
      * @return boolean
@@ -565,105 +498,6 @@ class OA_Upgrade
 
         $this->oLogger->logClear();
         $this->oLogger->logOnly('=========================================================================');
-        $this->oLogger->logOnly('Attempting to detect an existing Openads (aka. phpAdsNew) installation...');
-        $this->detectPAN();
-        $strProductName = $this->getProductApplicationVersion();
-        switch ($this->existing_installation_status) {
-            case OA_STATUS_PAN_NOT_INSTALLED:
-                $this->oLogger->logOnly('PAN not detected');
-                break;
-            case OA_STATUS_PAN_CONFIG_DETECTED:
-                $this->oLogger->logError($strProductName . ' ' . $strDetected);
-                break;
-            case OA_STATUS_PAN_DBCONNECT_FAILED:
-                $this->oLogger->logError($strProductName . ' ' . $strDetected);
-                $this->oLogger->logError($strNoConnect . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                break;
-            case OA_STATUS_PAN_VERSION_FAILED:
-                $this->oLogger->log($strProductName . ' detected');
-                $this->oLogger->log($strConnected . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                $this->oLogger->logError($strNoUpgrade);
-                break;
-            case OA_STATUS_PAN_DBINTEG_FAILED:
-                $this->oLogger->log($strProductName . ' detected');
-                $this->oLogger->log($strConnected . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                $this->oLogger->logError($strNoUpgrade);
-                return false;
-            case OA_STATUS_PAN_CONFINTEG_FAILED:
-                $this->oLogger->log($strProductName . ' detected');
-                $this->oLogger->log($strConnected . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                $this->oLogger->logError($strNoUpgrade);
-                return false;
-            case OA_STATUS_CAN_UPGRADE:
-                $this->oLogger->log($strProductName . ' detected');
-                $this->oLogger->log($strCanUpgrade);
-                return true;
-        }
-
-        $this->oLogger->logOnly('Attempting to detect an existing Openads (aka. Max Media Manager 0.1) installation...');
-        $this->detectMAX01();
-        $strProductName = $this->getProductApplicationVersion();
-        switch ($this->existing_installation_status) {
-            case OA_STATUS_M01_NOT_INSTALLED:
-                $this->oLogger->logOnly('MMM v0.1 not detected');
-                break;
-            case OA_STATUS_M01_CONFIG_DETECTED:
-                if (!$this->oLogger->errorExists) {
-                    $this->oLogger->logError($strProductName . ' ' . $strDetected);
-                }
-                break;
-            case OA_STATUS_M01_DBCONNECT_FAILED:
-                if (!$this->oLogger->errorExists) {
-                    $this->oLogger->logError($strProductName . ' ' . $strDetected);
-                    $this->oLogger->logError($strNoConnect . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                }
-                break;
-            case OA_STATUS_M01_DBINTEG_FAILED:
-                return false;
-            case OA_STATUS_M01_CONFINTEG_FAILED:
-                return false;
-            case OA_STATUS_M01_VERSION_FAILED:
-                if (!$this->oLogger->errorExists) {
-                    $this->oLogger->log($strProductName . ' detected');
-                    $this->oLogger->logError($strConnected . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                    $this->oLogger->logError($strNoUpgrade);
-                }
-                break;
-            case OA_STATUS_CAN_UPGRADE:
-                $this->oLogger->log($strProductName . ' detected');
-                $this->oLogger->log($strCanUpgrade);
-                return true;
-        }
-
-        $this->oLogger->logOnly('Attempting to detect an existing Openads (aka. Max Media Manager 0.3) installation...');
-        $this->detectMAX();
-        $strProductName = $this->getProductApplicationVersion();
-        switch ($this->existing_installation_status) {
-            case OA_STATUS_MAX_NOT_INSTALLED:
-                $this->oLogger->logOnly('MMM v0.3 not detected');
-                break;
-            case OA_STATUS_MAX_CONFIG_DETECTED:
-                $this->oLogger->logError($strProductName . ' ' . $strDetected);
-                break;
-            case OA_STATUS_MAX_DBCONNECT_FAILED:
-                $this->oLogger->logError($strProductName . ' ' . $strDetected);
-                $this->oLogger->logError($strNoConnect . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                break;
-            case OA_STATUS_MAX_DBINTEG_FAILED:
-                return false;
-            case OA_STATUS_MAX_CONFINTEG_FAILED:
-                return false;
-            case OA_STATUS_MAX_VERSION_FAILED:
-                $this->oLogger->log($strProductName . ' detected');
-                $this->oLogger->logError($strConnected . ' : ' . $GLOBALS['_MAX']['CONF']['database']['name']);
-                $this->oLogger->logError($strNoUpgrade);
-                break;
-            case OA_STATUS_CAN_UPGRADE:
-                $this->oLogger->log($strProductName . ' detected');
-                $this->oLogger->log($strCanUpgrade);
-                return true;
-        }
-
         $this->oLogger->logOnly('Attempting to detect an existing Revive Adserver installation...');
         $this->detectOpenads();
         $strProductName = $this->getProductApplicationVersion();
@@ -705,28 +539,15 @@ class OA_Upgrade
         return false;
     }
 
-
     /**
-     * Do quick check for existing installations (phpAdsNew, MMM, Openads)
+     * Do quick check for an existing installation
      * Is it this fresh install or upgrade?
      *
      * @return boolean
      */
     public function isFreshInstall()
     {
-        $freshInstall = true;
-        if (!empty($GLOBALS['_MAX']['CONF']['max']['installed'])) {
-            $freshInstall = false;
-        } elseif ((!empty($GLOBALS['_MAX']['CONF']['openads']['installed'])) || file_exists(MAX_PATH . '/var/INSTALLED')) {
-            $freshInstall = false;
-        } else {
-            $this->oPAN->init();
-            if ($this->oPAN->detected) {
-                $freshInstall = false;
-            }
-        }
-
-        return $freshInstall;
+        return empty($GLOBALS['_MAX']['CONF']['openads']['installed']) && !file_exists(MAX_PATH . '/var/INSTALLED');
     }
 
 
@@ -748,167 +569,6 @@ class OA_Upgrade
             return true;
         }
         $this->oLogger->logError('No upgrade package file specified');
-        return false;
-    }
-
-
-    /**
-     * search for an existing phpAdsNew installation
-     *
-     * @param boolean $skipIntegrityCheck
-     * @return boolean
-     */
-    public function detectPAN($skipIntegrityCheck = false)
-    {
-        $this->oPAN->init();
-        if ($this->oPAN->detected) {
-            $GLOBALS['_MAX']['CONF']['database'] = $this->oPAN->aDsn['database'];
-            //$GLOBALS['_MAX']['CONF']['table']    = $this->oPAN->aDsn['table'];
-            $this->existing_installation_status = OA_STATUS_PAN_CONFIG_DETECTED;
-            if (PEAR::isError($this->oPAN->oDbh)) {
-                $this->existing_installation_status = OA_STATUS_PAN_DBCONNECT_FAILED;
-                return false;
-            }
-            $this->oDbh = $this->oPAN->oDbh;
-            if (!$this->initDatabaseConnection()) {
-                $this->existing_installation_status = OA_STATUS_PAN_DBCONNECT_FAILED;
-                return false;
-            }
-            $this->versionInitialApplication = $this->oPAN->getPANversion();
-            if (!$this->versionInitialApplication) {
-                $this->existing_installation_status = OA_STATUS_PAN_VERSION_FAILED;
-                return false;
-            }
-            $valid = (
-                (version_compare($this->versionInitialApplication, '200.313') == 0)
-                      ||
-                       (version_compare($this->versionInitialApplication, '200.314') == 0)
-            );
-            if ($valid) {
-                if (null !== $this->oDbh && $this->oDbh->dbsyntax === 'pgsql') {
-                    // Openads 2.0 for PostgreSQL
-                    $this->versionInitialSchema['tables_core'] = '049';
-                } else {
-                    // Openads 2.0
-                    $this->versionInitialSchema['tables_core'] = '099';
-                }
-                if (!$skipIntegrityCheck && !$this->_checkDBIntegrity($this->versionInitialSchema['tables_core'])) {
-                    $this->existing_installation_status = OA_STATUS_PAN_DBINTEG_FAILED;
-                    return false;
-                }
-                if (!$skipIntegrityCheck && !$this->oPAN->checkPANConfigIntegrity($this)) {
-                    $this->existing_installation_status = OA_STATUS_PAN_CONFINTEG_FAILED;
-                    return false;
-                }
-                $this->existing_installation_status = OA_STATUS_CAN_UPGRADE;
-                $this->aPackageList[0] = 'openads_upgrade_2.0.11_to_2.3.32_beta.xml';
-                $this->aDsn['database'] = $GLOBALS['_MAX']['CONF']['database'];
-                $this->aDsn['table'] = $GLOBALS['_MAX']['CONF']['table'];
-                $this->upgrading_from_milestone_version = true;
-                return true;
-            }
-            // if its not a max 0.1 installation
-            if (!version_compare($this->versionInitialApplication, '200.000') < 0) {
-                $this->existing_installation_status = OA_STATUS_PAN_VERSION_FAILED;
-                return false;
-            }
-        }
-        $this->existing_installation_status = OA_STATUS_PAN_NOT_INSTALLED;
-        return false;
-    }
-
-    /**
-     * search for an existing MMM 0.1 installation
-     * very similar to a PAN installation with config.inc.php and config table
-     * schema is half way between PAN and MAX
-     *
-     * @param boolean $skipIntegrityCheck
-     * @return boolean
-     */
-    public function detectMAX01($skipIntegrityCheck = false)
-    {
-        $this->oPAN->init();
-        if ($this->oPAN->detected) {
-            $GLOBALS['_MAX']['CONF']['database'] = $this->oPAN->aDsn['database'];
-            $GLOBALS['_MAX']['CONF']['table'] = $this->oPAN->aDsn['table'] ?? null;
-            $this->existing_installation_status = OA_STATUS_M01_CONFIG_DETECTED;
-            if (PEAR::isError($this->oPAN->oDbh)) {
-                $this->existing_installation_status = OA_STATUS_M01_DBCONNECT_FAILED;
-                return false;
-            }
-            $this->oDbh = $this->oPAN->oDbh;
-            if (!$this->initDatabaseConnection()) {
-                $this->existing_installation_status = OA_STATUS_M01_DBCONNECT_FAILED;
-                return false;
-            }
-            $this->versionInitialApplication = $this->oPAN->getPANversion();
-            if (!$this->versionInitialApplication) {
-                $this->existing_installation_status = OA_STATUS_M01_VERSION_FAILED;
-                return false;
-            }
-
-            $valid = (version_compare($this->versionInitialApplication, '0.100') == 0);
-            if ($valid) {
-                $this->versionInitialSchema['tables_core'] = '300';
-                if (!$this->initDatabaseConnection()) {
-                    $this->existing_installation_status = OA_STATUS_M01_DBCONNECT_FAILED;
-                    return false;
-                }
-                if (!$skipIntegrityCheck && !$this->_checkDBIntegrity($this->versionInitialSchema['tables_core'])) {
-                    $this->existing_installation_status = OA_STATUS_M01_DBINTEG_FAILED;
-                    return false;
-                }
-                $this->existing_installation_status = OA_STATUS_CAN_UPGRADE;
-                $this->aPackageList[0] = 'openads_upgrade_2.1.29_to_2.3.32_beta.xml';
-                $this->aDsn['database'] = $GLOBALS['_MAX']['CONF']['database'];
-                $this->aDsn['table'] = $GLOBALS['_MAX']['CONF']['table'];
-                $this->upgrading_from_milestone_version = true;
-                return true;
-            }
-            $this->existing_installation_status = OA_STATUS_M01_VERSION_FAILED;
-            return false;
-        }
-        $this->existing_installation_status = OA_STATUS_PAN_NOT_INSTALLED;
-        return false;
-    }
-
-    /**
-     * search for an existing Max Media Manager installation
-     *
-     * @param boolean $skipIntegrityCheck
-     * @return boolean
-     */
-    public function detectMAX($skipIntegrityCheck = false)
-    {
-        if (!empty($GLOBALS['_MAX']['CONF']['max']['installed'])) {
-            $this->existing_installation_status = OA_STATUS_MAX_CONFIG_DETECTED;
-            if (!$this->initDatabaseConnection()) {
-                $this->existing_installation_status = OA_STATUS_MAX_DBCONNECT_FAILED;
-                return false;
-            }
-            $this->versionInitialApplication = $this->oVersioner->getApplicationVersion('max');
-            if (!$this->versionInitialApplication) {
-                $this->existing_installation_status = OA_STATUS_MAX_VERSION_FAILED;
-                return false;
-            }
-            $valid = (version_compare($this->versionInitialApplication, 'v0.3.31-alpha') == 0);
-            if ($valid) {
-                $this->versionInitialSchema['tables_core'] = '500';
-                if (!$skipIntegrityCheck && !$this->_checkDBIntegrity($this->versionInitialSchema['tables_core'])) {
-                    $this->existing_installation_status = OA_STATUS_MAX_DBINTEG_FAILED;
-                    return false;
-                }
-                $this->existing_installation_status = OA_STATUS_CAN_UPGRADE;
-                $this->aPackageList[0] = 'openads_upgrade_2.3.31_to_2.3.32_beta.xml';
-                $this->aDsn['database'] = $GLOBALS['_MAX']['CONF']['database'];
-                $this->aDsn['table'] = $GLOBALS['_MAX']['CONF']['table'];
-                $this->upgrading_from_milestone_version = true;
-                return true;
-            }
-            $this->existing_installation_status = OA_STATUS_MAX_VERSION_FAILED;
-            return false;
-        }
-        $this->existing_installation_status = OA_STATUS_MAX_NOT_INSTALLED;
         return false;
     }
 
@@ -958,9 +618,8 @@ class OA_Upgrade
         return $this->oDBUpgrader->checkPotentialUpgradeProblems();
     }
 
-
     /**
-     * search for an existing OpenX installation
+     * search for an existing Revive Adserver installation
      *
      * @param boolean $skipIntegrityCheck
      * @return boolean
@@ -979,28 +638,13 @@ class OA_Upgrade
                 $this->existing_installation_status = OA_STATUS_OAD_VERSION_FAILED;
                 return false;
             }
-            // hark the special case of 2.3.34-beta - the borked schema
-            // treat this as a milestone upgrade for repair purposes
-            //if (version_compare($this->versionInitialApplication,'2.3.34-beta')==0)
-            // actually, better check for any version < .38 in case of upgrades from .34 prior to the repair pkg
+            // Older versions must first upgrade through an intermediate release
+            if (version_compare($this->versionInitialApplication, static::MIN_UPGRADE_VERSION, '<')) {
+                $this->existing_installation_status = OA_STATUS_OAD_VERSION_FAILED;
+                return false;
+            }
             $this->versionInitialSchema['tables_core'] = $this->oVersioner->getSchemaVersion('tables_core');
 
-            if (version_compare($this->versionInitialApplication, '2.3.38-beta', '<') == -1) {
-                //                $this->versionInitialSchema['tables_core'] = $this->oVersioner->getSchemaVersion('tables_core');
-                if ($this->versionInitialSchema['tables_core'] == '129') {
-                    $this->versionInitialSchema['tables_core'] = '12934';
-                    if (!$skipIntegrityCheck && !$this->_checkDBIntegrity($this->versionInitialSchema['tables_core'])) {
-                        $this->existing_installation_status = OA_STATUS_OAD_DBINTEG_FAILED;
-                        return false;
-                    }
-                    $this->existing_installation_status = OA_STATUS_CAN_UPGRADE;
-                    $this->aPackageList[0] = 'openads_upgrade_2.3.34_to_2.3.38_beta.xml';
-                    $this->aDsn['database'] = $GLOBALS['_MAX']['CONF']['database'];
-                    $this->aDsn['table'] = $GLOBALS['_MAX']['CONF']['table'];
-                    $this->upgrading_from_milestone_version = true;
-                    return true;
-                }
-            }
             $current = (version_compare($this->versionInitialApplication, VERSION) == 0);
             $valid = (version_compare($this->versionInitialApplication, VERSION) < 0);
             if ($valid) {
@@ -1015,7 +659,6 @@ class OA_Upgrade
                 $this->existing_installation_status = OA_STATUS_CAN_UPGRADE;
                 $this->aDsn['database'] = $GLOBALS['_MAX']['CONF']['database'];
                 $this->aDsn['table'] = $GLOBALS['_MAX']['CONF']['table'];
-                $this->upgrading_from_milestone_version = false;
                 return true;
             }
             if ($current) {
@@ -1035,7 +678,6 @@ class OA_Upgrade
                 $this->existing_installation_status = OA_STATUS_CAN_UPGRADE;
                 $this->aDsn['database'] = $GLOBALS['_MAX']['CONF']['database'];
                 $this->aDsn['table'] = $GLOBALS['_MAX']['CONF']['table'];
-                $this->upgrading_from_milestone_version = false;
                 return true;
             }
             if ($this->seekFantasyUpgradeFile()) {
@@ -1156,12 +798,6 @@ class OA_Upgrade
                 'action' => UPGRADE_ACTION_UPGRADE_SUCCEEDED,
             ],
         );
-
-        if ($this->upgrading_from_milestone_version) {
-            if (!$this->removeUpgradeTriggerFile()) {
-                $this->oLogger->log('failed to remove the UPGRADE trigger file');
-            }
-        }
 
         return true;
     }
@@ -1342,7 +978,7 @@ class OA_Upgrade
     /**
      * prepare to execute the upgrade steps
      * assumes that you have run canUpgrade first (to detect install and determine versionInitialApplication)
-     * execute milestones followed by incremental packages
+     * execute the incremental packages
      * this method is called recursively for incremental packages
      * audit each package execution
      *
@@ -1374,72 +1010,9 @@ class OA_Upgrade
                 }
             }
         }
-        // when upgrading from a milestone version such as pan or max
-        // run through this upgrade again
-        // else finish by doing a *version stamp* upgrade
-        if ($this->upgrading_from_milestone_version) {
-            // if openads installed was not on
-            // set installed on so openads can be detected
-            $GLOBALS['_MAX']['CONF']['openads']['installed'] = 1;
-            if ($this->detectOpenads()) {
-                if (!$this->upgrade()) {
-                    $GLOBALS['_MAX']['CONF']['openads']['installed'] = 0;
-                    $this->_removeInstalledFlagFile();
-                    return false;
-                }
-            }
-        } else {
-            $version = VERSION;
-            if ($this->seekFantasyUpgradeFile()) {
-                $version = '999.999.999';
-                $this->createFantasyRecoveryFile();
-            }
-            $this->package_file = 'openads_version_stamp_' . $version;
-            $this->oLogger->setLogFile($this->_getUpgradeLogFileName($timing));
-            $this->oDBUpgrader->logFile = $this->oLogger->logFile;
-            $this->oAuditor->setUpgradeActionId();
-            $this->oAuditor->setKeyParams(
-                ['upgrade_name' => $this->package_file,
-                    'version_to' => $version,
-                    'version_from' => $this->getProductApplicationVersion(true),
-                    'logfile' => basename($this->oLogger->logFile),
-                ],
-            );
-            $this->oAuditor->logAuditAction(
-                ['description' => 'FAILED',
-                    'action' => UPGRADE_ACTION_UPGRADE_FAILED,
-                ],
-            );
-            // Update SQL functions to the latest version
-            if (PEAR::isError(OA_DB::createFunctions())) {
-                $this->oLogger->logError('Failed to update SQL functions');
-                $this->message = 'Failed to update SQL functions';
-                return false;
-            }
-            // Reparse the config file to ensure that new items are loaded
-            $this->oConfiguration->aConfig = $GLOBALS['_MAX']['CONF'];
-            if (!$this->_upgradeConfig()) {
-                $this->oLogger->logError('Failed to upgrade configuration file');
-                return false;
-            }
-            if ($this->versionInitialApplication != $version) {
-                if (!$this->oVersioner->putApplicationVersion($version)) {
-                    $this->oLogger->logError('Failed to update application version to ' . $version);
-                    $this->message = 'Failed to update application version to ' . $version;
-                    return false;
-                }
-                $this->versionInitialApplication = $this->oVersioner->getApplicationVersion();
-                $this->oLogger->log('Application version updated to ' . $version);
-            }
-
-            $this->oAuditor->updateAuditAction(
-                ['description' => 'UPGRADE_COMPLETE',
-                    'action' => UPGRADE_ACTION_UPGRADE_SUCCEEDED,
-                    'confbackup' => $this->oConfiguration->getConfigBackupName(),
-                ],
-            );
-            $this->_writeRecoveryFile();
-            $this->_pickupNoBackupsFile();
+        // finish by doing a *version stamp* upgrade
+        if (!$this->upgradeVersionStamp($timing)) {
+            return false;
         }
 
         $this->_writePostUpgradeTasksFile();
@@ -1448,6 +1021,69 @@ class OA_Upgrade
         // The cached update list was fetched for the previous application version.
         OA_Dal_ApplicationVariables::delete('sync_cache');
         OA_Dal_ApplicationVariables::delete('sync_timestamp');
+
+        return true;
+    }
+
+    /**
+     * stamp the application with the code version, once the packages are executed
+     *
+     * @param string $timing
+     * @return boolean
+     */
+    protected function upgradeVersionStamp($timing)
+    {
+        $version = VERSION;
+        if ($this->seekFantasyUpgradeFile()) {
+            $version = '999.999.999';
+            $this->createFantasyRecoveryFile();
+        }
+        $this->package_file = 'openads_version_stamp_' . $version;
+        $this->oLogger->setLogFile($this->_getUpgradeLogFileName($timing));
+        $this->oDBUpgrader->logFile = $this->oLogger->logFile;
+        $this->oAuditor->setUpgradeActionId();
+        $this->oAuditor->setKeyParams(
+            ['upgrade_name' => $this->package_file,
+                'version_to' => $version,
+                'version_from' => $this->getProductApplicationVersion(true),
+                'logfile' => basename($this->oLogger->logFile),
+            ],
+        );
+        $this->oAuditor->logAuditAction(
+            ['description' => 'FAILED',
+                'action' => UPGRADE_ACTION_UPGRADE_FAILED,
+            ],
+        );
+        // Update SQL functions to the latest version
+        if (PEAR::isError(OA_DB::createFunctions())) {
+            $this->oLogger->logError('Failed to update SQL functions');
+            $this->message = 'Failed to update SQL functions';
+            return false;
+        }
+        // Reparse the config file to ensure that new items are loaded
+        $this->oConfiguration->aConfig = $GLOBALS['_MAX']['CONF'];
+        if (!$this->_upgradeConfig()) {
+            $this->oLogger->logError('Failed to upgrade configuration file');
+            return false;
+        }
+        if ($this->versionInitialApplication != $version) {
+            if (!$this->oVersioner->putApplicationVersion($version)) {
+                $this->oLogger->logError('Failed to update application version to ' . $version);
+                $this->message = 'Failed to update application version to ' . $version;
+                return false;
+            }
+            $this->versionInitialApplication = $this->oVersioner->getApplicationVersion();
+            $this->oLogger->log('Application version updated to ' . $version);
+        }
+
+        $this->oAuditor->updateAuditAction(
+            ['description' => 'UPGRADE_COMPLETE',
+                'action' => UPGRADE_ACTION_UPGRADE_SUCCEEDED,
+                'confbackup' => $this->oConfiguration->getConfigBackupName(),
+            ],
+        );
+        $this->_writeRecoveryFile();
+        $this->_pickupNoBackupsFile();
 
         return true;
     }
@@ -2264,7 +1900,6 @@ class OA_Upgrade
         return $aResult;
     }
 
-
     /**
      * remove the nobackups file
      *
@@ -2356,19 +1991,6 @@ class OA_Upgrade
     {
         if (file_exists(MAX_PATH . '/var/UPGRADE')) {
             return @unlink(MAX_PATH . '/var/UPGRADE');
-        }
-        return true;
-    }
-
-    /**
-     * remove the upgrade file
-     *
-     * @return boolean
-     */
-    public function _removeInstalledFlagFile()
-    {
-        if (file_exists(MAX_PATH . '/var/INSTALLED')) {
-            return @unlink(MAX_PATH . '/var/INSTALLED');
         }
         return true;
     }

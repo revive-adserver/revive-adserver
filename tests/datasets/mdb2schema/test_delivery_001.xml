@@ -5,7 +5,7 @@
  <name>test_delivery_001</name>
  <create>true</create>
  <overwrite>false</overwrite>
- <version>604</version>
+ <version>613</version>
  <status>final</status>
  <application>2.7.26-beta-rc3</application>
 

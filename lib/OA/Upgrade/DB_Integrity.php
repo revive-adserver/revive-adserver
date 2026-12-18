@@ -222,7 +222,7 @@ class OA_DB_Integrity
         return $aResult;
     }
 
-    // this one is called from within OA_Upgrade during detectMax
+    // this one is called from within OA_Upgrade during detectOpenads
     // OA_Upgrade assigns itself after instantiation
     // compiles constructive tasks but does not prune or execute
     public function checkIntegrityQuick($version, $aSchema = '')
@@ -232,9 +232,6 @@ class OA_DB_Integrity
         $this->oDBUpgrader = $this->oUpgrader->oDBUpgrader;
         $this->_initDBUpgrader($aSchema['schemaOld']);
         if (!$this->oDBUpgrader->buildSchemaDefinition()) {
-            return false;
-        }
-        if (!$this->oDBUpgrader->applySchemaDefinitionChanges($this->version)) {
             return false;
         }
         if (!$this->oDBUpgrader->checkSchemaIntegrity($this->getFileChanges())) {

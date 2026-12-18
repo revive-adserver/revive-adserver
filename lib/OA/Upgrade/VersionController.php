@@ -176,15 +176,4 @@ class OA_Version_Controller
     {
         return $this->removeVariable($name . '_version');
     }
-
-    public function removeMaxVersion()
-    {
-        return $this->removeVersion('max');
-    }
-
-    // when rolling back to max
-    public function removeOpenadsVersion()
-    {
-        return $this->removeVersion('oa');
-    }
 }
