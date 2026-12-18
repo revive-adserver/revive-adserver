@@ -75,27 +75,11 @@ Downloading and Installing
    ---------------------------------------------------------------
    | Revive Adserver 3.x                 | All versions          |
    ---------------------------------------------------------------
-   | OpenX 2.x                           | All versions          |
-   ---------------------------------------------------------------
-   | Openads 2.4                         | All versions          |
-   ---------------------------------------------------------------
-   | Openads 2.0 for MySQL               | 2.0.11-pr1            |
-   |   (formerly phpAdsNew)              |                       |
-   ---------------------------------------------------------------
-   | Openads 2.3 alpha                   | 2.3.31-alpha-pr3      |
-   |   (formerly Max Media Manager v0.3) |   (v0.3.31-alpha-pr3) |
-   ---------------------------------------------------------------
-   | Openads 2.3 beta                    | All versions          |
-   ---------------------------------------------------------------
-   | Max Media Manager v0.1              | v0.1.29-rc            |
-   ---------------------------------------------------------------
-   | Openads 2.0 for PostgreSQL          | 2.0.11-pr1            |
-   |  (formerly phpPgAds)                |                       |
-   ---------------------------------------------------------------
 
-   If you are not running one of these versions, you will need to upgrade
-   your existing installation before you will be able to upgrade to
-   Revive Adserver.
+   If you are running an older version, such as OpenX 2.x, Openads 2.x,
+   Max Media Manager, phpAdsNew or phpPgAds, first upgrade to Revive
+   Adserver 6.1.x, which can still upgrade those versions, then upgrade
+   from 6.1.x to this version.
 
  * Uninstalling Revive Adserver
 
@@ -137,8 +121,10 @@ FAQ
 
  1. Can I upgrade from OpenX Source?
 
-    Yes. OpenX Source has rebranded as Revive Adserver. You will be able to
-    upgrade from any version of OpenX Source.
+    Yes, in two steps. OpenX Source has rebranded as Revive Adserver, but
+    this version only upgrades from Revive Adserver 3.0 or later. First
+    upgrade to Revive Adserver 6.1.x, which supports any version of OpenX
+    Source, then upgrade from 6.1.x to this version.
 
  2. Where can I get help?
 
