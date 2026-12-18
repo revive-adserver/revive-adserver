@@ -293,13 +293,6 @@ abstract class OA_Admin_Statistics_Common
     public $skipFormatting = false;
 
     /**
-     * A variable to decide if the big red TZ inaccuracy warning box should be displayed
-     *
-     * @var bool
-     */
-    public $displayInaccurateStatsWarning = false;
-
-    /**
      * A PHP5-style constructor that can be used to perform common
      * class instantiation by children classes.
      *
@@ -431,9 +424,6 @@ abstract class OA_Admin_Statistics_Common
      */
     public function output()
     {
-        // Check if stats are accourate (when upgraded from a non-TZ enabled version)
-        $this->_checkStatsAccuracy();
-
         $this->_showShortcuts();
 
         if ($this->outputType == 'deliveryEntity' && $this instanceof OA_Admin_Statistics_Delivery_CommonEntity) {
@@ -1189,31 +1179,5 @@ abstract class OA_Admin_Statistics_Common
         return false;
     }
 
-    /**
-     * A private method to check if the returned stats may be inaccurate
-     * becuase of an upgrade from a non TZ-enabled version
-     *
-     */
-    public function _checkStatsAccuracy()
-    {
-        $utcUpdate = OA_Dal_ApplicationVariables::get('utc_update');
-        if (!empty($utcUpdate)) {
-            $oUpdate = new Date($utcUpdate);
-            $oUpdate->setTZbyID('UTC');
-            // Add 12 hours
-            $oUpdate->addSeconds(3600 * 12);
-            if (!empty($this->aDates['day_begin']) && !empty($this->aDates['day_end'])) {
-                $startDate = new Date($this->aDates['day_begin']);
-                $endDate = new Date($this->aDates['day_end']);
-
-                if ($oUpdate->after($endDate) || $oUpdate->after($startDate)) {
-                    $this->displayInaccurateStatsWarning = true;
-                }
-            } else {
-                // All statistics
-                $this->displayInaccurateStatsWarning = true;
-            }
-        }
-    }
 
 }

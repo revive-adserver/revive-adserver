@@ -91,28 +91,6 @@ class OX_Admin_UI_Install_InstallUtils
     }
 
 
-    /**
-     * Checks if upgrader discovered schema which is old and stores stats
-     * in server time rather than UTC.
-     *
-     * @param OA_Upgrade $oUpgrader
-     */
-    public static function hasZoneError($oUpgrader)
-    {
-        $tzoneErr = false;
-
-        if ($oUpgrader->canUpgradeOrInstall()) {
-            // Timezone support check
-            if ($oUpgrader->existing_installation_status != OA_STATUS_NOT_INSTALLED) {
-                if ($oUpgrader->versionInitialSchema['tables_core'] < 538) {
-                    // Non TZ-enabled database
-                    $tzoneErr = true;
-                }
-            }
-        }
-
-        return $tzoneErr;
-    }
 
 
     /**
