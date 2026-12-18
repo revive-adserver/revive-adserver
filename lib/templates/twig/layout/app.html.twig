@@ -99,7 +99,7 @@ Same data as the legacy layout/main.html (see RV\Admin\UI\Layout).
       <div class="truncate px-3 py-2 text-sm font-semibold">{{ user.username }}</div>
       <div class="mb-1 flex items-center gap-2 border-b border-base-300 px-3 pb-3">
         <span class="me-auto text-[13px] text-base-content/70" id="rv-theme-label">{{ t('Theme') }}</span>
-        {% include 'layout/_theme-switch.html.twig' with {labelled_by: 'rv-theme-label'} only %}
+        {% include 'layout/_theme-switch.html.twig' with {theme: theme, labelled_by: 'rv-theme-label'} only %}
       </div>
       <ul class="menu w-full whitespace-normal p-0 [&_ul]:whitespace-normal">
         {% for item in nav.user|default([]) %}

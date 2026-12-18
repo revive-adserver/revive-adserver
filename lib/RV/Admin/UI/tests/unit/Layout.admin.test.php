@@ -194,6 +194,21 @@ class Test_RV_Admin_UI_Layout extends UnitTestCase
         }
     }
 
+    public function testThemeSwitch()
+    {
+        // The theme kept in the cookie is the one checked in every switch, the user menu's included
+        foreach (['light' => 'light', 'dark' => 'dark', 'other' => 'system', null => 'system'] as $cookie => $checked) {
+            $_COOKIE['rv_theme'] = $cookie;
+            foreach ([Layout::LAYOUT_APP, Layout::LAYOUT_MINIMAL, Layout::LAYOUT_INSTALL] as $layout) {
+                // The app layout has it in the user menu
+                $html = $this->render($layout, '', ['user' => ['username' => 'admin']]);
+                preg_match_all('#aria-checked="true"[^>]* data-rv-theme="(\w+)"#', $html, $match);
+                $this->assertEqual($match[1], [$checked], "{$layout}: {$cookie}");
+            }
+        }
+        unset($_COOKIE['rv_theme']);
+    }
+
     public function testCollapsedSidebar()
     {
         $sub = ['title' => 'sub-1', 'filename' => 'sub-1.php', 'selected' => true];
