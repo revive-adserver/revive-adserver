@@ -66,18 +66,15 @@ class Test_OA_Upgrade_Login extends UnitTestCase
         return $userId;
     }
 
-    private function legacySession(string $username = 'migrated-admin'): void
+    private function userSession(): void
     {
-        $user = OA_Dal::factoryDO('users');
-        $user->user_id = -1;
-        $user->username = $username;
-        $GLOBALS['session']['user'] = OA_Auth::getSessionData($user, true)['user'];
-        $GLOBALS['session']['user']->aAccount['account_type'] = OA_ACCOUNT_ADMIN;
+        $user = OA_Dal::staticGetDO('users', $this->userId);
+        $GLOBALS['session']['user'] = OA_Auth::getSessionData($user)['user'];
     }
 
-    public function testUpgradesLegacySessionAndRestoresItWithNormalPermissionChecks()
+    public function testUpgradesSessionAndPasswordAndRestoresItWithNormalPermissionChecks()
     {
-        $this->legacySession();
+        $this->userSession();
         phpAds_SessionDataStore();
         $oldId = $_COOKIE['sessionID'];
 
@@ -116,13 +113,6 @@ class Test_OA_Upgrade_Login extends UnitTestCase
         $this->assertEqual($GLOBALS['session']['user']->aUser['username'], 'migrated-admin');
     }
 
-    public function testFindsLowercaseUsernameCreatedByUserMigration()
-    {
-        $this->legacySession('Migrated-Admin');
-        $this->assertTrue(OA_Upgrade_Login::upgradeSession());
-        $this->assertEqual(OA_Permission::getUserId(), $this->userId);
-    }
-
     public function testPreservesModernHashWhenNoPasswordUpgradeIsPending()
     {
         $passwordHash = $GLOBALS['session'][OA_Upgrade_Login::SESSION_PASSWORD_HASH];
@@ -137,10 +127,15 @@ class Test_OA_Upgrade_Login extends UnitTestCase
         $this->assertEqual($user->password, $passwordHash);
     }
 
-    public function testDoesNotFallBackToAnotherAdministrator()
+    public function testRejectsSessionWithoutUser()
     {
-        foreach (['missing-admin', ''] as $username) {
-            $this->legacySession($username);
+        // Upgrades from before 3.0 logged in without a user, which is no longer supported
+        foreach (['migrated-admin', 'missing-admin', ''] as $username) {
+            $user = OA_Dal::factoryDO('users');
+            $user->user_id = -1;
+            $user->username = $username;
+            $GLOBALS['session']['user'] = OA_Auth::getSessionData($user, true)['user'];
+            $GLOBALS['session']['user']->aAccount['account_type'] = OA_ACCOUNT_ADMIN;
             $oldId = $_COOKIE['sessionID'];
             $this->assertFalse(OA_Upgrade_Login::upgradeSession());
             $this->assertEqual($_COOKIE['sessionID'], $oldId);
@@ -150,12 +145,11 @@ class Test_OA_Upgrade_Login extends UnitTestCase
 
     public function testRejectsUserWithoutAdministratorAssociation()
     {
-        $this->legacySession();
+        $this->userSession();
         $association = OA_Dal::factoryDO('account_user_assoc');
         $association->user_id = $this->userId;
         $association->delete();
         $this->assertFalse(OA_Upgrade_Login::upgradeSession());
-        $this->assertEqual(OA_Permission::getUserId(), -1);
         $user = OA_Dal::staticGetDO('users', $this->userId);
         $this->assertEqual($user->password, md5('legacy-password'));
     }

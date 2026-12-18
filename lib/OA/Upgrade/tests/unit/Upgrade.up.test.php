@@ -45,6 +45,11 @@ class OA_UpgradeCacheTest extends OA_Upgrade
     {
         return false;
     }
+
+    protected function upgradeVersionStamp($timing)
+    {
+        return true;
+    }
 }
 
 
@@ -813,7 +818,6 @@ class Test_OA_Upgrade extends UnitTestCase
 
         $oUpgrade = new OA_UpgradeCacheTest();
         $oUpgrade->oDbh = new stdClass();
-        $oUpgrade->upgrading_from_milestone_version = true;
         $oUpgrade->recoveryFile = sys_get_temp_dir() . '/revive-upgrade-recovery-' . uniqid();
         $oUpgrade->postTaskFile = sys_get_temp_dir() . '/revive-upgrade-tasks-' . uniqid();
 

@@ -53,7 +53,7 @@ class OX_Admin_UI_Install_SystemCheckModelBuilder
 
         if ($aSection['hasError']) {
             $message = $GLOBALS['strAppCheckErrors'];
-            if ($existingInstallationStatus == OA_STATUS_MAX_DBINTEG_FAILED) {
+            if ($existingInstallationStatus == OA_STATUS_OAD_DBINTEG_FAILED) {
                 $message .= '<br>' . $GLOBALS['strAppCheckDbIntegrityError'];
             }
 

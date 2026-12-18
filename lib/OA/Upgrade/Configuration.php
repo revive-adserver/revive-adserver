@@ -55,27 +55,6 @@ class OA_Upgrade_Config
         }
     }
 
-    public function isMaxConfigFile()
-    {
-        $host = OX_getHostName();
-        $this->configPath = MAX_PATH . '/var/';
-        return file_exists($this->configPath . $host . '.conf.ini');
-    }
-
-    public function replaceMaxConfigFileWithOpenadsConfigFile()
-    {
-        $host = OX_getHostName();
-        $this->configPath = MAX_PATH . '/var/';
-        if (file_exists($this->configPath . $host . '.conf.ini')) {
-            if ($this->oSettings->backupConfig($this->configPath . $host . '.conf.ini')) {
-                if (copy($this->configPath . $host . '.conf.ini', $this->configPath . $host . '.conf.php')) {
-                    unlink($this->configPath . $host . '.conf.ini');
-                }
-            }
-        }
-        return file_exists($this->configPath . $host . '.conf.php');
-    }
-
     public function putNewConfigFile()
     {
         $this->getInitialConfig();
@@ -188,20 +167,6 @@ class OA_Upgrade_Config
     {
         $this->setValue('openads', 'installed', '1');
         return $this->writeConfig();
-    }
-
-    public function setMaxInstalledOff()
-    {
-        $this->setValue('max', 'installed', '0');
-    }
-
-    public function setupConfigPan($aConfig)
-    {
-        foreach ($aConfig as $section => &$aKey) {
-            foreach ($aKey as $name => &$value) {
-                $this->setValue($section, $name, $value);
-            }
-        }
     }
 
     public function setupConfigWebpath($aConfig)
