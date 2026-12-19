@@ -1477,7 +1477,7 @@ if (!OA_Dal_Delivery_isValidResult($result)) {
 return (defined('OA_DELIVERY_CACHE_FUNCTION_ERROR')) ? OA_DELIVERY_CACHE_FUNCTION_ERROR : null;
 }
 $result = OA_Dal_Delivery_fetchAssoc($result);
-return $result['maintenance_timestamp'];
+return $result['maintenance_timestamp'] ?? null;
 }
 function OA_Dal_Delivery_buildQuery($part, $lastpart, $precondition)
 {
@@ -2514,7 +2514,7 @@ $found = false;
 }
 function MAX_commonDeriveSource($source)
 {
-return MAX_commonEncrypt(trim(urldecode($source)));
+return MAX_commonEncrypt(trim(urldecode((string) $source)));
 }
 function MAX_commonEncrypt($string)
 {
@@ -3883,10 +3883,10 @@ $output = ['html' => $outputbuffer, 'bannerid' => ''];
 if (empty($target)) {
 $target = '_blank';
 }
-$outputbuffer = $g_prepend . '<a href=\'' . $row['default_banner_destination_url'] . '\' target=\'' .
-htmlspecialchars($target, ENT_QUOTES) . '\'><img src=\'' . $row['default_banner_image_url'] .
+$outputbuffer = $g_prepend . '<a href=\'' . ($row['default_banner_destination_url'] ?? '') . '\' target=\'' .
+htmlspecialchars($target, ENT_QUOTES) . '\'><img src=\'' . ($row['default_banner_image_url'] ?? '') .
 '\' border=\'0\' alt=\'\'></a>' . $g_append;
-$output = ['html' => $outputbuffer, 'bannerid' => '', 'default_banner_image_url' => $row['default_banner_image_url']];
+$output = ['html' => $outputbuffer, 'bannerid' => '', 'default_banner_image_url' => $row['default_banner_image_url'] ?? null];
 }
 } elseif (!empty($conf['defaultBanner']['imageUrl'])) {
 if (empty($target)) {

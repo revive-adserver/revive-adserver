@@ -1477,7 +1477,7 @@ if (!OA_Dal_Delivery_isValidResult($result)) {
 return (defined('OA_DELIVERY_CACHE_FUNCTION_ERROR')) ? OA_DELIVERY_CACHE_FUNCTION_ERROR : null;
 }
 $result = OA_Dal_Delivery_fetchAssoc($result);
-return $result['maintenance_timestamp'];
+return $result['maintenance_timestamp'] ?? null;
 }
 function OA_Dal_Delivery_buildQuery($part, $lastpart, $precondition)
 {
@@ -2514,7 +2514,7 @@ $found = false;
 }
 function MAX_commonDeriveSource($source)
 {
-return MAX_commonEncrypt(trim(urldecode($source)));
+return MAX_commonEncrypt(trim(urldecode((string) $source)));
 }
 function MAX_commonEncrypt($string)
 {
