@@ -1030,7 +1030,13 @@ class ComponentGroupManagerMockTest extends TestCase
         $oManager = $this->createPartialMock(OX_Plugin_ComponentGroupManager::class, [
             '_dropTables',
             '_unregisterSchemaVersion',
+            '_cacheDataObjects',
+            '_removeDataObjects',
         ]);
+        // Without the constructor the paths are empty: the real methods would
+        // write and delete the schema files in the current folder
+        $oManager->expects($this->once())->method('_cacheDataObjects')->willReturn([]);
+        $oManager->expects($this->once())->method('_removeDataObjects')->willReturn(true);
 
         $this->assertTrue((bool) $oManager->_unregisterSchema('test', ['mdb2schema' => false]));
 
