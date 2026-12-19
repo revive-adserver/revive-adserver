@@ -52,7 +52,6 @@ $GLOBALS['strDbUpgradeIntro'] = "Les bases de données suivantes ont été déte
                                                    Veuillez vérifier que cela est correct, puis cliquez 'continuer' pour poursuivre.";
 $GLOBALS['strDbProgressMessageInstall'] = 'Installation de la base de données…';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'Mise à jour de la base de données…';
-$GLOBALS['strDbTimeZoneNoWarnings'] = "Ne pas afficher les avertissements de fuseau horaire à l'avenir";
 $GLOBALS['strDBInstallSuccess'] = "Création de base de données réussie";
 $GLOBALS['strDBUpgradeSuccess'] = "Mise à jour de base de données réussie";
 

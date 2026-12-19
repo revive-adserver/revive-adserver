@@ -65,12 +65,6 @@ $GLOBALS['strDbUpgradeIntro'] = "Naslednja podatkovna baza je bila zaznana za na
 $GLOBALS['strDbProgressMessageInstall'] = 'Nameščanje podatkovne baze...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'Nadgrajevanje podatkovne baze...';
 $GLOBALS['strDbSeeMoreFields'] = 'Prikažite več polj podatkovne baze...';
-$GLOBALS['strDbTimeZoneWarning'] = "<p>Od te različice {$PRODUCT_NAME} shranjuje datume v UTC času namesto v času strežnika.</p>
-                                                   <p>Če želite, da se zgodovinske statistike prikažejo s pravilnim časovnim pasom, ročno nadgradite svoje podatke.
-Več o tem preberite <a target='help' href='%s'>tukaj</a>.
-                                                   Vaše vrednosti statistike bodo ostale natančne, tudi če svojih podatkov ne spremenite.
-                                                   </p>";
-$GLOBALS['strDbTimeZoneNoWarnings'] = "Ne prikazuj opozoril glede časovnega pasu v prihodnje";
 $GLOBALS['strDBInstallSuccess'] = "Podatkovna baza uspešno ustvarjena";
 $GLOBALS['strDBUpgradeSuccess'] = "Podatkovna baza uspešno nadgrajena";
 

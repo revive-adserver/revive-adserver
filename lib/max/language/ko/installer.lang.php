@@ -64,11 +64,6 @@ $GLOBALS['strDbUpgradeIntro'] = "다음 {$PRODUCT_NAME} 의 데이터베이스�
                                                    올바른 데이터베이스인지 확인 후 \"계속\"을 눌러 계속하십시오.";
 $GLOBALS['strDbProgressMessageInstall'] = '데이터베이스 설치 중...';
 $GLOBALS['strDbProgressMessageUpgrade'] = '데이터베이스 업그레이드 중...';
-$GLOBALS['strDbTimeZoneWarning'] = "<p>{$PRODUCT_NAME}의 이 버전은 시간을 UTC 시간이 아닌 현지 시간으로 저장합니다.</p>
-                                                   <p>만일 기존 자료의 시간이 정상적으로 표시되기를 원하신다면, 데이터를 수동으로 업그레이드 하셔야 합니다. <a target='help' href='%s'>이 링크</a>를 참고하십시오.
-                                                      데이터를 변경하지 않아도 통계 값은 정확히 유지됩니다.
-                                                   </p>";
-$GLOBALS['strDbTimeZoneNoWarnings'] = "다음부터 표준 시간대 경고를 보지 않음";
 $GLOBALS['strDBInstallSuccess'] = "데이터베이스가 성공적으로 생성되었습니다";
 $GLOBALS['strDBUpgradeSuccess'] = "데이터베이스가 성공적으로 업그레이드 되었습니다.";
 

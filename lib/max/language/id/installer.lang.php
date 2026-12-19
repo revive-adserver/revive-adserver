@@ -62,11 +62,6 @@ $GLOBALS['strDbUpgradeIntro'] = "Database berikut telah terdeteksi untuk instala
 $GLOBALS['strDbProgressMessageInstall'] = 'Instalasi database...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'Upgrade database...';
 $GLOBALS['strDbSeeMoreFields'] = 'Lihat lebih banyak bidang database...';
-$GLOBALS['strDbTimeZoneWarning'] = "<p>Pada versi ini {$PRODUCT_NAME} menyimpan tanggal dalam waktu UTC daripada di waktu server.</p>
-                                                    <p>Jika Anda ingin statistik historis ditampilkan dengan zona waktu yang benar, tingkatkan data Anda secara manual. Pelajari lebih lanjut <a target='help' href='%s'>di sini</a>.
-                                                       Nilai statistik Anda akan tetap akurat meski Anda membiarkan data Anda tidak tersentuh.
-                                                   </p>";
-$GLOBALS['strDbTimeZoneNoWarnings'] = "Jangan menampilkan zona peringatan di masa depan";
 $GLOBALS['strDBInstallSuccess'] = "Database dibuat dengan sukses";
 $GLOBALS['strDBUpgradeSuccess'] = "Database upgrade berhasil";
 
