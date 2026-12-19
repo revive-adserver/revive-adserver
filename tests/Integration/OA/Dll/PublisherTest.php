@@ -111,6 +111,28 @@ class PublisherTest extends DllTestCase
     }
 
     /**
+     * A method to test that adding requires an agency, which the admin
+     * account, unlike a manager one, has no default for.
+     */
+    public function testAddRequiresAgency(): void
+    {
+        $dllPublisherPartialMock = $this->createPartialMock(OA_Dll_Publisher::class, ['checkPermissions']);
+        $dllPublisherPartialMock->method('checkPermissions')->willReturn(true);
+
+        $oPublisherInfo = new OA_Dll_PublisherInfo();
+        $oPublisherInfo->publisherName = 'test Publisher';
+
+        $this->assertFalse((bool) $dllPublisherPartialMock->modify($oPublisherInfo));
+        $this->assertEquals("Field 'agencyId' is required", $dllPublisherPartialMock->getLastError());
+        $this->assertFalse(isset($oPublisherInfo->publisherId));
+
+        $oPublisherInfo = new OA_Dll_PublisherInfo();
+        $oPublisherInfo->publisherName = 'test Publisher';
+        $oPublisherInfo->agencyId = $this->agencyId;
+        $this->assertTrue((bool) $dllPublisherPartialMock->modify($oPublisherInfo), (string) $dllPublisherPartialMock->getLastError());
+    }
+
+    /**
      * A method to test get and getList method.
      */
     public function testGetAndGetList(): void
