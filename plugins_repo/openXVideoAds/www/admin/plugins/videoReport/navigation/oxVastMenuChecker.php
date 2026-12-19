@@ -11,6 +11,7 @@
 */
 
 require_once(MAX_PATH . '/lib/OA/Admin/Menu/IChecker.php');
+require_once(MAX_PATH . '/lib/OA/Permission.php');
 
 class Plugins_admin_openXVideoAds_vastMenuChecker implements OA_Admin_Menu_IChecker
 {
@@ -32,25 +33,25 @@ class Plugins_admin_openXVideoAds_vastMenuChecker implements OA_Admin_Menu_IChec
         //        echo "<pre>";debug_print_backtrace();
         switch ($oSection->getId()) {
             case 'stats-vast-advertiser':
-                $enabled = $vast->doesAdvertiserHaveVast((int) $clientid);
+                $enabled = $this->hasAccess('clients', $clientid) && $vast->doesAdvertiserHaveVast((int) $clientid);
                 break;
             case 'stats-vast-campaign':
-                $enabled = $vast->doesCampaignHaveVast((int) $campaignid);
+                $enabled = $this->hasAccess('campaigns', $campaignid) && $vast->doesCampaignHaveVast((int) $campaignid);
                 break;
             case 'stats-vast-banner':
-                $enabled = $vast->doesBannerHaveVast((int) $bannerid);
+                $enabled = $this->hasAccess('banners', $bannerid) && $vast->doesBannerHaveVast((int) $bannerid);
                 break;
             case 'stats-vast-zone':
-                $enabled = $vast->isZoneVast((int) $zoneid);
+                $enabled = $this->hasAccess('zones', $zoneid) && $vast->isZoneVast((int) $zoneid);
                 break;
             case 'stats-vast-website':
-                $enabled = $vast->doesWebsiteHaveVast((int) $affiliateid);
+                $enabled = $this->hasAccess('affiliates', $affiliateid) && $vast->doesWebsiteHaveVast((int) $affiliateid);
                 break;
             case 'players-vast':
                 return true;
                 break;
             case 'zone-invocation':
-                if (!empty($zoneid) && $vast->isZoneVast((int) $zoneid)) {
+                if ($this->hasAccess('zones', $zoneid) && $vast->isZoneVast((int) $zoneid)) {
                     $oSection->setNameKey('Video Invocation Code');
                     $oSection->setLink('plugins/videoReport/zone-invocation-code.php?zoneid=' . (int) $zoneid . '&affiliateid=' . (int) $affiliateid);
                 }
@@ -59,5 +60,17 @@ class Plugins_admin_openXVideoAds_vastMenuChecker implements OA_Admin_Menu_IChec
         }
         $cache[$oSection->getId()] = $enabled;
         return $enabled;
+    }
+
+    /**
+     * Only look up the entities from the request that the user has access to
+     *
+     * @param string $entityTable
+     * @param mixed $entityId
+     * @return bool
+     */
+    private function hasAccess($entityTable, $entityId)
+    {
+        return (int) $entityId > 0 && OA_Permission::hasAccessToObject($entityTable, (int) $entityId);
     }
 }
