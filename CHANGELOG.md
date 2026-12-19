@@ -32,6 +32,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Maintenance no longer runs a query for each operation interval back to the oldest priority data when calculating the past priority of ad/zone pairs it already knows about ([#1696](https://github.com/revive-adserver/revive-adserver/issues/1696))
 - Uninstalling a plugin now deletes its translations, which kept it from being installed again when they were newer than the ones in its package
 - Fixed the PHP deprecations and notices the tests reported on PHP 8.2 to 8.6
+- Zipping files, e.g. when exporting a plugin, no longer triggers float to int deprecations on PHP 8.7 ([#1854](https://github.com/revive-adserver/revive-adserver/issues/1854))
 
 ## [6.1.2]
 
@@ -41,7 +42,6 @@ All notable changes to Revive Adserver will be documented in this file.
 - The Video Report menu items only look up the advertisers, campaigns, banners, websites and zones the user has access to ([#1850](https://github.com/revive-adserver/revive-adserver/issues/1850))
 - Line breaks written as HTML entities in banner and campaign details no longer add lines to notification emails ([#1852](https://github.com/revive-adserver/revive-adserver/issues/1852))
 - Websites and advertisers can no longer be added through the API without an agency, and the users of existing ones without an agency are no longer shown other agencies' entities ([#1853](https://github.com/revive-adserver/revive-adserver/issues/1853))
-- Zipping files, e.g. when exporting a plugin, no longer triggers float to int deprecations on PHP 8.7 ([#1854](https://github.com/revive-adserver/revive-adserver/issues/1854))
 
 ## [6.1.1] - 2026-12-16
 
