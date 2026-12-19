@@ -4,6 +4,10 @@ All notable changes to Revive Adserver will be documented in this file.
 
 ## [6.1.2]
 
+### Fixes
+
+- Line breaks written as HTML entities in banner and campaign details no longer add lines to notification emails ([#1852](https://github.com/revive-adserver/revive-adserver/issues/1852))
+
 ## [6.1.1] - 2026-12-16
 
 ### [Security fixes](https://www.revive-adserver.com/security/revive-sa-2026-006/)

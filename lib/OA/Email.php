@@ -281,7 +281,7 @@ class OA_Email
                                 $emailBody .= self::stripLineBreaks(strip_tags(phpAds_buildBannerName($aAd['bannerid'], $aAd['description'], $aAd['alt']))) . "\n";
                                 // If the ad has a URL, add the URL the add is linked to to the report
                                 if (!empty($aAd['URL'])) {
-                                    $emailBody .= $strLinkedTo . ': ' . $aAd['URL'] . "\n";
+                                    $emailBody .= $strLinkedTo . ': ' . self::stripLineBreaks($aAd['URL']) . "\n";
                                 }
                                 // Add a divider before the ad's stats
                                 $emailBody .= " ------------------------------------------------------\n";
@@ -1410,10 +1410,20 @@ class OA_Email
     /**
      * Replaces line breaks in a value used in a plain text email body, so that
      * it can't add lines to the message.
+     *
+     * sendMail() decodes the HTML entities in the body, so the value is decoded
+     * the same way first, until there is nothing left to decode: line breaks
+     * written as entities, e.g. &#10; or &amp;#10;, are replaced too.
      */
     private static function stripLineBreaks(?string $value): string
     {
-        return preg_replace('/[\r\n]+/', ' ', (string) $value);
+        $value = (string) $value;
+        do {
+            $previous = $value;
+            $value = html_entity_decode($value, ENT_QUOTES);
+        } while ($value !== $previous);
+
+        return preg_replace('/[\r\n]+/', ' ', $value);
     }
 
     public static function quoteHeaderText(string $string): string
