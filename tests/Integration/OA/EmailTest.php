@@ -1709,6 +1709,17 @@ class EmailTest extends TestCase
     {
         $doCampaigns = OA_Dal::factoryDO('campaigns');
         $doCampaigns->campaignname = "Campaign\nInjected campaign line";
+
+        $doCampaignsEncoded = OA_Dal::factoryDO('campaigns');
+        $doCampaignsEncoded->campaignname = 'Campaign&#10;Injected campaign line&amp;#13;&amp;#10;Injected again';
+        $campaignIdEncoded = DataGenerator::generateOne($doCampaignsEncoded, true);
+        $doCampaignsEncoded = OA_Dal::staticGetDO('campaigns', $campaignIdEncoded);
+
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $campaignIdEncoded;
+        $doBanners->description = 'Banner&#x0A;Injected banner line';
+        $doBanners->url = 'https://example.com/&#10;Injected URL line';
+        DataGenerator::generateOne($doBanners);
         $campaignId = DataGenerator::generateOne($doCampaigns, true);
         $doCampaigns = OA_Dal::staticGetDO('campaigns', $campaignId);
 
@@ -1722,9 +1733,13 @@ class EmailTest extends TestCase
         $aBodies = [
             $oEmail->_prepareCampaignActivatedDeactivatedEmailBody($doCampaigns->toArray()),
             $oEmail->_prepareCampaignImpendingExpiryEmailBody($doCampaigns->clientid, $doCampaigns->toArray()),
+            $oEmail->_prepareCampaignActivatedDeactivatedEmailBody($doCampaignsEncoded->toArray()),
+            $oEmail->_prepareCampaignImpendingExpiryEmailBody($doCampaignsEncoded->clientid, $doCampaignsEncoded->toArray()),
         ];
 
         foreach ($aBodies as $body) {
+            // sendMail() decodes the HTML entities in the body
+            $body = html_entity_decode($body, ENT_QUOTES);
             $this->assertDoesNotMatchRegularExpression('/^Injected/m', $body);
             $this->assertMatchesRegularExpression('/Injected URL line/', $body);
         }

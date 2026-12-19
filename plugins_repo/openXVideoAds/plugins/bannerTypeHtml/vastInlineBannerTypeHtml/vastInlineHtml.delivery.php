@@ -139,10 +139,10 @@ if (!empty($format) && $format == 'vast') {
             }
 
             // Help the player (requestor of VAST) to match the ads in the response with his request by using his id in the Ad xml node
-            $spc_output = str_replace('{player_allocated_ad_id}', $varname, $spc_output);
+            $spc_output = str_replace('{player_allocated_ad_id}', htmlspecialchars($varname, ENT_QUOTES | ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8'), $spc_output);
         } else {
             // Store the html2js'd output for this ad
-            $spc_output .= MAX_javascriptToHTML($output['html'], $conf['var']['prefix'] . "output['{$varname}']", false, false) . "\n";
+            $spc_output .= MAX_javascriptToHTML($output['html'], $conf['var']['prefix'] . "output['" . MAX_javascriptEncodeString($varname) . "']", false, false) . "\n";
         }
 
         // Block this banner for next invocation

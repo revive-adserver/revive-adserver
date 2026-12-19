@@ -33,6 +33,14 @@ All notable changes to Revive Adserver will be documented in this file.
 - Uninstalling a plugin now deletes its translations, which kept it from being installed again when they were newer than the ones in its package
 - Fixed the PHP deprecations and notices the tests reported on PHP 8.2 to 8.6
 
+## [6.1.2]
+
+### Fixes
+
+- Zone names are now escaped in VAST responses when named zones are used ([#1843](https://github.com/revive-adserver/revive-adserver/issues/1843))
+- The Video Report menu items only look up the advertisers, campaigns, banners, websites and zones the user has access to ([#1850](https://github.com/revive-adserver/revive-adserver/issues/1850))
+- Line breaks written as HTML entities in banner and campaign details no longer add lines to notification emails ([#1852](https://github.com/revive-adserver/revive-adserver/issues/1852))
+
 ## [6.1.1] - 2026-12-16
 
 ### [Security fixes](https://www.revive-adserver.com/security/revive-sa-2026-006/)
