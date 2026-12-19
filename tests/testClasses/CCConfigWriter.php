@@ -55,7 +55,8 @@ class CCConfigWriter
         $sectionAudit->setDirective('enabled', $auditEnabled);
 
         $section_oxMemcached = &$configContainer->createSection('oxMemcached');
-        $section_oxMemcached->setDirective('memcachedServers', '127.0.0.1:11211');
+        $section_oxMemcached->setDirective('memcachedServers', getenv('REVIVE_TEST_MEMCACHED_SERVERS') ?: '127.0.0.1:11211');
+        $section_oxMemcached->setDirective('memcachedExpireTime', 0);
 
         $config->writeConfig(CONFIG_PATH, 'inifile');
     }

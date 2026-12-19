@@ -30,21 +30,21 @@ require_once MAX_PATH . '/tests/xmlreporter.php';
 require_once MAX_PATH . '/tests/testClasses/TestFiles.php';
 
 if ($_SERVER['argc'] < 2) {
-   echo "Usage: " . __FILE__ . " php-command [unit|integration]";
-   exit(1);
+    echo "Usage: " . __FILE__ . " php-command [unit|integration]";
+    exit(1);
 }
 
 $php = $_SERVER['argv'][1];
 
 $testName = isset($_SERVER['argv'][2]) ? $_SERVER['argv'][2] : "";
 
-$aLayer = array(
+$aLayer = [
     'unit',
-    'integration'
-);
+    'integration',
+];
 
 // Take a copy in memory of the conf file
-$testConfFile =dirname(__FILE__).'/../var/test.conf.php';
+$testConfFile = dirname(__FILE__) . '/../var/test.conf.php';
 $testConf = file_get_contents($testConfFile);
 
 $oReporter = new ReviveXmlReporter();
@@ -59,12 +59,6 @@ foreach ($aLayer as $layer) {
             foreach ($aFiles as $fileName) {
                 $oReporter->paintCaseStart("File $fileName ($testName)");
 
-                // Prepare the name of the test to display when running
-                for ($counter = 0; $counter < count($GLOBALS['_MAX']['TEST']['groups']) - 1; $counter++) {
-                    if ($layer == $GLOBALS['_MAX']['TEST']['groups'][$counter]) {
-                        $layerDisplayName = $GLOBALS['_MAX']['TEST'][$GLOBALS['_MAX']['TEST']['groups'][$counter] . '_layers'][$subLayer][0];
-                    }
-                }
                 $testDisplayName = "{$dirName}/tests/{$layer}/{$fileName}";
                 $oReporter->paintMethodStart($testDisplayName);
 
@@ -78,11 +72,13 @@ foreach ($aLayer as $layer) {
                 exec("$php $exec", $output_lines, $returncode);
                 $message = "{$fileName}\n" . join("\n", $output_lines ?? []);
                 switch ($returncode) {
-                    case 0: $oReporter->paintPass($message); break;
+                    case 0: $oReporter->paintPass($message);
+                        break;
                     default:
-                        $message = "Unexpected return code {$returncode}\n".$message;
+                        $message = "Unexpected return code {$returncode}\n" . $message;
+                        // no break
                     case 1:
-                        $message = "Directory: ".dirname(__FILE__)."\nFailed command: $php $exec\n".$message;
+                        $message = "Directory: " . dirname(__FILE__) . "\nFailed command: $php $exec\n" . $message;
                         $oReporter->paintFail($message);
                         break;
                 }
@@ -98,7 +94,5 @@ foreach ($aLayer as $layer) {
 $oReporter->paintGroupEnd("Tests");
 
 if ($oReporter->getStatus() == false) {
-   exit(1);
+    exit(1);
 }
-
-?>

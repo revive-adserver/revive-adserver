@@ -149,6 +149,7 @@
     <touch file="should_not_exist"/>
     <mkdir dir="build/test-results"/>
     <mkdir dir="build/test-reports"/>
+    <mkdir dir="build/test-coverage"/>
     <touch file="var/UPGRADE"/>
   </target>
 

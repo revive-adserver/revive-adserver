@@ -1,0 +1,147 @@
+<?php
+
+/*
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+*/
+
+namespace RV\Tests\Integration\OX\Dal\Maintenance\Statistics;
+
+use Language_Loader;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
+use OA_DB;
+use OX_Dal_Maintenance_Statistics_Factory;
+use TestEnv;
+use PEAR_Error;
+use Date;
+
+require_once LIB_PATH . '/Dal/Maintenance/Statistics/Factory.php';
+/**
+ * A class for testing the migrateRawRequests(), migrateRawImpressions()
+ * and migrateRawClicks() methods of the MySQL / PgSQL
+ * OX_Dal_Maintenance_Statistics classes.
+ *
+ * @package    OpenXDal
+ * @subpackage TestSuite
+ */
+#[Group('dal')]
+class Statistics_migrateRawData_NoDataTest extends TestCase
+{
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        Language_Loader::load();
+    }
+    /**
+     * Local copy of the database connection for use in the tests;
+     *
+     * @var MDB2_Driver_Common
+     */
+    public $oDbh;
+
+    /**
+     * Local copy of the OX_Dal_Maintenance_Statistics MSE DAL class for
+     * use in the tests.
+     *
+     * @var OX_Dal_Maintenance_Statistics
+     */
+    public $oDal;
+
+    protected function setUp(): void
+    {
+        // Prepare the database connection for use in the tests
+        $this->oDbh = OA_DB::singleton();
+
+        // Prepare the MSE DAL for use in the tests
+        $oFactory = new OX_Dal_Maintenance_Statistics_Factory();
+        $this->oDal = $oFactory->factory();
+
+        parent::setUp();
+    }
+
+    /**
+     * A method to test when there are no old format raw requests,
+     * impressions and clicks.
+     */
+    public function testNoData(): void
+    {
+        $aConf = &$GLOBALS['_MAX']['CONF'];
+        $aConf['maintenance']['operationInterval'] = 60;
+
+        // Prepare an array of the required tables used in testing
+        $aTables = [
+            $aConf['table']['prefix'] . $aConf['table']['data_raw_ad_request'] => $aConf['table']['prefix'] . 'data_bkt_r',
+            $aConf['table']['prefix'] . $aConf['table']['data_raw_ad_impression'] => $aConf['table']['prefix'] . 'data_bkt_m',
+            $aConf['table']['prefix'] . $aConf['table']['data_raw_ad_click'] => $aConf['table']['prefix'] . 'data_bkt_c',
+        ];
+
+        // Install the openXDeliveryLog plugin, which will create the
+        // data bucket tables required for testing
+        TestEnv::installPluginPackage('openXDeliveryLog', false);
+
+        // Ensure that there are no old format raw data
+        foreach ($aTables as $rawTable => $bucketTable) {
+            $query = "
+                SELECT
+                    COUNT(*) AS count
+                FROM
+                    " . $this->oDbh->quoteIdentifier($rawTable, true);
+            $rsResult = $this->oDbh->query($query);
+            $this->assertNotInstanceOf(PEAR_Error::class, $rsResult);
+            $rows = $rsResult->numRows();
+            $this->assertEquals(1, $rows);
+            $aRow = $rsResult->fetchRow();
+            $this->assertEquals(0, $aRow['count']);
+        }
+
+        // Ensure that there are no new format bucket data
+        foreach ($aTables as $rawTable => $bucketTable) {
+            $query = "
+                SELECT
+                    COUNT(*) AS count
+                FROM
+                    " . $this->oDbh->quoteIdentifier($bucketTable, true);
+            $rsResult = $this->oDbh->query($query);
+            $this->assertNotInstanceOf(PEAR_Error::class, $rsResult);
+            $rows = $rsResult->numRows();
+            $this->assertEquals(1, $rows);
+            $aRow = $rsResult->fetchRow();
+            $this->assertEquals(0, $aRow['count']);
+        }
+
+        // Run the migration of raw data DAL code for a given OI
+        $oStart = new Date('2009-01-09 12:00:00');
+        $oEnd = new Date('2009-01-09 12:59:59');
+
+        $this->oDal->migrateRawRequests($oStart, $oEnd);
+        $this->oDal->migrateRawImpressions($oStart, $oEnd);
+        $this->oDal->migrateRawClicks($oStart, $oEnd);
+
+        // Re-test that there are still no new format bucket data
+        foreach ($aTables as $rawTable => $bucketTable) {
+            $query = "
+                SELECT
+                    COUNT(*) AS count
+                FROM
+                    " . $this->oDbh->quoteIdentifier($bucketTable, true);
+            $rsResult = $this->oDbh->query($query);
+            $this->assertNotInstanceOf(PEAR_Error::class, $rsResult);
+            $rows = $rsResult->numRows();
+            $this->assertEquals(1, $rows);
+            $aRow = $rsResult->fetchRow();
+            $this->assertEquals(0, $aRow['count']);
+        }
+
+        // Uninstall the installed plugin
+        TestEnv::uninstallPluginPackage('openXDeliveryLog', false);
+
+        // Restore the test environment configuration
+        TestEnv::restoreConfig();
+    }
+}

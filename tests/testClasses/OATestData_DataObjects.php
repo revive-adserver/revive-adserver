@@ -10,7 +10,7 @@
 +---------------------------------------------------------------------------+
 */
 
-require_once MAX_PATH . '/lib/max/Dal/tests/util/DalUnitTestCase.php';
+require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/tests/testClasses/OATestData.php';
 
 /**
@@ -22,6 +22,8 @@ require_once MAX_PATH . '/tests/testClasses/OATestData.php';
 class OA_Test_Data_DataObjects extends OA_Test_Data
 {
     public $doAgency;
+    public $doPreferences;
+    public $doAccount_preference_assoc;
     public $doClients;
     public $doAffiliates;
     public $doCampaigns;

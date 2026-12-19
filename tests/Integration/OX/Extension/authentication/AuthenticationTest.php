@@ -1,0 +1,165 @@
+<?php
+
+/*
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+*/
+
+namespace RV\Tests\Integration\OX\Extension\authentication;
+
+use Language_Loader;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
+use OA_Auth;
+use OA_Dal;
+use PEAR_Error;
+use RV\Manager\PasswordManager;
+use DataGenerator;
+use DataObjects_Users;
+use OA_Dll_User;
+use OA_Dll_UserInfo;
+
+require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
+require_once MAX_PATH . '/lib/OA/Dll/User.php';
+/**
+ * A class for testing the Plugins_Authentication class.
+ *
+ * @package    OpenXPlugin
+ * @subpackage TestSuite
+ */
+#[Group('plg')]
+class AuthenticationTest extends TestCase
+{
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        Language_Loader::load();
+    }
+    /**
+     * @var Plugins_Authentication
+     */
+    public $oPlugin;
+
+    protected function setUp(): void
+    {
+        $this->oPlugin = OA_Auth::staticGetAuthPlugin();
+    }
+
+    public function testSuppliedCredentials(): void
+    {
+        $ret = $this->oPlugin->suppliedCredentials();
+        $this->assertFalse((bool) $ret);
+
+        $_POST['username'] = 'boo';
+        $_POST['password'] = 'foo';
+        $ret = $this->oPlugin->suppliedCredentials();
+        $this->assertTrue((bool) $ret);
+    }
+
+    public function testChangeEmail(): void
+    {
+        /** @var DataObjects_Users $doUsers */
+        $doUsers = OA_Dal::factoryDO('users');
+
+        $this->assertInstanceOf(PEAR_Error::class, $this->oPlugin->changeEmail($doUsers, 'invalid @ email'));
+        $this->assertNotInstanceOf(PEAR_Error::class, $this->oPlugin->changeEmail($doUsers, 'valid@example.com'));
+    }
+
+    public function testAuthenticateUser(): void
+    {
+        $username = 'boo';
+        $password = 'foo';
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = $username;
+        $doUsers->password = PasswordManager::getPasswordHash($password);
+        DataGenerator::generateOne($doUsers);
+
+        $_POST['username'] = $username;
+        $_POST['password'] = $password;
+        $_COOKIE['sessionID'] = $_POST['oa_cookiecheck'] = 'baz';
+        $ret = $this->oPlugin->authenticateUser();
+        $this->assertInstanceOf(DataObjects_Users::class, $ret);
+        $this->assertEquals($doUsers->username, $username);
+
+        $_POST['password'] = $password . random_int(0, mt_getrandmax());
+        $ret = $this->oPlugin->authenticateUser();
+        $this->assertFalse((bool) $ret);
+    }
+
+    public function testAuthenticateUserWithWhitespace(): void
+    {
+        $post = $_POST;
+        $cookie = $_COOKIE;
+        $username = 'whitespace-user';
+        $password = ' password with spaces ';
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = $username;
+        $doUsers->password = PasswordManager::getPasswordHash($password);
+        DataGenerator::generateOne($doUsers);
+
+        $_POST['username'] = " \t{$username}\n ";
+        $_POST['password'] = $password;
+        $_COOKIE['sessionID'] = $_POST['oa_cookiecheck'] = 'whitespace-test';
+        $credentials = $this->oPlugin->_getCredentials();
+        $this->assertEquals($credentials['username'], $username);
+        $this->assertEquals($credentials['password'], $password);
+        $user = $this->oPlugin->authenticateUser();
+        $this->assertInstanceOf(DataObjects_Users::class, $user);
+        if ($user) {
+            $this->assertEquals($user->username, $username);
+        }
+
+        $_POST['password'] = trim($password);
+        $this->assertFalse((bool) $this->oPlugin->authenticateUser());
+
+        $_POST = $post;
+        $_COOKIE = $cookie;
+    }
+
+    public function testdllValidation(): void
+    {
+        $dllUserMock = $this->createPartialMock(OA_Dll_User::class, ['raiseError']);
+        $dllUserMock->expects($this->exactly(3))->method('raiseError')->willReturn(true);
+
+        $oUserInfo = new OA_Dll_UserInfo();
+
+        // Test with nothing set
+        $this->assertFalse((bool) $this->oPlugin->dllValidation($dllUserMock, $oUserInfo));
+
+        // Test with username set, no password: welcome email
+        $oUserInfo->username = 'foobar';
+        $this->assertTrue((bool) $this->oPlugin->dllValidation($dllUserMock, $oUserInfo));
+        $this->assertNull($oUserInfo->password);
+
+        // Test with username and password too short
+        $oUserInfo->password = 'pwd';
+        $this->assertFalse((bool) $this->oPlugin->dllValidation($dllUserMock, $oUserInfo));
+
+        // Test with username and password set
+        $oUserInfo->password = 'pwdpwdpwdpwd';
+        $this->assertTrue((bool) $this->oPlugin->dllValidation($dllUserMock, $oUserInfo));
+        $this->assertTrue(PasswordManager::verifyPassword('pwdpwdpwdpwd', $oUserInfo->password));
+
+        // Test edit
+        $oUserInfo = new OA_Dll_UserInfo();
+        $oUserInfo->userId = 1;
+        $this->assertTrue((bool) $this->oPlugin->dllValidation($dllUserMock, $oUserInfo));
+        $this->assertNull($oUserInfo->password);
+
+        // Test edit with password too short
+        $oUserInfo->password = 'pwd2';
+        $this->assertFalse((bool) $this->oPlugin->dllValidation($dllUserMock, $oUserInfo));
+
+        // Test edit with new password
+        $oUserInfo->password = 'pwd2pwd2pwd2';
+        $this->assertTrue((bool) $this->oPlugin->dllValidation($dllUserMock, $oUserInfo));
+        $this->assertTrue(PasswordManager::verifyPassword('pwd2pwd2pwd2', $oUserInfo->password));
+    }
+}

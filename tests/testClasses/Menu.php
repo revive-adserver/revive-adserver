@@ -95,42 +95,6 @@ class Menu
             $rootNode->addItem(${$nodeName});
         }
 
-        /**
-         * @TODO Clean up the following code to ensure that adding new
-         *       PEAR PHPUnit tests to the test suite is easier!
-         */
-        // Create the PEAR PHPUnit tests
-        $nodeName = 'PearRootNode';
-        ${$nodeName} = new HTML_TreeNode(
-            [
-                'text' => 'PEAR PHPUnit Test Suite',
-                'icon' => "package.png",
-                'link' => "",
-                'linkTarget' => "right",
-            ],
-        );
-        $firstNode = &${$nodeName}->addItem(
-            new HTML_TreeNode(
-                [
-                    'text' => 'PEAR::MDB2',
-                    'icon' => "package.png",
-                    'link' => "run.php?type=phpunit&dir=../lib/pear/MDB2/tests",
-                    'linkTarget' => 'right',
-                ],
-            ),
-        );
-        $firstNode = &${$nodeName}->addItem(
-            new HTML_TreeNode(
-                [
-                    'text' => 'PEAR::MDB2_Schema',
-                    'icon' => "package.png",
-                    'link' => "run.php?type=phpunit&dir=../lib/pear/MDB2_Schema/tests",
-                    'linkTarget' => 'right',
-                ],
-            ),
-        );
-        $rootNode->addItem(${$nodeName});
-
         // Add the root node to the menu, and return the HTML code
         $menu->addItem($rootNode);
         $tree = new HTML_TreeMenu_DHTML($menu);

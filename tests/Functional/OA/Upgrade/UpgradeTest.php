@@ -1,0 +1,632 @@
+<?php
+
+/*
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+*/
+
+namespace RV\Tests\Functional\OA\Upgrade;
+
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use RV\Tests\TestCase;
+use OA_Upgrade;
+use OA_UpgradeAuditor;
+use OA_DB_Upgrade;
+use OA_UpgradeLogger;
+use OA_UpgradePackageParser;
+use OA_Version_Controller;
+use OA_Environment_Manager;
+use OA_Upgrade_Config;
+use OA_DB_Table;
+use MDB2_Driver_Common;
+use TestEnv;
+use OA_DB_Integrity;
+use OA_Dal;
+use DataGenerator;
+
+require_once MAX_PATH . '/lib/OA/Upgrade/Upgrade.php';
+require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
+/**
+ * A class for testing the Openads_DB_Upgrade class.
+ *
+ * @package    OpenX Upgrade
+ * @subpackage TestSuite
+ */
+#[Group('up')]
+class UpgradeTest extends TestCase
+{
+    public $prefix;
+
+    protected function setUp(): void
+    {
+        $this->prefix = $GLOBALS['_MAX']['CONF']['table']['prefix'];
+
+        parent::setUp();
+    }
+
+    public function test_constructor(): void
+    {
+        $oUpgrade = new OA_Upgrade();
+        $this->assertInstanceOf(OA_UpgradeAuditor::class, $oUpgrade->oAuditor, 'class mismatch: OA_UpgradeAuditor');
+        $this->assertInstanceOf(OA_DB_Upgrade::class, $oUpgrade->oDBUpgrader, 'class mismatch: OA_DB_Upgrade');
+        $this->assertInstanceOf(OA_UpgradeLogger::class, $oUpgrade->oLogger, 'class mismatch: OA_UpgradeLogger');
+        $this->assertInstanceOf(OA_UpgradePackageParser::class, $oUpgrade->oParser, 'class mismatch: OA_UpgradePackageParser');
+        $this->assertInstanceOf(OA_Version_Controller::class, $oUpgrade->oVersioner, 'class mismatch: OA_Version_Controller');
+        $this->assertInstanceOf(OA_Environment_Manager::class, $oUpgrade->oSystemMgr, 'class mismatch: OA_Environment_Manager');
+        $this->assertInstanceOf(OA_Upgrade_Config::class, $oUpgrade->oConfiguration, 'class mismatch: OA_Upgrade_Config');
+        $this->assertInstanceOf(OA_DB_Table::class, $oUpgrade->oTable, 'class mismatch: OA_DB_Table');
+    }
+
+    public function test_initDatabaseConnection(): void
+    {
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->aDsn['database'] = $GLOBALS['_MAX']['CONF']['database'];
+        $oUpgrade->initDatabaseConnection();
+        $this->assertInstanceOf(MDB2_Driver_Common::class, $oUpgrade->oDbh, 'class mismatch: MDB2_Driver_Common');
+    }
+
+    public function test_disableAllPlugins(): void
+    {
+        $aConf = &$GLOBALS['_MAX']['CONF'];
+        $aConf['plugins'] = ['testPlugin' => 1];
+        $aConf['pluginGroupComponents']['testGroup1'] = 1;
+        $aConf['pluginGroupComponents']['testGroup2'] = 1;
+        $aConf['pluginGroupComponents']['testGroup3'] = 1;
+        $oUpgrade = new OA_Upgrade();
+
+        $oUpgrade->disableAllPlugins();
+
+        $file = MAX_PATH . '/var/plugins/recover/enabled.log';
+        $this->assertTrue(file_exists($file), $file . ' not found');
+        $aContent = explode(';', file_get_contents($file));
+        $aSaved = [];
+        foreach ($aContent as $k => $v) {
+            if (trim($v)) {
+                $aLine = explode('=', trim($v));
+                if (is_array($aLine) && (count($aLine) == 2) && (is_numeric($aLine[1]))) {
+                    $aSaved[$aLine[0]] = $aLine[1];
+                }
+            }
+        }
+        $this->assertTrue(isset($aSaved['testPlugin']));
+        $this->assertEquals(1, $aSaved['testPlugin']);
+        $this->assertEquals([], $oUpgrade->oConfiguration->oSettings->aConf['plugins']);
+        $this->assertEquals([], $oUpgrade->oConfiguration->oSettings->aConf['pluginGroupComponents']);
+
+        @unlink($file);
+
+        TestEnv::restoreConfig();
+    }
+
+    public function test_getUpgradeLogFileName(): void
+    {
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->package_file = 'openads_upgrade_1_to_2.xml';
+        $pattern = '/openads_upgrade_1_to_2_[\d]{4}_[\d]{2}_[\d]{2}_[\d]{2}_[\d]{2}_[\d]{2}\.log/';
+        $logfile = $oUpgrade->_getUpgradeLogFileName();
+        $this->assertMatchesRegularExpression($pattern, $logfile, 'wrong logfile pattern: ' . $logfile);
+    }
+
+    public function testcheckPermissionToCreateTable(): void
+    {
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->initDatabaseConnection();
+        $this->assertInstanceOf(MDB2_Driver_Common::class, $oUpgrade->oDbh, 'class mismatch: MDB2_Driver_Common');
+        $this->assertTrue((bool) $oUpgrade->checkPermissionToCreateTable(), 'database permissions');
+    }
+
+    public function test_parseUpgradePackageFile(): void
+    {
+        $oUpgrade = new OA_Upgrade();
+        $testid = 'openads_upgrade_1_to_2';
+        $testfile = $testid . '.xml';
+        $testpath = MAX_PATH . '/lib/OA/Upgrade/tests/data/';
+
+        $oUpgrade->_parseUpgradePackageFile($testpath . $testfile);
+        $this->assertIsArray($oUpgrade->aPackage, 'problem with package array');
+        $this->assertTrue(array_key_exists('db_pkgs', $oUpgrade->aPackage), 'problem with package array: no db_pkgs element');
+        $this->assertIsArray($oUpgrade->aDBPackages, 'problem with db packages array');
+
+
+        $this->assertIsArray($oUpgrade->aPackage, 'problem with package array');
+        $this->assertTrue(array_key_exists('db_pkgs', $oUpgrade->aPackage), 'problem with package array: no db_pkgs element');
+        $aDBPackages = $oUpgrade->aPackage['db_pkgs'];
+        $this->assertIsArray($aDBPackages, 'problem with db packages array');
+
+        $this->assertEquals('Openads', $oUpgrade->aPackage['name'], 'wrong value: name');
+        $this->assertEquals('2007-01-01', $oUpgrade->aPackage['creationDate'], 'wrong value: creationDate');
+        $this->assertEquals('Test Author', $oUpgrade->aPackage['author'], 'wrong value: author');
+        $this->assertEquals('test@openads.org', $oUpgrade->aPackage['authorEmail'], 'wrong value: authorEmail');
+        $this->assertEquals('http://www.openx.org', $oUpgrade->aPackage['authorUrl'], 'wrong value: authorUrl');
+        $this->assertEquals('LICENSE.txt', $oUpgrade->aPackage['license'], 'wrong value: license');
+        $this->assertEquals('Openads Upgrade Test 1 to 2', $oUpgrade->aPackage['description'], 'wrong value: description');
+        $this->assertEquals('1', $oUpgrade->aPackage['versionFrom'], 'wrong value: versionFrom');
+        $this->assertEquals('2', $oUpgrade->aPackage['versionTo'], 'wrong value: versionTo');
+
+        $this->assertEquals('prescript_openads_upgrade_1_to_2.php', $oUpgrade->aPackage['prescript'], 'wrong value: prescript');
+        $this->assertEquals('postscript_openads_upgrade_1_to_2.php', $oUpgrade->aPackage['postscript'], 'wrong value: postscript');
+
+
+        $this->assertEquals('tables_core', $oUpgrade->aDBPackages[0]['schema'], '');
+        $this->assertEquals('2', $oUpgrade->aDBPackages[0]['version'], '');
+        $this->assertEquals('prescript_tables_core_2.php', $oUpgrade->aDBPackages[0]['prescript'], '');
+        $this->assertEquals('postscript_tables_core_2.php', $oUpgrade->aDBPackages[0]['postscript'], '');
+        $this->assertEquals('schema_tables_core_2.xml', $oUpgrade->aDBPackages[0]['files'][0], '');
+        $this->assertEquals('changes_tables_core_2.xml', $oUpgrade->aDBPackages[0]['files'][1], '');
+        $this->assertEquals('migration_tables_core_2.php', $oUpgrade->aDBPackages[0]['files'][2], '');
+
+        if (file_exists($oUpgrade->upgradePath . $testfile)) {
+            unlink($oUpgrade->upgradePath . $testfile);
+        }
+    }
+
+    /**
+     * ensure this runs without error
+     *
+     */
+    public function test_checkPermissionToCreateTable(): void
+    {
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->initDatabaseConnection();
+        $this->assertTrue((bool) $oUpgrade->checkPermissionToCreateTable(), 'failed permissions check for test user');
+    }
+
+    /**
+     * testing for invalid version to upgrade and upgrade required
+     * does not test for absent database
+     *
+     */
+    public function test_checkExistingTables(): void
+    {
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->initDatabaseConnection();
+
+        $this->_createTestTableConfig($oUpgrade->oDbh, 'preference');
+
+        // pan config exists
+        $this->assertFalse((bool) $oUpgrade->checkExistingTables(), '');
+        $oUpgrade->oLogger->logClear();
+
+        $this->_createTestTableConfig($oUpgrade->oDbh, 'config');
+
+        // both configs exist
+        $this->assertFalse((bool) $oUpgrade->checkExistingTables(), '');
+        $oUpgrade->oLogger->logClear();
+
+        $this->_dropTestTable($oUpgrade->oDbh, 'preference');
+
+        // max config exists
+        $this->assertFalse((bool) $oUpgrade->checkExistingTables(), '');
+        $oUpgrade->oLogger->logClear();
+
+        $this->_dropTestTable($oUpgrade->oDbh, 'config');
+
+        // no config exists but other prefixed tables do exist
+        $this->_createTestTableConfig($oUpgrade->oDbh, 'other');
+        $this->assertFalse((bool) $oUpgrade->checkExistingTables(), '');
+        $oUpgrade->oLogger->logClear();
+        $this->_dropTestTable($oUpgrade->oDbh, 'other');
+
+        // no config or other prefixed tables exist
+        $prefix = $oUpgrade->aDsn['table']['prefix'];
+        $oUpgrade->aDsn['table']['prefix'] = 'xxx_';
+        $this->assertTrue((bool) $oUpgrade->checkExistingTables(), '');
+        $oUpgrade->oLogger->logClear();
+    }
+
+    public function _createTestTableConfig($oDbh, $name)
+    {
+        $oTable = new OA_DB_Table();
+        $testpath = MAX_PATH . '/lib/OA/Upgrade/tests/data/';
+        $oTable->init($testpath . 'schema_test_config.xml');
+        $this->assertTrue((bool) $oTable->createTable($name), 'error creating ' . $this->prefix . $name);
+        $aExistingTables = OA_DB_Table::listOATablesCaseSensitive();
+        $this->assertTrue(in_array($this->prefix . $name, $aExistingTables), '_createTestTableConfig');
+    }
+
+    public function _dropTestTable($oDbh, $name)
+    {
+        $oTable = new OA_DB_Table();
+        $testpath = MAX_PATH . '/lib/OA/Upgrade/tests/data/';
+        $oTable->init($testpath . 'schema_test_config.xml');
+        $aExistingTables = OA_DB_Table::listOATablesCaseSensitive();
+        if (in_array($this->prefix . $name, $aExistingTables)) {
+            $this->assertTrue((bool) $oTable->dropTable($this->prefix . $name), 'error dropping test ' . $this->prefix . $name);
+        }
+        $aExistingTables = OA_DB_Table::listOATablesCaseSensitive();
+        $this->assertFalse(in_array($this->prefix . $name, $aExistingTables), '_dropTestTableConfig');
+    }
+
+    public function _dropAuditTables($oDbh)
+    {
+        $oTable = new OA_DB_Table();
+        $testpath = MAX_PATH . '/lib/OA/Upgrade/tests/data/';
+        $oTable->init($testpath . 'schema_test_config.xml');
+        $aExistingTables = OA_DB_Table::listOATablesCaseSensitive();
+        if (in_array($this->prefix . 'database_action', $aExistingTables)) {
+            $this->assertTrue((bool) $oTable->dropTable($this->prefix . 'database_action'), 'error dropping test ' . $this->prefix . 'database_action');
+        }
+        if (in_array($this->prefix . 'upgrade_action', $aExistingTables)) {
+            $this->assertTrue((bool) $oTable->dropTable($this->prefix . 'upgrade_action'), 'error dropping test ' . $this->prefix . 'upgrade_action');
+        }
+        $aExistingTables = OA_DB_Table::listOATablesCaseSensitive();
+        $this->assertFalse(in_array($this->prefix . 'database_action', $aExistingTables), 'database_action');
+        $this->assertFalse(in_array($this->prefix . 'upgrade_action', $aExistingTables), 'upgrade_action');
+    }
+
+    /**
+     * testing for upgrade required and no upgrade required
+     * does not test for absent database
+     *
+     */
+    public function test_detectOpenads(): void
+    {
+        $oUpgrade = new OA_UpgradeFixturesTestDouble();
+        $oUpgrade->upgradePath = MAX_PATH . '/lib/OA/Upgrade/tests/data/changes/';
+        $this->assertNull($oUpgrade->versionInitialApplication, 'wrong initial application version expected null got' . $oUpgrade->versionInitialApplication);
+
+        $GLOBALS['_MAX']['CONF']['openads']['installed'] = true;
+
+        //        Mock::generatePartial(
+        //            'OA_DB_Integrity',
+        //            $mockInteg = 'OA_DB_Integrity'.rand(),
+        //            array('checkIntegrityQuick')
+        //        );
+        //        $oUpgrade->oIntegrity = new $mockInteg($this);
+        //        $oUpgrade->oIntegrity->setReturnValue('checkIntegrityQuick', true);
+        //        $oUpgrade->oIntegrity->expectCallCount('checkIntegrityQuick',2);
+
+        $this->_createTestAppVarRecord('oa_version', '2.3.31-beta');
+        $this->assertTrue((bool) $oUpgrade->detectOpenads(true), 'openads not detected: found application version ' . $oUpgrade->versionInitialApplication);
+        $this->assertEquals('2.3.31-beta', $oUpgrade->versionInitialApplication, 'wrong initial application version expected 2.3.31-beta got' . $oUpgrade->versionInitialApplication);
+        $this->assertEquals(OA_STATUS_CAN_UPGRADE, $oUpgrade->existing_installation_status, 'wrong upgrade status code, expected ' . OA_STATUS_CAN_UPGRADE . ' got ' . $oUpgrade->existing_installation_status);
+        $this->assertEquals('openads_upgrade_2.3.32-beta-rc2.xml', $oUpgrade->aPackageList[0], 'wrong package file assigned');
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
+
+        $this->_createTestAppVarRecord('oa_version', '2.3.32-beta-rc5');
+        $this->assertTrue((bool) $oUpgrade->detectOpenads(true), 'openads not detected: found application version ' . $oUpgrade->versionInitialApplication);
+        $this->assertEquals('2.3.32-beta-rc5', $oUpgrade->versionInitialApplication, 'wrong initial application version expected 2.3.32-beta-rc5 got' . $oUpgrade->versionInitialApplication);
+        $this->assertEquals(OA_STATUS_CAN_UPGRADE, $oUpgrade->existing_installation_status, 'wrong upgrade status code, expected ' . OA_STATUS_CAN_UPGRADE . ' got ' . $oUpgrade->existing_installation_status);
+        $this->assertEquals('openads_upgrade_2.3.32-beta-rc10.xml', $oUpgrade->aPackageList[0], 'wrong package file assigned');
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
+
+        // testing installation is up to date, no upgrade required
+        $this->_createTestAppVarRecord('oa_version', VERSION);
+        $this->assertFalse((bool) $oUpgrade->detectOpenads(true), 'openads not detected: found application version ' . $oUpgrade->versionInitialApplication);
+        $this->assertEquals(VERSION, $oUpgrade->versionInitialApplication, 'wrong initial application version expected ' . VERSION . ' got ' . $oUpgrade->versionInitialApplication);
+        $this->assertEquals(OA_STATUS_CURRENT_VERSION, $oUpgrade->existing_installation_status, 'wrong upgrade status code, expected ' . OA_STATUS_CURRENT_VERSION . ' got ' . $oUpgrade->existing_installation_status);
+        $this->assertEquals([], $oUpgrade->aPackageList, 'wrong package file assigned');
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
+
+        //        $oUpgrade->oIntegrity->tally();
+    }
+
+    /**
+     * versions earlier than 3.0.0 must first upgrade through an intermediate release
+     */
+    public function test_detectOpenadsMinimumVersion(): void
+    {
+        $GLOBALS['_MAX']['CONF']['openads']['installed'] = true;
+
+        $oUpgrade = new OA_Upgrade();
+        $this->_createTestAppVarRecord('oa_version', '2.8.11');
+        $this->assertFalse((bool) $oUpgrade->detectOpenads(true));
+        $this->assertEquals('2.8.11', $oUpgrade->versionInitialApplication);
+        $this->assertEquals(OA_STATUS_OAD_VERSION_FAILED, $oUpgrade->existing_installation_status);
+        $this->assertEquals([], $oUpgrade->aPackageList);
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
+
+        $oUpgrade = new OA_Upgrade();
+        $this->_createTestAppVarRecord('oa_version', '3.0.0');
+        $this->assertTrue((bool) $oUpgrade->detectOpenads(true));
+        $this->assertEquals(OA_STATUS_CAN_UPGRADE, $oUpgrade->existing_installation_status);
+        $this->assertEquals('openads_upgrade_3.1.0-beta-rc1.xml', $oUpgrade->aPackageList[0]);
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
+    }
+
+    /**
+     * tests an upgrade package containing two schema upgrades
+     *
+     */
+    public function test_upgradeSchemas(): void
+    {
+        $this->_deleteTestAppVarRecord('tables_core', '');
+        $this->assertEquals('', $this->_getTestAppVarValue('tables_core'), '');
+        $this->_createTestAppVarRecord('tables_core', '997');
+        $this->assertEquals('997', $this->_getTestAppVarValue('tables_core'), '');
+
+        $this->_createTestAppVarRecord('oa_version', '2.3.00');
+
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->versionInitialSchema['tables_core'] = 997;
+        $oUpgrade->versionInitialApplication = '2.3.00';
+        $oUpgrade->upgradePath = MAX_PATH . '/lib/OA/Upgrade/tests/data/';
+        $oUpgrade->oDBUpgrader->path_changes = $oUpgrade->upgradePath;
+        $oUpgrade->oDBUpgrader->path_schema = $oUpgrade->upgradePath;
+        $input_file = 'openads_upgrade_2.3.00_to_2.3.02_beta.xml';
+        $oUpgrade->initDatabaseConnection();
+        $oUpgrade->_parseUpgradePackageFile($oUpgrade->upgradePath . $input_file);
+
+        $this->assertTrue((bool) $oUpgrade->upgradeSchemas(), 'upgradeSchemas');
+
+        $this->_checkTablesUpgraded($oUpgrade);
+        $this->assertEquals('999', $this->_getTestAppVarValue('tables_core'), '');
+
+        // Verify that settings are updated after migrations
+        $this->assertEquals('Foo Bar', $GLOBALS['_MAX']['CONF']['email']['name']);
+        $this->assertEquals('foobar@example.com', $GLOBALS['_MAX']['CONF']['email']['emailAddress']);
+        $this->assertEquals('Foo Bar', $oUpgrade->oConfiguration->oSettings->aConf['email']['name']);
+        $this->assertEquals('foobar@example.com', $oUpgrade->oConfiguration->oSettings->aConf['email']['emailAddress']);
+
+        // remove the fake application variable records
+        $this->_deleteTestAppVarRecordAllNames('oa_version');
+        $this->_deleteTestAppVarRecordAllNames('tables_core');
+        TestEnv::restoreConfig();
+        TestEnv::restoreEnv();
+    }
+
+    /**
+     * tests an openads upgrade where a series of upgrade packages may be required
+     * the upgrade method will detectOpenXand cycle through the list of upgrade packages
+     * executing the upgrade packages in the right order
+     * until it runs out of upgrade packages
+     * when no more upgrade packages are found
+     * the application is stamped with the latest version
+     *
+     */
+    // The upgrade includes the postscripts of the test packages, which
+    // declare the same class: it can only run once in a process
+    #[RunInSeparateProcess]
+    public function test_upgradeIncremental(): void
+    {
+        $this->upgradeIncrementally();
+    }
+
+    /**
+     * Runs the upgrade test_upgradeIncremental() tests, which
+     * test_recoverUpgrade() rolls back.
+     */
+    private function upgradeIncrementally(): void
+    {
+        $oUpgrade = new OA_UpgradeFixturesTestDouble();
+        $oUpgrade->oConfiguration = $this->createPartialMock(OA_Upgrade_Config::class, [
+            'backupConfig',
+            'mergeConfig',
+            'setupConfigDatabase',
+            'setupConfigTable',
+            'setValue',
+            'writeConfig',
+            'getConfigBackupName',
+            'clearConfigBackupName',
+            'setBulkValue',
+        ]);
+
+        $oUpgrade->oConfiguration->method('setupConfigDatabase')->willReturn(true);
+        $oUpgrade->oConfiguration->method('setupConfigTable')->willReturn(true);
+        $oUpgrade->oConfiguration->method('setValue')->willReturn(true);
+        $oUpgrade->oConfiguration->method('writeConfig')->willReturn(true);
+
+        $oUpgrade->oConfiguration->expects($this->once())->method('backupConfig')->willReturn(true);
+
+        $oUpgrade->oConfiguration->expects($this->once())->method('mergeConfig')->willReturn(true);
+
+        $oUpgrade->oConfiguration->expects($this->exactly(13))
+            ->method('getConfigBackupName')
+            ->willReturnOnConsecutiveCalls(...array_map(fn($i) => $i . '_old.www.mysite.net.conf.php', range(0, 12)));
+        for ($i = 0; $i < 13; $i++) {
+            // drop a fake conf backup
+            @copy(MAX_PATH . '/var/test.conf.php', MAX_PATH . '/var/' . $i . '_old.www.mysite.net.conf.php');
+        }
+
+        // divert objects to test data
+        $oUpgrade->upgradePath = MAX_PATH . '/lib/OA/Upgrade/tests/data/changes/';
+        $GLOBALS['_MAX']['CONF']['openads']['installed'] = true;
+
+        $this->_dropTestTable($oUpgrade->oDbh, 'database_action');
+        $this->_dropTestTable($oUpgrade->oDbh, 'upgrade_action');
+
+        // just in case of error, lose this so we can continue afresh
+        $oUpgrade->_pickupRecoveryFile();
+        // fake the versions we are starting with
+        $this->_createTestAppVarRecord('oa_version', '2.3.32-beta-rc1');
+        $oUpgrade->oIntegrity = $this->createPartialMock(OA_DB_Integrity::class, ['checkIntegrityQuick']);
+        $oUpgrade->oIntegrity->method('checkIntegrityQuick')->willReturn(true);
+
+        // do the initial detection
+        $this->assertTrue((bool) $oUpgrade->detectOpenads());
+
+        // this should identify 12 upgrade packages to be executed
+        // (from /lib/OA/Upgrade/tests/data/changes)
+        $this->assertEquals(12, count($oUpgrade->aPackageList), 'wrong number of packages in upgrader package list');
+        $this->assertInstanceOf(OA_UpgradeAuditor::class, $oUpgrade->oAuditor, 'class mismatch: OA_UpgradeAuditor');
+
+        // perform the upgrade
+        $this->assertTrue((bool) $oUpgrade->upgrade(), 'upgrade');
+
+        $aAudit = $oUpgrade->oAuditor->queryAuditAllDescending();
+        // we should have 13 records in the upgrade_action audit table
+        // we should have 13 logfiles in the var folder
+        // one for each package plus a version stamp
+        $this->assertEquals(13, count($aAudit), 'wrong number of audit records');
+        $aPackageList = $oUpgrade->aPackageList;
+        krsort($aPackageList, SORT_NUMERIC);
+        foreach ($aAudit as $k => $aRec) {
+            $idx = 12 - $k;
+            $this->assertEquals($idx + 1, $aRec['upgrade_action_id'], '');
+            $this->assertEquals($idx . '_old.www.mysite.net.conf.php', $aRec['confbackup']);
+            $this->assertTrue(file_exists(MAX_PATH . '/var/' . $aRec['logfile']));
+            @unlink(MAX_PATH . '/var/' . $aRec['logfile']);
+            if ($k > 0) {
+                $this->assertEquals($aPackageList[$idx], $aRec['upgrade_name'], 'package mismatch: ' . $aRec['upgrade_name'] . ' and ' . $aPackageList[$idx]);
+            } else {
+                $this->assertEquals('openads_version_stamp_' . VERSION, $aRec['upgrade_name'], 'wrong package name for version stamp');
+            }
+        }
+        // the application variable should match the code version stamp
+        $this->assertEquals(VERSION, $oUpgrade->versionInitialApplication, 'wrong initial application version: ' . $oUpgrade->versionInitialApplication);
+
+        TestEnv::restoreConfig();
+    }
+
+    /**
+     * rollback the upgrade executed by upgradeIncrementally()
+     * copy the *fake* RECOVER file to the var folder
+     * check the audit trail
+     * delete the RECOVER file after
+     *
+     */
+    // The upgrade includes the postscripts of the test packages, which
+    // declare the same class: it can only run once in a process
+    #[RunInSeparateProcess]
+    public function test_recoverUpgrade(): void
+    {
+        $this->upgradeIncrementally();
+
+        $host = OX_getHostName();
+        $confFile = $host . '.conf.php';
+        if (file_exists(MAX_PATH . '/var/test_' . $confFile)) {
+            if (!@unlink(MAX_PATH . '/var/test_' . $confFile)) {
+                $this->fail('failed to remove the backup configuration file');
+            }
+        }
+        if (file_exists(MAX_PATH . '/var/' . $confFile)) {
+            if (!copy(MAX_PATH . '/var/' . $confFile, MAX_PATH . '/var/test_' . $confFile)) {
+                $this->fail('test failed to backup conf file before upgrade recovery');
+            }
+        }
+
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->_pickupRecoveryFile();
+
+        $this->_writeTestRecoveryFile();
+
+        $oUpgrade->recoverUpgrade();
+
+        if (file_exists(MAX_PATH . '/var/' . $confFile)) {
+            if (!@unlink(MAX_PATH . '/var/' . $confFile)) {
+                $this->fail('failed to remove the backup configuration file');
+            }
+        }
+        if (file_exists(MAX_PATH . '/var/test_' . $confFile)) {
+            if (!copy(MAX_PATH . '/var/test_' . $confFile, MAX_PATH . '/var/' . $confFile)) {
+                $this->fail('test failed to restore the test conf file after upgrade recovery');
+            }
+            @unlink(MAX_PATH . '/var/test_' . $confFile);
+        }
+
+        $aAudit = $oUpgrade->oAuditor->queryAuditAllDescending();
+        // we should have another 13 records in the upgrade_action audit table
+        // we should have another 13 logfiles in the var folder
+        // we should have 13 backup conf files in the var folder
+        // one for each of the 12 packages plus a version stamp *package*
+        $this->assertEquals(26, count($aAudit), 'wrong number of audit records');
+
+        foreach ($aAudit as $k => $aRec) {
+            $idx = 25 - $k;
+            if ($idx > 12) {
+                $this->assertEquals($idx + 1, $aRec['upgrade_action_id'], '');
+                $this->assertEquals(UPGRADE_ACTION_ROLLBACK_SUCCEEDED, $aRec['action'], 'wrong action definition');
+
+                $result = $oUpgrade->oAuditor->queryAuditByUpgradeId($k + 1);
+                $this->assertIsArray($result, 'failed to retrieve the original audit record array');
+                $this->assertTrue(isset($result[0]), 'failed to retrieve the original audit record');
+                $aOriginalAuditRec = $result[0];
+
+                $this->assertEquals('dropped during recovery', $aOriginalAuditRec['confbackup'], 'failure to audit that conf was dropped'); //$aOriginalAuditRec['confbackup']);
+
+                // recovery should restore then drop the backup tables
+                if (file_exists(MAX_PATH . '/var/' . ($k + 11) . '_old.www.mysite.net.conf.php')) {
+                    $this->assertFalse(true, 'conf backup was not deleted');
+                    @unlink(MAX_PATH . '/var/' . ($k + 11) . '_old.www.mysite.net.conf.php');
+                }
+                $this->assertTrue(file_exists(MAX_PATH . '/var/' . $aRec['logfile']), 'logfile does not exist');
+                $this->assertEquals($aOriginalAuditRec['logfile'] . '.rollback', $aRec['logfile'], 'wrong log file');
+                @unlink(MAX_PATH . '/var/' . $aRec['logfile']);
+                $this->assertEquals($aOriginalAuditRec['upgrade_name'], $aRec['upgrade_name'], 'package mismatch: ' . $aRec['upgrade_name'] . ' and ' . $aOriginalAuditRec['upgrade_name']);
+            }
+        }
+        // the application variable should match the initial version upgradeIncrementally() faked
+        $this->assertEquals('2.3.32-beta-rc1', $oUpgrade->oVersioner->getApplicationVersion(), 'wrong initial application version: ' . $oUpgrade->versionInitialApplication);
+
+        $this->assertFalse(file_exists($oUpgrade->recoveryFile), 'recovery file was not deleted after recovery');
+        // just in case of error, lose the recovery file so we can continue afresh
+        // and not screw up someone's installation next time they run
+        $oUpgrade->_pickupRecoveryFile();
+        // delete the *restored* dummy conf file
+        @unlink(MAX_PATH . '/var/www.mysite.net.conf.php');
+    }
+
+    public function _checkTablesUpgraded($oUpgrade)
+    {
+        $aDBTables = $oUpgrade->oDBUpgrader->_listTables();
+        $this->assertTrue(in_array($this->prefix . 'aardvark', $aDBTables), 'aardvark was not found');
+        $this->assertTrue(in_array($this->prefix . 'bandicoot', $aDBTables), 'bandicoot was not found');
+
+        $this->assertFalse(in_array($this->prefix . 'affiliates', $aDBTables), 'affiliates was found');
+
+        $aDBFields = $oUpgrade->oDBUpgrader->oSchema->db->manager->listTableFields($this->prefix . 'campaigns');
+
+        $this->assertFalse(in_array('campaignid', $aDBFields), 'campaignid was found');
+        $this->assertTrue(in_array('campaign_id', $aDBFields), 'campaign_id was not found');
+
+        $aDBFields = $oUpgrade->oDBUpgrader->oSchema->db->manager->listTableFields($this->prefix . 'acls_channel');
+
+        $this->assertFalse(in_array('channelid', $aDBFields), 'channelid was found');
+        $this->assertTrue(in_array('channel_id', $aDBFields), 'channel_id was not found');
+        $this->assertTrue(in_array('newfield', $aDBFields), 'newfield was not found');
+    }
+
+    public function _createTestAppVarRecord($name, $value)
+    {
+        $doApplicationVariable = OA_Dal::factoryDO('application_variable');
+        $doApplicationVariable->name = $name;
+        $doApplicationVariable->value = $value;
+        $doApplicationVariable->delete();
+        $id = DataGenerator::generateOne($doApplicationVariable);
+        $this->assertTrue((bool) $id, 'failed to generate application variable ' . $name . '=' . $value);
+        return $id;
+    }
+
+    public function _getTestAppVarValue($name)
+    {
+        $doApplicationVariable = OA_Dal::factoryDO('application_variable');
+        $doApplicationVariable->name = $name;
+        $doApplicationVariable->find();
+        $doApplicationVariable->fetch();
+        return $doApplicationVariable->value;
+    }
+
+    public function _deleteTestAppVarRecord($name, $value)
+    {
+        $doApplicationVariable = OA_Dal::factoryDO('application_variable');
+        $doApplicationVariable->name = $name;
+        //$doApplicationVariable->value   = $value;
+        $doApplicationVariable->delete();
+    }
+
+    public function _deleteTestAppVarRecordAllNames($name)
+    {
+        $doApplicationVariable = OA_Dal::factoryDO('application_variable');
+        $doApplicationVariable->name = $name;
+        $doApplicationVariable->delete();
+    }
+
+    public function _writeTestRecoveryFile()
+    {
+        $datapath = MAX_PATH . '/lib/OA/Upgrade/tests/data/';
+        $this->assertTrue(file_exists($datapath . 'RECOVER'), 'test file RECOVER is missing');
+        $this->assertTrue(@copy($datapath . 'RECOVER', MAX_PATH . '/var/RECOVER'), 'failed to copy test RECOVER file');
+
+        $fp = fopen(MAX_PATH . '/var/RECOVER', 'a');
+        if (is_resource($fp)) {
+            $line = '13/openads_version_stamp_' . VERSION . '/2007-07-02 03:32:39;';
+            fwrite($fp, $line);
+        }
+    }
+}

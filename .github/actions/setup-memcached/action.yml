@@ -1,0 +1,26 @@
+name: Setup Memcached
+description: Install the PHP Memcached extension with PIE and verify a local test service.
+inputs:
+  port:
+    description: Host port published by the Memcached service.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install and verify the Memcached extension
+      shell: bash
+      env:
+        MEMCACHED_PORT: ${{ inputs.port }}
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends libmemcached-dev libsasl2-dev zlib1g-dev
+        # The runner image ships an INI file with "extension=memcached.so", which PIE doesn't
+        # recognise: it would add a second entry, and PHP would warn that the module is already loaded
+        sudo rm -f /etc/php/*/mods-available/memcached.ini
+        sudo env "PATH=$PATH" "$(command -v pie)" install --no-interaction php-memcached/php-memcached
+        php -r '
+          $cache = new Memcached();
+          $cache->addServer("127.0.0.1", (int) getenv("MEMCACHED_PORT"));
+          exit($cache->set("revive-ci-probe", true, 10) && $cache->get("revive-ci-probe") === true ? 0 : 1);
+        '
+        echo "REVIVE_TEST_MEMCACHED_SERVERS=127.0.0.1:$MEMCACHED_PORT" >> "$GITHUB_ENV"

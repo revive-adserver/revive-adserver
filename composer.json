@@ -25,6 +25,11 @@
             "RV_Plugins\\": "plugins/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "RV\\Tests\\": "tests/"
+        }
+    },
     "require": {
         "php": ">=8.2.35",
         "ext-intl": "*",
@@ -68,9 +73,10 @@
         "phpcompatibility/php-compatibility": "dev-develop",
         "phpcsstandards/phpcsutils": "^1.0",
         "phpstan/phpstan": "^2.0",
-        "phpunit/php-code-coverage": "^10.1",
+        "phpunit/php-code-coverage": "^11.0",
         "rector/rector": "^2.0",
-        "symplify/easy-coding-standard": "^12.1"
+        "symplify/easy-coding-standard": "^12.1",
+        "phpunit/phpunit": "^11.5"
     },
     "provide": {
         "symfony/polyfill-intl-icu": "*",

@@ -19,13 +19,13 @@
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 
 // PSR Autoloader
-require_once __DIR__.'/../lib/vendor/autoload.php';
+require_once __DIR__ . '/../lib/vendor/autoload.php';
 
 define('TEST_ENVIRONMENT_RUNNING', true);
-require_once '../init-parse.php';
-require_once '../constants.php';
-require_once '../memory.php';
-require_once '../variables.php';
+require_once __DIR__ . '/../init-parse.php';
+require_once __DIR__ . '/../constants.php';
+require_once __DIR__ . '/../memory.php';
+require_once __DIR__ . '/../variables.php';
 setupConstants();
 setupConfigVariables();
 
@@ -36,7 +36,7 @@ function init()
 {
     if (!empty($GLOBALS['_MAX']['CONF'])) {
         // Override config defaults
-        $GLOBALS['_MAX']['CONF']['store']['webDir'] = MAX_PATH.'/var';
+        $GLOBALS['_MAX']['CONF']['store']['webDir'] = MAX_PATH . '/var';
 
         // Set up DI container
         $GLOBALS['_MAX']['DI'] = new \RV\Container($GLOBALS['_MAX']['CONF'], false, 'test');
@@ -56,5 +56,3 @@ require_once 'PEAR.php';
 // Set $conf and PREF
 $conf = $GLOBALS['_MAX']['CONF'];
 $GLOBALS['_MAX']['PREF'] = [];
-
-?>

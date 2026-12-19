@@ -10,4 +10,7 @@
 +---------------------------------------------------------------------------+
 */
 
-class TestDummyObject {}
+class TestDummyObject
+{
+    public $id;
+}
