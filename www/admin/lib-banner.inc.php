@@ -42,7 +42,7 @@ function phpAds_getBannerCache($banner)
         if (preg_match_all('#<a(\s[^>]*?)href\s*=\s*(\\\\?[\'"])((?:https?:|)//.*?)\2(.*?) *>#is', $buffer, $m)) {
             foreach ($m[0] as $k => $v) {
                 $q = $m[2][$k];
-                $urlDest = urlencode(html_entity_decode($m[3][$k], null, 'UTF-8'));
+                $urlDest = urlencode(html_entity_decode($m[3][$k], ENT_NOQUOTES | ENT_HTML401, 'UTF-8'));
 
                 // Remove target parameters
                 $pre = trim(preg_replace('#target\s*=\s*(\\\\?[\'"]).*?\1#i', '', $m[1][$k]));

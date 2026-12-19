@@ -506,9 +506,9 @@ abstract class OA_Maintenance_Priority_AdServer_Task_GetRequiredAdImpressions ex
     public function _getAdImpressions($oAd, $totalRequiredAdImpressions, $oDate, $oCampaignExpiryDate, $oDeliveryLimitation, $aAdZones)
     {
         // Check the parameters, and return 0 impressions if not valid
-        if (!is_a($oAd, 'OA_Maintenance_Priority_Ad') || !is_numeric($totalRequiredAdImpressions) ||
-            !is_a($oDate, 'Date') || !is_a($oCampaignExpiryDate, 'Date') ||
-            !is_a($oDeliveryLimitation, 'OA_Maintenance_Priority_DeliveryLimitation') ||
+        if (!$oAd instanceof OA_Maintenance_Priority_Ad || !is_numeric($totalRequiredAdImpressions) ||
+            !$oDate instanceof Date || !$oCampaignExpiryDate instanceof Date ||
+            !$oDeliveryLimitation instanceof OA_Maintenance_Priority_DeliveryLimitation ||
             !is_array($aAdZones) || empty($aAdZones)) {
             OA::debug('- Invalid parameters in _getAdImpressions, skipping...', PEAR_LOG_ERR);
             return 0;

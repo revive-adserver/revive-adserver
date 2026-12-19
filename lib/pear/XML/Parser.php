@@ -496,13 +496,11 @@ class XML_Parser extends PEAR
         switch ($this->mode) {
 
             case 'func':
-                xml_set_object($this->parser, $this->_handlerObj);
                 xml_set_element_handler($this->parser, array(&$this, 'funcStartHandler'), array(&$this, 'funcEndHandler'));
                 break;
 
             case 'event':
-                xml_set_object($this->parser, $this->_handlerObj);
-                xml_set_element_handler($this->parser, 'startHandler', 'endHandler');
+                xml_set_element_handler($this->parser, array($this->_handlerObj, 'startHandler'), array($this->_handlerObj, 'endHandler'));
                 break;
             default:
                 return $this->raiseInstanceError('Unsupported mode given', XML_PARSER_ERROR_UNSUPPORTED_MODE);
@@ -516,7 +514,7 @@ class XML_Parser extends PEAR
         foreach ($this->handler as $xml_func => $method) {
             if (method_exists($this->_handlerObj, $method)) {
                 $xml_func = 'xml_set_' . $xml_func;
-                $xml_func($this->parser, $method);
+                $xml_func($this->parser, array($this->_handlerObj, $method));
             }
         }
     }
@@ -549,7 +547,9 @@ class XML_Parser extends PEAR
     function free()
     {
         if (!empty($this->parser)) {
-            xml_parser_free($this->parser);
+            if (PHP_VERSION_ID < 80000) {
+                xml_parser_free($this->parser);
+            }
             unset($this->parser);
         }
         if (isset($this->fp) && is_resource($this->fp)) {

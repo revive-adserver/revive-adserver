@@ -61,13 +61,9 @@ if (!is_writable(MAX_PATH . '/etc/xmlcache')) {
 
 require MAX_PATH . '/lib/OA/DB/Table.php';
 
-// Create a database mock so we will not have to connect to database itself
-require_once MAX_PATH . '/lib/simpletest/mock_objects.php';
+// Create a driver instance that is never connected, so we will not have to connect to database itself
 require_once 'MDB2/Driver/mysqli.php';
-Mock::generatePartial('MDB2_Driver_mysqli', 'MDB2_Mock', []);
-// @phpstan-ignore-next-line
-$oDbh = new MDB2_Mock();
-(new ReflectionMethod('MDB2_Driver_mysqli', '__construct'))->invoke($oDbh);
+$oDbh = new MDB2_Driver_mysqli();
 
 // add datatype mapping
 $aDatatypeOptions = OA_DB::getDatatypeMapOptions();

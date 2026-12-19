@@ -198,6 +198,7 @@ class DB_DataObject_Overload
  * @since    PHP 4.0
  */
 
+#[\AllowDynamicProperties]
 class DB_DataObject extends DB_DataObject_Overload
 {
    /**
@@ -512,9 +513,9 @@ class DB_DataObject extends DB_DataObject_Overload
             // we need to keep a copy of resultfields locally so toArray() still works
             // however we dont want to keep it in the global cache..
 
-            if (!empty($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid])) {
-                $this->_resultFields = $_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid];
-                unset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid]);
+            if (!empty($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? ''])) {
+                $this->_resultFields = $_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? ''];
+                unset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? '']);
             }
             // this is probably end of data!!
             //DB_DataObject::raiseError("fetch: no data returned", DB_DATAOBJECT_ERROR_NODATA);
@@ -523,9 +524,9 @@ class DB_DataObject extends DB_DataObject_Overload
         // make sure resultFields is always empty..
         $this->_resultFields = false;
 
-        if (!isset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid])) {
+        if (!isset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? ''])) {
             // note: we dont declare this to keep the print_r size down.
-            $_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid]= array_flip(array_keys($array));
+            $_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? '']= array_flip(array_keys($array));
         }
 
         foreach($array as $k=>$v) {
@@ -938,7 +939,7 @@ class DB_DataObject extends DB_DataObject_Overload
 
             $leftq .= ($quoteIdentifiers ? ($DB->quoteIdentifier($k) . ' ')  : "$k ");
 
-            if (is_a($this->$k,'DB_DataObject_Cast')) {
+            if ($this->$k instanceof DB_DataObject_Cast) {
                 $value = $this->$k->toString($v,$DB);
                 if (PEAR::isError($value)) {
                     $this->raiseError($value->toString() ,DB_DATAOBJECT_ERROR_INVALIDARGS);
@@ -1179,7 +1180,7 @@ class DB_DataObject extends DB_DataObject_Overload
 
             $kSql = ($quoteIdentifiers ? $DB->quoteIdentifier($k) : $k);
 
-            if (is_a($this->$k,'DB_DataObject_Cast')) {
+            if ($this->$k instanceof DB_DataObject_Cast) {
                 $value = $this->$k->toString($v,$DB);
                 if (PEAR::isError($value)) {
                     $this->raiseError($value->getMessage() ,DB_DATAOBJECT_ERROR_INVALIDARG);
@@ -2341,7 +2342,7 @@ class DB_DataObject extends DB_DataObject_Overload
 
 
 
-        if (is_a($result,'PEAR_Error')) {
+        if ($result instanceof PEAR_Error) {
             if (!empty($_DB_DATAOBJECT['CONFIG']['debug'])) {
                 $this->debug($result->toString(), "Query Error",1 );
             }
@@ -2380,7 +2381,7 @@ class DB_DataObject extends DB_DataObject_Overload
                 $DB->expectError(MDB2_ERROR_UNSUPPORTED);
             }
             $this->N = $result->numrows();
-            if (is_a($this->N,'PEAR_Error')) {
+            if ($this->N instanceof PEAR_Error) {
                 $this->N = true;
             }
             $DB->popExpect();
@@ -2434,7 +2435,7 @@ class DB_DataObject extends DB_DataObject_Overload
 
 
 
-            if (is_a($this->$k,'DB_DataObject_Cast')) {
+            if ($this->$k instanceof DB_DataObject_Cast) {
                 $dbtype = $DB->dsn["phptype"];
                 $value = $this->$k->toString($v,$DB);
                 if (PEAR::isError($value)) {
@@ -2537,7 +2538,7 @@ class DB_DataObject extends DB_DataObject_Overload
             $d = new DB_DataObject;
 
             $d->__table = $table;
-            if (is_a($ret = $d->_connect(), 'PEAR_Error')) {
+            if (($ret = $d->_connect()) instanceof PEAR_Error) {
                 return $ret;
             }
 
@@ -2887,7 +2888,7 @@ class DB_DataObject extends DB_DataObject_Overload
 
         $obj = $this->factory($table);
 
-        if (!is_a($obj,'DB_DataObject')) {
+        if (!$obj instanceof DB_DataObject) {
             $this->raiseError(
                 "getLink:Could not find class for row $row, table $table",
                 DB_DATAOBJECT_ERROR_INVALIDCONFIG);
@@ -2945,7 +2946,7 @@ class DB_DataObject extends DB_DataObject_Overload
 
         $c  = $this->factory($table);
 
-        if (!is_a($c,'DB_DataObject')) {
+        if (!$c instanceof DB_DataObject) {
             $this->raiseError(
                 "getLinkArray:Could not find class for row $row, table $table",
                 DB_DATAOBJECT_ERROR_INVALIDCONFIG
@@ -3044,7 +3045,7 @@ class DB_DataObject extends DB_DataObject_Overload
             list($toTable,$ofield) = explode(':',$obj[1]);
             $obj = DB_DataObject::factory($toTable);
 
-            if (!$obj || is_a($obj,'PEAR_Error')) {
+            if (!$obj || $obj instanceof PEAR_Error) {
                 $obj = new DB_DataObject;
                 $obj->__table = $toTable;
             }
@@ -3054,7 +3055,7 @@ class DB_DataObject extends DB_DataObject_Overload
             $items = array();
         }
 
-        if (!is_object($obj) || !is_a($obj,'DB_DataObject')) {
+        if (!is_object($obj) || !$obj instanceof DB_DataObject) {
             return $this->raiseError("joinAdd: called without an object", DB_DATAOBJECT_ERROR_NODATA,PEAR_ERROR_DIE);
         }
         /*  make sure $this->_database is set.  */
@@ -3296,7 +3297,7 @@ class DB_DataObject extends DB_DataObject_Overload
                 continue;
             }
 
-            if (is_a($obj->$k,'DB_DataObject_Cast')) {
+            if ($obj->$k instanceof DB_DataObject_Cast) {
                 $value = $obj->$k->toString($v,$DB);
                 if (PEAR::isError($value)) {
                     $this->raiseError($value->getMessage() ,DB_DATAOBJECT_ERROR_INVALIDARG);
@@ -3437,9 +3438,9 @@ class DB_DataObject extends DB_DataObject_Overload
         global $_DB_DATAOBJECT;
         $ret = array();
         $rf = ($this->_resultFields !== false) ? $this->_resultFields :
-                (isset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid]) ? $_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid] : false);
+                (isset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? '']) ? $_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? ''] : false);
         $ar = ($rf !== false) ?
-            array_merge($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid],$this->table()) :
+            array_merge($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? ''],$this->table()) :
             $this->table();
 
         foreach($ar as $k=>$v) {
@@ -3544,7 +3545,7 @@ class DB_DataObject extends DB_DataObject_Overload
             }
 
             // dont try and validate cast objects - assume they are problably ok..
-            if (is_object($this->$key) && is_a($this->$key,'DB_DataObject_Cast')) {
+            if (is_object($this->$key) && $this->$key instanceof DB_DataObject_Cast) {
                 continue;
             }
             // at this point if you have set something to an object, and it's not expected
@@ -3737,7 +3738,7 @@ class DB_DataObject extends DB_DataObject_Overload
         switch (true) {
             // set to null and column is can be null...
             case ((strtolower($value) == 'null') && (!($cols[$col] & DB_DATAOBJECT_NOTNULL))):
-            case (is_object($value) && is_a($value,'DB_DataObject_Cast')):
+            case (is_object($value) && $value instanceof DB_DataObject_Cast):
                 $this->$col = $value;
                 return true;
 
@@ -4029,8 +4030,8 @@ class DB_DataObject extends DB_DataObject_Overload
     {
         global $_DB_DATAOBJECT;
 
-        if (isset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid])) {
-            unset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid]);
+        if (isset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? ''])) {
+            unset($_DB_DATAOBJECT['RESULTFIELDS'][$this->_DB_resultid ?? '']);
         }
         if (isset($_DB_DATAOBJECT['RESULTS'][$this->_DB_resultid])) {
             unset($_DB_DATAOBJECT['RESULTS'][$this->_DB_resultid]);

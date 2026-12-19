@@ -42,6 +42,7 @@ require_once 'PEAR.php';
 * @package  Spreadsheet_Excel_Writer
 */
 
+#[\AllowDynamicProperties]
 class Spreadsheet_Excel_Writer_Format extends PEAR
 {
     /**
@@ -259,7 +260,7 @@ class Spreadsheet_Excel_Writer_Format extends PEAR
     {
         $this->_xf_index       = $index;
         $this->_BIFF_version   = $BIFF_version;
-        $this->_input_encoding = strtoupper($input_encoding);
+        $this->_input_encoding = strtoupper((string) $input_encoding);
         $this->font_index      = 0;
         $this->_font_name      = 'Arial';
         $this->_size           = 10;

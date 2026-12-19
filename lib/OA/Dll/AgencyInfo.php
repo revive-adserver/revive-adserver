@@ -55,6 +55,16 @@ class OA_Dll_AgencyInfo extends OA_Info
     public $password;
 
     /**
+     * The username, email address and language of the user to create along
+     * with the agency, if any.
+     *
+     * @var string
+     */
+    public $username;
+    public $userEmail;
+    public $language;
+
+    /**
      * This field provides the name of the contact for the agency.
      *
      * @var string $contactName

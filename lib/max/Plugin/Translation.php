@@ -36,7 +36,8 @@ class MAX_Plugin_Translation
      */
     public static function init($module, $package = null)
     {
-        if (isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package])) {
+        $module ??= '';
+        if (isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package ?? ''])) {
             // Already included
             return true;
         }
@@ -69,11 +70,12 @@ class MAX_Plugin_Translation
      */
     public static function includePluginLanguageFile($module, $package, $language, $path = null)
     {
+        $module ??= '';
         // Required for lazy initialization
         if ($package === null && !isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module])) {
             $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module] = [];
-        } elseif (!isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package])) {
-            $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package] = [];
+        } elseif (!isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package ?? ''])) {
+            $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package ?? ''] = [];
         }
 
         if ($path === null) {
@@ -93,7 +95,7 @@ class MAX_Plugin_Translation
                 if ($package === null) {
                     $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module] = $words;
                 } else {
-                    $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package] = $words;
+                    $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package ?? ''] = $words;
                 }
             }
         }
@@ -106,7 +108,7 @@ class MAX_Plugin_Translation
                 if ($package === null) {
                     $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module] = array_merge($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module], $words);
                 } else {
-                    $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package] = array_merge($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package], $words);
+                    $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package ?? ''] = array_merge($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package ?? ''], $words);
                 }
                 return true;
             }
@@ -125,16 +127,17 @@ class MAX_Plugin_Translation
      */
     public static function translate($key, $extension, $group = null)
     {
+        $extension ??= '';
         MAX_Plugin_Translation::lazyInit($extension, $group);
 
         // First try and get a translation from the specific group...
-        if (isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$group][$key])) {
-            return $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$group][$key];
+        if (isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$group ?? ''][$key ?? ''])) {
+            return $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$group ?? ''][$key ?? ''];
             // If there is no specific translation fall back to the extension...
             // Check it is not an array in case the key is the same as the group name.
-        } elseif (isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$key])
-            && !is_array($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$key])) {
-            return $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$key];
+        } elseif (isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$key ?? ''])
+            && !is_array($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$key ?? ''])) {
+            return $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$key ?? ''];
             // If all else fails, give up and return the un-translated string
         } else {
             return $key;
@@ -149,10 +152,11 @@ class MAX_Plugin_Translation
      */
     private static function lazyInit($module, $package)
     {
+        $module ??= '';
         if (!isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module])) {
             MAX_Plugin_Translation::init($module, $package);
         }
-        if (!isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package])) {
+        if (!isset($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$module][$package ?? ''])) {
             MAX_Plugin_Translation::init($module, $package);
         }
     }

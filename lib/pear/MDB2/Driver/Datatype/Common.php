@@ -180,7 +180,7 @@ class MDB2_Driver_Datatype_Common extends MDB2_Module_Common
         case 'decimal':
             return $value;
         case 'float':
-            return doubleval($value);
+            return floatval($value);
         case 'date':
             return $value;
         case 'time':

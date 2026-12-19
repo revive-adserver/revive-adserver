@@ -251,7 +251,7 @@ function MAX_commonRegisterGlobalsArray($args = [])
  */
 function MAX_commonDeriveSource($source)
 {
-    return MAX_commonEncrypt(trim(urldecode($source)));
+    return MAX_commonEncrypt(trim(urldecode((string) $source)));
 }
 
 /**

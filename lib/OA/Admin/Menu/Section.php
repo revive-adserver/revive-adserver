@@ -294,16 +294,18 @@ class OA_Admin_Menu_Section
      */
     public function &get($sectionId, $checkAccess = true)
     {
-        if (!isset($this->aSectionsMap[$sectionId])) {
+        if (!isset($this->aSectionsMap[(string) $sectionId])) {
             $errMsg = "MenuSection::get() Cannot get section. No such section with id '" . $sectionId . "'";
             OA::debug($errMsg, PEAR_LOG_WARNING);
-            return null;
+            $null = null;
+            return $null;
         }
 
         $oChildSection = &$this->aSectionsMap[$sectionId];
 
         if ($checkAccess && !$oChildSection->check()) {
-            return null;
+            $null = null;
+            return $null;
         }
 
         return $oChildSection;

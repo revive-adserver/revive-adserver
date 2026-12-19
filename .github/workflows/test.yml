@@ -67,6 +67,11 @@ jobs:
             coverage: pcov
 
     services:
+      memcached:
+        image: ${{ matrix.php-version == '8.3' && 'memcached:1.6-alpine' || '' }}
+        ports:
+          - 11211/tcp
+
       postgres:
         image: ${{ ( matrix.db-type == 'pgsql' ) && 'postgres:latest' || '' }}
         env:
@@ -112,6 +117,13 @@ jobs:
           php-version: ${{ matrix.php-version }}
           ini-values: pcov.directory=${{ github.workspace }}, ${{ env.PHP_INI_VALUES }}
           coverage: ${{ matrix.coverage }}
+          tools: composer, pie
+
+      - name: Set up Memcached
+        if: matrix.php-version == '8.3'
+        uses: ./.github/actions/setup-memcached
+        with:
+          port: ${{ job.services.memcached.ports[11211] }}
 
       - name: Get Composer cache directory
         id: composer-cache
@@ -124,6 +136,15 @@ jobs:
           key: "php-${{ matrix.php-version }}-composer-${{ hashFiles('**/composer.lock') }}"
           restore-keys: |
             php-${{ matrix.php-version }}-composer-
+
+      - name: Cache the PHPUnit test times
+        uses: actions/cache@v6
+        with:
+          # The parallel runner splits the test classes by the times of the last run
+          path: var/cache/tools/phpunit
+          key: "phpunit-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}-${{ github.run_id }}"
+          restore-keys: |
+            phpunit-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}-
 
       - name: Install dependencies with Composer
         run: composer install --no-interaction --no-ansi --no-progress
@@ -195,7 +216,7 @@ jobs:
 
       - name: Restructure files and build coverage results
         run: |
-          phive install phpcov@11.0.0 --trust-gpg-keys 4AA394086372C20A
+          phive install phpcov@10.0.1 --trust-gpg-keys 4AA394086372C20A
           mkdir -p tests
           mv test-results-* tests/
           mkdir -p coverage

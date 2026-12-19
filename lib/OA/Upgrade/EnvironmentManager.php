@@ -442,6 +442,10 @@ class OA_Environment_Manager
     public function _checkCriticalFilePermissions()
     {
         // Test to see if there were any file/directory permission errors
+        if (!is_array($this->aInfo['PERMS']['error'] ?? null)) {
+            // A previous check sets it to false when there were none
+            $this->aInfo['PERMS']['error'] = [];
+        }
         unset($this->aInfo['PERMS']['error']['filePerms']);
         foreach ($this->aInfo['PERMS']['actual'] as $idx => $aFile) {
             if ($aFile['error']) {

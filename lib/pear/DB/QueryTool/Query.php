@@ -2228,7 +2228,7 @@ so that's why we do the following, i am not sure if that is standard SQL and abs
             // replace TABLENAME.COLUMNNAME by _TABLENAME_COLUMNNAME
             // since this is only the result-keys can be used for indexing :-)
             $regExp = '/('.implode('|', $this->getJoin('tables')).')\.([^\s]+)/';
-            $key = preg_replace($regExp, '_$1_$2', $key);
+            $key = preg_replace($regExp, '_$1_$2', (string) $key);
 
             // remove the table name if it is in front of '<$this->table>.columnname'
             // since the key doesnt contain it neither

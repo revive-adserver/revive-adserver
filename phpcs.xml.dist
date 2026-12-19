@@ -15,9 +15,20 @@
   <file>www/api</file>
   <file>www/delivery_dev</file>
   <file>www/devel</file>
-  <file>tests/testClasses</file>
+  <file>tests/Functional</file>
+  <file>tests/Integration</file>
+  <file>tests/TestCase.php</file>
+  <file>tests/Tools</file>
+  <file>tests/Unit</file>
+  <file>tests/bootstrap.php</file>
 
-  <exclude-pattern>*/tests/</exclude-pattern>
+  <!-- The SimpleTest tests: only the PHPUnit ones in tests/ are checked -->
+  <exclude-pattern>*/lib/*/tests/</exclude-pattern>
+  <exclude-pattern>*/plugins_repo/*/tests/</exclude-pattern>
+  <exclude-pattern>*/etc/*/tests/</exclude-pattern>
+  <!-- The plugins in www/admin/plugins are built from plugins_repo, or come from
+       other projects (plugins/ is not checked either): only plugins_repo is -->
+  <exclude-pattern>^(?!.*/plugins_repo/).*/www/admin/plugins/</exclude-pattern>
   <exclude-pattern>*.(css|js)$</exclude-pattern>
   <exclude-pattern>*/*.conf.php$</exclude-pattern>
   <exclude-pattern>*/player.delivery.php$</exclude-pattern>

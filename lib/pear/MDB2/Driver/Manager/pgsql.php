@@ -810,7 +810,7 @@ class MDB2_Driver_Manager_pgsql extends MDB2_Driver_Manager_Common
                 c.column_default LIKE 'nextval(%';
             ");
 
-        if (!PEAR::isError($pkeyDefault) && preg_match('/^nextval\(\'(.+)\'.*\).*$/', $pkeyDefault, $aMatches)) {
+        if (!PEAR::isError($pkeyDefault) && preg_match('/^nextval\(\'(.+)\'.*\).*$/', (string) $pkeyDefault, $aMatches)) {
             $pkeySequence = $aMatches[1];
             // Strip eventual schema (8.0 seems to return the schema as well)
             $pkeySequence = preg_replace('/^.*?\./', '', $pkeySequence);

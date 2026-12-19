@@ -115,7 +115,7 @@ abstract class OX_Dal_Maintenance_Statistics extends MAX_Dal_Common
                 return $oError;
             }
         }
-        if (!is_a($aDates['start'], 'Date') || !is_a($aDates['end'], 'Date')) {
+        if (!$aDates['start'] instanceof Date || !$aDates['end'] instanceof Date) {
             $message = "OX_Dal_Maintenance_Statistics::summariseBucketsAggregate() called with invalid start/end date parameters -- not Date objects.";
             $oError = new PEAR_Error($message, MAX_ERROR_INVALIDARGS);
             return $oError;
@@ -300,7 +300,7 @@ abstract class OX_Dal_Maintenance_Statistics extends MAX_Dal_Common
             $oError = new PEAR_Error($message, MAX_ERROR_INVALIDARGS);
             return $oError;
         }
-        if (!is_a($aDates['start'], 'Date') || !is_a($aDates['end'], 'Date')) {
+        if (!$aDates['start'] instanceof Date || !$aDates['end'] instanceof Date) {
             $message = "OX_Dal_Maintenance_Statistics::summariseBucketsRaw() called with invalid start/end date parameters -- not Date objects.";
             $oError = new PEAR_Error($message, MAX_ERROR_INVALIDARGS);
             return $oError;
@@ -421,7 +421,7 @@ abstract class OX_Dal_Maintenance_Statistics extends MAX_Dal_Common
             $oError = new PEAR_Error($message, MAX_ERROR_INVALIDARGS);
             return $oError;
         }
-        if (!is_a($aDates['start'], 'Date') || !is_a($aDates['end'], 'Date')) {
+        if (!$aDates['start'] instanceof Date || !$aDates['end'] instanceof Date) {
             $message = "OX_Dal_Maintenance_Statistics::summariseBucketsRawSupplementary() called with invalid start/end date parameters -- not Date objects.";
             $oError = new PEAR_Error($message, MAX_ERROR_INVALIDARGS);
             return $oError;

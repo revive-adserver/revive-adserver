@@ -1094,7 +1094,7 @@ function OA_Dal_Delivery_getMaintenanceInfo()
         return (defined('OA_DELIVERY_CACHE_FUNCTION_ERROR')) ? OA_DELIVERY_CACHE_FUNCTION_ERROR : null;
     }
     $result = OA_Dal_Delivery_fetchAssoc($result);
-    return $result['maintenance_timestamp'];
+    return $result['maintenance_timestamp'] ?? null;
 }
 
 /**

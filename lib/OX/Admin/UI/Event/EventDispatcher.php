@@ -72,9 +72,10 @@ class OX_Admin_UI_Event_EventDispatcher
      */
     public function register($eventName, $callback)
     {
+        $eventName = (string) $eventName;
         $this->aListeners[$eventName] ??= [];
 
-        $key = $this->getKey($callback);
+        $key = $this->getKey($callback) ?? '';
 
         //register only if was not registered already
         if (isset($this->aListeners[$eventName][$key])) {
@@ -96,6 +97,7 @@ class OX_Admin_UI_Event_EventDispatcher
      */
     public function getRegisteredListeners($eventName)
     {
+        $eventName = (string) $eventName;
         $this->aListeners[$eventName] ??= [];
         return array_values($this->aListeners[$eventName]);
     }

@@ -61,7 +61,7 @@ class OA_Dal
     {
         self::_setupDataObjectOptions();
         $do = DB_DataObject::factory($table);
-        if (is_a($do, 'DB_DataObjectCommon')) {
+        if ($do instanceof DB_DataObjectCommon) {
             $do->init();
             return $do;
         }

@@ -65,27 +65,6 @@ $start = microtime();
 // about as a parameter all the time
 $GLOBALS['_MAX']['TEST']['test_type'] = $_GET['type'];
 
-if ($GLOBALS['_MAX']['TEST']['test_type'] == 'phpunit') {
-    $dir = $_GET['dir'];
-    if (empty($dir)) {
-        echo 'Call was to run a PEAR PHPUnit test, but no test directory specified.';
-    } else {
-        // Copy over the PHPUnit CSS file
-        $result = @copy($dir . '/tests.css', MAX_PATH . '/tests/tests.css');
-        if (!$result) {
-            $error = '<p><b>Unable to copy the CSS file for the PHPUnit test. Check that the PHPUnit ' .
-            '\'test.css\' file exists, and that the web server process can write to the OpenX \'test\' '.
-            'directory.</b></p><hr />';
-            echo $error;
-        }
-        // Run the PHPUnit tests
-        require_once $dir . '/test.php';
-        // Remove the PHPUnit CSS file
-        @unlink(MAX_PATH . '/tests/tests.css');
-    }
-    exit;
-}
-
 // Set longer time out
 if (!ini_get('safe_mode')) {
     $conf = $GLOBALS['_MAX']['CONF'];
@@ -126,5 +105,3 @@ if ($runner->output_format_name == 'html') {
 $oErrorCatcher->deactivate();
 
 $runner->exitWithCode();
-
-?>

@@ -22,8 +22,8 @@
     <h2>
     <?php
         require_once 'init.php';
-        preg_match('/^(\d+\.\d+)/', VERSION, $aMatches);
-        echo PRODUCT_NAME . ' ' . $aMatches[1];
+    preg_match('/^(\d+\.\d+)/', VERSION, $aMatches);
+    echo PRODUCT_NAME . ' ' . $aMatches[1];
     ?>
     Testing Suite
     </h2>
@@ -39,35 +39,5 @@
       to the <?php echo PRODUCT_NAME; ?> /var and
       <?php echo PRODUCT_NAME; ?> /var/plugins directories.
     </p>
-    <p>
-      You will also need to give your web server user permission to write
-      to the <?php echo PRODUCT_NAME; ?> /tests/results directory if
-      you want to run the visualisation tests.
-    </p>
-    <hr />
-    <p>
-      PEAR PHPUnit tests require that an appropriate version of
-      <a href="http://phpunit.de/" target="_blank">PHPUnit</a> be installed via PEAR
-      (i.e. PHPUnit 3.0 for use with PHP5), and each test may require additional
-      configuration to run. See the appropriate PEAR library directory inside the
-      <?php echo PRODUCT_NAME; ?> install for details.
-    </p>
-    <p>
-      The Pear 'tests' directories should be writeable.
-    </p>
-    <p>
-      For Pear::MDB2 and Pear::MDB2_Schema you should do the following:
-    </p>
-    <ul>
-      <li>Copy test_setup.php.dist to test_setup.php in the Pear tests directory.</li>
-    </ul>
-    <p>
-      For Pear::MDB2_Schema you should do the following:
-    </p>
-    <ul>
-      <li>Open the test_setup.php for editing and enter your database user details
-      for each installed DBMS that you have and uncomment the appropriate "#$dbarray[] = " lines.
-      Also uncomment the section that requires MDB2_Schema and sets up the test datase.</li>
-    </ul>
   </body>
 </html>

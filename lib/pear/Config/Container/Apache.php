@@ -52,7 +52,7 @@ class Config_Container_Apache {
     * @param object $obj        reference to a config object
     * @return mixed returns a PEAR_ERROR, if error occurs or true if ok
     */
-    function &parseDatasrc($datasrc, &$obj)
+    function parseDatasrc($datasrc, &$obj)
     {
         if (!is_readable($datasrc)) {
             return PEAR::raiseError("Datasource file cannot be read.", null, PEAR_ERROR_RETURN);

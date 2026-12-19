@@ -947,6 +947,28 @@ class MDB2_Driver_Common extends PEAR
     var $db_index = 0;
 
     /**
+     * The modules loaded for a given server version, reloaded when it changes
+     * @var     array
+     * @access  protected
+     */
+    var $loaded_version_modules = array();
+
+    /**
+     * Reset by DB_DataObject, which expects a PEAR DB connection
+     * @var     array
+     * @access  public
+     */
+    var $num_rows;
+
+    /**
+     * Modules loaded with loadModule(), by their property name
+     * @access  public
+     */
+    var $extended;
+    var $function;
+    var $native;
+
+    /**
      * DSN used for the next query
      * @var     array
      * @access  protected
@@ -3882,6 +3904,8 @@ class MDB2_Statement_Common
     var $db;
     var $statement;
     var $query;
+    var $last_query;
+    var $positions;
     var $result_types;
     var $types;
     var $values = array();

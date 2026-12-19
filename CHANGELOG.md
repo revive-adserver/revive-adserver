@@ -18,6 +18,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Forms say when their session token has expired, and keep what was entered
 - TinyMCE is upgraded to version 7, and the password strength meter now uses zxcvbn-ts
 - File permission errors are shown to administrators only, once logged in
+- The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
 
 ### Removed
 
@@ -29,6 +30,8 @@ All notable changes to Revive Adserver will be documented in this file.
 ### Fixes
 
 - Maintenance no longer runs a query for each operation interval back to the oldest priority data when calculating the past priority of ad/zone pairs it already knows about ([#1696](https://github.com/revive-adserver/revive-adserver/issues/1696))
+- Uninstalling a plugin now deletes its translations, which kept it from being installed again when they were newer than the ones in its package
+- Fixed the PHP deprecations and notices the tests reported on PHP 8.2 to 8.6
 
 ## [6.1.1] - 2026-12-16
 

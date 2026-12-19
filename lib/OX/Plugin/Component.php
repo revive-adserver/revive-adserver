@@ -345,7 +345,7 @@ abstract class OX_Component
             return false;
         }
         foreach ($aComponents as $key => $oComponent) {
-            if (!is_a($oComponent, 'OX_Component')) {
+            if (!$oComponent instanceof OX_Component) {
                 MAX::raiseError('Bad argument: Not an array of components.', MAX_ERROR_INVALIDARGS);
                 return false;
             }
@@ -404,7 +404,7 @@ abstract class OX_Component
      */
     public static function parseComponentIdentifier($componentIdentifier)
     {
-        if (!preg_match('/^([a-zA-Z0-9]+):([a-zA-Z0-9]+)(?::([a-zA-Z0-9]+))?$/D', $componentIdentifier, $m)) {
+        if (!preg_match('/^([a-zA-Z0-9]+):([a-zA-Z0-9]+)(?::([a-zA-Z0-9]+))?$/D', (string) $componentIdentifier, $m)) {
             return false;
         }
         array_shift($m);

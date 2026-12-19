@@ -34,6 +34,12 @@ return RectorConfig::configure()
             __DIR__ . '/maintenance',
             __DIR__ . '/plugins_repo',
             __DIR__ . '/scripts',
+            __DIR__ . '/tests/Functional',
+            __DIR__ . '/tests/Integration',
+            __DIR__ . '/tests/Tools',
+            __DIR__ . '/tests/Unit',
+            __DIR__ . '/tests/TestCase.php',
+            __DIR__ . '/tests/bootstrap.php',
             __DIR__ . '/www/admin',
             __DIR__ . '/www/api',
             __DIR__ . '/www/delivery_dev',
@@ -52,8 +58,11 @@ return RectorConfig::configure()
         RemoveEmptyClassMethodRector::class,
     ])
     ->withSkip([
-        __DIR__ . '*/tests/*',
+        __DIR__ . '/*/tests/*',
         __DIR__ . '/www/api/rest',
+        // The plugins are built from plugins_repo, or come from other projects
+        __DIR__ . '/plugins',
+        __DIR__ . '/www/admin/plugins',
         __DIR__ . '/plugins_repo/openXDeveloperToolbox/www/admin/plugins/oxPlugin/etc',
         __DIR__ . '/lib/pear',
         __DIR__ . '/lib/smarty',

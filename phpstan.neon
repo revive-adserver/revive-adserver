@@ -15,7 +15,8 @@ parameters:
             - plugins/*
             - plugins_repo/openXDeveloperToolbox
             - plugins_dev (?)
-            - */tests/*
+            # PHPUnit's TestCase stub, which has none of its methods
+            - lib/vendor/rector/rector/stubs-rector
             - var/*
             - www/admin/plugins
             - www/api/rest (?)
@@ -23,6 +24,26 @@ parameters:
             - www/devel
             - www/api
         analyse:
+            # Only the PHPUnit tests are analysed (tests/Unit, tests/Integration, tests/Functional,
+            # tests/Tools, tests/TestCase.php, tests/bootstrap.php): the SimpleTest
+            # tests and the test helpers are only scanned, for the classes they declare
+            - lib/*/tests/*
+            - plugins_repo/*/tests/*
+            - tests/data
+            - tests/datasets
+            - tests/js
+            - tests/mdb2
+            - tests/testClasses
+            - tests/cli_test_runner.php
+            - tests/config.php
+            - tests/configuretest.php
+            - tests/create-config-file.php
+            - tests/init.php
+            - tests/initial.php
+            - tests/menu.php
+            - tests/pcov.php
+            - tests/run.php
+            - tests/xmlreporter.php
             - etc
             - lib/JSON
             - lib/max/language

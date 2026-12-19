@@ -124,7 +124,7 @@ class SimpleTestCase
         $this->_reporter = $reporter;
         $reporter->paintCaseStart($this->getLabel());
         $this->skip();
-        if (! $this->_should_skip) {
+        if (! $this->_should_skip && $this->runClassHook('setUpBeforeClass')) {
             foreach ($this->getTests() as $method) {
                 if ($reporter->shouldInvoke($this->getLabel(), $method)) {
                     $invoker = $this->_reporter->createInvoker($this->createInvoker());
@@ -133,6 +133,7 @@ class SimpleTestCase
                     $invoker->after($method);
                 }
             }
+            $this->runClassHook('tearDownAfterClass');
         }
         $reporter->paintCaseEnd($this->getLabel());
         unset($this->_reporter);
@@ -182,6 +183,36 @@ class SimpleTestCase
         $this->_reporter->paintMethodStart($method);
         $this->_observers = [];
     }
+
+    /**
+     *    Runs a static class-level hook, reporting anything it throws.
+     *    @param string $hook    setUpBeforeClass or tearDownAfterClass.
+     *    @return boolean        False if the hook threw.
+     */
+    protected function runClassHook($hook)
+    {
+        try {
+            static::$hook();
+        } catch (Throwable $e) {
+            $this->_reporter->paintException($e);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     *    Sets up class wide fixtures once, before the first
+     *    test method runs. To be overridden in actual user
+     *    test cases.
+     */
+    public static function setUpBeforeClass(): void {}
+
+    /**
+     *    Clears the fixtures set in setUpBeforeClass(), once
+     *    after the last test method has run. To be overridden
+     *    in actual user test cases.
+     */
+    public static function tearDownAfterClass(): void {}
 
     /**
      *    Sets up unit test wide variables at the start

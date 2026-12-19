@@ -89,7 +89,7 @@ class MDB2Connection {
 	*/
 	function RaiseError($error = NULL, $sql = NULL) {
 	    if (empty($error)) {
-		    $error = & $this->getConnectionId();
+		    $error = $this->getConnectionId();
 	    }
 		$id = 'DB_ERROR';
 		$info = array('driver' => 'mdb2');
@@ -132,10 +132,10 @@ class MDB2Connection {
 		}
 		switch (strtolower($type)) {
             case 'string':
-                $conn = & $this->getConnectionId();
+                $conn = $this->getConnectionId();
                 return $conn->quote($value, 'text');
             case 'boolean':
-                $conn = & $this->getConnectionId();
+                $conn = $this->getConnectionId();
                 //return $conn->quote($value, 'boolean');
                 return $conn->quote($value, 'integer');
             case 'null':
@@ -203,7 +203,7 @@ class MDB2Connection {
 	function FindRecord($query) {
 		$Record = new MDB2Record($this);
 		$QueryId = $this->_execute($query);
-		$Record->properties =& $QueryId->fetchRow(MDB2_FETCHMODE_ASSOC);
+		$Record->properties = $QueryId->fetchRow(MDB2_FETCHMODE_ASSOC);
 		$QueryId->free();
 		if (is_array($Record->properties)) {
 			return $Record;
@@ -260,7 +260,7 @@ class MDB2Connection {
 	* @return boolean TRUE if query is successful
 	*/
 	function execute($sql) {
-		return (Boolean) $this->_execute($sql);
+		return (bool) $this->_execute($sql);
 	}
 
 	/**
@@ -275,8 +275,8 @@ class MDB2Connection {
 	       // supress any PEAR errors as we are handling them anyway in RaiseError method
 	       PEAR::staticPushErrorHandling(PEAR_ERROR_RETURN);
 	    }
-		$conn = & $this->getConnectionId();
-		$result = & $conn->query($sql);
+		$conn = $this->getConnectionId();
+		$result = $conn->query($sql);
 	    if (!empty($conf['debug']['production'])) {
 		  PEAR::staticPopErrorHandling();
 	    }
@@ -401,7 +401,7 @@ class MDB2Record extends DataSpace {
 		$query = 'INSERT INTO ' . $table .
 			' (' . implode(',', array_keys($valueList)) .') VALUES' .
 			' (' . implode(',', $valueList) . ')';
-		return (Boolean) $this->Connection->execute($query);
+		return (bool) $this->Connection->execute($query);
 	}
 
 	/**
@@ -424,7 +424,7 @@ class MDB2Record extends DataSpace {
 		if (!is_null($where)) {
 			$query .= ' WHERE ' . $where;
 		}
-		return (Boolean) $this->Connection->execute($query);
+		return (bool) $this->Connection->execute($query);
 	}
 
 	/**

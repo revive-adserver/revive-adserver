@@ -95,14 +95,14 @@ class DataObjects_Ad_zone_assoc extends DB_DataObjectCommon
             // Ad/zone assocs don't have an account_id, get it from
             // the parent banner (stored in the "banners" table) using
             // the "ad_id" key
-            $aAdvertiserAccountIds = $this->_getOwningAccountIds('banners', 'ad_id');
+            $aAdvertiserAccountIds = $this->_getOwningAccountIds('banners', 'ad_id') ?: [];
         }
         $aWebsiteAccountIds = [];
         if (!empty($this->zone_id)) {
             // Ad/zone assocs don't have an account_id, get it from
             // the parent zone (stored in the "zones" table) using
             // the "zone_id" key
-            $aWebsiteAccountIds = $this->_getOwningAccountIds('zones', 'zone_id');
+            $aWebsiteAccountIds = $this->_getOwningAccountIds('zones', 'zone_id') ?: [];
         }
         // Check that the manager account IDs match from the two results
         if (isset($aAdvertiserAccountIds[OA_ACCOUNT_MANAGER]) && isset($aWebsiteAccountIds[OA_ACCOUNT_MANAGER])) {

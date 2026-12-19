@@ -184,7 +184,7 @@ class OA_Admin_DaySpan
         // Ensure the span has been set correctly, otherwise return "specific"
         if (
             null === $this->oStartDate || null === $this->oEndDate ||
-            !is_a($this->oStartDate, 'Date') || !is_a($this->oEndDate, 'Date')
+            !$this->oStartDate instanceof Date || !$this->oEndDate instanceof Date
         ) {
             return 'specific';
         }
@@ -415,7 +415,7 @@ class OA_Admin_DaySpan
      */
     public function _setStartDate(&$oDate)
     {
-        if (is_a($oDate, 'date')) {
+        if ($oDate instanceof Date) {
             $oDate->setHour(0);
             $oDate->setMinute(0);
             $oDate->setSecond(0);
@@ -431,7 +431,7 @@ class OA_Admin_DaySpan
      */
     public function _setEndDate(&$oDate)
     {
-        if (is_a($oDate, 'date')) {
+        if ($oDate instanceof Date) {
             $oDate->setHour(23);
             $oDate->setMinute(59);
             $oDate->setSecond(59);

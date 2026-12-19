@@ -128,7 +128,7 @@ class Date
         $this->tz = Date_TimeZone::getDefault();
         if (is_null($date)) {
             $this->setDate(date("Y-m-d H:i:s"));
-        } elseif (is_a($date, 'Date')) {
+        } elseif ($date instanceof Date) {
             $this->copy($date);
         } else {
             $this->setDate($date);
@@ -452,7 +452,7 @@ class Date
      */
     function setTZ($tz)
     {
-    	if(is_a($tz, 'Date_Timezone')) {
+    	if($tz instanceof Date_Timezone) {
         	$this->tz = $tz;
     	} else {
     		$this->setTZbyID($tz);
@@ -616,7 +616,7 @@ class Date
      */
     function addSpan($span)
     {
-        if (!is_a($span, 'Date_Span')) {
+        if (!$span instanceof Date_Span) {
             return;
         }
 
@@ -677,7 +677,7 @@ class Date
      */
     function subtractSpan($span)
     {
-        if (!is_a($span, 'Date_Span')) {
+        if (!$span instanceof Date_Span) {
             return;
         }
         if ($span->isEmpty()) {

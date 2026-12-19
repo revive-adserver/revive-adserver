@@ -102,7 +102,7 @@ class OA_DB_AdvisoryLock_pgsql extends OA_DB_AdvisoryLock
 
         // PostgreSQL needs two int4, we generate them using crc32
         $sId = [
-            crc32($platformHash) & 0x7FFFFFFF,
+            crc32((string) $platformHash) & 0x7FFFFFFF,
             crc32($sName) & 0x7FFFFFFF,
         ];
 

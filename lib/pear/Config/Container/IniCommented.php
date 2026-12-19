@@ -50,7 +50,7 @@ class Config_Container_IniCommented {
     * @param object $obj        reference to a config object
     * @return mixed returns a PEAR_ERROR, if error occurs or true if ok
     */
-    function &parseDatasrc($datasrc, &$obj)
+    function parseDatasrc($datasrc, &$obj)
     {
         if (!file_exists($datasrc)) {
             return PEAR::raiseError("Datasource file does not exist.", null, PEAR_ERROR_RETURN);
@@ -267,7 +267,7 @@ class Config_Container_IniCommented {
                     $content = '0';
                 } elseif ($content === true) {
                     $content = '1';
-                } elseif (preg_match( '/\W/', $content)) {
+                } elseif (preg_match( '/\W/', (string) $content)) {
                     $content = '"'.addcslashes($content, '$"\\').'"';
                 }
                 if ($count > 1) {

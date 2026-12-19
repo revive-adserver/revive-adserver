@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="lib/vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         cacheDirectory="var/cache/tools/phpunit"
+         colors="true"
+         executionOrder="default"
+         failOnWarning="true"
+         failOnNotice="true"
+         failOnDeprecation="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnTestsThatTriggerNotices="true"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerErrors="true"
+         displayDetailsOnPhpunitDeprecations="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+        <testsuite name="functional">
+            <directory>tests/Functional</directory>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <include>
+            <directory suffix=".php">lib/max</directory>
+            <directory suffix=".php">lib/OA</directory>
+            <directory suffix=".php">lib/OX</directory>
+            <directory suffix=".php">lib/RV</directory>
+            <directory suffix=".php">plugins_repo</directory>
+        </include>
+        <exclude>
+            <directory>lib/**/tests</directory>
+            <directory>plugins_repo/**/tests</directory>
+            <directory>lib/**/language</directory>
+            <directory>plugins_repo/**/language</directory>
+            <directory>plugins_repo/openXDeveloperToolbox</directory>
+        </exclude>
+    </source>
+</phpunit>

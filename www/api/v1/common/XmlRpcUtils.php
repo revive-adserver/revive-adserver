@@ -165,12 +165,13 @@ class XmlRpcUtils
      */
     public static function getEntity(&$oInfoObject)
     {
-        $aInfoData = (array) $oInfoObject;
+        $aFieldTypes = $oInfoObject->getFieldsTypes();
+        $aInfoData = array_intersect_key((array) $oInfoObject, $aFieldTypes);
         $aReturnData = [];
 
         foreach ($aInfoData as $fieldName => $fieldValue) {
             $aReturnData[$fieldName] = XmlRpcUtils::_setRPCTypeForField(
-                $oInfoObject->getFieldType($fieldName),
+                $aFieldTypes[$fieldName],
                 $fieldValue,
             );
         }

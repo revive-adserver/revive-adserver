@@ -16,9 +16,13 @@
  *
  * @package    OpenXAdmin
  */
+#[\AllowDynamicProperties]
 class OX_Admin_UI_Event_EventContext
 {
     public $data;
+
+    /** The name of the event being triggered, set by the dispatcher */
+    public $eventName;
 
     public function __construct($data = null)
     {

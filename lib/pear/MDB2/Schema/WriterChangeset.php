@@ -25,6 +25,8 @@ class MDB2_Schema_Changeset_Writer extends MDB2_Schema_Writer
 
     var $indent = 0;
 
+    var $spaces = 0;
+
     var $buffer = '';
 
     // }}}

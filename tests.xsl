@@ -42,8 +42,28 @@
               </not>
             </condition>
           </fail>
+          <echo>before phpunit tests</echo>
+          <exec executable="@{{php}}" failonerror="false" resultproperty="test.@{{test.name}}.pcov">
+            <arg value="-r" />
+            <arg value="exit(extension_loaded('pcov') &amp;&amp; ini_get('pcov.enabled') ? 0 : 1);" />
+          </exec>
+          <condition property="test.@{{test.name}}.coverage" value="--coverage-php=${{basedir}}/build/test-coverage/@{{test.name}}.phpunit.cov" else="--no-coverage">
+            <equals arg1="0" arg2="${{test.@{{test.name}}.pcov}}"/>
+          </condition>
+          <!-- In parallel shards, one for each CPU: see tests/Tools/Parallel/Runner.php -->
+          <exec executable="@{{php}}" failonerror="false" resultproperty="test.@{{test.name}}.phpunit">
+            <arg value="tests/Tools/Parallel/run.php" />
+            <arg value="--log-junit=${{basedir}}/build/test-reports/@{{test.name}}.phpunit.xml" />
+            <arg value="${{test.@{{test.name}}.coverage}}" />
+          </exec>
+          <echo>after phpunit tests</echo>
           <echo>before simple tests</echo>
-          <exec dir="tests" executable="@{{php}}" failonerror="false"
+          <!-- Skip SimpleTest when PHPUnit failed: Ant 1.7 has no if/unless on tasks,
+               but exec only runs when its os attribute matches the current OS -->
+          <condition property="test.@{{test.name}}.simpletest.os" value="${{os.name}}" else="none">
+            <equals arg1="0" arg2="${{test.@{{test.name}}.phpunit}}"/>
+          </condition>
+          <exec dir="tests" executable="@{{php}}" failonerror="false" os="${{test.@{{test.name}}.simpletest.os}}"
           		output="build/test-results/@{{test.name}}.simpletest.xml"
           		error="build/test-results/@{{test.name}}.simpletest.error.txt"
           		resultproperty="test.@{{test.name}}.result">
@@ -59,30 +79,15 @@
           </xslt>
           <echo>after xslt</echo>
           <condition property="test.failure" value="@{{test.name}}">
-            <not>
-              <equals arg1="0" arg2="${{test.@{{test.name}}.result}}"/>
-            </not>
+            <or>
+              <not>
+                <equals arg1="0" arg2="${{test.@{{test.name}}.phpunit}}"/>
+              </not>
+              <not>
+                <equals arg1="0" arg2="${{test.@{{test.name}}.result}}"/>
+              </not>
+            </or>
           </condition>
-          <!--
-          
-          disabled since they are not failing anyway and their result is not taken into accound since failonerror="false" 
-           
-          <echo>before MDB2 tests</echo>
-          <exec dir="tests" executable="@{{php}}" failonerror="false" output="build/test-results/MDB2-@{{test.name}}.html">
-            <arg value="run.php" />
-            <arg value=" - - type=phpunit" />
-            <arg value=" - - dir=../lib/pear/MDB2/tests/" />
-          </exec>
-          <echo>after MDB2 tests</echo>
-          <echo>before MDB2 schema tests</echo>
-          <exec dir="tests" executable="@{{php}}" failonerror="false" output="build/test-results/MDB2_Schema-@{{test.name}}.html">
-            <arg value="run.php" />
-            <arg value=" - - type=phpunit" />
-            <arg value=" - - dir=../lib/pear/MDB2_Schema/tests/" />
-          </exec>
-          <echo>after MDB2 schema tests</echo>
-          
-           -->
         </sequential>
       </macrodef>
 
@@ -102,7 +107,7 @@
         </xsl:for-each>
 
         <!-- Fail the build if there was test failure -->
-        <fail message="Simpletest Suite Failure: ${{test.failure}}">
+        <fail message="Test Suite Failure: ${{test.failure}}">
           <condition>
             <isset property="test.failure"/>
           </condition>

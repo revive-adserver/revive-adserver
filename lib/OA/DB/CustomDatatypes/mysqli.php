@@ -191,7 +191,7 @@ function datatype_openads_decimal_callback($db, $method, $aParameters)
                 $value .= '(' . $aParameters['field']['length'] . ')';
             } else {
                 // Is the length a comma separate list of numeric items?
-                $aValues = explode(',', $aParameters['field']['length']);
+                $aValues = explode(',', (string) ($aParameters['field']['length'] ?? ''));
                 if (is_array($aValues) && (count($aValues) == 2) && is_numeric($aValues[0]) && is_numeric($aValues[1])) {
                     $value .= '(' . $aParameters['field']['length'] . ')';
                 }

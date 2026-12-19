@@ -31,6 +31,15 @@ require_once MAX_PATH . '/tests/data/DefaultData.php';
  */
 class TestEnv
 {
+    /** @var array<string, bool> The packages installed by installPluginPackage(), with their $noDb */
+    private static $aInstalledPackages = [];
+
+    /** @var array{key: string, template?: string, tables?: list<string>}|null The snapshot of the database with the core tables */
+    private static $aSchemaSnapshot = null;
+
+    /** @var string|null The PostgreSQL template database this process made */
+    private static $snapshotTemplate = null;
+
     /**
      * A method for setting up a test database.
      *
@@ -80,48 +89,70 @@ class TestEnv
     public static function getPluginPackageManager($mock)
     {
         if ($mock) {
-            Mock::generatePartial(
-                'OX_PluginManager',
-                $mockPkgMgrClass = 'MOX_PluginManager' . rand(),
-                [
-                    '_auditInit',
-                    '_auditSetKeys',
-                    '_auditStart',
-                    '_auditUpdate',
-                    '_auditSetID',
-                    '_checkDatabaseEnvironment',
-                    '_registerSchema',
-                    '_registerPreferences',
-                    '_registerPluginVersion',
-                    '_unregisterSchema',
-                    '_unregisterPreferences',
-                    '_unregisterPluginVersion',
-                    '_runExtensionTasks',
-                ],
-            );
-            $oPkgMgr = new $mockPkgMgrClass();
-            // install tasks
-            $oPkgMgr->setReturnValue('_auditInit', true);
-            $oPkgMgr->setReturnValue('_auditSetKeys', true);
-            $oPkgMgr->setReturnValue('_auditStart', true);
-            $oPkgMgr->setReturnValue('_auditUpdate', true);
-            $oPkgMgr->setReturnValue('_checkDatabaseEnvironment', true);
-            //$oPkgMgr->setReturnValue('_runScript', true);
-            //$oPkgMgr->setReturnValue('_checkDependenciesForInstallOrEnable', true);
-            //$oPkgMgr->setReturnValue('_checkFiles', true);
-            //$oPkgMgr->setReturnValue('_checkMenus', true);
-            $oPkgMgr->setReturnValue('_registerSchema', true);
-            $oPkgMgr->setReturnValue('_registerPreferences', true);
-            //$oPkgMgr->setReturnValue('_registerSettings', true);
-            $oPkgMgr->setReturnValue('_registerPluginVersion', true);
+            // A plugin manager that leaves the database alone, for both the
+            // SimpleTest and PHPUnit runners
+            $oPkgMgr = new class extends OX_PluginManager {
+                // install tasks
+                public function _auditInit()
+                {
+                    return true;
+                }
 
-            // uninstall tasks
-            //$oPkgMgr->setReturnValue('_checkDependenciesForUninstallOrDisable', true);
-            $oPkgMgr->setReturnValue('_unregisterPluginVersion', true);
-            $oPkgMgr->setReturnValue('_unregisterPreferences', true);
-            //$oPkgMgr->setReturnValue('_unregisterSettings', true);
-            $oPkgMgr->setReturnValue('_unregisterSchema', true);
-            //$oPkgMgr->setReturnValue('_removeFiles', true);
+                public function _auditSetKeys($aParams, $dbAuditor = false)
+                {
+                    return true;
+                }
+
+                public function _auditStart($aParams, $dbAuditor = false)
+                {
+                    return true;
+                }
+
+                public function _auditUpdate($aParams)
+                {
+                    return true;
+                }
+
+                public function _auditSetID() {}
+
+                public function _checkDatabaseEnvironment($name, $aDbms)
+                {
+                    return true;
+                }
+
+                public function _registerSchema($name, $aSchema)
+                {
+                    return true;
+                }
+
+                public function _registerPreferences($name, $aPreferences = null)
+                {
+                    return true;
+                }
+
+                public function _registerPluginVersion($name, $version)
+                {
+                    return true;
+                }
+
+                public function _runExtensionTasks($event) {}
+
+                // uninstall tasks
+                public function _unregisterPluginVersion($name)
+                {
+                    return true;
+                }
+
+                public function _unregisterPreferences($name, $aPreferences)
+                {
+                    return true;
+                }
+
+                public function _unregisterSchema($name, $aSchema)
+                {
+                    return true;
+                }
+            };
         } else {
             $oPkgMgr = new OX_PluginManager();
         }
@@ -139,6 +170,10 @@ class TestEnv
 
         $aPaths = explode('|', $GLOBALS['_MAX']['CONF']['pluginPaths']['repo']);
         foreach ($aPaths as $i => $path) {
+            // Relative paths are relative to the tests directory, where SimpleTest runs
+            if (!str_starts_with($path, '/')) {
+                $path = MAX_PATH . '/tests/' . $path;
+            }
             if (file_exists($path . $aFile['name'])) {
                 $file = $path . $aFile['name'];
                 break;
@@ -163,8 +198,46 @@ class TestEnv
             }
             $oPkgMgr->enablePackage($pkgName);
             @unlink($aFile['tmp_name']);
+            self::$aInstalledPackages[$pkgName] = $noDb;
+            self::forgetPluginCaches();
         }
         return $result;
+    }
+
+    /**
+     * Uninstalls the packages installed by installPluginPackage() and not
+     * uninstalled yet, such as when a test fails before uninstalling them.
+     */
+    public static function uninstallPluginPackages()
+    {
+        foreach (array_reverse(self::$aInstalledPackages, true) as $pkgName => $noDb) {
+            TestEnv::uninstallPluginPackage($pkgName, $noDb);
+        }
+    }
+
+    /**
+     * Forgets the lists of installed plugins the code caches in statics, as
+     * the installed plugins change between test classes sharing a process.
+     */
+    public static function forgetPluginCaches()
+    {
+        if (class_exists('OA_Maintenance_Priority_DeliveryLimitation_Factory', false)) {
+            OA_Maintenance_Priority_DeliveryLimitation_Factory::$aPlugins = null;
+        }
+
+        // The plugin manager rewrites the DataObject schema and links files,
+        // which DB_DataObject only reads once
+        unset($GLOBALS['_DB_DATAOBJECT']['INI'], $GLOBALS['_DB_DATAOBJECT']['LINKS']);
+
+        // _includeDeliveryPluginFile() marks a plugin file it looked for even
+        // when the file was missing, so that it never looks again: forget the
+        // files it didn't include, which a package installed now may provide
+        $aIncluded = array_flip(get_included_files());
+        foreach (array_keys($GLOBALS['_MAX']['FILES'] ?? []) as $fileName) {
+            if (str_starts_with($fileName, '/') && !isset($aIncluded[MAX_PATH . $fileName])) {
+                unset($GLOBALS['_MAX']['FILES'][$fileName]);
+            }
+        }
     }
 
     public static function uninstallPluginPackage($pkgName, $noDb = true)
@@ -174,6 +247,8 @@ class TestEnv
         $oPkgMgr = TestEnv::getPluginPackageManager($noDb);
 
         $result = $oPkgMgr->uninstallPackage($pkgName, true);
+        unset(self::$aInstalledPackages[$pkgName]);
+        self::forgetPluginCaches();
         /*if (!$result)
         {
             $errormsg = 'TestEnv unable to uninstall plugins in '.$pkgName;
@@ -232,9 +307,32 @@ class TestEnv
     public static function teardownDB()
     {
         $aConf = $GLOBALS['_MAX']['CONF'];
-        $result = OA_DB::dropDatabase($aConf['database']['name']);
+        OA_DB::dropDatabase($aConf['database']['name']);
+        TestEnv::closeConnections();
+    }
+
+    /**
+     * Closes the connections to the test database, and forgets the objects
+     * that would reconnect: a connection left open keeps PostgreSQL from
+     * dropping the database, until it gives up after 5 seconds.
+     */
+    public static function closeConnections()
+    {
+        if (isset($GLOBALS['_OA']['CONNECTIONS'])) {
+            OA_DB::disconnectAll();
+        }
         unset($GLOBALS['_OA']['CONNECTIONS']);
         $GLOBALS['_MDB2_databases'] = [];
+        // The cached table classes, WACT and delivery connections keep the
+        // connection, and the temporary tables flagged as created are gone
+        // with it
+        unset(
+            $GLOBALS['_OA']['TABLES'],
+            $GLOBALS['_OA']['DB_TABLES'],
+            $GLOBALS['DatabaseConnectionObj'],
+            $GLOBALS['_MAX']['ADMIN_DB_LINK'],
+            $GLOBALS['_MAX']['RAW_DB_LINK'],
+        );
     }
 
     /**
@@ -300,6 +398,199 @@ class TestEnv
     }
 
     /**
+     * A method to set up the environment based on
+     * the layer the test/s is/are in.
+     *
+     * @param string $layer The layer the test/s is/are in.
+     * @param bool $keepDatabase True if the dabase needs to be preserved.
+     */
+    public static function setupEnv($layer, $keepDatabase = false)
+    {
+        $layer ??= $GLOBALS['_MAX']['TEST']['layerEnv'] ?? $_GET['layer'];
+        $type = $GLOBALS['_MAX']['TEST']['test_type'];
+        $envType = $GLOBALS['_MAX']['TEST'][$type . '_layers'][$layer][1];
+        // Ensure the config file is fresh
+        TestEnv::restoreConfig();
+        $withTables = $envType == DB_WITH_TABLES || $envType == DB_WITH_DATA;
+        // A new database with the core tables comes from the snapshot of the
+        // first one, when there is one
+        $restored = !$keepDatabase && $withTables && TestEnv::restoreSchemaSnapshot();
+        // Tear down the database, if needed
+        if (!$keepDatabase && !$restored) {
+            TestEnv::teardownDB();
+        }
+        TestEnv::backupPluginSchemaFiles();
+        // Setup the database, if needed
+        if ($envType == DB_NO_TABLES) {
+            TestEnv::setupDB($keepDatabase);
+        } elseif ($withTables && !$restored) {
+            TestEnv::setupDB($keepDatabase);
+            TestEnv::setupCoreTables();
+            if (!$keepDatabase) {
+                TestEnv::takeSchemaSnapshot();
+            }
+        }
+        if ($envType == DB_WITH_DATA) {
+            TestEnv::setupDefaultData();
+        }
+        if ($envType == DB_WITH_TABLES || $envType == DB_WITH_DATA) {
+            // The application variables cached for the previous database
+            require_once MAX_PATH . '/lib/OA/Dal/ApplicationVariables.php';
+            OA_Dal_ApplicationVariables::cleanCache();
+            // The owning accounts and linked records DB_DataObjectCommon
+            // caches by row ID
+            OA_Dal::factoryDO('accounts')->getOwningAccountIds(true);
+            DB_DataObjectCommon::clearCachedLinks();
+            // The tables DataGenerator::cleanUp() would empty, and the ids it
+            // keeps, belong to the previous database
+            DataGenerator::forget();
+        }
+        // Store the layer in a global variable, so the environment
+        // can be completely re-built during tests using the
+        // TestEnv::restoreEnv() method
+        $GLOBALS['_MAX']['TEST']['layerEnv'] = $layer;
+    }
+
+    /**
+     * Keeps what it takes to create the test database with the core tables
+     * again quickly: creating the tables one by one, with their indexes,
+     * takes most of the time of setting up a test class.
+     *
+     * PostgreSQL copies a template database made from it, which this process
+     * drops when it ends. MySQL runs the CREATE TABLE statements it reports
+     * for each table, with the indexes in them.
+     */
+    public static function takeSchemaSnapshot()
+    {
+        self::$aSchemaSnapshot = null;
+        $oDbh = OA_DB::singleton();
+        if (PEAR::isError($oDbh)) {
+            return;
+        }
+        $aSnapshot = ['key' => self::getSchemaSnapshotKey()];
+        if ($oDbh->dsn['phptype'] === 'pgsql') {
+            $name = $GLOBALS['_MAX']['CONF']['database']['name'];
+            // Each process has its own: the tests that run in a separate
+            // process take a snapshot there too
+            $template = $name . '_tpl' . getmypid();
+            // PostgreSQL copies only a database nobody is connected to
+            TestEnv::closeConnections();
+            $oServer = OA_DB::singleton(OA_DB::_getDefaultDsn());
+            if (PEAR::isError($oServer)) {
+                return;
+            }
+            $oServer->standaloneQuery('DROP DATABASE IF EXISTS ' . $oServer->quoteIdentifier($template, true), null, true);
+            $result = $oServer->standaloneQuery('CREATE DATABASE ' . $oServer->quoteIdentifier($template, true)
+                . ' TEMPLATE ' . $oServer->quoteIdentifier($name, true), null, true);
+            if (PEAR::isError($result)) {
+                return;
+            }
+            if (self::$snapshotTemplate === null) {
+                register_shutdown_function(static function (): void {
+                    if (self::$snapshotTemplate !== null) {
+                        TestEnv::closeConnections();
+                        $oServer = OA_DB::singleton(OA_DB::_getDefaultDsn());
+                        if (!PEAR::isError($oServer)) {
+                            $oServer->standaloneQuery('DROP DATABASE IF EXISTS ' . $oServer->quoteIdentifier(self::$snapshotTemplate, true), null, true);
+                        }
+                    }
+                });
+            }
+            self::$snapshotTemplate = $template;
+            $aSnapshot['template'] = $template;
+        } elseif (in_array($oDbh->dsn['phptype'], ['mysql', 'mysqli'], true)) {
+            $aSnapshot['tables'] = [];
+            foreach ($oDbh->queryCol('SHOW TABLES') as $table) {
+                $aRow = $oDbh->queryRow('SHOW CREATE TABLE ' . $oDbh->quoteIdentifier($table, true), null, MDB2_FETCHMODE_ORDERED);
+                if (PEAR::isError($aRow)) {
+                    return;
+                }
+                $aSnapshot['tables'][] = $aRow[1];
+            }
+        } else {
+            return;
+        }
+        self::$aSchemaSnapshot = $aSnapshot;
+    }
+
+    /**
+     * Creates the test database again with the core tables, from the snapshot
+     * takeSchemaSnapshot() took with the same database configuration.
+     *
+     * @return bool False when there is no snapshot to restore, or it failed
+     */
+    public static function restoreSchemaSnapshot()
+    {
+        $aSnapshot = self::$aSchemaSnapshot;
+        if ($aSnapshot === null || $aSnapshot['key'] !== self::getSchemaSnapshotKey()) {
+            return false;
+        }
+        TestEnv::teardownDB();
+        if (isset($aSnapshot['template'])) {
+            $oServer = OA_DB::singleton(OA_DB::_getDefaultDsn());
+            $result = PEAR::isError($oServer) ? $oServer : $oServer->standaloneQuery(
+                'CREATE DATABASE ' . $oServer->quoteIdentifier($GLOBALS['_MAX']['CONF']['database']['name'], true)
+                . ' TEMPLATE ' . $oServer->quoteIdentifier($aSnapshot['template'], true),
+                null,
+                true,
+            );
+        } else {
+            TestEnv::setupDB();
+            $oDbh = OA_DB::singleton();
+            $result = $oDbh;
+            foreach ($aSnapshot['tables'] as $query) {
+                $result = $oDbh->exec($query);
+                if (PEAR::isError($result)) {
+                    break;
+                }
+            }
+        }
+        if (PEAR::isError($result)) {
+            // Set up the database the slow way, and take a new snapshot
+            self::$aSchemaSnapshot = null;
+            TestEnv::teardownDB();
+
+            return false;
+        }
+        // Set up the core tables class as creating them did: some code relies
+        // on the MDB2 modules its schema loads on the connection
+        OA_DB_Table_Core::destroy();
+        OA_DB_Table_Core::singleton();
+
+        return true;
+    }
+
+    /**
+     * The configuration a snapshot of the database is valid for.
+     */
+    private static function getSchemaSnapshotKey(): string
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+
+        return md5(serialize(array_map(
+            static fn(string $section): mixed => $aConf[$section] ?? null,
+            ['database', 'databaseCharset', 'databaseMysql', 'databasePgsql', 'table'],
+        )));
+    }
+
+    /**
+     * A method to tear down the environment based on
+     * the layer the test/s is/are in.
+     *
+     * @param string $layer The layer the test/s is/are in.
+     */
+    public static function teardownEnv($layer)
+    {
+        $type = $GLOBALS['_MAX']['TEST']['test_type'];
+        $envType = $GLOBALS['_MAX']['TEST'][$type . '_layers'][$layer][1];
+        if ($envType != NO_DB) {
+            // Don't tear down the DB, it will be dropped at the next test execution
+            //TestEnv::teardownDB();
+            TestEnv::restorePluginSchemaFiles();
+        }
+    }
+
+    /**
      * A method for restoring the testing environment database setup.
      * This method can normaly be avoided by using transactions to
      * rollback database changes during testing, but sometimes a
@@ -319,7 +610,7 @@ class TestEnv
             TestEnv::dropTempTables();
         }
         // Truncate all known core tables
-        $oTable = &OA_DB_Table_Core::singleton();
+        $oTable = OA_DB_Table_Core::singleton();
         $oTable->truncateAllTables();
         // Reset all database sequences
         $oTable->resetAllSequences();
@@ -327,7 +618,7 @@ class TestEnv
         $oServiceLocator = OA_ServiceLocator::instance();
         unset($oServiceLocator->aService);
         // Re-set up the test environment
-        TestRunner::setupEnv($GLOBALS['_MAX']['TEST']['layerEnv'], true);
+        TestEnv::setupEnv($GLOBALS['_MAX']['TEST']['layerEnv'], true);
     }
 
     public static function dropTempTables()
@@ -341,7 +632,7 @@ class TestEnv
                 $oTable->dropTable($tableName);
             }
         }
-        $oTable = &OA_DB_Table_Statistics::singleton();
+        $oTable = OA_DB_Table_Statistics::singleton();
         foreach ($oTable->aDefinition['tables'] as $tableName => $aTable) {
             if ($oTable->existsTemporaryTable($tableName)) {
                 $oTable->truncateTable($tableName);
@@ -372,7 +663,7 @@ class TestEnv
      */
     public static function truncateAllTables()
     {
-        $oTable = &OA_DB_Table_Core::singleton();
+        $oTable = OA_DB_Table_Core::singleton();
         $oTable->truncateAllTables();
         $oTable->resetAllSequences();
     }
@@ -503,14 +794,12 @@ class TestEnv
         $aDataset   = TestEnv::getDataSQL($source, $mode);
         $pattern    = "INSERT INTO (?P<table>[\w\W]+) \((?P<columns>[\w\W\s]+)\) VALUES \((?P<values>[\W\w\S]+)\);";
         foreach ($aDataset as $k => $v) {
-            switch ($mode) {
-                case 'insert':
-                    if (preg_match("/{$pattern}/U", $v, $aMatches)) {
-                        $aColumns   = explode(',', $aMatches['columns']);
-                        $aValues    = explode(",", $aMatches['values']);
-                        $aTables[$aMatches['table']][]  = ['columns' => $aColumns, 'values' => $aValues];
-                    }
-                    break;
+            if ($mode == 'insert') {
+                if (preg_match("/{$pattern}/U", $v, $aMatches)) {
+                    $aColumns   = explode(',', $aMatches['columns']);
+                    $aValues    = explode(",", $aMatches['values']);
+                    $aTables[$aMatches['table']][]  = ['columns' => $aColumns, 'values' => $aValues];
+                }
             }
         }
         $fh = fopen(MAX_PATH . "/var/testdata.php", 'w');

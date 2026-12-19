@@ -129,6 +129,12 @@ class HTML_QuickForm_Renderer_Array extends HTML_QuickForm_Renderer
     var $_sectionCount;
 
    /**
+    * Index of the next element, to keep the elements in the form order
+    * @var integer
+    */
+    var $_elementIdx;
+
+   /**
     * Current section number
     * @var integer
     */

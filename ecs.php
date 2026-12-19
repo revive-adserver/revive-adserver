@@ -24,12 +24,21 @@ return ECSConfig::configure()
             __DIR__ . '/www/delivery_dev',
             __DIR__ . '/www/devel',
             __DIR__ . '/tests/testClasses',
+            __DIR__ . '/tests/Functional',
+            __DIR__ . '/tests/Integration',
+            __DIR__ . '/tests/Tools',
+            __DIR__ . '/tests/Unit',
+            __DIR__ . '/tests/TestCase.php',
+            __DIR__ . '/tests/bootstrap.php',
         ],
         glob(__DIR__ . '/lib/*.php'),
         glob(__DIR__ . '/*.php'),
         glob(__DIR__ . '/tests/.php'),
     ))
     ->withSkip([
+        // The plugins are built from plugins_repo, or come from other projects
+        __DIR__ . '/plugins',
+        __DIR__ . '/www/admin/plugins',
         __DIR__ . '/plugins_repo/openXDeveloperToolbox',
         __DIR__ . '/www/devel/lib/xajax/examples',
     ])

@@ -26,6 +26,7 @@ class OA_DB_Upgrade
 
     public $path_changes;
     public $file_schema;
+    public $path_schema;
     public $file_changes;
     public $file_migrate;
 

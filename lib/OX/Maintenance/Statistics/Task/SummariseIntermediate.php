@@ -332,7 +332,7 @@ class OX_Maintenance_Statistics_Task_MigrateBucketData extends OX_Maintenance_St
             foreach ($aPluginInfo['contents'] as $aContents) {
                 if ($aContents['extends'] == 'deliveryLog') {
                     foreach ($aContents['components'] as $aComponent) {
-                        $oComponent = &OX_Component::factory('deliveryLog', $aContents['name'], $aComponent['name']);
+                        $oComponent = OX_Component::factory('deliveryLog', $aContents['name'], $aComponent['name']);
                         if ($oComponent->enabled) {
                             $destinationTable = $oComponent->getStatisticsTableName();
                             $aSummariseComponents[$destinationTable][$oComponent::class] = $oComponent;

@@ -235,9 +235,8 @@ class TestRunner
                 }
             }
             return 'Database: ' . $aConf['database']['type'] . ' (' . $version . ') on  ' . $aConf['database']['host'];
-        } else {
-            return '';
         }
+        return '';
     }
 
     /**
@@ -249,33 +248,7 @@ class TestRunner
      */
     public static function setupEnv($layer, $keepDatabase = false)
     {
-        if (is_null($layer)) {
-            $layer = $_GET['layer'];
-        }
-        $type = $GLOBALS['_MAX']['TEST']['test_type'];
-        $envType = $GLOBALS['_MAX']['TEST'][$type . '_layers'][$layer][1];
-        // Ensure the config file is fresh
-        TestEnv::restoreConfig();
-        // Tear down the database, if needed
-        if (!$keepDatabase) {
-            TestEnv::teardownDB();
-        }
-        TestEnv::backupPluginSchemaFiles();
-        // Setup the database, if needed
-        if ($envType == DB_NO_TABLES) {
-            TestEnv::setupDB($keepDatabase);
-        } elseif ($envType == DB_WITH_TABLES) {
-            TestEnv::setupDB($keepDatabase);
-            TestEnv::setupCoreTables();
-        } elseif ($envType == DB_WITH_DATA) {
-            TestEnv::setupDB($keepDatabase);
-            TestEnv::setupCoreTables();
-            TestEnv::setupDefaultData();
-        }
-        // Store the layer in a global variable, so the environment
-        // can be completely re-built during tests using the
-        // TestEnv::restoreEnv() method
-        $GLOBALS['_MAX']['TEST']['layerEnv'] = $layer;
+        TestEnv::setupEnv($layer, $keepDatabase);
     }
 
     /**
@@ -284,15 +257,9 @@ class TestRunner
      *
      * @param string $layer The layer the test/s is/are in.
      */
-    public function teardownEnv($layer)
+    public static function teardownEnv($layer)
     {
-        $type = $GLOBALS['_MAX']['TEST']['test_type'];
-        $envType = $GLOBALS['_MAX']['TEST'][$type . '_layers'][$layer][1];
-        if ($envType != NO_DB) {
-            // Don't tear down the DB, it will be dropped at the next test execution
-            //TestEnv::teardownDB();
-            TestEnv::restorePluginSchemaFiles();
-        }
+        TestEnv::teardownEnv($layer);
     }
 
     /**
@@ -342,9 +309,7 @@ class TestRunner
                     break;
             }
             // For compatibility with legacy Web runner, pretend that commandline arguments came in through GET
-            if (!isset($_GET[$name])) {
-                $_GET[$name] = $value;
-            }
+            $_GET[$name] ??= $value;
         }
     }
 
@@ -371,11 +336,9 @@ class TestRunner
     public function _createDefaultReporter()
     {
         if (SimpleReporter::inCli()) {
-            $reporter = new TextReporter();
-        } else {
-            $reporter = new HtmlReporter();
+            return new TextReporter();
         }
-        return $reporter;
+        return new HtmlReporter();
     }
 
     /**

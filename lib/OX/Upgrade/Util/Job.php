@@ -50,7 +50,7 @@ class OX_Upgrade_Util_Job
      * Check if it's install process and given step is completed
      *
      * @param string $step
-     * @param string $result result array (should contains name, type, status and errors fields)
+     * @param array $result result array (should contains name, type, status and errors fields)
      * @return bool
      */
     public static function isInstallerStepCompleted($step, &$result)
