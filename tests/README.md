@@ -87,10 +87,36 @@ set `memcachedServers` under `[oxMemcached]` in `var/test.conf.php` (for example
 `memcachedServers = 127.0.0.1:11211`). Use a dedicated test instance because the
 tests flush the server's cache.
 
+### In parallel
+
+`tests/Tools/Parallel/run.php` runs the suites in parallel shards, one for
+each CPU by default:
+
+```bash
+php tests/Tools/Parallel/run.php --shards=4 --log-junit=build/junit.xml
+php tests/Tools/Parallel/run.php tests/Integration/OA -- --display-deprecations
+```
+
+- Each shard runs in its own copy of the checkout, under `build/parallel/`,
+  because the tests write to `var/`, `plugins/` and other folders. The copies
+  are removed when the tests pass, or kept with `--keep`.
+- Each shard has its own database: the configured name with a `_p<shard>`
+  suffix, so the database user must be able to create them.
+- The classes are split by the times of the last run, from PHPUnit's result
+  cache in `var/cache/tools/phpunit/`, which the runner keeps up to date.
+  Test files that share something outside the checkout and its database,
+  like the Memcached tests, which flush the server, are kept in one shard:
+  see `Runner::TOGETHER`.
+- The shards' JUnit logs and PHP coverage files (`--coverage-php`) are merged
+  into one, with the checkout's paths. PHPUnit's options go after `--`.
+
+With one shard, PHPUnit runs in the checkout itself.
+
 ### Ant / CI
 
-`ant test-all` (via `tests.xsl`) runs PHPUnit first, all three suites, with coverage when PCOV
-is loaded and enabled, then SimpleTest. SimpleTest is skipped when PHPUnit
+`ant test-all` (via `tests.xsl`) runs PHPUnit first, all three suites in
+parallel shards, with coverage when PCOV is loaded and enabled, then
+SimpleTest. CI caches PHPUnit's result cache between runs, for the split. SimpleTest is skipped when PHPUnit
 fails. With no SimpleTest tests in the checkout, it reports empty layers and
 passes.
 

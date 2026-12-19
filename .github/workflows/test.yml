@@ -137,6 +137,15 @@ jobs:
           restore-keys: |
             php-${{ matrix.php-version }}-composer-
 
+      - name: Cache the PHPUnit test times
+        uses: actions/cache@v6
+        with:
+          # The parallel runner splits the test classes by the times of the last run
+          path: var/cache/tools/phpunit
+          key: "phpunit-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}-${{ github.run_id }}"
+          restore-keys: |
+            phpunit-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}-
+
       - name: Install dependencies with Composer
         run: composer install --no-interaction --no-ansi --no-progress
 

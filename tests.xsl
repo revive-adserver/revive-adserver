@@ -50,10 +50,10 @@
           <condition property="test.@{{test.name}}.coverage" value="--coverage-php=${{basedir}}/build/test-coverage/@{{test.name}}.phpunit.cov" else="--no-coverage">
             <equals arg1="0" arg2="${{test.@{{test.name}}.pcov}}"/>
           </condition>
+          <!-- In parallel shards, one for each CPU: see tests/Tools/Parallel/Runner.php -->
           <exec executable="@{{php}}" failonerror="false" resultproperty="test.@{{test.name}}.phpunit">
-            <arg value="lib/vendor/bin/phpunit" />
-            <arg value="--log-junit" />
-            <arg value="${{basedir}}/build/test-reports/@{{test.name}}.phpunit.xml" />
+            <arg value="tests/Tools/Parallel/run.php" />
+            <arg value="--log-junit=${{basedir}}/build/test-reports/@{{test.name}}.phpunit.xml" />
             <arg value="${{test.@{{test.name}}.coverage}}" />
           </exec>
           <echo>after phpunit tests</echo>
