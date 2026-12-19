@@ -97,8 +97,8 @@ class OA_Dll_Publisher extends OA_Dll
         ) {
             return false;
         }
-        // Check that an agencyID exists and that the user has permissions.
-        return (bool) $this->checkAgencyPermissions($oPublisher->agencyId);
+        // Check that an agency is given when adding, that it exists and that the user has permissions
+        return (bool) $this->checkAgencyPermissions($oPublisher->agencyId, !isset($oPublisher->publisherId));
     }
 
     /**

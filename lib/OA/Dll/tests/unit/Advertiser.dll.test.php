@@ -123,6 +123,28 @@ class OA_Dll_AdvertiserTest extends DllUnitTestCase
 
 
     /**
+     * A method to test that adding requires an agency, which the admin
+     * account, unlike a manager one, has no default for.
+     */
+    public function testAddRequiresAgency()
+    {
+        $dllAdvertiserPartialMock = new PartialMockOA_Dll_Advertiser_AdvertiserTest($this);
+        $dllAdvertiserPartialMock->setReturnValue('checkPermissions', true);
+
+        $oAdvertiserInfo = new OA_Dll_AdvertiserInfo();
+        $oAdvertiserInfo->advertiserName = 'test Advertiser';
+
+        $this->assertFalse($dllAdvertiserPartialMock->modify($oAdvertiserInfo));
+        $this->assertEqual($dllAdvertiserPartialMock->getLastError(), "Field 'agencyId' is required");
+        $this->assertFalse(isset($oAdvertiserInfo->advertiserId));
+
+        $oAdvertiserInfo = new OA_Dll_AdvertiserInfo();
+        $oAdvertiserInfo->advertiserName = 'test Advertiser';
+        $oAdvertiserInfo->agencyId = $this->agencyId;
+        $this->assertTrue($dllAdvertiserPartialMock->modify($oAdvertiserInfo), $dllAdvertiserPartialMock->getLastError());
+    }
+
+    /**
      * A method to test get and getList method.
      */
     public function testGetAndGetList()

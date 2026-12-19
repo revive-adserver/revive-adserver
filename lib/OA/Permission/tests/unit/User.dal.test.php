@@ -117,6 +117,39 @@ class Test_OA_Permission_User extends UnitTestCase
     }
 
     /**
+     * A method to test that a website account without an agency, e.g. one added
+     * through the API before 6.1.2, gets an agency ID that matches no agency,
+     * rather than the empty one that means no restriction
+     */
+    public function testLoadAccountDataWithoutAgency()
+    {
+        $doAffiliates = OA_Dal::factoryDO('affiliates');
+        $doAffiliates->agencyid = $this->agencyId;
+        $affiliateId = DataGenerator::generateOne($doAffiliates);
+
+        $doAffiliates = OA_Dal::staticGetDO('affiliates', $affiliateId);
+        $doAffiliates->agencyid = 0;
+        $doAffiliates->update();
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'user4';
+        $doUsers->default_account_id = $doAffiliates->account_id;
+        DataGenerator::generateOne($doUsers);
+
+        $oTestErrorHandler = new TestErrorHandler();
+        PEAR::pushErrorHandling(PEAR_ERROR_CALLBACK, [&$oTestErrorHandler, 'handleErrors']);
+
+        $oPermUser = new OA_Permission_User($doUsers);
+
+        PEAR::popErrorHandling();
+
+        $this->assertEqual(count($oTestErrorHandler->aErrors), 1);
+        $this->assertEqual($oTestErrorHandler->aErrors[0]->message, 'No manager associated with the account');
+        $this->assertEqual($oPermUser->aAccount['account_type'], OA_ACCOUNT_TRAFFICKER);
+        $this->assertIdentical($oPermUser->aAccount['agency_id'], -1);
+    }
+
+    /**
      * A method to test _clearAccountData method
      */
     public function test_clearAccountData()

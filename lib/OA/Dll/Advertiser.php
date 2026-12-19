@@ -96,8 +96,8 @@ class OA_Dll_Advertiser extends OA_Dll
         ) {
             return false;
         }
-        // Check that an agencyID exists and that the user has permissions.
-        return (bool) $this->checkAgencyPermissions($oAdvertiser->agencyId);
+        // Check that an agency is given when adding, that it exists and that the user has permissions
+        return (bool) $this->checkAgencyPermissions($oAdvertiser->agencyId, !isset($oAdvertiser->advertiserId));
     }
 
     /**

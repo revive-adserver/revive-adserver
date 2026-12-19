@@ -131,6 +131,9 @@ class OA_Permission_User
 
                     if (empty($this->aAccount['agency_id'])) {
                         MAX::raiseError("No manager associated with the account");
+                        // An empty agency ID means no restriction, as for the admin
+                        // account: use one that matches no agency instead
+                        $this->aAccount['agency_id'] = -1;
                     }
                 }
             } else {

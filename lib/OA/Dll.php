@@ -403,8 +403,21 @@ class OA_Dll extends OA_BaseObjectWithErrors
         return OA_Permission::getAgencyId();
     }
 
-    public function checkAgencyPermissions($agencyId)
+    /**
+     * Checks that the agency exists and that the user can use it.
+     *
+     * @param int $agencyId
+     * @param bool $required Whether an agency must be given, e.g. when adding
+     *                       an entity: entities without an agency don't belong
+     *                       to any manager
+     * @return bool
+     */
+    public function checkAgencyPermissions($agencyId, $required = false)
     {
+        if (empty($agencyId) && $required) {
+            $this->raiseError('Field \'agencyId\' is required');
+            return false;
+        }
         if (!empty($agencyId)) {
             if (!$this->checkIdExistence('agency', $agencyId)) {
                 return false;
