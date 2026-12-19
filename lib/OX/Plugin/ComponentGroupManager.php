@@ -167,7 +167,8 @@ class OX_Plugin_ComponentGroupManager
 
     public function &_getOX_Plugin_UpgradeComponentGroup(&$aGroup, $oSender)
     {
-        return new OX_Plugin_UpgradeComponentGroup($aGroup, $this);
+        $upgrader = new OX_Plugin_UpgradeComponentGroup($aGroup, $this);
+        return $upgrader;
     }
 
     public function _canUpgradeComponentGroup(&$aGroup)
@@ -1098,7 +1099,7 @@ class OX_Plugin_ComponentGroupManager
      */
     public function _hasDependencies($name, $aExcludes = null)
     {
-        $hasDependencies = false;
+        $hasDependencies = [];
         $aDepends = $this->_loadDependencyArray();
         if ($aDepends && isset($aDepends[$name]) && isset($aDepends[$name]['isDependedOnBy'])) {
             $aConf = $GLOBALS['_MAX']['CONF']['pluginGroupComponents'];
@@ -1114,7 +1115,7 @@ class OX_Plugin_ComponentGroupManager
         if ($hasDependencies && $aExcludes) {
             return array_diff($hasDependencies, $aExcludes);
         }
-        return $hasDependencies;
+        return $hasDependencies ?: false;
     }
 
     /**
@@ -1212,9 +1213,17 @@ class OX_Plugin_ComponentGroupManager
             closedir($dh);
         }
         @rmdir($pathChg);
-        @rmdir($pathEtc . '_lang/');
-        @rmdir($pathEtc . '_lang/po/');
         @rmdir($pathEtc);
+
+        // translations : not declared in definition xml either, delete the ones in the plugin's _lang folder
+        $pathLang = $pathPlugin . '/_lang/';
+        foreach (array_merge(glob($pathLang . 'po/*') ?: [], glob($pathLang . '*') ?: []) as $file) {
+            if (is_file($file) && preg_match('#/[a-z][a-z](?:_[A-Z][A-Z])?\.(?:mo|pot?)$#D', $file)) {
+                @unlink($file);
+            }
+        }
+        @rmdir($pathLang . 'po/');
+        @rmdir($pathLang);
         @rmdir($pathPlugin);
         return true;
     }
@@ -1332,13 +1341,13 @@ class OX_Plugin_ComponentGroupManager
                 }
                 if ((!is_a($aObjects[$name]['dbo'], 'DataObjects_' . ucfirst($table)))
                      ||
-                     (!is_a($aObjects[$name]['dbo'], 'DB_DataObjectCommon'))
+                     (!$aObjects[$name]['dbo'] instanceof DB_DataObjectCommon)
                 ) {
                     $aResult[$table]['dataobject'] = 'ERROR: dataobject problems found, details in debug.log ';
                     if (!is_a($aObjects[$name]['dbo'], 'DataObjects_' . ucfirst($table))) {
                         $this->_logError('Dataobject classname mismatch ' . $aObjects[$name]['dbo']::class . ' should be DataObjects_' . ucfirst($table), PEAR_LOG_ERR);
                     }
-                    if (!is_a($aObjects[$name]['dbo'], 'DB_DataObjectCommon')) {
+                    if (!$aObjects[$name]['dbo'] instanceof DB_DataObjectCommon) {
                         $this->_logError('Dataobject classtype mismatch ' . $aObjects[$name]['dbo']::class . ' is not a DataObjectCommon', PEAR_LOG_ERR);
                     }
                 } else {

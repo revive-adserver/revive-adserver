@@ -60,6 +60,8 @@ class MAX_Dal_Admin_Acls extends MAX_Dal_Common
         if ($orderBy) {
             $query .= " ORDER BY " . $this->oDbh->quoteIdentifier($orderBy);
         }
-        return DBC::NewRecordSet($query);
+        $rs = DBC::NewRecordSet($query);
+
+        return $rs;
     }
 }

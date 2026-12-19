@@ -43,7 +43,8 @@ class OX_Extension_admin extends OX_Extension_Common
 
     public function &_getGroupManagerObject()
     {
-        return new OX_Plugin_ComponentGroupManager();
+        $groupManager = new OX_Plugin_ComponentGroupManager();
+        return $groupManager;
     }
 
     public function _cacheMergedMenu($accountType)

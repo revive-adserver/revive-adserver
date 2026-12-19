@@ -554,7 +554,11 @@ class MDB2_Driver_pgsql extends MDB2_Driver_Common
             }
 
             if (!$this->opened_persistent || $force) {
-                @pg_close($this->connection);
+                try {
+                    @pg_close($this->connection);
+                } catch (\Error $e) {
+                    // pg_connect() shares connections: another instance closed it already
+                }
             }
         }
         return parent::disconnect($force);

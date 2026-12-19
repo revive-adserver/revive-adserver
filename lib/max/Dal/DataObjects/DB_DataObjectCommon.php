@@ -35,6 +35,13 @@ define('OX_DATAOBJECT_NULL', 'NULL');
  */
 class DB_DataObjectCommon extends DB_DataObject
 {
+    /**
+     * The linked records getCachedLink() has read, by table, link and key
+     *
+     * @var array
+     */
+    private static $aCachedLinks = [];
+
     public $account_id;
     /**
      * @var string
@@ -301,20 +308,26 @@ class DB_DataObjectCommon extends DB_DataObject
      */
     public function getCachedLink($key, $table, $link)
     {
-        static $cachedTables;
-        $cachedTables ??= [];
-        if (isset($cachedTables[$table][$link][$this->$key])) {
+        if (isset(self::$aCachedLinks[$table][$link][$this->$key])) {
             $doCheck = OA_Dal::factoryDO($table);
-            $doCheck->setFrom($cachedTables[$table][$link][$this->$key]);
+            $doCheck->setFrom(self::$aCachedLinks[$table][$link][$this->$key]);
             $doCheck->N = 1;
         } else {
             $doCheck = $this->getLink($key, $table, $link);
             if (!$doCheck) {
                 return null;
             }
-            $cachedTables[$table][$link][$this->$key] = $doCheck->toArray();
+            self::$aCachedLinks[$table][$link][$this->$key] = $doCheck->toArray();
         }
         return $doCheck;
+    }
+
+    /**
+     * Forgets the linked records getCachedLink() has cached.
+     */
+    public static function clearCachedLinks()
+    {
+        self::$aCachedLinks = [];
     }
 
     /**

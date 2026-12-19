@@ -349,7 +349,7 @@ class DB_DataObject_Cast {
     * @access   public
     */
 
-    function toString($to=false,$db)
+    function toString($to,$db)
     {
         // if $this->type is not set, we are in serious trouble!!!!
         // values for to:
@@ -381,7 +381,7 @@ class DB_DataObject_Cast {
 
         switch ($db->dsn["phptype"]) {
             case 'pgsql':
-                return "'".pg_escape_bytea($this->value)."'::bytea";
+                return "'".pg_escape_bytea($db->connection, $this->value)."'::bytea";
 
             case 'mysql':
                 return "'".mysql_real_escape_string($this->value,$db->connection)."'";

@@ -717,11 +717,11 @@ class MDB2_Schema_Validate
             break;
         case 'float':
         case 'double':
-            if ($field_value != (double)$field_value) {
+            if ($field_value != (float)$field_value) {
                 return $this->raiseError(MDB2_SCHEMA_ERROR_VALIDATE,
                     '"'.$field_value.'" is not of type "'.$field_def['type'].'"');
             }
-            $field_value = (double)$field_value;
+            $field_value = (float)$field_value;
             break;
         }
         return true;

@@ -318,7 +318,7 @@ class OX_Maintenance
         // Calculate the date before which it is valid to prune data
         $oServiceLocator = OA_ServiceLocator::instance();
         $oNowDate = &$oServiceLocator->get('now');
-        if (is_null($oNowDate) || !is_a($oNowDate, 'Date')) {
+        if (is_null($oNowDate) || !$oNowDate instanceof Date) {
             return;
         }
         $oPruneDate = new Date();

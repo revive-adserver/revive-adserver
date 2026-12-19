@@ -318,7 +318,7 @@ class MAX_Plugin
             return false;
         }
         foreach ($aPlugins as $key => $oPlugin) {
-            if (!is_a($oPlugin, 'MAX_Plugin_Common')) {
+            if (!$oPlugin instanceof MAX_Plugin_Common) {
                 MAX::raiseError('Bad argument: Not an array of plugins.', MAX_ERROR_INVALIDARGS);
                 return false;
             }

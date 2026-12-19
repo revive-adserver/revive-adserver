@@ -80,7 +80,7 @@ class OA_DB_Table
      * @return mixed Reference to an MDB2 connection resource, or PEAR_Error
      *               on failure to connect.
      */
-    public function &_getDbConnection()
+    public function _getDbConnection()
     {
         return OA_DB::singleton();
     }
@@ -99,7 +99,7 @@ class OA_DB_Table
     public function init($file, $useCache = true)
     {
         // Ensure that the schema XML file can be read
-        if (!is_readable($file)) {
+        if (!is_string($file) || !is_readable($file)) {
             OA::debug('Unable to read the database XML schema file: ' . $file, PEAR_LOG_ERR);
             return false;
         }

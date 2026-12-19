@@ -46,14 +46,14 @@ define('DATE_SPAN_INPUT_FORMAT_NNSV', 1);
  *
  * @global string
  */
-$_DATE_SPAN_FORMAT  = '%C';
+$GLOBALS['_DATE_SPAN_FORMAT'] = '%C';
 
 /**
  * Default time format when converting from a string.
  *
  * @global mixed
  */
-$_DATE_SPAN_INPUT_FORMAT = DATE_SPAN_INPUT_FORMAT_NNSV;
+$GLOBALS['_DATE_SPAN_INPUT_FORMAT'] = DATE_SPAN_INPUT_FORMAT_NNSV;
 
 /**
  * Generic time span handling class for PEAR.
@@ -125,9 +125,9 @@ class Date_Span {
      */
     function set($time = 0, $format = null)
     {
-        if (is_a($time, 'date_span')) {
+        if ($time instanceof Date_Span) {
             return $this->copy($time);
-        } elseif (is_a($time, 'date') and is_a($format, 'date')) {
+        } elseif ($time instanceof Date and $format instanceof Date) {
             return $this->setFromDateDiff($time, $format);
         } elseif (is_array($time)) {
             return $this->setFromArray($time);
@@ -350,7 +350,7 @@ class Date_Span {
             $this->setFromArray(array($day, $hour, $minute, $second));
         // If format is a integer, it uses a predefined format
         // detection method.
-        } elseif (is_integer($format)) {
+        } elseif (is_int($format)) {
             switch ($format) {
                 case DATE_SPAN_INPUT_FORMAT_NNSV:
                     $time = preg_split('/\D+/', $time);
@@ -458,7 +458,7 @@ class Date_Span {
      */
     function setFromDateDiff($date1, $date2)
     {
-        if (!is_a($date1, 'date') or !is_a($date2, 'date')) {
+        if (!$date1 instanceof Date or !$date2 instanceof Date) {
             return false;
         }
         $date1->toUTC();
@@ -490,7 +490,7 @@ class Date_Span {
      */
     function copy($time)
     {
-        if (is_a($time, 'date_span')) {
+        if ($time instanceof Date_Span) {
             $this->second = $time->second;
             $this->minute = $time->minute;
             $this->hour   = $time->hour;

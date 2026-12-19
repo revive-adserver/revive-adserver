@@ -477,8 +477,9 @@ function &OA_aclGetComponentFromType($type)
         array_unshift($aComponentIdentifier, 'deliveryLimitations');
     }
     [$extension, $group, $name] = $aComponentIdentifier;
+    $oComponent = OX_Component::factory($extension, $group, $name);
 
-    return OX_Component::factory($extension, $group, $name);
+    return $oComponent;
 }
 
 /**
@@ -518,7 +519,7 @@ function OA_aclRecompileAclsForTable($aclsTable, $idColumn, $page, $objectTable,
         return $result;
     }
 
-    $dalAcls = &OA_Dal::factoryDAL('acls');
+    $dalAcls = OA_Dal::factoryDAL('acls');
     $rsAcls = $dalAcls->getRsAcls($aclsTable, $idColumn);
     if (PEAR::isError($rsAcls)) {
         return $rsAcls;

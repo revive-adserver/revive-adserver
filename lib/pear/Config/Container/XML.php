@@ -94,7 +94,7 @@ class Config_Container_XML extends XML_Parser
     * @param object $obj        reference to a config object
     * @return mixed returns a PEAR_ERROR, if error occurs or true if ok
     */
-    function &parseDatasrc($datasrc, &$obj)
+    function parseDatasrc($datasrc, &$obj)
     {
         $this->folding = false;
         $this->cdata = null;

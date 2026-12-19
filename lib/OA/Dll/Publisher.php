@@ -175,7 +175,9 @@ class OA_Dll_Publisher extends OA_Dll
 
         // Trim input variables
         foreach (array_keys($publisherData) as $key) {
-            $publisherData[$key] = trim($publisherData[$key]);
+            if (is_string($publisherData[$key])) {
+                $publisherData[$key] = trim($publisherData[$key]);
+            }
         }
 
         // Clear the website if only the pre-filled "http://" is passed

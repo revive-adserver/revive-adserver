@@ -168,6 +168,16 @@ class DataGenerator
     }
 
     /**
+     * Forgets the tables with generated data and the ancestor ids, without
+     * deleting anything: for when the database they were generated in is gone.
+     */
+    public static function forget()
+    {
+        DataGenerator::trackData();
+        DataGenerator::getReferenceId();
+    }
+
+    /**
      * This method allows to store and retreive any primary key's ids which were created
      * for ancestors records
      *
@@ -188,9 +198,9 @@ class DataGenerator
             $ids = [];
         }
         if ($id !== null) {
-            $ids[$table] = $id;
+            $ids[$table ?? ''] = $id;
         }
-        return $ids[$table] ?? false;
+        return $ids[$table ?? ''] ?? false;
     }
 
     /**

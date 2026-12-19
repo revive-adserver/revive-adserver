@@ -409,7 +409,7 @@ function MAX_stringContains($sString, $sToken)
  */
 function MAX_limitationsGetAFromS($sString)
 {
-    return strlen($sString) ? explode(',', $sString) : [];
+    return strlen((string) $sString) ? explode(',', $sString) : [];
 }
 
 /**

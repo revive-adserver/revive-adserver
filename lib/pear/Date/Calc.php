@@ -46,6 +46,11 @@ class Date_Calc
 
     public static function dateNow($format='%Y%m%d')
     {
+        // strftime() is deprecated: use date() for the formats Date_Calc uses
+        $dateFormat = strtr($format, array('%Y' => 'Y', '%m' => 'm', '%d' => 'd'));
+        if (strpos($dateFormat, '%') === false) {
+            return date($dateFormat, time());
+        }
         return(strftime($format,time()));
 
     } // end func dateNow

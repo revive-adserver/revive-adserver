@@ -326,21 +326,26 @@ class OA_DB_Integrity
         return true;
     }
 
+    /**
+     * Replaces the migrator with one whose migration hooks do nothing: the
+     * hooks collected by pruneTasklist() report success, any other fails.
+     */
     public function mockMigration()
     {
-        require_once MAX_PATH . '/lib/simpletest/mock_objects.php';
         require_once MAX_PATH . '/lib/OA/Upgrade/Migration.php';
-        Mock::generatePartial(
-            'Migration',
-            $mockMigrator = 'Migration_' . random_int(0, mt_getrandmax()),
-            array_keys($this->aMigrationMethods),
-        );
-        $this->oDBUpgrader->oMigrator = new $mockMigrator($this);
 
-        foreach ($this->aMigrationMethods as $k => $v) {
-            $this->oDBUpgrader->oMigrator->setReturnValue($k, $v);
-            $this->oDBUpgrader->oMigrator->expectOnce($k);
-        }
+        $this->oDBUpgrader->oMigrator = new class ($this->aMigrationMethods ?? []) extends Migration {
+            public function __construct(
+                private readonly array $aMigrationMethods,
+            ) {
+                parent::__construct();
+            }
+
+            public function __call(string $method, array $args): mixed
+            {
+                return $this->aMigrationMethods[$method] ?? false;
+            }
+        };
     }
 
     public function pruneTasklist($timing)

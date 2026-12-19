@@ -36,7 +36,7 @@ class OA_Maintenance_Priority_DeliveryLimitation_Common extends OA_Maintenance_P
     public function deliveryBlocked($oDate)
     {
         $aConf = $GLOBALS['_MAX']['CONF'];
-        if (!is_a($oDate, 'Date')) {
+        if (!$oDate instanceof Date) {
             return MAX::raiseError(
                 'Parameter passed to OA_Maintenance_Priority_DeliveryLimitation_Common is not a PEAR::Date object',
                 MAX_ERROR_INVALIDARGS,

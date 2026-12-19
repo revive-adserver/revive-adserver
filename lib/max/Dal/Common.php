@@ -73,7 +73,7 @@ class MAX_Dal_Common
     {
         $this->conf = $GLOBALS['_MAX']['CONF'];
         $this->prefix = static::getTablePrefix();
-        $this->oDbh = &$this->_getDbConnection();
+        $this->oDbh = $this->_getDbConnection();
         $this->queryBuilder = $this->_getQueryTool($this->oDbh);
     }
 
@@ -140,7 +140,7 @@ class MAX_Dal_Common
      * @access private
      * @return mixed An instance of the OA_DB class.
      */
-    public function &_getDbConnection()
+    public function _getDbConnection()
     {
         return OA_DB::singleton();
     }
@@ -294,7 +294,7 @@ class MAX_Dal_Common
      */
     public function getOrderColumn($listOrder)
     {
-        return $this->orderListName[$listOrder] ?? $this->orderListName[$this->defaultOrderListName];
+        return $this->orderListName[$listOrder ?? ''] ?? $this->orderListName[$this->defaultOrderListName];
     }
 
     public function _getTablename($tableName)

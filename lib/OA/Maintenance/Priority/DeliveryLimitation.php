@@ -107,13 +107,13 @@ class OA_Maintenance_Priority_DeliveryLimitation
                 // Instantiate an appropriate delivery limitation class for the limitation type
                 $this->aRules[$key] = OA_Maintenance_Priority_DeliveryLimitation_Factory::factory($aDeliveryLimitation);
                 // Is the logical grouping AND or OR?
-                if (!is_a($this->aRules[$key], 'pear_error') && strtolower($this->aRules[$key]->logical) == 'or') {
+                if (!$this->aRules[$key] instanceof PEAR_Error && strtolower($this->aRules[$key]->logical) == 'or') {
                     // Start a new grouping for the next (set of) rule(s)
                     $groupNumber++;
                 }
                 // Store possible "blocking" delivery limitations classes ONLY in
                 // the appropriately numbered operation group, for later testing
-                if (is_a($this->aRules[$key], 'OA_Maintenance_Priority_DeliveryLimitation_Common')) {
+                if ($this->aRules[$key] instanceof OA_Maintenance_Priority_DeliveryLimitation_Common) {
                     $this->aOperationGroups[$groupNumber][] = $this->aRules[$key];
                 }
             }
@@ -266,7 +266,7 @@ class OA_Maintenance_Priority_DeliveryLimitation
         $totalAdLifetimeZoneImpressionsRemaining = 0;
 
         // Test the parameters, if invalid, return zero
-        if (!is_a($oNowDate, 'date') || !is_a($oEndDate, 'date') || !is_array($aCumulativeZoneForecast) ||
+        if (!$oNowDate instanceof Date || !$oEndDate instanceof Date || !is_array($aCumulativeZoneForecast) ||
             (count($aCumulativeZoneForecast) != OX_OperationInterval::operationIntervalsPerWeek())) {
             OA::debug('  - Invalid parameters to getAdLifetimeZoneImpressionsRemaining, returning 0', PEAR_LOG_ERR);
             return $totalAdLifetimeZoneImpressionsRemaining;

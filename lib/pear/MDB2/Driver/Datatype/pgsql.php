@@ -73,7 +73,7 @@ class MDB2_Driver_Datatype_pgsql extends MDB2_Driver_Datatype_Common
         case 'boolean':
             return $value == 't';
         case 'float':
-            return doubleval($value);
+            return floatval($value);
         case 'date':
             return $value;
         case 'time':

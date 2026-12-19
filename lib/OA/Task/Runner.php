@@ -68,7 +68,7 @@ class OA_Task_Runner
         if (!is_null($className)) {
             // Try to locate the task supplied
             foreach ($this->aTasks as $key => $oExistingTask) {
-                if (is_a($oExistingTask, $className)) {
+                if ($oExistingTask instanceof $className) {
                     if ($order == self::TASK_ORDER_AFTER) {
                         // Insert the new task after this item
                         $this->aTasks = array_merge(
@@ -94,7 +94,7 @@ class OA_Task_Runner
             return false;
         }
 
-        if (is_a($oTask, 'OA_Task')) {
+        if ($oTask instanceof OA_Task) {
             $this->aTasks[] = &$oTask;
             return true;
         }

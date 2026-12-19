@@ -90,7 +90,7 @@ class DataObjects_Images extends DB_DataObjectCommon
             $oDbh->setOption('portability', $portability);
         }
         // Unescape data on PgSQL
-        if ($pgsql && $result) {
+        if ($pgsql && $result && $this->contents !== null) {
             $this->contents = pg_unescape_bytea($this->contents);
         }
 
@@ -240,7 +240,7 @@ class DataObjects_Images extends DB_DataObjectCommon
     public function _formatValue($field, $type = 0)
     {
         $fieldVal = $this->$field;
-        if (is_a($fieldVal, 'DB_DataObject_Cast') && $fieldVal->type == 'blob') {
+        if ($fieldVal instanceof DB_DataObject_Cast && $fieldVal->type == 'blob') {
             return 'binary data';
         }
         parent::_formatValue($field, $type);

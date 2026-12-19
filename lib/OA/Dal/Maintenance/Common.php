@@ -48,11 +48,11 @@ class OA_Dal_Maintenance_Common extends MAX_Dal_Common
     {
         $aConf = $GLOBALS['_MAX']['CONF'];
         // Test input values $oStart and $oEnd are dates
-        if (!is_a($oStart, 'Date') || !is_a($oEnd, 'Date')) {
+        if (!$oStart instanceof Date || !$oEnd instanceof Date) {
             return false;
         }
         // Test $oUpdateTo is a date, or null
-        if (!is_a($oUpdateTo, 'Date') && !is_null($oUpdateTo)) {
+        if (!$oUpdateTo instanceof Date && !is_null($oUpdateTo)) {
             return false;
         }
         // Test $setOperationInterval value is a boolean

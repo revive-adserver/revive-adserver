@@ -32,7 +32,7 @@ class OA_Maintenance_Status
         $this->isAutoMaintenanceEnabled = !empty($aConf['maintenance']['autoMaintenance']);
 
         // Get time 1 hour ago
-        $oServiceLocator = &OA_ServiceLocator::instance();
+        $oServiceLocator = OA_ServiceLocator::instance();
         $oNow = $oServiceLocator->get('now');
         if ($oNow) {
             $oOneHourAgo = new Date($oNow);

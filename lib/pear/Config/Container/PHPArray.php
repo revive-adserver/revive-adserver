@@ -64,7 +64,7 @@ class Config_Container_PHPArray {
     * @param object $obj        reference to a config object
     * @return mixed    returns a PEAR_ERROR, if error occurs or true if ok
     */
-    function &parseDatasrc($datasrc, &$obj)
+    function parseDatasrc($datasrc, &$obj)
     {
         if (empty($datasrc)) {
             return PEAR::raiseError("Datasource file path is empty.", null, PEAR_ERROR_RETURN);

@@ -45,7 +45,8 @@ class OA_Admin_Menu
      */
     public static function singleton()
     {
-        $accountType = OA_Permission::getAccountType();
+        // No account type when no user is logged in
+        $accountType = (string) OA_Permission::getAccountType();
         if (isset($GLOBALS['_MAX']['MENU_OBJECT'][$accountType])) {
             $oMenu = &$GLOBALS['_MAX']['MENU_OBJECT'][$accountType];
         } elseif ($GLOBALS['_MAX']['CONF']['debug']['production'] != 0 // in debug mode, we don't load the menu from cache
@@ -55,7 +56,7 @@ class OA_Admin_Menu
             $oMenu = new OA_Admin_Menu();
             if (empty($oMenu->aAllSections)) {
                 include_once MAX_PATH . '/lib/OA/Admin/Menu/config.php';
-                $oMenu = _buildNavigation(OA_Permission::getAccountType());
+                $oMenu = _buildNavigation($accountType);
             }
             require_once LIB_PATH . '/Plugin/ComponentGroupManager.php';
             $oPluginManager = new OX_Plugin_ComponentGroupManager();
@@ -118,8 +119,7 @@ class OA_Admin_Menu
      */
     public function get($sectionId, $checkAccess = true)
     {
-        //if (!array_key_exists($sectionId, $this->aAllSections)) {
-        if (!array_key_exists($sectionId, $this->aAllSections)) {
+        if (!array_key_exists((string) $sectionId, $this->aAllSections)) {
             //            $errMsg = "Menu::get() Cannot get section '".$sectionId."': no such section found. Returning null.";
             //            OA::debug($errMsg, PEAR_LOG_WARNING);
             return null;

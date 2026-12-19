@@ -538,7 +538,8 @@ class OA_Dal_Maintenance_Priority extends OA_Dal_Maintenance_Common
         $oServiceLocator = OA_ServiceLocator::instance();
         $oDate = &$oServiceLocator->get('now');
         if (!$oDate) {
-            return false;
+            $false = false;
+            return $false;
         }
 
         $aDates = OX_OperationInterval::convertDateToOperationIntervalStartAndEndDates($oDate);
@@ -588,10 +589,10 @@ class OA_Dal_Maintenance_Priority extends OA_Dal_Maintenance_Common
         if (!is_array($aLastRun) || (count($aLastRun) != 2)) {
             return $aAds;
         }
-        if (is_null($aLastRun['start_run']) || (!is_a($aLastRun['start_run'], 'Date'))) {
+        if (is_null($aLastRun['start_run']) || (!$aLastRun['start_run'] instanceof Date)) {
             return $aAds;
         }
-        if (is_null($aLastRun['now']) || (!is_a($aLastRun['now'], 'Date'))) {
+        if (is_null($aLastRun['now']) || (!$aLastRun['now'] instanceof Date)) {
             return $aAds;
         }
         // Select those contract campaign creatives where the delivery limitations were
@@ -2188,7 +2189,7 @@ class OA_Dal_Maintenance_Priority extends OA_Dal_Maintenance_Common
      */
     public function obtainPriorityLock()
     {
-        $this->oLock = &OA_DB_AdvisoryLock::factory();
+        $this->oLock = OA_DB_AdvisoryLock::factory();
         return $this->oLock->get('mpe', 1);
     }
 

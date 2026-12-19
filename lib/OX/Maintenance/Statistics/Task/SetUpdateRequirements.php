@@ -56,7 +56,7 @@ class OX_Maintenance_Statistics_Task_SetUpdateRequirements extends OX_Maintenanc
         $oLastUpdatedDate = $oServiceLocator->get('lastUpdatedDate');
 
         // Determine when the last intermediate table update happened
-        if (is_a($oLastUpdatedDate, 'Date')) {
+        if ($oLastUpdatedDate instanceof Date) {
             $this->oController->oLastDateIntermediate = $oLastUpdatedDate;
         } else {
             $this->oController->oLastDateIntermediate =
@@ -244,7 +244,7 @@ class OX_Maintenance_Statistics_Task_SetUpdateRequirements extends OX_Maintenanc
                            " OR adserver_run_type = " . OX_DAL_MAINTENANCE_STATISTICS_UPDATE_BOTH . ')';
             $doLog_maintenance_statistics->whereAdd($sWhereClause);
         }
-        if (!is_null($oNow) && is_a($oNow, 'Date')) {
+        if (!is_null($oNow) && $oNow instanceof Date) {
             // Limit to past maintenance statistics runs before this Date
             $sWhereClause = 'updated_to < ' . "'" . $oNow->format('%Y-%m-%d %H:%M:%S') . "'";
             $doLog_maintenance_statistics->whereAdd($sWhereClause);
@@ -311,7 +311,7 @@ class OX_Maintenance_Statistics_Task_SetUpdateRequirements extends OX_Maintenanc
         // of the results is the earliest
         $oDate = null;
         foreach ($aResult as $oComponentDate) {
-            if (is_a($oComponentDate, 'Date')) {
+            if ($oComponentDate instanceof Date) {
                 // Logged data was located! Is this date earlier than
                 // any previous "earliest" logged delivery data?
                 if (is_null($oDate)) {
@@ -324,7 +324,7 @@ class OX_Maintenance_Statistics_Task_SetUpdateRequirements extends OX_Maintenanc
         }
 
         // Was a date found?
-        if (is_null($oDate) || !is_a($oDate, 'Date')) {
+        if (is_null($oDate) || !$oDate instanceof Date) {
             return null;
         }
 

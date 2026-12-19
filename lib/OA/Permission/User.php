@@ -45,7 +45,7 @@ class OA_Permission_User
             return;
         }
 
-        if (!is_a($doUsers, 'DataObjects_Users')) {
+        if (!$doUsers instanceof DataObjects_Users) {
             MAX::raiseError('doUser not a DataObjects_Users');
         }
 

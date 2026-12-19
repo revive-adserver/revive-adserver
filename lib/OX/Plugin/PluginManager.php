@@ -630,7 +630,7 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
                     $this->_logError('Failed to parse plugin definition in ' . $file);
                 }
 
-                $this->aParse['plugins'][$idx]['error'] = true;
+                $this->aParse['plugins'][$idx] = ['error' => true];
                 if ($returnOnError) {
                     return false;
                 }
