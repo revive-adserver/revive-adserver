@@ -67,7 +67,6 @@ $GLOBALS['strDbUpgradeIntro'] = "\" تا ادامه پیدا کند . ";
 $GLOBALS['strDbProgressMessageInstall'] = 'در حال نصب پایگاه داده ...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'در حال به روز رسانی پایگاه داده ...';
 $GLOBALS['strDbSeeMoreFields'] = 'زمینه های بیشتری در مورد پایگاه داده ببینید ...';
-$GLOBALS['strDbTimeZoneNoWarnings'] = "هشدار زمانی را در آینده نشان نده ... ";
 $GLOBALS['strDBInstallSuccess'] = "پایگاه داده به طور کامل ساخته شد ";
 $GLOBALS['strDBUpgradeSuccess'] = "پایگاه داده کاملا به روز رسانی شد ";
 

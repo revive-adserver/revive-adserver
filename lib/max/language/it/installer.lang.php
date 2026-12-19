@@ -64,11 +64,6 @@ $GLOBALS['strDbUpgradeIntro'] = "Il seguente database è stato rilevato per l'in
 $GLOBALS['strDbProgressMessageInstall'] = 'Installazione del database in corso...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'Aggiornamento database in corso...';
 $GLOBALS['strDbSeeMoreFields'] = 'Guarda più campi del database...';
-$GLOBALS['strDbTimeZoneWarning'] = "<p>A partire da questa versione {$PRODUCT_NAME} memorizza le date in ora UTC piuttosto che in ora del server.</p>
-                                                   <p>Se vuoi che le statistiche storiche siano visualizzate con il fuso orario corretto, aggiorna i tuoi dati manualmente. Scopri di più <a target='help' href='%s'>qui</a>.
-                                                      I valori delle statistiche rimarranno accurati anche se lasciate i vostri dati intatti.
-                                                   </p>";
-$GLOBALS['strDbTimeZoneNoWarnings'] = "Non visualizzare avvisi di fuso orario in futuro";
 $GLOBALS['strDBInstallSuccess'] = "Database creato con successo";
 $GLOBALS['strDBUpgradeSuccess'] = "Database aggiornato con successo";
 

@@ -644,8 +644,6 @@ $GLOBALS['strErrorEditingZone'] = "更新したゾーンにエラーが発生：
 $GLOBALS['strUnableToChangeZone'] = "以下の理由により、この変更を適用できませんでした：";
 $GLOBALS['strDatesConflict'] = "日間、競合中：";
 $GLOBALS['strEmailNoDates'] = "Eメールタイプのゾーンには、開始日と終了日が必須です。";
-$GLOBALS['strWarningInaccurateStats'] = "統計データが非UTCタイムゾーンで記録されているため、正しいタイムゾーンで表示されない恐れがあります。";
-$GLOBALS['strWarningInaccurateReport'] = "統計データが非UTCタイムゾーンで記録されているため、正しいタイムゾーンで表示されない恐れがあります。";
 
 //Validation
 

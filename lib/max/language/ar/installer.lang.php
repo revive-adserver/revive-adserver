@@ -65,11 +65,6 @@ $GLOBALS['strDbUpgradeIntro'] = "هذه قاعدة البيانات التي ع�
 $GLOBALS['strDbProgressMessageInstall'] = 'جارٍ تثبيت قاعدة البيانات...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'جارٍ ترقية قاعدة البيانات...';
 $GLOBALS['strDbSeeMoreFields'] = 'عرض المزيد من حقول قاعدة البيانات...';
-$GLOBALS['strDbTimeZoneWarning'] = "<p>بدءًا من هذا الإصدار، يخزّن {$PRODUCT_NAME} التواريخ بتوقيت UTC بدلًا من توقيت الخادم.</p>
-<p>إذا أردت عرض الإحصائيات السابقة بالمنطقة الزمنية الصحيحة، فعليك ترقية بياناتك يدويًا. تجد المزيد من التفاصيل <a target='help' href='%s'>هنا</a>.
-وستبقى قيم الإحصائيات دقيقة حتى لو لم تغيّر بياناتك.
-</p>";
-$GLOBALS['strDbTimeZoneNoWarnings'] = "عدم عرض تحذيرات المنطقة الزمنية مستقبلًا";
 $GLOBALS['strDBInstallSuccess'] = "اكتمل إنشاء قاعدة البيانات بنجاح";
 $GLOBALS['strDBUpgradeSuccess'] = "اكتملت ترقية قاعدة البيانات بنجاح";
 

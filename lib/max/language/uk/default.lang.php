@@ -776,8 +776,6 @@ $GLOBALS['strErrorEditingZone'] = "Ошибка обновления зоны:";
 $GLOBALS['strUnableToChangeZone'] = "Невозможно сохранить изменения, т.к.:";
 $GLOBALS['strDatesConflict'] = "дата конфликтует с:";
 $GLOBALS['strEmailNoDates'] = "Кампании в почтовых рассылках должны иметь даты начала и окончания";
-$GLOBALS['strWarningInaccurateStats'] = "Часть статистики была собрана в не-UTC часовом поясе, и не может быть отображена при использовании корректного часового пояса.";
-$GLOBALS['strWarningInaccurateReport'] = "Часть статистики была собрана в не-UTC часовом поясе, и не может быть отображена при использовании корректного часового пояса.";
 
 //Validation
 

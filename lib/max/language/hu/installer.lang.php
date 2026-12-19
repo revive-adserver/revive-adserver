@@ -55,7 +55,6 @@ $GLOBALS['strDbUpgradeTitle'] = "Az Ön adatbázisa megtalálva";
 $GLOBALS['strDbProgressMessageInstall'] = 'Adatbázis telepítése...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'Adatbázis frissítése...';
 $GLOBALS['strDbSeeMoreFields'] = 'További adatbázis tulajdonságok megtekintése...';
-$GLOBALS['strDbTimeZoneNoWarnings'] = "A jövőben ne mutassa a időzóna figyelmeztetéseket";
 $GLOBALS['strDBInstallSuccess'] = "Adatbázis sikeresen létrehozva";
 $GLOBALS['strDBUpgradeSuccess'] = "Adatbázis frissítése sikeres";
 
