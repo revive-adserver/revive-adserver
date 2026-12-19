@@ -9,8 +9,8 @@
     <authorUrl>http://www.revive-adserver.com</authorUrl>
     <license>license.txt</license>
     <description>Plugin Builder Plugin for Revive Adserver</description>
-    <version>0.1.7</version>
-    <oxversion>6.2.0-dev</oxversion>
+    <version>0.2.0</version>
+    <oxversion>7.0.0-dev</oxversion>
     <extends>admin</extends>
 
     <install>

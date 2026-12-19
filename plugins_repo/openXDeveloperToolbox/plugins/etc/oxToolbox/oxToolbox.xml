@@ -9,8 +9,8 @@
     <authorUrl>http://www.openx.org</authorUrl>
     <license>license.txt</license>
     <description>Developer Toolbox for OpenX</description>
-    <version>0.1.4</version>
-    <oxversion>6.2.0-dev</oxversion>
+    <version>0.2.0</version>
+    <oxversion>7.0.0-dev</oxversion>
     <extends>admin</extends>
 
     <install>

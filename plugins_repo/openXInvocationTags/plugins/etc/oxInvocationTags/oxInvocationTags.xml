@@ -10,8 +10,8 @@
     <authorUrl>http://www.revive-adserver.com</authorUrl>
     <license>LICENSE.txt</license>
     <description>Plugin that provides invocation tags for displaying banners on websites.</description>
-    <version>1.8.28</version>
-    <oxversion>6.2.0-dev</oxversion>
+    <version>1.9.0</version>
+    <oxversion>7.0.0-dev</oxversion>
     <extends>invocationTags</extends>
 
     <install>

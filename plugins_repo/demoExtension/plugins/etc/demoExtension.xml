@@ -9,7 +9,7 @@
     <authorUrl>http://www.revive-adserver.com</authorUrl>
     <license>LICENSE.txt</license>
     <description>Demo Extension for Revive Adserver</description>
-    <version>0.0.6</version>
+    <version>0.1.0</version>
     <type>extension</type>
 
     <install>
