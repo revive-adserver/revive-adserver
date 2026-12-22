@@ -20,7 +20,7 @@ msgstr "È tutto di"
 
 #: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Channel.class.php:183
 msgid "Site - Delivery Rule Set"
-msgstr ""
+msgstr "Sito - Set Regole Di Consegna"
 
 #: plugins_repo/openXDeliveryLimitations/plugins/deliveryLimitations/Site/Hostnamelist.class.php:54
 msgid "Enter hostnames below to remove matching entries from the list"

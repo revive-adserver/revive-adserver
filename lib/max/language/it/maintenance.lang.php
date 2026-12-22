@@ -41,6 +41,12 @@ $GLOBALS['strBannerCacheOK'] = "Non sono stati rilevati errori. La cache dei ban
 $GLOBALS['strBannerCacheDifferencesFound'] = "Il controllo della cache dei banner del database ha trovato che la cache non è aggiornata e deve essere ricalcolata. Clicca qui per aggiornare automaticamente la cache.";
 $GLOBALS['strBannerCacheRebuildButton'] = "Ricostruisci";
 $GLOBALS['strRebuildDeliveryCache'] = "Ricostruisci la cache di consegna";
+$GLOBALS['strDeliveryCacheExplanation'] = "La cache di consegna mantiene i banner, le zone e le impostazioni richieste dal motore di consegna, in modo che non interroghi il database per ogni richiesta. Viene aggiornato quando si apportano modifiche; chiarirlo se la consegna non le riflette.";
+$GLOBALS['strDeliveryCacheStoredWith'] = "La cache di consegna è memorizzata con: %s";
+$GLOBALS['strDeliveryCacheNoStore'] = "Nessun negozio cache di consegna è abilitato: il motore di consegna interroga il database per ogni richiesta.";
+$GLOBALS['strClearDeliveryCache'] = "Cancella cache di consegna";
+$GLOBALS['strDeliveryCacheCleared'] = "La cache di consegna è stata cancellata.";
+$GLOBALS['strDeliveryCacheClearFailed'] = "La cache di consegna non può essere cancellata.";
 $GLOBALS['strBannerCacheExplaination'] = "La cache dei banner contiene una copia del codice HTML usato per visualizzare il banner. Usando la cache è possibile velocizzare
 la fornitura dei banner, poiché che il codice HTML non deve essere generato tutte le volte che il banner viene richiamato.
 Dal momento che la cache dei banner l\\'URL della posizione di OpenX e dei banner in forma codificata, la cache deve
@@ -64,6 +70,7 @@ $GLOBALS['strSecurity'] = "Sicurezza";
 $GLOBALS['strSecurityExplanation'] = "Alcune directory nel pacchetto {$PRODUCT_NAME} non dovrebbero essere servite direttamente da 
     il tuo webserver, per motivi di sicurezza. Lasciare tali file e directory accessibili potrebbe rivelare informazioni
     indesiderate e rappresentare una minaccia per la sicurezza. È stato eseguito un rapido controllo di sicurezza e troverai i risultati qui sotto.";
+$GLOBALS['strSecurityChecking'] = "Verifica se il tuo browser può recuperare i file protetti…";
 $GLOBALS['strSecurityOK'] = "Il tuo browser non è stato in grado di recuperare i file protetti, questa è una grande notizia!";
 $GLOBALS['strSecurityKO'] = "Il tuo browser è stato in grado di recuperare alcuni file che non dovrebbero essere accessibili. Per esempio:";
 $GLOBALS['strSecurityReadMore'] = "Clicca qui per trovare maggiori informazioni su come proteggere la tua installazione.";
@@ -73,6 +80,7 @@ $GLOBALS['strEncoding'] = "Codifica";
 $GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} adesso salva nella base dati utilizzando la codifica UTF8.<br />Quando possibile, i tuoi dati sono convertiti automaticamente.<br />Se dopo l'aggiornamento troverai qualche carattere incorretto e sai quale codifica è stata usata in pecedenza, puoi usare questo strumento per codificare i dati in UTF8";
 $GLOBALS['strEncodingConvertFrom'] = "Converti da questa codifica:";
 $GLOBALS['strEncodingConvertTest'] = "Prova la conversione";
+$GLOBALS['strEncodingNothingToConvert'] = "Nessun dato cambierebbe: non c'è nulla da convertire da questa codifica.";
 $GLOBALS['strConvertThese'] = "Se continui, i seguenti dati saranno cambiati";
 
 // Product Updates
@@ -141,14 +149,59 @@ $GLOBALS['strRepairAppenedCodes'] = "Sono state trovate alcune inconsistenze, pu
 
 $GLOBALS['strPlugins'] = "Plugin";
 $GLOBALS['strPluginsPrecis'] = "Diagnostica e ripara i problemi con i plugin di {$PRODUCT_NAME}";
+$GLOBALS['strRebuildComponentHooks'] = "Ricostruisci La Cache Dei Componenti";
+$GLOBALS['strRebuildPreferencesList'] = "Ricostruisci Elenco Preferenze";
+$GLOBALS['strRebuildDeliveryHooks'] = "Ricostruisci Cache Hook di consegna";
+$GLOBALS['strPluginReport'] = "Report Plugin";
+$GLOBALS['strExportAllPlugins'] = "Esporta tutti i Plugin";
+$GLOBALS['strPluginReportWritten'] = "Un rapporto dettagliato è stato scritto su var/plugins-report.log";
 $GLOBALS['strPluginVersion'] = "Versione";
+$GLOBALS['strPluginErrors'] = "Errori";
 $GLOBALS['strPluginFile'] = "File";
+$GLOBALS['strPluginEnabled'] = "Abilitato";
+$GLOBALS['strPluginDisabled'] = "Disabilitato";
+$GLOBALS['strNoPluginsInstalled'] = "Nessun plugin installato.";
+$GLOBALS['strNoPluginsExported'] = "Nessun plugin esportato.";
+$GLOBALS['strPluginsDone'] = "Fatto.";
 
 // Plugins pages
+$GLOBALS['strPluginGroup'] = "Gruppo";
+$GLOBALS['strPluginAuthor'] = "Autore";
+$GLOBALS['strPluginCreationDate'] = "Data di creazione";
+$GLOBALS['strPluginLicense'] = "Licenza";
 $GLOBALS['strPluginWebsite'] = "Sito";
+$GLOBALS['strPluginExtends'] = "Estende";
+$GLOBALS['strPluginGroupSettings'] = "Impostazioni";
+$GLOBALS['strPluginCompatibleWith'] = "Compatibile con";
+$GLOBALS['strPluginSchema'] = "Schema del database";
+$GLOBALS['strPluginExtension'] = "Estensione";
+$GLOBALS['strPluginComponent'] = "Componente";
+$GLOBALS['strPluginComponents'] = "Componenti";
+$GLOBALS['strPluginNotInstalled'] = "Non installato";
+$GLOBALS['strPluginEnable'] = "Abilita";
+$GLOBALS['strPluginDisable'] = "Disabilita";
+$GLOBALS['strPluginUninstall'] = "Disinstalla";
+$GLOBALS['strPluginUninstallTitle'] = "Disinstalla %s";
+$GLOBALS['strPluginUninstallConfirm'] = "La disinstallazione rimuove il codice, le impostazioni e le tabelle del database. Questo non può essere annullato.";
+$GLOBALS['strPluginInstallNew'] = "Installa un nuovo plugin";
+$GLOBALS['strPluginInstallHelp'] = "Carica il pacchetto plugin, un file .zip.";
+$GLOBALS['strPluginImport'] = "Importazione (solo codice)";
+$GLOBALS['strPluginUpgradeTitle'] = "Aggiorna questo plugin";
+$GLOBALS['strPluginUpgradeHelp'] = "Carica un pacchetto più recente dello stesso plugin, un file .zip.";
+$GLOBALS['strPluginTools'] = "Strumenti";
+$GLOBALS['strPluginDiagnose'] = "Diagnostica";
+$GLOBALS['strPluginExportCode'] = "Esporta codice";
+$GLOBALS['strPluginBackupTables'] = "Backup tabelle";
+$GLOBALS['strPluginReadme'] = "Leggimi";
+$GLOBALS['strPluginBackToList'] = "Torna ai plugin";
+$GLOBALS['strPluginBackTo'] = "Torna a %s";
+$GLOBALS['strNoPluginGroups'] = "Nessun gruppo di componenti.";
+$GLOBALS['strPluginNoProblems'] = "Nessun problema rilevato.";
+$GLOBALS['strPluginExported'] = "Plugin esportato in %s";
 
 $GLOBALS['strMenus'] = "Menu";
 $GLOBALS['strMenusPrecis'] = "Ricostruisci la cache dei menu";
+$GLOBALS['strRebuildMenuCache'] = "Ricostruisci Cache Menu";
 $GLOBALS['strMenusCachedOk'] = "La cache dei menù è stata ricostruita";
 
 // Users

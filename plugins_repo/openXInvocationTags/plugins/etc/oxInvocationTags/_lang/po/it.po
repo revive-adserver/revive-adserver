@@ -64,43 +64,43 @@ msgstr "Tag JS Asincrono"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:210
 msgid "New window"
-msgstr ""
+msgstr "Nuova finestra"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:211
 msgid "Same window"
-msgstr ""
+msgstr "Stessa finestra"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:247
 msgid "Tags"
-msgstr ""
+msgstr "Tag"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:259
 msgid "This page contains all the information you need to show banners on your website. Please follow the instructions carefully and ensure that you copy the scripts exactly as shown below."
-msgstr ""
+msgstr "Questa pagina contiene tutte le informazioni necessarie per mostrare banner sul tuo sito web. Si prega di seguire attentamente le istruzioni e assicurarsi di copiare gli script esattamente come mostrato di seguito."
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:260
 msgid "The following settings were used to generate this page"
-msgstr ""
+msgstr "Le seguenti impostazioni sono state usate per generare questa pagina"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:261
 msgid "Copy the following script and place it in the site where you want the ad to display:"
-msgstr ""
+msgstr "Copiare il seguente script e posizionarlo nel sito in cui si desidera visualizzare l'annuncio:"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:262
 msgid "Example:"
-msgstr ""
+msgstr "Esempio:"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:263
 msgid "Example (actual size may vary):"
-msgstr ""
+msgstr "Esempio (le dimensioni effettive possono variare):"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:264
 msgid "Done: banners should now appear on your website."
-msgstr ""
+msgstr "Fatto: i banner dovrebbero ora apparire sul tuo sito web."
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:265
 msgid "Close this window"
-msgstr ""
+msgstr "Chiudi questa finestra"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:51
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:72
@@ -215,7 +215,7 @@ msgstr "Chiudi automaticamente dopo"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:73
 msgid "No border"
-msgstr ""
+msgstr "Nessun bordo"
 
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/popup.class.php:41
 msgid "Popup Tag"
