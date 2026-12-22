@@ -52,3 +52,10 @@ $GLOBALS['strUserlog'][phpAds_actionWarningMailed] = "Avviso di disattivazione p
 $GLOBALS['strUserlog'][phpAds_actionActivationMailed] = "Notifica attivazione per campagna {id} spedito via email";
 
 // Audit trail and maintenance log pages
+$GLOBALS['strTimestamp'] = "Data e ora";
+$GLOBALS['strEvent'] = "Evento";
+$GLOBALS['strEventHistory'] = "Cronologia eventi";
+$GLOBALS['strRelatedEvents'] = "Eventi correlati";
+$GLOBALS['strAuditEmptyValue'] = "vuoto";
+$GLOBALS['strPagerRange'] = "%1\$s–%2\$s di %3\$s";
+$GLOBALS['strDeleteLogConfirm'] = "Vuoi davvero eliminare l'intero registro di manutenzione?";
