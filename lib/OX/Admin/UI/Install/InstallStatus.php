@@ -59,6 +59,21 @@ class OX_Admin_UI_Install_InstallStatus
 
 
     /**
+     * Checks if this is the status of a new installation, but an existing one
+     * is configured now. The INSTALLED file can't be checked, because it's
+     * already created when the configuration file is first written.
+     *
+     * @return boolean
+     */
+    public function isOutdated()
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+
+        return $this->isInstall && (!empty($aConf['openads']['installed']) || !empty($aConf['max']['installed']));
+    }
+
+
+    /**
      * @return boolean
      */
     public function isInstall()
