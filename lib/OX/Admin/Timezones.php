@@ -115,6 +115,26 @@ class OX_Admin_Timezones
     }
 
     /**
+     * Checks if a timezone is known to both PHP and the date library.
+     *
+     * @param mixed $timezone
+     * @return bool
+     */
+    public static function isValid($timezone): bool
+    {
+        // The empty entry of the list of timezones is submitted as 0
+        if ('' === $timezone || '0' === $timezone) {
+            return true;
+        }
+
+        require_once MAX_PATH . '/lib/pear/Date/TimeZone.php';
+
+        return is_string($timezone)
+            && Date_TimeZone::isValidID($timezone)
+            && in_array($timezone, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true);
+    }
+
+    /**
      * A method to calculate the user's timezone from their
      * server environment.
      *

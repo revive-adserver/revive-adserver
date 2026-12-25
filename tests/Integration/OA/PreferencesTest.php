@@ -18,6 +18,9 @@ use DataGenerator;
 use OA_Preferences;
 use OA_Dal;
 use OA_Permission_User;
+use Date;
+use Date_TimeZone;
+use OX_Admin_Timezones;
 
 require_once MAX_PATH . '/lib/OA/Preferences.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
@@ -997,6 +1000,35 @@ class PreferencesTest extends TestCase
         $this->assertEquals(OA_ACCOUNT_ADVERTISER, $GLOBALS['_MAX']['PREF']['preference_3']['account_type']);
         $this->assertNotNull($GLOBALS['_MAX']['PREF']['preference_3']['value']);
         $this->assertEquals('Admin Preference for Preference 3', $GLOBALS['_MAX']['PREF']['preference_3']['value']);
+    }
+
+    public function testIsValidValueForTimezones(): void
+    {
+        foreach (['', 'UTC', 'Europe/Rome', 'US/Eastern', 'CET'] as $value) {
+            $this->assertTrue(OA_Preferences::isValidValue('timezone', $value), $value);
+        }
+        foreach (['MIT', 'BET', 'AGT', 'VST', 'SystemV/YST9', 'foo', "UTC\n", ['UTC']] as $value) {
+            $this->assertFalse(OA_Preferences::isValidValue('timezone', $value));
+        }
+    }
+
+    public function testTimezonesOfferedAreValid(): void
+    {
+        require_once MAX_PATH . '/lib/OX/Admin/Timezones.php';
+
+        foreach (array_keys(OX_Admin_Timezones::availableTimezones()) as $timezone) {
+            $this->assertTrue(OX_Admin_Timezones::isValid($timezone), $timezone);
+        }
+    }
+
+    public function testDatesCanBeConvertedToUnknownTimezones(): void
+    {
+        foreach (['MIT', 'BET', 'AGT', 'VST', 'SystemV/YST9'] as $timezone) {
+            $oDate = new Date('2026-12-23 12:00:00');
+            $oDate->setTZbyID('Europe/Rome');
+            $oDate->convertTZ(new Date_TimeZone($timezone));
+            $this->assertMatchesRegularExpression('/^2026-12-2\d \d\d:00:00$/', $oDate->format('%Y-%m-%d %H:%M:%S'));
+        }
     }
 
     public function _createPreferences($aPrefs)

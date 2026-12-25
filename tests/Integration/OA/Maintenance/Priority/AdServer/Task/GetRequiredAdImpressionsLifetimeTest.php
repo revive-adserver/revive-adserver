@@ -416,6 +416,59 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
     }
 
     /**
+     * In time zones with a half hour offset the day ends in the middle of an operation interval.
+     */
+    public function testDistributionInTheLastHalfHourOfTheDay(): void
+    {
+        $locator = OA_ServiceLocator::instance();
+        $previousNow = $locator->get('now');
+        $GLOBALS['_MAX']['CONF']['maintenance']['operationInterval'] = 60;
+        $task = $this->_getCurrentTask([1 => 'Asia/Calcutta', 2 => 'UTC']);
+        $now = new Date('2006-02-12 18:00:01');
+        $now->setTZbyID('UTC');
+        $locator->register('now', $now);
+
+        try {
+            $campaigns = [];
+            foreach ([1, 2] as $id) {
+                $campaign = new OX_Maintenance_Priority_Campaign(['campaignid' => $id]);
+                $campaign->impressionTargetDaily = 60;
+                $campaign->requiredImpressions = 60;
+                $campaign->aAds[] = new OA_Maintenance_Priority_Ad([
+                    'ad_id' => $id,
+                    'weight' => 1,
+                    'status' => OA_ENTITY_STATUS_RUNNING,
+                    'type' => 'sql',
+                ]);
+                $campaigns[] = $campaign;
+            }
+            $task->oDal->method('getAdZoneAssociationsByAds')->willReturnCallback(
+                fn($aAdIds) => [$aAdIds[0] => [['zone_id' => 1]]],
+            );
+
+            $forecast = [];
+            for ($interval = 0; $interval < OX_OperationInterval::operationIntervalsPerWeek(); $interval++) {
+                $forecast[] = ['operation_interval_id' => $interval, 'forecast_impressions' => 10];
+            }
+            $task->oDal->method('getPreviousWeekZoneForcastImpressions')->willReturnCallback(
+                fn($zoneId) => $zoneId === 1 ? $forecast : null,
+            );
+
+            $task->distributeCampaignImpressions($campaigns);
+
+            // Last operation interval of the day in Calcutta, six left in UTC
+            $this->assertEquals(60, $campaigns[0]->aAds[0]->requiredImpressions);
+            $this->assertEquals(10, $campaigns[1]->aAds[0]->requiredImpressions);
+        } finally {
+            $locator->remove('now');
+            if ($previousNow !== false) {
+                $locator->register('now', $previousNow);
+            }
+            TestEnv::restoreConfig();
+        }
+    }
+
+    /**
      * A method to test the _getInventoryImpressionsRequired() method.
      *
      * Test 1: Test with no inventory required, and ensure that 0 is returned.

@@ -303,4 +303,16 @@ class LimitationsTest extends TestCase
         $return = $functionName($id, $cap, $sessionCap, $block, $showCappedNoCookie);
         $this->assertTrue((bool) $return);
     }
+
+    /**
+     * A broken rule must not stop the script, otherwise the other banners linked to the zone
+     * wouldn't be delivered.
+     */
+    public function test_MAX_limitationsCheckAclWithBrokenRules(): void
+    {
+        foreach (['()', 'true and', 'MAX_checkMissing_Function()', "throw new Exception('test')"] as $limitation) {
+            $row = ['compiledlimitation' => $limitation, 'acl_plugins' => ''];
+            $this->assertSame(false, MAX_limitationsCheckAcl($row));
+        }
+    }
 }

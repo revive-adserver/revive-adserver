@@ -74,6 +74,11 @@ class DeliveryLimitationsSiteChannelTest extends TestCase
 
         $oPlugin->init(['data' => '21,43', 'comparison' => '!~']);
         $this->assertEquals("!(MAX_checkSite_Channel('21', '!~') || MAX_checkSite_Channel('43', '!~'))", $oPlugin->compile());
+
+        foreach (['', 'foo'] as $comparison) {
+            $oPlugin->init(['data' => '21,43', 'comparison' => $comparison]);
+            $this->assertEquals('false', $oPlugin->compile());
+        }
     }
 
     public function testMAX_checkSite_Channel(): void

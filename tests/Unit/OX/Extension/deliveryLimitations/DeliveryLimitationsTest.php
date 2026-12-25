@@ -45,4 +45,17 @@ class DeliveryLimitationsTest extends TestCase
         $oPlugin->init(['data' => 'Mozil\\la', 'comparison' => '==', 'group' => 'foo', 'component' => 'bar']);
         $this->assertEquals('MAX_checkGroup_component(\'Mozil\\\\la\', \'==\')', $oPlugin->compile());
     }
+
+    public function testCheckComparison(): void
+    {
+        $oPlugin = new Dummy_Plugins_DeliveryLimitations();
+        $oPlugin->aOperations = ['==' => 'is', '!=' => 'is not'];
+
+        $this->assertSame(true, $oPlugin->checkComparison(['comparison' => '==']));
+        $this->assertSame(true, $oPlugin->checkComparison(['comparison' => '!=']));
+        $this->assertSame('Unknown operator', $oPlugin->checkComparison(['comparison' => '=~']));
+        $this->assertSame('Unknown operator', $oPlugin->checkComparison(['comparison' => '']));
+        $this->assertSame('Unknown operator', $oPlugin->checkComparison(['comparison' => null]));
+        $this->assertSame('Unknown operator', $oPlugin->checkComparison([]));
+    }
 }

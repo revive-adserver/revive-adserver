@@ -464,6 +464,10 @@ class OA_Preferences
             }
             // Was the HTML element value set?
             if (isset($GLOBALS[$preferenceName])) {
+                if (!self::isValidValue($preferenceName, $GLOBALS[$preferenceName])) {
+                    // Don't save anything
+                    return false;
+                }
                 // Is the preference value different from the parent value?
                 if (!isset($aParentPreferences[$preferenceName]) ||
                            $GLOBALS[$preferenceName] != $aParentPreferences[$preferenceName]) {
@@ -516,6 +520,24 @@ class OA_Preferences
                 }
             }
         }
+        return true;
+    }
+
+    /**
+     * A method to test if a submitted value can be saved for a preference.
+     *
+     * @param string $preferenceName The name of the preference.
+     * @param mixed  $value          The submitted value.
+     * @return boolean
+     */
+    public static function isValidValue($preferenceName, $value)
+    {
+        if ('timezone' === $preferenceName) {
+            require_once MAX_PATH . '/lib/OX/Admin/Timezones.php';
+
+            return OX_Admin_Timezones::isValid($value);
+        }
+
         return true;
     }
 

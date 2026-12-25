@@ -17,6 +17,7 @@ use RV\Tests\TestCase;
 use RV;
 use OX_OperationInterval;
 use PEAR;
+use TestEnv;
 use Date;
 
 require_once RV_PATH . '/lib/RV.php';
@@ -333,7 +334,26 @@ class OperationIntervalTest extends TestCase
         );
     }
 
+    /**
+     * A method to test the getIntervalsRemaining() method.
+     */
+    public function testGetIntervalsRemaining(): void
+    {
+        $GLOBALS['_MAX']['CONF']['maintenance']['operationInterval'] = 60;
 
+        foreach ([
+            ['2006-02-08 07:00:00', '2006-02-08 06:59:59', 0],
+            ['2006-02-08 07:00:00', '2006-02-08 07:00:00', 0],
+            ['2006-02-08 07:00:00', '2006-02-08 07:59:59', 1],
+            ['2006-02-08 07:00:00', '2006-02-08 08:00:00', 1],
+            ['2006-02-08 07:00:00', '2006-02-08 23:59:59', 17],
+            // End of the day in time zones with a half hour offset
+            ['2006-02-08 18:00:00', '2006-02-08 18:29:59', 1],
+            ['2006-02-08 17:00:00', '2006-02-08 18:29:59', 2],
+        ] as [$start, $end, $expected]) {
+            $this->assertSame($expected, OX_OperationInterval::getIntervalsRemaining(new Date($start), new Date($end)));
+        }
 
-
+        TestEnv::restoreConfig();
+    }
 }
