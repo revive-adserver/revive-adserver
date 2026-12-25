@@ -434,6 +434,27 @@ class Test_DeliveryCommon extends UnitTestCase
     }
 
 
+    public function test_MAX_commonIsAdInactive()
+    {
+        $aCases = [
+            'both running' => [false, OA_ENTITY_STATUS_RUNNING, OA_ENTITY_STATUS_RUNNING],
+            'both running, as strings' => [false, '0', '0'],
+            'banner paused' => [true, OA_ENTITY_STATUS_PAUSED, OA_ENTITY_STATUS_RUNNING],
+            'banner paused, as strings' => [true, '1', '0'],
+            'campaign paused' => [true, OA_ENTITY_STATUS_RUNNING, OA_ENTITY_STATUS_PAUSED],
+            'campaign awaiting' => [true, OA_ENTITY_STATUS_RUNNING, OA_ENTITY_STATUS_AWAITING],
+            'campaign expired' => [true, OA_ENTITY_STATUS_RUNNING, OA_ENTITY_STATUS_EXPIRED],
+            'both paused' => [true, OA_ENTITY_STATUS_PAUSED, OA_ENTITY_STATUS_PAUSED],
+        ];
+
+        foreach ($aCases as $name => [$expected, $adStatus, $campaignStatus]) {
+            $this->assertIdentical($expected, MAX_commonIsAdInactive([
+                'status' => $adStatus,
+                'campaign_status' => $campaignStatus,
+            ]), $name);
+        }
+    }
+
     /**
      * @todo create this as web test as it sends headers
      *
