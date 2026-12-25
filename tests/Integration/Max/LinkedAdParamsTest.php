@@ -71,7 +71,7 @@ class LinkedAdParamsTest extends TestCase
         foreach ($matrix as [$type, $width, $height, $allowed]) {
             $zone = $this->createRecord('zones', ['affiliateid' => $publisher->affiliateid, 'delivery' => $type, 'width' => $width, 'height' => $height]);
             $params = MAX_getLinkedAdParams($zone->zoneid);
-            $this->assertEquals(Admin_DA::getLinkedAdParams($zone->zoneid), $params, 'Both public entry points use identical restrictions');
+            $this->assertSame(Admin_DA::getLinkedAdParams($zone->zoneid), $params, 'Both public entry points use identical restrictions');
             $this->assertEquals($params['agency_id'], $ownAgency->agencyid);
             $this->assertEquals([], Admin_DA::getPlacements($params + ['advertiser_id' => $campaigns[1][0]->clientid]));
             $this->assertEquals([], Admin_DA::getAds($params + ['placement_id' => $campaigns[1][1]->campaignid]));

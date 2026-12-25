@@ -158,7 +158,7 @@ class EventDispatcherTest extends TestCase
         $this->assertEquals($context1, $listener[0]->aCallCount[$eventName]['lastContext']);
         $this->assertSame($context1, $listener[0]->aCallCount[$eventName]['lastContext']);
         $this->assertEquals($context1, $listener[0]->aCallCount[$eventName]['lastContext']);
-        $this->assertEquals(3, $context1->data['callcount']);
+        $this->assertSame(3, $context1->data['callcount']);
 
 
         //invoke event once more
@@ -167,7 +167,7 @@ class EventDispatcherTest extends TestCase
         $this->assertEquals($context2, $listener[0]->aCallCount[$eventName]['lastContext']);
         $this->assertSame($context2, $listener[0]->aCallCount[$eventName]['lastContext']);
         $this->assertEquals($context2, $listener[0]->aCallCount[$eventName]['lastContext']);
-        $this->assertEquals(3, $context2->data['callcount']);
+        $this->assertSame(3, $context2->data['callcount']);
     }
 
 
@@ -309,9 +309,9 @@ class EventDispatcherTest extends TestCase
                 $this->assertSame($expected[0], $actual[0]);
             }
             $this->assertEquals($expected[0], $actual[0]);
-            $this->assertEquals($expected[1], $actual[1]);
+            $this->assertSame($expected[1], $actual[1]);
         } else {
-            $this->assertEquals($expected, $actual);
+            $this->assertSame($expected, $actual);
         }
     }
 }

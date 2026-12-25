@@ -31,7 +31,7 @@ class IntegritySchemaTest extends TestCase
                 $upgrader->oIntegrity = new OA_Upgrade_IntegritySchema_TestIntegrity();
                 $upgrader->oIntegrity->result = $result;
                 $upgrader->oLogger = new OA_Upgrade_IntegritySchema_TestLogger();
-                $this->assertEquals($upgrader->_checkDBIntegrity('001', $schema), $result);
+                $this->assertSame($upgrader->_checkDBIntegrity('001', $schema), $result);
                 $this->assertEquals(empty($schema) ? ['name' => 'tables_core'] : $schema, $upgrader->oIntegrity->schema);
                 $this->assertEquals(empty($schema) ? 'original/schema/' : 'selected/schema/', $upgrader->oDBUpgrader->path_schema);
                 $this->assertEquals(empty($schema) ? 'original/schema.xml' : 'selected/schema.xml', $upgrader->oDBUpgrader->file_schema);

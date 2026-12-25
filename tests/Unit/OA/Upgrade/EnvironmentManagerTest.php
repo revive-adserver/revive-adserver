@@ -515,7 +515,7 @@ class EnvironmentManagerTest extends TestCase
                     $manager = $this->_getValidEnvironmentManagerObject();
                     $manager->aInfo['PHP']['actual']['ftp'] = $loaded;
                     $required = '1' === $mode;
-                    $this->assertEquals($manager->aInfo['PHP']['expected']['ftp'], $required);
+                    $this->assertSame($manager->aInfo['PHP']['expected']['ftp'], $required);
                     $manager->_checkCriticalPHP();
                     $this->_testValidEnvironmentManagerObject($manager, $required && !$loaded ? ['ftp'] : []);
                     $this->assertEquals(!empty($manager->aInfo['PHP']['error']['badPhpConfiguration']), $required && !$loaded);
@@ -625,7 +625,7 @@ class EnvironmentManagerTest extends TestCase
         $oEnvMgr = $this->_getEnvMgrObj();
         $aResult = $oEnvMgr->getPHPInfo();
         $this->assertEquals(phpversion(), $aResult['version'], 'wrong PHP version');
-        $this->assertEquals(extension_loaded('ftp'), $aResult['ftp']);
+        $this->assertSame(extension_loaded('ftp'), $aResult['ftp']);
     }
 
     public function test_getFileIntegInfo(): void

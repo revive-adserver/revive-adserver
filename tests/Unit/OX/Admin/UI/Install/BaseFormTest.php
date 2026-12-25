@@ -51,10 +51,10 @@ class BaseFormTest extends TestCase
             $values = $form->exportValues();
 
             foreach (['adminPassword', 'adminPassword2', 'dbPassword', 'password'] as $field) {
-                $this->assertEquals($values[$field], $_POST[$field]);
+                $this->assertSame($values[$field], $_POST[$field]);
             }
-            $this->assertEquals('administrator', $values['username']);
-            $this->assertEquals('localhost', $values['dbHost']);
+            $this->assertSame('administrator', $values['username']);
+            $this->assertSame('localhost', $values['dbHost']);
 
             $hash = PasswordManager::getPasswordHash($values['adminPassword']);
             $this->assertTrue(PasswordManager::verifyPassword($_POST['adminPassword'], $hash));
@@ -76,7 +76,7 @@ class BaseFormTest extends TestCase
         try {
             $form = new OA_Admin_UI_Component_Form('ordinary-form');
             $form->addElement('text', 'name');
-            $this->assertEquals('campaign', $form->exportValue('name'));
+            $this->assertSame('campaign', $form->exportValue('name'));
         } finally {
             $_POST = $post;
             $_REQUEST = $request;

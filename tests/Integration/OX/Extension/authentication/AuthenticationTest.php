@@ -108,12 +108,12 @@ class AuthenticationTest extends TestCase
         $_POST['password'] = $password;
         $_COOKIE['sessionID'] = $_POST['oa_cookiecheck'] = 'whitespace-test';
         $credentials = $this->oPlugin->_getCredentials();
-        $this->assertEquals($credentials['username'], $username);
-        $this->assertEquals($credentials['password'], $password);
+        $this->assertSame($credentials['username'], $username);
+        $this->assertSame($credentials['password'], $password);
         $user = $this->oPlugin->authenticateUser();
         $this->assertInstanceOf(DataObjects_Users::class, $user);
         if ($user) {
-            $this->assertEquals($user->username, $username);
+            $this->assertSame($user->username, $username);
         }
 
         $_POST['password'] = trim($password);

@@ -86,7 +86,7 @@ class ReportsConversionTrackingReportTest extends TestCase
         foreach ([null, '', 'normal', '=formula', '@formula', 123] as $value) {
             $connection['variables'] = [2 => ['tracker_variable_value' => $value]];
             $report->_addConnectionDetailWorksheet([1 => ['connections' => [3 => $connection]]], $trackers);
-            $this->assertEquals($writer->rows[0][2], $value);
+            $this->assertSame($writer->rows[0][2], $value);
         }
     }
 

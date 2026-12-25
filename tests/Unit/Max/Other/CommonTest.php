@@ -98,22 +98,22 @@ class CommonTest extends TestCase
         $_COOKIE = $_REQUEST = ['legacy' => 'cookie'];
 
         $this->assertNull(MAX_commonGetPostValueUnslashed('legacy'));
-        $this->assertEquals('default', MAX_commonGetPostValueUnslashed('legacy', ' default '));
+        $this->assertSame('default', MAX_commonGetPostValueUnslashed('legacy', ' default '));
         $_GET['legacy'] = ' get ';
-        $this->assertEquals('get', MAX_commonGetPostValueUnslashed('legacy'));
+        $this->assertSame('get', MAX_commonGetPostValueUnslashed('legacy'));
         $_POST['legacy'] = ' post ';
-        $this->assertEquals('post', MAX_commonGetPostValueUnslashed('legacy'));
+        $this->assertSame('post', MAX_commonGetPostValueUnslashed('legacy'));
         $_POST['legacy'] = '';
-        $this->assertEquals('', MAX_commonGetPostValueUnslashed('legacy'));
+        $this->assertSame('', MAX_commonGetPostValueUnslashed('legacy'));
         $_POST['legacy'] = '0';
-        $this->assertEquals('0', MAX_commonGetPostValueUnslashed('legacy'));
+        $this->assertSame('0', MAX_commonGetPostValueUnslashed('legacy'));
         $_POST['legacy'] = '   ';
-        $this->assertEquals('', MAX_commonGetPostValueUnslashed('legacy'));
+        $this->assertSame('', MAX_commonGetPostValueUnslashed('legacy'));
         $_POST['legacy'] = null;
-        $this->assertEquals('get', MAX_commonGetPostValueUnslashed('legacy'));
+        $this->assertSame('get', MAX_commonGetPostValueUnslashed('legacy'));
         $_GET['legacy'] = null;
         $this->assertNull(MAX_commonGetPostValueUnslashed('legacy'));
-        $this->assertEquals('default', MAX_commonGetPostValueUnslashed('legacy', ' default '));
+        $this->assertSame('default', MAX_commonGetPostValueUnslashed('legacy', ' default '));
 
         $_POST = $post;
         $_GET = $get;
@@ -123,11 +123,11 @@ class CommonTest extends TestCase
 
     public function test_commonGetValueUnslashed(): void
     {
-        $this->assertEquals(' value ', _commonGetValueUnslashed(['legacy' => ' value '], 'legacy'));
-        $this->assertEquals('', _commonGetValueUnslashed(['legacy' => ''], 'legacy', 'default'));
-        $this->assertEquals(0, _commonGetValueUnslashed(['legacy' => 0], 'legacy', 'default'));
-        $this->assertEquals('default', _commonGetValueUnslashed(['legacy' => null], 'legacy', 'default'));
-        $this->assertEquals('default', _commonGetValueUnslashed([], 'legacy', 'default'));
+        $this->assertSame(' value ', _commonGetValueUnslashed(['legacy' => ' value '], 'legacy'));
+        $this->assertSame('', _commonGetValueUnslashed(['legacy' => ''], 'legacy', 'default'));
+        $this->assertSame(0, _commonGetValueUnslashed(['legacy' => 0], 'legacy', 'default'));
+        $this->assertSame('default', _commonGetValueUnslashed(['legacy' => null], 'legacy', 'default'));
+        $this->assertSame('default', _commonGetValueUnslashed([], 'legacy', 'default'));
         $this->assertNull(_commonGetValueUnslashed([], 'legacy'));
     }
 

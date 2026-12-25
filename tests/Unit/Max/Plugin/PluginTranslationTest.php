@@ -33,17 +33,17 @@ class PluginTranslationTest extends TestCase
         $language = 'nonExistingLanguage';
 
         $ret = MAX_Plugin_Translation::includePluginLanguageFile($extension, null, $language);
-        $this->assertEquals(false, $ret);
-        $this->assertEquals([], $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension]);
+        $this->assertSame(false, $ret);
+        $this->assertSame([], $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension]);
 
         $ret = MAX_Plugin_Translation::includePluginLanguageFile($extension, $group, $language);
-        $this->assertEquals(false, $ret);
-        $this->assertEquals([], $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$group]);
+        $this->assertSame(false, $ret);
+        $this->assertSame([], $GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension][$group]);
 
         $translate = 'Some translation string';
         $ret = MAX_Plugin_Translation::translate($translate, $extension, $group);
         // translation wasn't included so should return the same value
-        $this->assertEquals($translate, $ret);
+        $this->assertSame($translate, $ret);
 
         $path = MAX_PLUGINTRANSLATION_TEST_DIR . '/_lang/';
         include $path . 'en.php';
@@ -53,30 +53,30 @@ class PluginTranslationTest extends TestCase
         $plWords = $words;
 
         $ret = MAX_Plugin_Translation::includePluginLanguageFile($extension, null, 'en', $path);
-        $this->assertEquals(true, $ret);
-        $this->assertEquals($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension], $enWords);
+        $this->assertSame(true, $ret);
+        $this->assertSame($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension], $enWords);
 
         $ret = MAX_Plugin_Translation::translate('translate me', $extension, $group);
-        $this->assertEquals('translated text', $ret);
+        $this->assertSame('translated text', $ret);
 
         // Clear the translation memory
         unset($GLOBALS['_MAX']['PLUGIN_TRANSLATION']);
 
         $ret = MAX_Plugin_Translation::includePluginLanguageFile($extension, null, 'pl', $path);
-        $this->assertEquals(true, $ret);
-        $this->assertEquals($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension], array_merge($enWords, $plWords));
+        $this->assertSame(true, $ret);
+        $this->assertSame($GLOBALS['_MAX']['PLUGIN_TRANSLATION'][$extension], array_merge($enWords, $plWords));
 
         // Check that a translation which doesn't exist in the selected language falls through to the english
         $ret = MAX_Plugin_Translation::translate('translate me (fallback to english)', $extension, $group);
-        $this->assertEquals('this is from the english pack', $ret);
+        $this->assertSame('this is from the english pack', $ret);
 
         // Check that a translation key which doesn't exist in selected or english languages returns the key unchanged
         $ret = MAX_Plugin_Translation::translate('this string does not exist in the language packs', $extension, $group);
-        $this->assertEquals('this string does not exist in the language packs', $ret);
+        $this->assertSame('this string does not exist in the language packs', $ret);
 
         // Check that the non-existent key with the same name as group returns the key unchanged.
         $ret = MAX_Plugin_Translation::translate($group, $extension, $group);
-        $this->assertEquals($group, $ret);
+        $this->assertSame($group, $ret);
     }
 
     /**

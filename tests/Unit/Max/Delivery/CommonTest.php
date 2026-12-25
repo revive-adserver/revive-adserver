@@ -28,11 +28,11 @@ class CommonTest extends TestCase
 {
     public function testConvertEncoding(): void
     {
-        $this->assertEquals("\xE9", MAX_commonConvertEncoding("\xC3\xA9", 'ISO-8859-1'));
-        $this->assertEquals("\xC3\xA9", MAX_commonConvertEncoding("\xE9", 'UTF-8', 'ISO-8859-1'));
-        $this->assertEquals('0', MAX_commonConvertEncoding('0', 'ISO-8859-1'));
-        $this->assertEquals('0', MAX_commonConvertEncoding("\x30\x00", 'UTF-8', 'UTF-16LE'));
-        $this->assertEquals('', MAX_commonConvertEncoding('', 'ISO-8859-1'));
+        $this->assertSame("\xE9", MAX_commonConvertEncoding("\xC3\xA9", 'ISO-8859-1'));
+        $this->assertSame("\xC3\xA9", MAX_commonConvertEncoding("\xE9", 'UTF-8', 'ISO-8859-1'));
+        $this->assertSame('0', MAX_commonConvertEncoding('0', 'ISO-8859-1'));
+        $this->assertSame('0', MAX_commonConvertEncoding("\x30\x00", 'UTF-8', 'UTF-16LE'));
+        $this->assertSame('', MAX_commonConvertEncoding('', 'ISO-8859-1'));
     }
 
     public function testConvertEncodingReturnsOriginalContentOnFailure(): void
@@ -50,21 +50,21 @@ class CommonTest extends TestCase
     {
         $content = ['text' => "\xC3\xA9", 5 => ['nested' => "\xC3\xA9", 'empty' => '']];
         $expected = ['text' => "\xE9", 5 => ['nested' => "\xE9", 'empty' => '']];
-        $this->assertEquals($expected, MAX_commonConvertEncoding($content, 'ISO-8859-1'));
+        $this->assertSame($expected, MAX_commonConvertEncoding($content, 'ISO-8859-1'));
     }
 
     public function testConvertEncodingSkipsUnnecessaryConversions(): void
     {
         $content = ['text' => "\xC3\xA9"];
-        $this->assertEquals($content, MAX_commonConvertEncoding($content, 'UTF-8'));
-        $this->assertEquals($content, MAX_commonConvertEncoding($content, ''));
+        $this->assertSame($content, MAX_commonConvertEncoding($content, 'UTF-8'));
+        $this->assertSame($content, MAX_commonConvertEncoding($content, ''));
     }
 
     public function testConvertEncodingUsesWindowsAliasesInBothDirections(): void
     {
         foreach (['windows-1251' => ["\xC0", "\xD0\x90"], 'windows-1255' => ["\xE0", "\xD7\x90"]] as $encoding => [$encoded, $utf8]) {
-            $this->assertEquals($utf8, MAX_commonConvertEncoding($encoded, 'UTF-8', $encoding));
-            $this->assertEquals($encoded, MAX_commonConvertEncoding($utf8, $encoding));
+            $this->assertSame($utf8, MAX_commonConvertEncoding($encoded, 'UTF-8', $encoding));
+            $this->assertSame($encoded, MAX_commonConvertEncoding($utf8, $encoding));
         }
     }
 
@@ -356,7 +356,7 @@ class CommonTest extends TestCase
             $GLOBALS['target'] = $requestedTarget;
             MAX_commonInitVariables();
             $expected = in_array($requestedTarget, ['_blank', '_self', '_parent', '_top', 'Frame_123', 'FRAME', '0'], true) ? $requestedTarget : '';
-            $this->assertEquals($expected, $GLOBALS['target'], 'Only ASCII letters, digits and underscores are accepted in target');
+            $this->assertSame($expected, $GLOBALS['target'], 'Only ASCII letters, digits and underscores are accepted in target');
         }
 
         $get = $_GET;
@@ -393,7 +393,7 @@ class CommonTest extends TestCase
             $_GET['ct0'] = $requestedCt0;
             MAX_commonInitVariables();
             $expected = in_array($requestedCt0, $validCt0, true) ? $requestedCt0 : '';
-            $this->assertEquals($expected, $GLOBALS['ct0'], 'Only HTTP(S) URLs which cannot break out of the banner markup are accepted in ct0');
+            $this->assertSame($expected, $GLOBALS['ct0'], 'Only HTTP(S) URLs which cannot break out of the banner markup are accepted in ct0');
         }
         $_GET = $get;
 

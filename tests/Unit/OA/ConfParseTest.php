@@ -85,7 +85,7 @@ class ConfParseTest extends TestCase
                 $_SERVER['SERVER_NAME'] = $serverName;
             }
 
-            $this->assertEquals($expected, OX_getHostName(), var_export($httpHost, true) . ' / ' . var_export($serverName, true) . ': %s');
+            $this->assertSame($expected, OX_getHostName(), var_export($httpHost, true) . ' / ' . var_export($serverName, true) . ': %s');
         }
 
         $_SERVER = $aServer;

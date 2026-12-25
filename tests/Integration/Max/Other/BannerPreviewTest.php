@@ -70,7 +70,7 @@ class BannerPreviewTest extends TestCase
         $this->assertSame('allow-scripts allow-popups allow-popups-to-escape-sandbox', $frame->getAttribute('sandbox'));
         $this->assertSame('no-referrer', $frame->getAttribute('referrerpolicy'));
         $this->assertSame('lazy', $frame->getAttribute('loading'));
-        $this->assertEquals($frame->getAttribute('src'), MAX::constructURL(MAX_URL_ADMIN, 'banner-preview.php?bannerid=' . $bannerId));
+        $this->assertSame($frame->getAttribute('src'), MAX::constructURL(MAX_URL_ADMIN, 'banner-preview.php?bannerid=' . $bannerId));
         $this->assertSame($frame->getAttribute('title'), $banner->description);
         $this->assertSame('468', $frame->getAttribute('width'));
         $this->assertSame('60', $frame->getAttribute('height'));
@@ -105,19 +105,19 @@ class BannerPreviewTest extends TestCase
 
     public function testPreviewSize(): void
     {
-        $this->assertEquals([728, 90, false], MAX_bannerPreviewSize(['type' => 'html', 'width' => 728, 'height' => 90]));
-        $this->assertEquals([300, 250, true], MAX_bannerPreviewSize(['type' => 'html', 'width' => -1, 'height' => -1]));
-        $this->assertEquals([300, 100, true], MAX_bannerPreviewSize(['storagetype' => 'txt', 'width' => 0, 'height' => 0]));
-        $this->assertEquals([728, 250, true], MAX_bannerPreviewSize(['type' => 'html', 'width' => 728, 'height' => -1]));
+        $this->assertSame([728, 90, false], MAX_bannerPreviewSize(['type' => 'html', 'width' => 728, 'height' => 90]));
+        $this->assertSame([300, 250, true], MAX_bannerPreviewSize(['type' => 'html', 'width' => -1, 'height' => -1]));
+        $this->assertSame([300, 100, true], MAX_bannerPreviewSize(['storagetype' => 'txt', 'width' => 0, 'height' => 0]));
+        $this->assertSame([728, 250, true], MAX_bannerPreviewSize(['type' => 'html', 'width' => 728, 'height' => -1]));
     }
 
     public function testPreviewWindowSize(): void
     {
-        $this->assertEquals([532, 124], MAX_bannerPreviewWindowSize(['type' => 'html', 'width' => 468, 'height' => 60]));
-        $this->assertEquals([532, 150], MAX_bannerPreviewWindowSize(['type' => 'web', 'width' => 468, 'height' => 60, 'bannertext' => 'Below']));
+        $this->assertSame([532, 124], MAX_bannerPreviewWindowSize(['type' => 'html', 'width' => 468, 'height' => 60]));
+        $this->assertSame([532, 150], MAX_bannerPreviewWindowSize(['type' => 'web', 'width' => 468, 'height' => 60, 'bannertext' => 'Below']));
         // Unspecified size, e.g. VAST video banners: no more tiny 61x61 windows
-        $this->assertEquals([364, 314], MAX_bannerPreviewWindowSize(['type' => 'html', 'width' => -3, 'height' => -3]));
-        $this->assertEquals([364, 164], MAX_bannerPreviewWindowSize(['storagetype' => 'txt', 'width' => 0, 'height' => 0]));
+        $this->assertSame([364, 314], MAX_bannerPreviewWindowSize(['type' => 'html', 'width' => -3, 'height' => -3]));
+        $this->assertSame([364, 164], MAX_bannerPreviewWindowSize(['storagetype' => 'txt', 'width' => 0, 'height' => 0]));
     }
 
     public function testPreloadedBannerRowIsUsed(): void
@@ -146,7 +146,7 @@ class BannerPreviewTest extends TestCase
         $this->assertSame('Alt text', $this->getFrame(MAX_bannerPreview(1, $aRow, false))->getAttribute('title'));
 
         $aRow['alt'] = '';
-        $this->assertEquals($GLOBALS['strUntitled'], $this->getFrame(MAX_bannerPreview(1, $aRow, false))->getAttribute('title'));
+        $this->assertSame($GLOBALS['strUntitled'], $this->getFrame(MAX_bannerPreview(1, $aRow, false))->getAttribute('title'));
     }
 
     public function testAnonymousCampaignHidesBannerName(): void
@@ -180,13 +180,13 @@ class BannerPreviewTest extends TestCase
         $this->assertEquals(0, $document->getElementsByTagName('iframe')->length);
         $link = $document->getElementsByTagName('a')->item(0);
         $this->assertSame('banner-htmlpreview.php?bannerid=42', $link->getAttribute('href'));
-        $this->assertEquals($GLOBALS['strShowBanner'], $link->textContent);
+        $this->assertSame($GLOBALS['strShowBanner'], $link->textContent);
         $this->assertSame('width=364,height=314', $link->getAttribute('data-rv-popup'));
     }
 
     public function testMissingBannerHasNoPreview(): void
     {
-        $this->assertEquals('', MAX_bannerPreview(99999999));
-        $this->assertEquals('', MAX_bannerPreviewLink(99999999));
+        $this->assertSame('', MAX_bannerPreview(99999999));
+        $this->assertSame('', MAX_bannerPreviewLink(99999999));
     }
 }

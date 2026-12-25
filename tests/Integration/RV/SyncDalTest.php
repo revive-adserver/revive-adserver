@@ -87,14 +87,14 @@ class SyncDalTest extends TestCase
             $this->assertEquals('https://sync.example.test/v1/sync', (string) $request->getUri());
             $this->assertEquals('application/json', $request->getHeaderLine('Content-Type'));
             $payload = json_decode((string) $request->getBody());
-            $this->assertEquals('6008.4', $payload->version);
+            $this->assertSame('6008.4', $payload->version);
             $this->assertEquals(PRODUCT_NAME, $payload->product);
             $this->assertEquals('existing-installation', $payload->platform_hash);
             $this->assertEquals('admin@example.test', $payload->email);
-            $this->assertEquals('stable', $payload->minimum_stability);
+            $this->assertSame('stable', $payload->minimum_stability);
             $this->assertEquals(new stdClass(), $payload->software);
-            $this->assertEquals(true, $this->history[0]['options']['verify']);
-            $this->assertEquals(false, $this->history[0]['options']['allow_redirects']);
+            $this->assertSame(true, $this->history[0]['options']['verify']);
+            $this->assertSame(false, $this->history[0]['options']['allow_redirects']);
             $this->assertEquals(10, $this->history[0]['options']['timeout']);
         }
     }
@@ -104,7 +104,7 @@ class SyncDalTest extends TestCase
         $sync = $this->sync([new Response(200, [], '{"updates":[]}')], minimumStability: 'dev');
         $this->assertEquals(800, $sync->checkForUpdates()[0]);
         $payload = json_decode((string) $this->history[0]['request']->getBody(), true);
-        $this->assertEquals('dev', $payload['minimum_stability']);
+        $this->assertSame('dev', $payload['minimum_stability']);
     }
 
     public function testStackOptInAndPlatformHashGeneration(): void
@@ -117,7 +117,7 @@ class SyncDalTest extends TestCase
         $this->assertEquals($payload['platform_hash'], OA_Dal_ApplicationVariables::get('platform_hash'));
         $this->assertEquals(PHP_VERSION, $payload['software']['php_version']);
         $this->assertEquals($payload['software']['php_extensions'], get_loaded_extensions());
-        $this->assertEquals(false, $payload['software']['php_safe_mode']);
+        $this->assertSame(false, $payload['software']['php_safe_mode']);
         $this->assertTrue(is_string($payload['software']['db_version']));
     }
 

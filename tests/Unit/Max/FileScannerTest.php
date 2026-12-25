@@ -29,21 +29,21 @@ class FileScannerTest extends TestCase
     {
         $fs = new MAX_FileScanner();
 
-        $this->assertEquals('php', $fs->getFileExtension('test.php'));
+        $this->assertSame('php', $fs->getFileExtension('test.php'));
 
         $fs->addFileTypes(['php', 'inc']);
-        $this->assertEquals(true, $fs->isAllowedFile('test.php'));
-        $this->assertEquals(true, $fs->isAllowedFile('test.inc'));
+        $this->assertSame(true, $fs->isAllowedFile('test.php'));
+        $this->assertSame(true, $fs->isAllowedFile('test.inc'));
 
-        $this->assertEquals([], $fs->getAllFiles());
+        $this->assertSame([], $fs->getAllFiles());
         $fs->addFile('test.php');
-        $this->assertEquals(['test.php'], $fs->getAllFiles());
+        $this->assertSame(['test.php'], $fs->getAllFiles());
         $fs->addFile('test2.plugin.php');
-        $this->assertEquals(['test.php', 'test2.plugin.php'], $fs->getAllFiles());
+        $this->assertSame(['test.php', 'test2.plugin.php'], $fs->getAllFiles());
         $fs->addFile('test.inc');
-        $this->assertEquals(['test.inc', 'test.php', 'test2.plugin.php'], $fs->getAllFiles());
+        $this->assertSame(['test.inc', 'test.php', 'test2.plugin.php'], $fs->getAllFiles());
         $fs->addFile('test.gif');
-        $this->assertEquals(['test.inc', 'test.php', 'test2.plugin.php'], $fs->getAllFiles());
+        $this->assertSame(['test.inc', 'test.php', 'test2.plugin.php'], $fs->getAllFiles());
     }
 
     public function testAddDir(): void
@@ -51,7 +51,7 @@ class FileScannerTest extends TestCase
         $fs = new MAX_FileScanner();
         $fs->addFileTypes(['php', 'inc']);
         $fs->addDir(MAX_FILE_TEST_DIR);
-        $this->assertEquals(
+        $this->assertSame(
             [
                 MAX_FILE_TEST_DIR . '/test.inc',
                 MAX_FILE_TEST_DIR . '/test.plugin.php',
@@ -61,7 +61,7 @@ class FileScannerTest extends TestCase
 
         $fs->reset();
         $fs->addDir(MAX_FILE_TEST_DIR, $recursive = true);
-        $this->assertEquals(
+        $this->assertSame(
             [
                 MAX_FILE_TEST_DIR . '/_lang/en.php',
                 MAX_FILE_TEST_DIR . '/_lang/pl.php',
@@ -79,6 +79,6 @@ class FileScannerTest extends TestCase
         $fs->addFileTypes(['php', 'inc']);
         $fs->setFileMask('#^.*/([a-zA-Z0-9\-_]*)\.plugin\.php$#');
         $fs->addDir(MAX_FILE_TEST_DIR);
-        $this->assertEquals([MAX_FILE_TEST_DIR . '/test.plugin.php'], $fs->getAllFiles());
+        $this->assertSame([MAX_FILE_TEST_DIR . '/test.plugin.php'], $fs->getAllFiles());
     }
 }

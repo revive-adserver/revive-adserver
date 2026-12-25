@@ -381,7 +381,7 @@ class ClientsTest extends DalTestCase
         sort($aActive);
         $this->assertSame($aActive, [$aIds['active'], $aIds['awaiting']]);
 
-        $this->assertEquals($this->dalClients->getActiveAdvertiserIds(2), [$aIds['otherAgency']]);
+        $this->assertSame($this->dalClients->getActiveAdvertiserIds(2), [$aIds['otherAgency']]);
         $this->assertEquals([], $this->dalClients->getActiveAdvertiserIds(3));
 
         $aActive = $this->dalClients->getActiveAdvertiserIds();

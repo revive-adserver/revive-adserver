@@ -981,18 +981,18 @@ class ComponentGroupManagerMockTest extends TestCase
 
         $oMenu = $manager->aMenuObjects[OA_ACCOUNT_ADMIN];
         $this->assertNull($oMenu->get('test-top', false)->getIcon());
-        $this->assertEquals('calendar', $oMenu->get('test-named', false)->getIcon());
-        $this->assertEquals('plugins/testPlugin/icon.svg', $oMenu->get('test-image', false)->getIcon());
+        $this->assertSame('calendar', $oMenu->get('test-named', false)->getIcon());
+        $this->assertSame('plugins/testPlugin/icon.svg', $oMenu->get('test-image', false)->getIcon());
         // Replacing a section can set its icon too
-        $this->assertEquals('report', $oMenu->get('test-none', false)->getIcon());
+        $this->assertSame('report', $oMenu->get('test-none', false)->getIcon());
     }
 
     public function test_checkMenusWithoutAccountMenusReturnsTrue(): void
     {
         $manager = $this->createManagerWithEmptyMenus();
 
-        $this->assertEquals(true, $manager->_checkMenus('testPlugin'));
-        $this->assertEquals(true, $manager->_checkMenus('testPlugin', ['checkers' => []]));
+        $this->assertSame(true, $manager->_checkMenus('testPlugin'));
+        $this->assertSame(true, $manager->_checkMenus('testPlugin', ['checkers' => []]));
         $this->assertFalse(isset($manager->aMenuObjects['checkers']));
     }
 

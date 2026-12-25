@@ -56,9 +56,9 @@ class StorageTest extends TestCase
         $this->assertEquals('replacement', phpAds_ImageRetrieve('sql', $name));
         $this->assertTrue((bool) phpAds_ImageDelete('sql', $name));
         $this->assertFalse((bool) phpAds_ImageDelete('sql', $name));
-        $this->assertEquals(false, phpAds_ImageRetrieve('sql', $name));
-        $this->assertEquals(false, phpAds_ImageSize('sql', $name));
-        $this->assertEquals(false, phpAds_ImageDuplicate('sql', $name));
+        $this->assertSame(false, phpAds_ImageRetrieve('sql', $name));
+        $this->assertSame(false, phpAds_ImageSize('sql', $name));
+        $this->assertSame(false, phpAds_ImageDuplicate('sql', $name));
     }
 
     public function testStoreFailureIsLogged(): void

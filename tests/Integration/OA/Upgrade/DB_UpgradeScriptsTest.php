@@ -62,8 +62,8 @@ class DB_UpgradeScriptsTest extends TestCase
             'fields' => ['field' => ['beforeAddField' => 'succeed']],
             'indexes' => ['idx' => ['beforeAddIndex' => 'succeed']],
         ];
-        $this->assertEquals(true, $upgrade->_executeMigrationMethodField('example', 'field', 'beforeAddField'));
-        $this->assertEquals(true, $upgrade->_executeMigrationMethodIndex('example', 'idx', 'beforeAddIndex'));
+        $this->assertSame(true, $upgrade->_executeMigrationMethodField('example', 'field', 'beforeAddField'));
+        $this->assertSame(true, $upgrade->_executeMigrationMethodIndex('example', 'idx', 'beforeAddIndex'));
     }
 
     public function testFailedHooksHaltBeforeChangingSchema(): void

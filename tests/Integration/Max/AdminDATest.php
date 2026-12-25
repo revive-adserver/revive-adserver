@@ -932,12 +932,12 @@ class AdminDATest extends DalTestCase
         try {
             $result = Admin_DA::_checkEmailZoneAdAssoc($this->zoneId2, $this->campaignId);
             if ($expectedError === null) {
-                $this->assertEquals(true, $result);
+                $this->assertSame(true, $result);
             } else {
                 $this->assertInstanceOf(PEAR_Error::class, $result);
                 $this->assertEquals($expectedError, $result->getCode());
             }
-            $this->assertEquals($GLOBALS['_PEAR_error_handler_stack'], $stack, 'Email zone validation must balance PEAR handlers on every return path');
+            $this->assertSame($GLOBALS['_PEAR_error_handler_stack'], $stack, 'Email zone validation must balance PEAR handlers on every return path');
             PEAR::raiseError('Error handler restoration probe');
             $this->assertEquals(1, $errors, 'The caller error handler must still receive errors');
         } finally {

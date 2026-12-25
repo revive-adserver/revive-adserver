@@ -58,7 +58,7 @@ class AuditTest extends DllTestCase
             OA_AUDIT_ACTION_DELETE => $GLOBALS['strDeleted'],
         ];
         foreach ($aActionName as $key => $str) {
-            $this->assertEquals($str, $dllAuditPartialMock->getActionName($key));
+            $this->assertSame($str, $dllAuditPartialMock->getActionName($key));
         }
     }
 

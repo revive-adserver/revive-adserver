@@ -422,14 +422,14 @@ class MenuSectionTest extends Test_OA_Admin_MenuTestCase
         $this->assertNull($section->getIcon());
 
         $section->setIcon('calendar');
-        $this->assertEquals('calendar', $section->getIcon());
+        $this->assertSame('calendar', $section->getIcon());
 
         $section->setIcon('plugins/test/icon.svg');
-        $this->assertEquals('plugins/test/icon.svg', $section->getIcon());
+        $this->assertSame('plugins/test/icon.svg', $section->getIcon());
 
         // The menu cache keeps it
         $cached = unserialize(serialize($section));
-        $this->assertEquals('plugins/test/icon.svg', $cached->getIcon());
+        $this->assertSame('plugins/test/icon.svg', $cached->getIcon());
 
         $section->setIcon('');
         $this->assertNull($section->getIcon());

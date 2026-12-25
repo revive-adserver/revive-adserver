@@ -33,7 +33,8 @@ use Rector\Rector\AbstractRector;
  * - assertTrue()/assertFalse() accept any truthy/falsy value in SimpleTest,
  *   so non-boolean values are cast to bool;
  * - assertIdentical() compares objects by value in SimpleTest, so it becomes
- *   assertEquals() when either side can be an object, assertSame() otherwise;
+ *   assertEquals() when both sides can be objects, assertSame() otherwise.
+ *   A value of unknown type can be one: check those assertEquals() by hand;
  * - assertIsA() checks either a type or a class name.
  * - SimpleTest assertions return whether they passed: the statements of an
  *   "if ($this->assert...())" now follow the assertion, as PHPUnit ones
@@ -150,7 +151,7 @@ final class AssertionsRector extends AbstractRector
      */
     private function refactorIdentical(MethodCall $node, array $args, bool $not): MethodCall
     {
-        $byValue = isset($args[0], $args[1]) && ($this->canBeObject($args[0]->value) || $this->canBeObject($args[1]->value));
+        $byValue = isset($args[0], $args[1]) && $this->canBeObject($args[0]->value) && $this->canBeObject($args[1]->value);
         $name = $byValue ? 'assertEquals' : 'assertSame';
 
         return $this->rename($node, $not ? str_replace('assert', 'assertNot', $name) : $name);
