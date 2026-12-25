@@ -3183,7 +3183,6 @@ function MAX_limitationsCheckAcl($row, $source = '')
 {
 if (!empty($row['compiledlimitation'])) {
 $GLOBALS['_MAX']['FILES']['aIncludedPlugins'] ??= [];
-$result = true;
 $aConf = $GLOBALS['_MAX']['CONF'];
 if (strlen($row['acl_plugins'])) {
 $acl_plugins = explode(',', $row['acl_plugins']);
@@ -3199,7 +3198,13 @@ return true;
 }
 }
 }
+$result = true;
+try {
 @eval('$result = (' . $row['compiledlimitation'] . ');');
+} catch (\Throwable $e) {
+OX_Delivery_logMessage('Invalid compiled limitation: ' . $e->getMessage(), 3);
+return false;
+}
 return $result;
 }
 return true;
