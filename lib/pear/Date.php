@@ -526,7 +526,11 @@ class Date
             try {
                 return new \DateTimeZone($tz->getID());
             } catch (\Exception $e) {
-                return new \DateTimeZone($tz->getShortName());
+                try {
+                    return new \DateTimeZone($tz->getShortName());
+                } catch (\Exception $e) {
+                    return new \DateTimeZone('UTC');
+                }
             }
         };
 

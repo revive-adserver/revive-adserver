@@ -361,8 +361,24 @@ class Test_OA_OperationIntveral extends UnitTestCase
 
     /**
      * A method to test the getIntervalsRemaining() method.
-     *
-     * @TODO Not implemented.
      */
-    public function testGetIntervalsRemaining() {}
+    public function testGetIntervalsRemaining()
+    {
+        $GLOBALS['_MAX']['CONF']['maintenance']['operationInterval'] = 60;
+
+        foreach ([
+            ['2006-02-08 07:00:00', '2006-02-08 06:59:59', 0],
+            ['2006-02-08 07:00:00', '2006-02-08 07:00:00', 0],
+            ['2006-02-08 07:00:00', '2006-02-08 07:59:59', 1],
+            ['2006-02-08 07:00:00', '2006-02-08 08:00:00', 1],
+            ['2006-02-08 07:00:00', '2006-02-08 23:59:59', 17],
+            // End of the day in time zones with a half hour offset
+            ['2006-02-08 18:00:00', '2006-02-08 18:29:59', 1],
+            ['2006-02-08 17:00:00', '2006-02-08 18:29:59', 2],
+        ] as [$start, $end, $expected]) {
+            $this->assertIdentical(OX_OperationInterval::getIntervalsRemaining(new Date($start), new Date($end)), $expected);
+        }
+
+        TestEnv::restoreConfig();
+    }
 }

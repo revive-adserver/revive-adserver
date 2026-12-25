@@ -10,6 +10,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - The Video Report menu items only look up the advertisers, campaigns, banners, websites and zones the user has access to ([#1850](https://github.com/revive-adserver/revive-adserver/issues/1850))
 - Line breaks written as HTML entities in banner and campaign details no longer add lines to notification emails ([#1852](https://github.com/revive-adserver/revive-adserver/issues/1852))
 - Websites and advertisers can no longer be added through the API without an agency, and the users of existing ones without an agency are no longer shown other agencies' entities ([#1853](https://github.com/revive-adserver/revive-adserver/issues/1853))
+- Fixed the priority calculation failing with invalid time zones, half-hour time zones and campaigns ending in the distant future ([#1867](https://github.com/revive-adserver/revive-adserver/issues/1867))
 
 ## [6.1.1] - 2026-12-16
 

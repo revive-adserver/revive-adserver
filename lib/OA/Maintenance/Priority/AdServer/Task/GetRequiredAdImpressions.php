@@ -444,7 +444,7 @@ abstract class OA_Maintenance_Priority_AdServer_Task_GetRequiredAdImpressions ex
                 OA::debug('     - Calculating required impressions for ad ID: ' . $oAd->id, PEAR_LOG_DEBUG);
                 // Get impressions required
                 $totalRequiredAdImpressions = 0;
-                if ($oAd->active && $oAd->weight > 0 && $aAdBlockedForCurrentOI[$oAd->id] !== true) {
+                if ($oAd->active && $oAd->weight > 0 && $aAdBlockedForCurrentOI[$oAd->id] !== true && $sumAdWeightRemainingOperationIntervals > 0) {
                     $totalRequiredAdImpressions = $oCampaign->requiredImpressions *
                         ($aAdWeightRemainingOperationIntervals[$oAd->id] / $sumAdWeightRemainingOperationIntervals);
                 }

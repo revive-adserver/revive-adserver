@@ -794,6 +794,53 @@ class Test_OA_Maintenance_Priority_DeliveryLimitation extends UnitTestCase
     }
 
     /**
+     * Campaigns can end in a very distant future: neither the time nor the memory needed can
+     * depend on the number of remaining operation intervals.
+     */
+    public function testVeryLongCampaigns()
+    {
+        $GLOBALS['_MAX']['CONF']['maintenance']['operationInterval'] = 60;
+
+        $oStartDate = new Date('2006-02-08 07:00:00');
+        $oStartDate->setTZbyID('UTC');
+        $aRules = [
+            [
+                'ad_id' => 1,
+                'logical' => 'and',
+                'type' => 'deliveryLimitations:Time:Hour',
+                'comparison' => '=~',
+                'data' => '7,8,9,10,11,12',
+                'executionorder' => 0,
+            ],
+        ];
+        $aForecast = $this->_fillForecastArray([]);
+
+        // 17 hours left on the first day, and the rule allows 6 hours a day
+        foreach (['2006-02-08' => 0, '2006-02-14' => 6, '2008-02-08' => 730, '9999-12-31' => 2919709] as $end => $days) {
+            $oEndDate = new Date($end . ' 23:59:59');
+            $oEndDate->setTZbyID('UTC');
+            $remaining = OX_OperationInterval::getIntervalsRemaining($oStartDate, $oEndDate);
+            $this->assertEqual($remaining, 17 + 24 * $days);
+
+            $memory = memory_get_usage();
+            $time = microtime(true);
+
+            $oLimitation = new OA_Maintenance_Priority_DeliveryLimitation($aRules);
+            $this->assertEqual($oLimitation->getActiveAdOperationIntervals($remaining, $oStartDate, $oEndDate), 6 * ($days + 1));
+            $this->assertEqual($oLimitation->getAdLifetimeZoneImpressionsRemaining($oStartDate, $oEndDate, $aForecast), 6 * ($days + 1));
+
+            // Without rules
+            $oLimitation = new OA_Maintenance_Priority_DeliveryLimitation([]);
+            $this->assertEqual($oLimitation->getAdLifetimeZoneImpressionsRemaining($oStartDate, $oEndDate, $aForecast), 17 + 24 * $days);
+
+            $this->assertTrue(memory_get_usage() - $memory < 4 * 1024 * 1024);
+            $this->assertTrue(microtime(true) - $time < 30);
+        }
+
+        TestEnv::restoreConfig();
+    }
+
+    /**
      * This MUST be the last test!!!
      *
      */

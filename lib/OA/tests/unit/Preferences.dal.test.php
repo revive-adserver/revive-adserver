@@ -994,6 +994,35 @@ class Test_OA_Preferences extends UnitTestCase
         $this->assertEqual($GLOBALS['_MAX']['PREF']['preference_3']['value'], 'Admin Preference for Preference 3');
     }
 
+    public function testIsValidValueForTimezones()
+    {
+        foreach (['', 'UTC', 'Europe/Rome', 'US/Eastern', 'CET'] as $value) {
+            $this->assertTrue(OA_Preferences::isValidValue('timezone', $value), $value);
+        }
+        foreach (['MIT', 'BET', 'AGT', 'VST', 'SystemV/YST9', 'foo', "UTC\n", ['UTC']] as $value) {
+            $this->assertFalse(OA_Preferences::isValidValue('timezone', $value));
+        }
+    }
+
+    public function testTimezonesOfferedAreValid()
+    {
+        require_once MAX_PATH . '/lib/OX/Admin/Timezones.php';
+
+        foreach (array_keys(OX_Admin_Timezones::availableTimezones()) as $timezone) {
+            $this->assertTrue(OX_Admin_Timezones::isValid($timezone), $timezone);
+        }
+    }
+
+    public function testDatesCanBeConvertedToUnknownTimezones()
+    {
+        foreach (['MIT', 'BET', 'AGT', 'VST', 'SystemV/YST9'] as $timezone) {
+            $oDate = new Date('2026-12-23 12:00:00');
+            $oDate->setTZbyID('Europe/Rome');
+            $oDate->convertTZ(new Date_TimeZone($timezone));
+            $this->assertPattern('/^2026-12-2\d \d\d:00:00$/', $oDate->format('%Y-%m-%d %H:%M:%S'));
+        }
+    }
+
     public function _createPreferences($aPrefs)
     {
         foreach ($aPrefs as $prefName => $prefId) {

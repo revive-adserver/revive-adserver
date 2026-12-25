@@ -24,6 +24,12 @@ require_once LIB_PATH . '/OperationInterval.php';
 class OA_Maintenance_Priority_DeliveryLimitation
 {
     /**
+     * The number of weeks for which every operation interval is checked. The last one is then
+     * repeated until the end of the campaign, which could be thousands of years away.
+     */
+    private const MAX_CHECKED_WEEKS = 13;
+
+    /**
      * An array for storing all of the delivery limitations for the ad.
      *
      * @var array
@@ -49,13 +55,22 @@ class OA_Maintenance_Priority_DeliveryLimitation
 
     /**
      * An array to store an array of the start/end dates of any operation
-     * intervals found that are blocked. Indexed by the operation interval
-     * start date in "YYYY-MM-DD HH:MM:SS" format. Set when
+     * intervals found that are blocked in the first two days. Indexed by the
+     * operation interval start date in "YYYY-MM-DD HH:MM:SS" format. Set when
      * the getActiveAdOperationIntervals() method is called.
      *
      * @var array
      */
-    public $aBlockedOperationIntervalDates;
+    public $aBlockedOperationIntervalDates = [];
+
+    /**
+     * An array to store how many times each operation interval is blocked
+     * after the first two days. Indexed by the operation interval ID. Set when
+     * the getActiveAdOperationIntervals() method is called.
+     *
+     * @var array
+     */
+    private $aBlockedOperationIntervalCounts = [];
 
     /**
      * An integer to store how many operation intervals exist in the
@@ -185,20 +200,48 @@ class OA_Maintenance_Priority_DeliveryLimitation
         // Copy the starting date to use in a loop
         $oLoopDate = new Date();
         $oLoopDate->copy($oStartDate);
+        $this->aBlockedOperationIntervalDates = [];
+        $this->aBlockedOperationIntervalCounts = [];
+        $intervalsInTwoDays = 2 * OX_OperationInterval::operationIntervalsPerDay();
+        $intervalsPerWeek = OX_OperationInterval::operationIntervalsPerWeek();
+        $maxIntervals = self::MAX_CHECKED_WEEKS * $intervalsPerWeek;
+        $aLastWeek = [];
         // Count the number of blocked operation intervals
         $blockedIntervals = 0;
-        while (!$oLoopDate->after($oEndDate)) {
+        for ($i = 0; $i < $maxIntervals && !$oLoopDate->after($oEndDate); $i++) {
             if ($this->deliveryBlocked($oLoopDate)) {
                 // Update the count of blocked intervals, but
                 // also store the start/end dates of the blocked
-                // interval for later use
+                // interval for later use. After the first two days
+                // the number of blocked intervals is enough.
                 $blockedIntervals++;
-                $aDates = OX_OperationInterval::convertDateToOperationIntervalStartAndEndDates($oLoopDate);
-                $this->aBlockedOperationIntervalDates[$aDates['start']->format('%Y-%m-%d %H:%M:%S')] = $aDates;
+                if ($i < $intervalsInTwoDays) {
+                    $aDates = OX_OperationInterval::convertDateToOperationIntervalStartAndEndDates($oLoopDate);
+                    $this->aBlockedOperationIntervalDates[$aDates['start']->format('%Y-%m-%d %H:%M:%S')] = $aDates;
+                } else {
+                    $operationIntervalId = OX_OperationInterval::convertDateToOperationIntervalID($oLoopDate);
+                    $this->addBlockedOperationIntervals($operationIntervalId, 1);
+                    if ($i >= $maxIntervals - $intervalsPerWeek) {
+                        $aLastWeek[$i - $maxIntervals + $intervalsPerWeek] = $operationIntervalId;
+                    }
+                }
             }
             $oLoopDate->addSeconds(OX_OperationInterval::secondsPerOperationInterval());
         }
+        // Repeat the last week for the rest of the campaign
+        $remainingIntervals = OX_OperationInterval::getIntervalsRemaining($oLoopDate, $oEndDate);
+        foreach ($aLastWeek as $position => $operationIntervalId) {
+            $count = intdiv($remainingIntervals, $intervalsPerWeek) + ($position < $remainingIntervals % $intervalsPerWeek ? 1 : 0);
+            $this->addBlockedOperationIntervals($operationIntervalId, $count);
+            $blockedIntervals += $count;
+        }
         return $blockedIntervals;
+    }
+
+    private function addBlockedOperationIntervals(int $operationIntervalId, int $count): void
+    {
+        $this->aBlockedOperationIntervalCounts[$operationIntervalId] =
+            ($this->aBlockedOperationIntervalCounts[$operationIntervalId] ?? 0) + $count;
     }
 
     /**
@@ -233,7 +276,7 @@ class OA_Maintenance_Priority_DeliveryLimitation
         // advertisement will be blocked
         $blockedIntervals = $this->getBlockedOperationIntervalCount($oDate, $oCampaignEndDate);
         $this->blockedOperationIntervalCount = $blockedIntervals;
-        return ($campaignRemainingIntervals - $blockedIntervals);
+        return max(0, $campaignRemainingIntervals - $blockedIntervals);
     }
 
     /**
@@ -309,16 +352,19 @@ class OA_Maintenance_Priority_DeliveryLimitation
         $aDays = [];
         $oStartOfTomorrow = new Date($oEndOfToday);
         $oStartOfTomorrow->addSeconds(1);
-        $oTempDate = new Date();
-        $oTempDate->copy($oStartOfTomorrow);
-        $aDates = OX_OperationInterval::convertDateToOperationIntervalStartAndEndDates($oTempDate);
-        while ($aDates['start']->before($oEndDateCopy)) {
-            // Increase the count for this day of the week
-            $dow = $aDates['start']->getDayOfWeek();
-            $aDays[$dow] = ($aDays[$dow] ?? 0) + 1;
-            // Go to the next day
-            $oTempDate->addSeconds(SECONDS_PER_DAY);
-            $aDates = OX_OperationInterval::convertDateToOperationIntervalStartAndEndDates($oTempDate);
+        if ($oStartOfTomorrow->before($oEndDateCopy)) {
+            $remainingDays = 1 + Date_Calc::dateDiff(
+                $oStartOfTomorrow->getDay(),
+                $oStartOfTomorrow->getMonth(),
+                $oStartOfTomorrow->getYear(),
+                $oEndDateCopy->getDay(),
+                $oEndDateCopy->getMonth(),
+                $oEndDateCopy->getYear(),
+            );
+            for ($i = 0; $i < min(7, $remainingDays); $i++) {
+                // The days of the week are calculated in the same way as in the step 3
+                $aDays[($oStartOfTomorrow->getDayOfWeek() + $i) % 7] = intdiv($remainingDays - 1 - $i, 7) + 1;
+            }
         }
 
         // Step 3: For every possible day of the week (assuming that day of the week is in the
@@ -354,6 +400,9 @@ class OA_Maintenance_Priority_DeliveryLimitation
                     $blockedOperationInvervalID = OX_OperationInterval::convertDateToOperationIntervalID($aDates['start']);
                     $totalAdLifetimeZoneImpressionsRemaining -= $aCumulativeZoneForecast[$blockedOperationInvervalID];
                 }
+            }
+            foreach ($this->aBlockedOperationIntervalCounts as $blockedOperationInvervalID => $count) {
+                $totalAdLifetimeZoneImpressionsRemaining -= $aCumulativeZoneForecast[$blockedOperationInvervalID] * $count;
             }
         }
 

@@ -524,6 +524,7 @@ class OX_OperationInterval
         $interval = $endDateSeconds - $startDateSeconds;
 
         // find number of operation intervals during interval
-        return ($interval <= 0) ? 0 : round($interval / $operationIntervalSeconds);
+        // An interval that has only partially passed still counts, e.g. in half-hour time zones
+        return ($interval <= 0) ? 0 : (int) ceil($interval / $operationIntervalSeconds);
     }
 }
