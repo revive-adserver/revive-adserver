@@ -141,7 +141,7 @@ abstract class Plugins_DeliveryLimitations extends OX_Component
 
     public function checkComparison($acl)
     {
-        if (!empty($acl['comparison']) && !isset($this->aOperations[$acl['comparison']])) {
+        if (!isset($this->aOperations[$acl['comparison'] ?? ''])) {
             return "Unknown operator";
         }
         return true;

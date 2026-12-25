@@ -47,4 +47,17 @@ class Plugins_DeliveryLimitations_Test extends UnitTestCase
         $oPlugin->init(['data' => 'Mozil\\la', 'comparison' => '==', 'group' => 'foo', 'component' => 'bar']);
         $this->assertEqual('MAX_checkGroup_component(\'Mozil\\\\la\', \'==\')', $oPlugin->compile());
     }
+
+    public function testCheckComparison()
+    {
+        $oPlugin = new Dummy_Plugins_DeliveryLimitations();
+        $oPlugin->aOperations = ['==' => 'is', '!=' => 'is not'];
+
+        $this->assertIdentical($oPlugin->checkComparison(['comparison' => '==']), true);
+        $this->assertIdentical($oPlugin->checkComparison(['comparison' => '!=']), true);
+        $this->assertIdentical($oPlugin->checkComparison(['comparison' => '=~']), 'Unknown operator');
+        $this->assertIdentical($oPlugin->checkComparison(['comparison' => '']), 'Unknown operator');
+        $this->assertIdentical($oPlugin->checkComparison(['comparison' => null]), 'Unknown operator');
+        $this->assertIdentical($oPlugin->checkComparison([]), 'Unknown operator');
+    }
 }

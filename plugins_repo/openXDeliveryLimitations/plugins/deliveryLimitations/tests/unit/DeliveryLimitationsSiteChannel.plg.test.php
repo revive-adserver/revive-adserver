@@ -57,6 +57,11 @@ class Plugins_TestOfPlugins_DeliveryLimitations_Site_Channel extends UnitTestCas
 
         $oPlugin->init(['data' => '21,43', 'comparison' => '!~']);
         $this->assertEqual("!(MAX_checkSite_Channel('21', '!~') || MAX_checkSite_Channel('43', '!~'))", $oPlugin->compile());
+
+        foreach (['', 'foo'] as $comparison) {
+            $oPlugin->init(['data' => '21,43', 'comparison' => $comparison]);
+            $this->assertEqual('false', $oPlugin->compile());
+        }
     }
 
     public function testMAX_checkSite_Channel()

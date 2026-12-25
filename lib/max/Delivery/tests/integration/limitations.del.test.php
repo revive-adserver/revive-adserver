@@ -292,4 +292,16 @@ class Test_DeliveryLimitations extends UnitTestCase
         $return = $functionName($id, $cap, $sessionCap, $block, $showCappedNoCookie);
         $this->assertTrue($return);
     }
+
+    /**
+     * A broken rule must not stop the script, otherwise the other banners linked to the zone
+     * wouldn't be delivered.
+     */
+    public function test_MAX_limitationsCheckAclWithBrokenRules()
+    {
+        foreach (['()', 'true and', 'MAX_checkMissing_Function()', "throw new Exception('test')"] as $limitation) {
+            $row = ['compiledlimitation' => $limitation, 'acl_plugins' => ''];
+            $this->assertIdentical(MAX_limitationsCheckAcl($row), false);
+        }
+    }
 }

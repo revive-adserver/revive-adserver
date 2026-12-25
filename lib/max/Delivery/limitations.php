@@ -28,8 +28,6 @@ function MAX_limitationsCheckAcl($row, $source = '')
 {
     if (!empty($row['compiledlimitation'])) {
         $GLOBALS['_MAX']['FILES']['aIncludedPlugins'] ??= [];
-        // Set to true in case of error in eval
-        $result = true;
         $aConf = $GLOBALS['_MAX']['CONF'];
 
         // Include required delivery files...
@@ -48,7 +46,14 @@ function MAX_limitationsCheckAcl($row, $source = '')
                 }
             }
         }
-        @eval('$result = (' . $row['compiledlimitation'] . ');');
+        $result = true;
+        try {
+            @eval('$result = (' . $row['compiledlimitation'] . ');');
+        } catch (\Throwable $e) {
+            // A single broken rule must not stop the delivery of the other banners
+            OX_Delivery_logMessage('Invalid compiled limitation: ' . $e->getMessage(), 3);
+            return false;
+        }
         return $result;
     }
     return true;

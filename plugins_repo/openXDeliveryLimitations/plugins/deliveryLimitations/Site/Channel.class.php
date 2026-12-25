@@ -198,6 +198,9 @@ class Plugins_DeliveryLimitations_Site_Channel extends Plugins_DeliveryLimitatio
             case '!~':
                 $join = ' || ';
                 break;
+            default:
+                // Unknown operator, never deliver
+                return 'false';
         }
         $aChannelIds = MAX_limitationsGetAFromS($this->data);
         if (empty($aChannelIds)) {
