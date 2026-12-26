@@ -132,11 +132,13 @@ class MAX_Dal_Admin_Data_intermediate_ad extends MAX_Dal_Common
         if ($table == null) {
             $table = $this->table;
         }
+        // Only the summary tables have the revenue
+        $setRevenue = $table == $this->table ? '' : $this->getConversionRevenueSql($operation, $ad_id);
         $oDbh = OA_DB::singleton();
         $table = $oDbh->quoteIdentifier($prefix . $table, true);
         $query = '
             UPDATE ' . $table
-                . ' SET conversions=conversions' . $operation . '1
+                . ' SET ' . $setRevenue . 'conversions=conversions' . $operation . '1
                     , total_basket_value=total_basket_value' . $operation . DBC::makeLiteral($basketValue) . '
                     , total_num_items=total_num_items' . $operation . DBC::makeLiteral($numItems) . '
                     , updated = \'' . OA::getNow() . '\'
@@ -147,5 +149,37 @@ class MAX_Dal_Admin_Data_intermediate_ad extends MAX_Dal_Common
                    AND date_time   = ' . DBC::makeLiteral(sprintf("%s %02d:00:00", $day, $hour));
 
         return DBC::execute($query);
+    }
+
+    /**
+     * A method to get the SQL that adds the revenue of a conversion to a
+     * summary table, or removes it, when the campaign is paid per conversion.
+     * With any other pricing model, a conversion doesn't change the revenue.
+     *
+     * An added conversion has the current price of the campaign. The price of
+     * a removed one is not stored, so it's the average of those in the row.
+     *
+     * @param string $operation Either + or -
+     * @param int $ad_id
+     * @return string The assignment, to be placed before the one of the
+     *                conversions, as MySQL would use their new value otherwise.
+     */
+    private function getConversionRevenueSql($operation, $ad_id)
+    {
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->bannerid = $ad_id;
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->revenue_type = MAX_FINANCE_CPA;
+        $doCampaigns->joinAdd($doBanners);
+        if (!$doCampaigns->find(true)) {
+            return '';
+        }
+        if ($operation == '-') {
+            return 'total_revenue=CASE WHEN conversions > 1 THEN total_revenue * (conversions - 1) / conversions ELSE 0 END
+                    , ';
+        }
+
+        return 'total_revenue=COALESCE(total_revenue, 0)+' . DBC::makeLiteral((float) $doCampaigns->revenue) . '
+                    , ';
     }
 }
