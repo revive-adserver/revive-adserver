@@ -12,6 +12,7 @@
 
 namespace RV\Tests\Integration\Max\Dal\Admin;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\DalTestCase;
 use OA_Dal;
@@ -107,6 +108,139 @@ class Data_intermediate_adTest extends DalTestCase
         $doData_intermediate_ad = OA_Dal::staticGetDO('data_intermediate_ad', $dataIntermediateAdId);
 
         $this->assertEquals($doData_intermediate_ad->total_basket_value, $total_basket_value + $basketValue);
+    }
+
+    /**
+     * The row has 4 conversions recorded at 10 each, and the price is now 12
+     */
+    public function testAddConversionRevenue(): void
+    {
+        $otherBannerId = $this->createBanner(MAX_FINANCE_CPA, 3);
+        $bannerId = $this->createBanner(MAX_FINANCE_CPA, 12);
+        $id = $this->createSummary($bannerId, 4, 40);
+        $aOtherIds = [
+            'zone' => $this->createSummary($bannerId, 4, 40, ['zone_id' => 6]),
+            'creative' => $this->createSummary($bannerId, 4, 40, ['creative_id' => 5]),
+            'hour' => $this->createSummary($bannerId, 4, 40, ['date_time' => '2007-04-04 18:00:00']),
+            'banner' => $this->createSummary($otherBannerId, 4, 40),
+        ];
+
+        $this->addConversionToSummary('+', $bannerId);
+        $this->assertSummary(5, 52, $id);
+
+        // The price of the removed conversion is the average: 52 / 5
+        $this->addConversionToSummary('-', $bannerId);
+        $this->assertSummary(4, 41.6, $id);
+
+        foreach ($aOtherIds as $other => $otherId) {
+            $this->assertSummary(4, 40, $otherId, "Other {$other}");
+        }
+    }
+
+    public function testAddConversionRevenueSamePrice(): void
+    {
+        $bannerId = $this->createBanner(MAX_FINANCE_CPA, 10);
+        $id = $this->createSummary($bannerId, 4, 40);
+
+        $this->addConversionToSummary('+', $bannerId);
+        $this->assertSummary(5, 50, $id);
+
+        foreach ([4 => 40, 3 => 30, 2 => 20, 1 => 10, 0 => 0] as $conversions => $revenue) {
+            $this->addConversionToSummary('-', $bannerId);
+            $this->assertSummary($conversions, $revenue, $id);
+        }
+    }
+
+    public function testAddConversionRevenueNotRecorded(): void
+    {
+        $bannerId = $this->createBanner(MAX_FINANCE_CPA, 12);
+        $id = $this->createSummary($bannerId, 0, OX_DATAOBJECT_NULL);
+
+        $this->addConversionToSummary('+', $bannerId);
+        $this->assertSummary(1, 12, $id);
+    }
+
+    #[DataProvider('otherRevenueTypes')]
+    public function testAddConversionRevenueOtherTypes(int $revenueType): void
+    {
+        $bannerId = $this->createBanner($revenueType, 12);
+        $id = $this->createSummary($bannerId, 4, 40);
+
+        $this->addConversionToSummary('+', $bannerId);
+        $this->assertSummary(5, 40, $id);
+
+        $this->addConversionToSummary('-', $bannerId);
+        $this->assertSummary(4, 40, $id);
+    }
+
+    public static function otherRevenueTypes(): array
+    {
+        return [
+            'CPM' => [MAX_FINANCE_CPM],
+            'CPC' => [MAX_FINANCE_CPC],
+            'Monthly tenancy' => [MAX_FINANCE_MT],
+        ];
+    }
+
+    /**
+     * The intermediate table has no revenue
+     */
+    public function testAddConversionIntermediateCpa(): void
+    {
+        $doData_intermediate_ad = OA_Dal::factoryDO('data_intermediate_ad');
+        $doData_intermediate_ad->ad_id = $this->createBanner(MAX_FINANCE_CPA, 12);
+        $doData_intermediate_ad->creative_id = 4;
+        $doData_intermediate_ad->zone_id = 5;
+        $doData_intermediate_ad->date_time = '2007-04-04 17:00:00';
+        $doData_intermediate_ad->conversions = 4;
+        $id = DataGenerator::generateOne($doData_intermediate_ad);
+
+        $this->dalData_intermediate_ad->addConversion('+', 0, 0, $doData_intermediate_ad->ad_id, 4, 5, '2007-04-04', 17);
+
+        $this->assertEquals(5, OA_Dal::staticGetDO('data_intermediate_ad', $id)->conversions);
+    }
+
+    private function createBanner(int $revenueType, float $revenue): int
+    {
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->clientid = $this->aIds['clients'][1];
+        $doCampaigns->revenue_type = $revenueType;
+        $doCampaigns->revenue = $revenue;
+
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = DataGenerator::generateOne($doCampaigns);
+        $doBanners->acls_updated = '2007-04-03 18:39:45';
+
+        return DataGenerator::generateOne($doBanners);
+    }
+
+    private function createSummary(int $bannerId, int $conversions, $revenue, array $aData = []): int
+    {
+        $doData_summary_ad_hourly = OA_Dal::factoryDO('data_summary_ad_hourly');
+        $doData_summary_ad_hourly->ad_id = $bannerId;
+        $doData_summary_ad_hourly->creative_id = 4;
+        $doData_summary_ad_hourly->zone_id = 5;
+        $doData_summary_ad_hourly->date_time = '2007-04-04 17:00:00';
+        $doData_summary_ad_hourly->conversions = $conversions;
+        $doData_summary_ad_hourly->total_revenue = $revenue;
+        foreach ($aData as $field => $value) {
+            $doData_summary_ad_hourly->$field = $value;
+        }
+
+        return DataGenerator::generateOne($doData_summary_ad_hourly);
+    }
+
+    private function addConversionToSummary(string $operation, int $bannerId): void
+    {
+        $this->dalData_intermediate_ad->addConversion($operation, 0, 0, $bannerId, 4, 5, '2007-04-04', 17, 'data_summary_ad_hourly');
+    }
+
+    private function assertSummary(int $conversions, float $revenue, int $id, string $message = ''): void
+    {
+        $doData_summary_ad_hourly = OA_Dal::staticGetDO('data_summary_ad_hourly', $id);
+
+        $this->assertEquals($conversions, $doData_summary_ad_hourly->conversions, $message);
+        $this->assertEquals($revenue, $doData_summary_ad_hourly->total_revenue, $message);
     }
 
     /*

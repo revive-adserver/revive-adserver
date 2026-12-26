@@ -24,7 +24,6 @@ require_once MAX_PATH . '/lib/max/other/stats.php';
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';
 
-require_once LIB_PATH . '/Dal/Maintenance/Statistics/Factory.php';
 require_once LIB_PATH . '/OperationInterval.php';
 require_once OX_PATH . '/lib/pear/Date.php';
 
@@ -168,6 +167,7 @@ if (!empty($aConversions)) {
                     $data_summary_table = 'data_summary_ad_arrival_hourly';
 
                     // Run serviceLocator register functions
+                    $oServiceLocator = OA_ServiceLocator::instance();
                     $plugins = &MAX_Plugin::getPlugins('Maintenance');
                     foreach ($plugins as $plugin) {
                         if ($plugin->getHook() == MSE_PLUGIN_HOOK_AdServer_saveSummary) {
@@ -199,7 +199,7 @@ if (!empty($aConversions)) {
                     $opHour,
                 );
 
-                // Update "$data_summary_table" table
+                // Update "$data_summary_table" table, including the revenue
                 $dalData_intermediate_ad->addConversion(
                     $operation,
                     $basketValue,
@@ -211,17 +211,6 @@ if (!empty($aConversions)) {
                     $opHour,
                     $data_summary_table,
                 );
-
-                // Update finance info
-                $oServiceLocator = OA_ServiceLocator::instance();
-                $oDal = &$oServiceLocator->get('OX_Dal_Maintenance_Statistics');
-                if (!$oDal) {
-                    $oFactory = new OX_Dal_Maintenance_Statistics_Factory();
-                    $oDal = $oFactory->factory();
-                }
-                $oStartDate = new Date($oConnectionDate->format('%Y-%m-%d %H:00:00'));
-                $oEndDate = new Date($oConnectionDate->format('%Y-%m-%d %H:00:00'));
-                $oDal->_saveSummaryUpdateWithFinanceInfo($oStartDate, $oEndDate, $data_summary_table);
 
                 if (!is_null($plugin)) {
                     $plugin->serviceLocatorRemove();
