@@ -2665,13 +2665,13 @@ function MAX_redirect($url)
 {
 if (!preg_match('/^(?:javascript|data):/i', $url)) {
 $host = @parse_url($url, PHP_URL_HOST);
-if (function_exists('idn_to_ascii')) {
+if (is_string($host) && '' !== $host && function_exists('idn_to_ascii')) {
 $idn = idn_to_ascii($host);
-if ($host != $idn) {
-$url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '$1' . $idn, $url);
+if (false !== $idn && $host !== $idn) {
+$url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '${1}' . $idn, $url);
 }
 }
-header('Location: ' . $url);
+MAX_header('Location: ' . $url);
 MAX_sendStatusCode(302);
 }
 }
@@ -4461,7 +4461,7 @@ $cookie[$key] = $value;
 if ($conf['logging']['adImpressions'] && empty($row['skip_log_blank'])) {
 MAX_Delivery_log_logAdImpression($row['bannerid'], $zoneid);
 }
-MAX_cookieAdd($conf['var']['vars'] . "[$n]", json_encode($cookie, JSON_UNESCAPED_SLASHES));
+MAX_cookieAdd($conf['var']['vars'] . "[$n]", json_encode($cookie, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
 MAX_cookieFlush();
 if ($row['bannerid'] == '') {
 if ($row['default_banner_image_url'] != '') {
