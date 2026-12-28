@@ -792,19 +792,9 @@ return [
 'skip_log_blank' => true,
 ];
 }
-switch ($aZoneInfo['account_status']) {
-case 4:
-return [
-'default' => true,
-'default_banner_html' => $aConf['defaultBanner']['inactiveAccountHtmlBanner'] ?? '',
-'skip_log_blank' => true,
-];
-case 1:
-return [
-'default' => true,
-'default_banner_html' => $aConf['defaultBanner']['suspendedAccountHtmlBanner'] ?? '',
-'skip_log_blank' => true,
-];
+$aBlockedAccountBanner = MAX_commonGetBlockedAccountBanner($aZoneInfo['account_status']);
+if ($aBlockedAccountBanner) {
+return $aBlockedAccountBanner;
 }
 $query = "
         SELECT
@@ -1189,7 +1179,12 @@ $rAds = OA_Dal_Delivery_query($query);
 if (!OA_Dal_Delivery_isValidResult($rAds)) {
 return (defined('OA_DELIVERY_CACHE_FUNCTION_ERROR')) ? OA_DELIVERY_CACHE_FUNCTION_ERROR : null;
 }
+$blockedAccountStatus = 0;
 while ($aAd = OA_Dal_Delivery_fetchAssoc($rAds)) {
+if (MAX_commonGetBlockedAccountBanner($aAd['account_status'])) {
+$blockedAccountStatus = max($blockedAccountStatus, (int) $aAd['account_status']);
+continue;
+}
 if ($aAd['campaign_priority'] == -1) {
 $aAd['priority'] = $aAd['campaign_weight'] * $aAd['weight'];
 $aRows['xAds'][$aAd['ad_id']] = $aAd;
@@ -1207,6 +1202,9 @@ $aRows['count_active']++;
 $aRows['ads'][$aAd['campaign_priority']][$aAd['ad_id']] = $aAd;
 $aRows['count_active']++;
 }
+}
+if (0 === $aRows['count_active'] && $blockedAccountStatus > 0) {
+return MAX_commonGetBlockedAccountBanner($blockedAccountStatus);
 }
 return $aRows;
 }
@@ -1323,11 +1321,13 @@ $query = "
         c.viewwindow AS viewwindow,
         m.advertiser_limitation AS advertiser_limitation,
         m.agencyid AS agency_id,
-        c.status AS campaign_status
+        c.status AS campaign_status,
+        a.status AS account_status
     FROM
         " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['banners']) . " AS d,
         " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['campaigns']) . " AS c,
         " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['clients']) . " AS m
+        LEFT JOIN " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['agency']) . " AS a ON (a.agencyid = m.agencyid)
     WHERE
         d.bannerid={$ad_id}
         AND
@@ -1767,6 +1767,7 @@ $aColumns = [
 'm.ecpm_enabled AS ecpm_enabled',
 'm.ecpm AS ecpm',
 'ct.status AS tracker_status',
+'a.status AS account_status',
 OX_Dal_Delivery_regex("d.htmlcache", "src\\s?=\\s?[\\'\"]http:") . " AS html_ssl_unsafe",
 OX_Dal_Delivery_regex("d.imageurl", "^http:") . " AS url_ssl_unsafe",
 ];
@@ -2643,6 +2644,25 @@ function MAX_commonIsAdInactive(array $aAdInfo): bool
 {
 return $aAdInfo['status'] > 0 || $aAdInfo['campaign_status'] > 0;
 }
+function MAX_commonGetBlockedAccountBanner($status): ?array
+{
+$aConf = $GLOBALS['_MAX']['CONF'];
+switch ((int) $status) {
+case 4:
+$html = $aConf['defaultBanner']['inactiveAccountHtmlBanner'] ?? '';
+break;
+case 1:
+$html = $aConf['defaultBanner']['suspendedAccountHtmlBanner'] ?? '';
+break;
+default:
+return null;
+}
+return [
+'default' => true,
+'default_banner_html' => $html,
+'skip_log_blank' => true,
+];
+}
 function MAX_commonDisplay1x1()
 {
 MAX_header('Content-Type: image/gif');
@@ -2665,13 +2685,13 @@ function MAX_redirect($url)
 {
 if (!preg_match('/^(?:javascript|data):/i', $url)) {
 $host = @parse_url($url, PHP_URL_HOST);
-if (function_exists('idn_to_ascii')) {
+if (is_string($host) && '' !== $host && function_exists('idn_to_ascii')) {
 $idn = idn_to_ascii($host);
-if ($host != $idn) {
-$url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '$1' . $idn, $url);
+if (false !== $idn && $host !== $idn) {
+$url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '${1}' . $idn, $url);
 }
 }
-header('Location: ' . $url);
+MAX_header('Location: ' . $url);
 MAX_sendStatusCode(302);
 }
 }
@@ -3915,6 +3935,9 @@ function _adSelectDirect($what, $campaignid = '', $context = [], $source = '', $
 {
 $aDirectLinkedAdInfos = MAX_cacheGetLinkedAdInfos($what, $campaignid, $lastpart);
 $GLOBALS['_MAX']['DIRECT_SELECTION'] = true;
+if (!empty($aDirectLinkedAdInfos['default'])) {
+return $aDirectLinkedAdInfos;
+}
 $aLinkedAd = _adSelectCommon($aDirectLinkedAdInfos, $context, $source, $richMedia);
 if (is_array($aLinkedAd)) {
 $aLinkedAd['zoneid'] = 0;
@@ -4448,7 +4471,12 @@ $aZone['append'] = '';
 $aZone['prepend'] = '';
 }
 $aBanner = MAX_cacheGetAd($bannerid) ?: [];
-if (empty($aBanner) || MAX_commonIsAdInactive($aBanner)) {
+$aBlockedAccountBanner = MAX_commonGetBlockedAccountBanner($aBanner['account_status'] ?? null);
+if ($aBlockedAccountBanner) {
+$aBanner = [];
+$prepend = $append = '';
+$html = $aBlockedAccountBanner['default_banner_html'];
+} elseif (empty($aBanner) || MAX_commonIsAdInactive($aBanner)) {
 $aBanner = [];
 $prepend = $html = $append = '';
 } else {
