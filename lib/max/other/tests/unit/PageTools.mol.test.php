@@ -60,6 +60,21 @@ class Test_PageTools extends UnitTestCase
         );
     }
 
+    public function testBannerToolsAreHiddenFromAdvertisers()
+    {
+        $addTools = static fn() => addBannerPageTools(1, 2, 3, [], [], ['clientid' => 1, 'campaignid' => 2, 'bannerid' => 3]);
+
+        $clientId = DataGenerator::generateOne('clients', true);
+        $this->login(OA_Dal::staticGetDO('clients', $clientId)->account_id, [OA_PERM_BANNER_EDIT]);
+        $this->assertIdentical($this->getTools($addTools), []);
+
+        $this->loginAsManager([]);
+        $this->assertIdentical($this->getTools($addTools), ['iconBannerDuplicate', 'iconBannerMove']);
+
+        $this->loginAsManager([OA_PERM_MANAGER_DELETE]);
+        $this->assertIdentical($this->getTools($addTools), ['iconBannerDuplicate', 'iconBannerMove', 'iconDelete']);
+    }
+
     private function loginAsManager(array $aPermissions): void
     {
         $agencyId = DataGenerator::generateOne('agency');
