@@ -1122,8 +1122,6 @@ class SqlBuilder
     /**
      * Builds an array of contraints given a list of tables.
      *
-     * @todo Added some code specific for data_summary_ad_arrival_hourly table
-     *
      * @param array $aTables
      * @param array $aParams
      * @return array

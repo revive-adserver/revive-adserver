@@ -29,7 +29,7 @@ class DeliveryAggregationTest extends TestCase
     }
     private function conversionTypes()
     {
-        return [MAX_CONNECTION_AD_IMPRESSION, MAX_CONNECTION_AD_CLICK, MAX_CONNECTION_AD_ARRIVAL, MAX_CONNECTION_MANUAL];
+        return [MAX_CONNECTION_AD_IMPRESSION, MAX_CONNECTION_AD_CLICK, MAX_CONNECTION_MANUAL];
     }
 
     private function row($adId, $views, $conversionsPerType)

@@ -163,29 +163,6 @@ if (!empty($aConversions)) {
                     $operation = '+';
                 }
 
-                // Pick the right table
-                if ($aConversions[$conversionId]['connection_action'] == MAX_CONNECTION_AD_ARRIVAL) {
-                    $data_summary_table = 'data_summary_ad_arrival_hourly';
-
-                    // Run serviceLocator register functions
-                    $plugins = &MAX_Plugin::getPlugins('Maintenance');
-                    foreach ($plugins as $plugin) {
-                        if ($plugin->getHook() == MSE_PLUGIN_HOOK_AdServer_saveSummary) {
-                            $plugin->serviceLocatorRegister();
-
-                            // Make sure it is the arrival plugin
-                            if ($oServiceLocator->get('financeSummaryTable') == $data_summary_table) {
-                                break;
-                            } else {
-                                $plugin->serviceLocatorRemove();
-                            }
-                        }
-                    }
-                } else {
-                    $plugin = null;
-                    $data_summary_table = 'data_summary_ad_hourly';
-                }
-
                 // Update "data_intermediate_ad" table
                 $dalData_intermediate_ad = OA_Dal::factoryDAL('data_intermediate_ad');
                 $dalData_intermediate_ad->addConversion(
@@ -199,7 +176,7 @@ if (!empty($aConversions)) {
                     $opHour,
                 );
 
-                // Update "$data_summary_table" table
+                // Update "data_summary_ad_hourly" table
                 $dalData_intermediate_ad->addConversion(
                     $operation,
                     $basketValue,
@@ -209,7 +186,7 @@ if (!empty($aConversions)) {
                     $zone_id,
                     $opDay,
                     $opHour,
-                    $data_summary_table,
+                    'data_summary_ad_hourly',
                 );
 
                 // Update finance info
@@ -221,11 +198,7 @@ if (!empty($aConversions)) {
                 }
                 $oStartDate = new Date($oConnectionDate->format('%Y-%m-%d %H:00:00'));
                 $oEndDate = new Date($oConnectionDate->format('%Y-%m-%d %H:00:00'));
-                $oDal->_saveSummaryUpdateWithFinanceInfo($oStartDate, $oEndDate, $data_summary_table);
-
-                if (!is_null($plugin)) {
-                    $plugin->serviceLocatorRemove();
-                }
+                $oDal->_saveSummaryUpdateWithFinanceInfo($oStartDate, $oEndDate, 'data_summary_ad_hourly');
             }
         }
     }

@@ -96,10 +96,9 @@ function setupConstants()
     define('MAX_URL_DEL_IMG', 4);
     define('MAX_URL_DEL_IMG_SSL', 5);
 
-    // Connection action type constants
+    // Connection action type constants (2 was used by an old plugin)
     define('MAX_CONNECTION_AD_IMPRESSION', 0);
     define('MAX_CONNECTION_AD_CLICK', 1);
-    define('MAX_CONNECTION_AD_ARRIVAL', 2);
     define('MAX_CONNECTION_MANUAL', 4);
 
     // Campaign deactivation reasons

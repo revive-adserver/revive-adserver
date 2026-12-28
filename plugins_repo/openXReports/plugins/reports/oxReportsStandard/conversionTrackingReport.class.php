@@ -1196,7 +1196,6 @@ class Plugins_Reports_OxReportsStandard_ConversionTrackingReport extends Plugins
             MAX_CONNECTION_AD_IMPRESSION => $GLOBALS['strImpression'],
             MAX_CONNECTION_AD_CLICK => $GLOBALS['strClick'],
             MAX_CONNECTION_MANUAL => $GLOBALS['strManual'],
-            MAX_CONNECTION_AD_ARRIVAL => $GLOBALS['strArrival'],
             default => $GLOBALS['strUnknown'],
         };
     }

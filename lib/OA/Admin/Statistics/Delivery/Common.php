@@ -129,7 +129,6 @@ abstract class OA_Admin_Statistics_Delivery_Common extends OA_Admin_Statistics_C
             $aConversionTypes = [
                 MAX_CONNECTION_AD_IMPRESSION,
                 MAX_CONNECTION_AD_CLICK,
-                MAX_CONNECTION_AD_ARRIVAL,
                 MAX_CONNECTION_MANUAL,
             ];
             foreach ($aConversionTypes as $conversionType) {

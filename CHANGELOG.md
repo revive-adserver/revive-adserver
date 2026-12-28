@@ -26,6 +26,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Direct upgrades from versions earlier than Revive Adserver 3.0: phpAdsNew/phpPgAds, Max Media Manager and Openads/OpenX installations must first upgrade to Revive Adserver 6.1.x ([#1815](https://github.com/revive-adserver/revive-adserver/issues/1815))
 - The warning shown in statistics and reports for data logged before the upgrade to UTC timezone support, and the installer option to hide it
 - The xajax library from `lib/xajax`, which the admin interface no longer uses; the Developer Toolbox's Schema Editor bundles its own copy
+- The leftovers of an old arrivals plugin: the "arrival" conversion type in statistics and reports, and the updates of its `data_summary_ad_arrival_hourly` table ([#1871](https://github.com/revive-adserver/revive-adserver/issues/1871))
 
 ### Fixes
 

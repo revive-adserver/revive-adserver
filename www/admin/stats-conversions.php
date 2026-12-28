@@ -264,7 +264,6 @@ foreach ($aConversions as $conversionId => $conversion) {
             'country' => $conversion['tracker_country'],
             'action' => match ((int) $conversion['connection_action']) {
                 MAX_CONNECTION_AD_CLICK => 'Click',
-                MAX_CONNECTION_AD_ARRIVAL => 'Arrival',
                 MAX_CONNECTION_MANUAL => 'Manual',
                 default => 'View',
             },
