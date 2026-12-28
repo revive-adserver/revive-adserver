@@ -2635,9 +2635,13 @@ $aAdInfo = MAX_cacheGetAd($adId);
 if (!$aAdInfo) {
 return false;
 }
-return $aAdInfo['status'] > 0 || $aAdInfo['campaign_status'] > 0;
+return MAX_commonIsAdInactive($aAdInfo);
 }
 return false;
+}
+function MAX_commonIsAdInactive(array $aAdInfo): bool
+{
+return $aAdInfo['status'] > 0 || $aAdInfo['campaign_status'] > 0;
 }
 function MAX_commonDisplay1x1()
 {
