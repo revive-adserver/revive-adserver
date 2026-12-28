@@ -15,6 +15,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Pop-ups no longer display inactive banners, or banners of inactive campaigns ([#1864](https://github.com/revive-adserver/revive-adserver/issues/1864))
 - The delete action for trackers is now shown to all managers, as trackers aren't covered by the "delete items" permission ([#1844](https://github.com/revive-adserver/revive-adserver/issues/1844))
 - Advertiser users are no longer offered the banner Duplicate and Move to actions, which only managers can use ([#1856](https://github.com/revive-adserver/revive-adserver/issues/1856))
+- Banner keywords are no longer cleared when an advertiser user saves a banner ([#1857](https://github.com/revive-adserver/revive-adserver/issues/1857))
 
 ## [6.1.1] - 2026-12-16
 

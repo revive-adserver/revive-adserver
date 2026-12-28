@@ -644,6 +644,7 @@ function bannerEditProcessForm($bannerid, $form, &$oComponent, $formDisabled = f
     // Clients are only allowed to modify certain fields, ensure that other fields are unchanged
     if (OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)) {
         $aVariables['weight'] = $aBanner['weight'];
+        $aVariables['keyword'] = $aBanner['keyword'];
         $aVariables['description'] = $aBanner['name'];
         $aVariables['comments'] = $aBanner['comments'];
     }
