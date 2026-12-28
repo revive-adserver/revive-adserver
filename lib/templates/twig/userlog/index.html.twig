@@ -19,10 +19,10 @@ website and period, newest first by default, a page at a time.
                   contextid, parentcontext, parentcontextid, has_children}
   url             this page with the filters
   orderdirection  "up" (newest first) or "down"
-  pager           {page, pages, total, from, to, per_page, url (ends with
-                  pageID=)}
+  pager           RV\Admin\UI\Pager
 #}
 {% import 'layout/_icons.html.twig' as icons %}
+{% import 'macros/list.html.twig' as list %}
 {% include 'partials/page_head.html.twig' %}
 
 {% if not audit_enabled %}
@@ -104,23 +104,6 @@ website and period, newest first by default, a page at a time.
       </tbody>
     </table>
   </div>
-  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
-    <form class="flex items-center gap-2" action="userlog-index.php" method="get">
-      <label for="setPerPage">{{ t('ItemsPerPage') }}</label>
-      <select class="select select-sm w-20" id="setPerPage" name="setPerPage" data-rv-autosubmit>
-        {% for n in 10..100 %}{% if n % 10 == 0 %}<option value="{{ n }}"{{ n == pager.per_page ? ' selected' }}>{{ n }}</option>{% endif %}{% endfor %}
-      </select>
-    </form>
-    {% if pager.total > 0 %}
-    <nav class="flex items-center gap-2" aria-label="{{ t('Event') }}">
-      <span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
-      <div class="join">
-        {% if pager.page > 1 %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page - 1 }}" aria-label="{{ t('Previous') }}">‹</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">‹</span>{% endif %}
-        <span class="btn btn-sm join-item pointer-events-none tabular-nums">{{ pager.page }} / {{ pager.pages }}</span>
-        {% if pager.page < pager.pages %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page + 1 }}" aria-label="{{ t('Next') }}">›</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">›</span>{% endif %}
-      </div>
-    </nav>
-    {% endif %}
-  </div>
+  {{ list.pager_foot(pager, t('AuditTrail')) }}
 </div>
 

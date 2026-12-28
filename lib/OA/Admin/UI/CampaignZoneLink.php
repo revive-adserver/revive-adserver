@@ -51,15 +51,11 @@ class OA_Admin_UI_CampaignZoneLink
             'matching' => $matchingZones,
         ];
 
-        // strPagerRange
-        Language_Loader::load('userlog');
-
         $oTpl = new \RV\Admin\Template('campaign-zone/panel.html.twig');
-        $oPager = new \RV\Admin\UI\Pager(
+        $oPager = \RV\Admin\UI\Pager::fromRequest(
             count($websites),
             self::WEBSITES_PER_PAGE,
             $single ? null : (int) $GLOBALS["page$infix"],
-            2,
             'campaign-zone-zones.php',
             [
                 'clientid' => $GLOBALS['clientid'],

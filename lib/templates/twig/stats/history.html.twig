@@ -16,6 +16,7 @@ the column. The dashed line is the average of the plotted rows.
 #}
 {% import 'layout/_icons.html.twig' as icons %}
 {% import 'stats/_macros.html.twig' as m %}
+{% import 'macros/list.html.twig' as list %}
 
 {% include 'stats/_head.html.twig' %}
 
@@ -133,40 +134,7 @@ the column. The dashed line is the average of the plotted rows.
   </div>
   {% endif %}
 
-  {% if stats.pager %}
-  {% set pager = stats.pager %}
-  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
-    <form class="flex items-center gap-2" action="{{ stats.period.action }}" method="get">
-      {% for name, value in pager.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-      <label for="rv-per-page">{{ t('ItemsPerPage') }}</label>
-      <select class="select select-xs w-20" id="rv-per-page" name="setPerPage" data-rv-autosubmit>
-        {% for n in pager.options %}<option value="{{ n }}"{{ n == pager.per_page ? ' selected' }}>{{ n }}</option>{% endfor %}
-      </select>
-      <noscript><button type="submit" class="btn btn-xs">{{ t('Show') }}</button></noscript>
-    </form>
-    <nav class="join" aria-label="{{ stats.key_label }}">
-      {% set first = max(1, pager.page - 3) %}
-      {% set last = min(pager.pages, pager.page + 3) %}
-      {% if pager.page > 1 %}
-      <a class="btn btn-xs join-item" href="{{ pager.url ~ (pager.page - 1) }}" aria-label="{{ t('Previous') }}">{{ icons.svg('prev', 'size-3.5 shrink-0 rv-flip') }}</a>
-      {% endif %}
-      {% if first > 1 %}
-      <a class="btn btn-xs join-item" href="{{ pager.url ~ 1 }}">1</a>
-      {% if first > 2 %}<span class="btn btn-xs btn-disabled join-item">…</span>{% endif %}
-      {% endif %}
-      {% for n in first..last %}
-      <a class="btn btn-xs join-item{{ n == pager.page ? ' btn-primary' }}" href="{{ pager.url ~ n }}"{% if n == pager.page %} aria-current="page"{% endif %}>{{ n }}</a>
-      {% endfor %}
-      {% if last < pager.pages %}
-      {% if last < pager.pages - 1 %}<span class="btn btn-xs btn-disabled join-item">…</span>{% endif %}
-      <a class="btn btn-xs join-item" href="{{ pager.url ~ pager.pages }}">{{ pager.pages }}</a>
-      {% endif %}
-      {% if pager.page < pager.pages %}
-      <a class="btn btn-xs join-item" href="{{ pager.url ~ (pager.page + 1) }}" aria-label="{{ t('Next') }}">{{ icons.svg('next', 'size-3.5 shrink-0 rv-flip') }}</a>
-      {% endif %}
-    </nav>
-  </div>
-  {% endif %}
+  {% if stats.pager %}{{ list.pager_foot(stats.pager, stats.key_label) }}{% endif %}
 </div>
 {% endif %}
 

@@ -22,13 +22,12 @@ require_once MAX_PATH . '/lib/OA/Admin/Statistics/Delivery/Common.php';
 abstract class OA_Admin_Statistics_Delivery_CommonHistory extends OA_Admin_Statistics_Delivery_Common
 {
     /**
-     * The pager of the rows, or null when all the rows are shown: the
-     * current page, the number of pages, the rows per page and the
-     * choices for the rows per page
+     * The pager of the rows, or null when all the rows are shown. The
+     * StatsPresenter adds its URLs
      *
-     * @var array{page: int, pages: int, per_page: int, total: int, options: list<int>}|null
+     * @var \RV\Admin\UI\Pager|null
      */
-    public $aPager;
+    public $oPager;
 
     /**
      * The starting day of the page's report span.
@@ -177,7 +176,7 @@ abstract class OA_Admin_Statistics_Delivery_CommonHistory extends OA_Admin_Stati
         }
 
         $this->aStatsData = $aStats;
-        $this->aPager = null;
+        $this->oPager = null;
 
         if ($use_pager) {
             // The rows per page are a multiple of the default, up to four times it
@@ -187,17 +186,8 @@ abstract class OA_Admin_Statistics_Delivery_CommonHistory extends OA_Admin_Stati
                 $perPage = $per_page;
             }
 
-            $pages = (int) ceil(count($aStats) / $perPage);
-            $page = min(max(1, (int) MAX_getValue('page', 1)), $pages);
-
-            $this->aStatsData = array_slice($aStats, ($page - 1) * $perPage, $perPage, true);
-            $this->aPager = [
-                'page' => $page,
-                'pages' => $pages,
-                'per_page' => $perPage,
-                'total' => count($aStats),
-                'options' => $options,
-            ];
+            $this->oPager = new \RV\Admin\UI\Pager(count($aStats), $perPage, (int) MAX_getValue('page', 1), perPageOptions: $options);
+            $this->aStatsData = $this->oPager->slice($aStats);
             $this->aPagePrefs['setPerPage'] = $perPage;
         }
 

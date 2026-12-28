@@ -74,38 +74,63 @@ Helpers for list pages.
   <span class="badge badge-sm badge-soft whitespace-nowrap {{ color }}">{{ content }}</span>
 {%- endmacro %}
 
-{# One link of the pagers below, which take a RV\Admin\UI\Pager #}
-{% macro pager_link(pager, page, content) %}
-  <a class="page" href="{{ pager.url ~ page }}">{{ content }}</a>
+{#
+  The pagers take a RV\Admin\UI\Pager. This is the link to the previous (-1) or
+  the next (1) page, disabled when there is none.
+#}
+{% macro pager_step(pager, step) %}
+  {% import 'layout/_icons.html.twig' as icons %}
+  {% set page = pager.page + step %}
+  {% set icon = icons.svg(step < 0 ? 'prev' : 'next', 'size-3.5 shrink-0 rv-flip') %}
+  {% if page >= 1 and page <= pager.pages %}
+  <a class="btn btn-xs join-item" href="{{ pager.url(page) }}" rel="{{ step < 0 ? 'prev' : 'next' }}" aria-label="{{ step < 0 ? t('Previous') : t('Next') }}">{{ icon }}</a>
+  {% else %}
+  <span class="btn btn-xs btn-disabled join-item" aria-hidden="true">{{ icon }}</span>
+  {% endif %}
 {%- endmacro %}
 
-{# The pager above the table: Back / x-y of n / Next #}
+{# The pager above the table: x-y of n, previous and next #}
 {% macro pager_top(pager, class = 'ms-auto') %}
   {% import _self as list %}
   {% if pager.pages > 1 %}
-  <div class="rv-pager flex flex-wrap items-center gap-1 text-[13px] text-base-content/70 {{ class }}">
-    {% if pager.page > 1 %}{{ list.pager_link(pager, pager.page - 1, '< ' ~ t('Back')) }}{% endif %}
-    <span class="summary">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
-    {% if pager.page < pager.pages %}{{ list.pager_link(pager, pager.page + 1, t('Next') ~ ' >') }}{% endif %}
+  <div class="rv-pager flex flex-wrap items-center gap-2 text-[13px] text-base-content/70 {{ class }}">
+    <span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
+    <div class="join">{{ list.pager_step(pager, -1) }}{{ list.pager_step(pager, 1) }}</div>
   </div>
   {% endif %}
 {%- endmacro %}
 
-{# The pager below the table: x-y of n [items], and the links to the pages #}
-{% macro pager_foot(pager, items = '') %}
+{# The pager below the table: x-y of n [items], the items per page, if they can be chosen, and the links to the pages #}
+{% macro pager_foot(pager, label, items = '') %}
   {% import _self as list %}
-  {% if pager.pages > 1 %}
+  {% if pager.pages > 1 or pager.perPageOptions %}
   <div class="rv-pager flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
-    <span>{{ t('PagerRange', [pager.from, pager.to, pager.total]) }} {{ items }}</span>
-    <span class="flex flex-wrap items-center gap-1">
-      {% if pager.first > 1 %}{{ list.pager_link(pager, 1, '[1]') }}{% endif %}
-      {% if pager.page > 1 %}{{ list.pager_link(pager, pager.page - 1, '< ' ~ t('Back')) }}{% endif %}
-      {% for page in pager.first..pager.last %}
-      {% if page == pager.page %}<span class="current" aria-current="page">{{ page }}</span>{% else %}{{ list.pager_link(pager, page, page) }}{% endif %}
+    <div class="flex flex-wrap items-center gap-3">
+      {% if pager.perPageOptions %}
+      <form class="flex items-center gap-2" action="{{ pager.perPageAction }}" method="get">
+        {% for name, value in pager.perPageParams %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        <label for="rv-per-page">{{ t('ItemsPerPage') }}</label>
+        <select class="select select-xs w-20" id="rv-per-page" name="setPerPage" data-rv-autosubmit>
+          {% for n in pager.perPageOptions %}<option value="{{ n }}"{{ n == pager.perPage ? ' selected' }}>{{ n }}</option>{% endfor %}
+        </select>
+        <noscript><button type="submit" class="btn btn-xs">{{ t('Show') }}</button></noscript>
+      </form>
+      {% endif %}
+      {% if pager.total > 0 %}<span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }} {{ items }}</span>{% endif %}
+    </div>
+    {% if pager.pages > 1 %}
+    <nav class="join" aria-label="{{ label }}">
+      {{ list.pager_step(pager, -1) }}
+      {% for page in pager.links %}
+      {% if page is null %}
+      <span class="btn btn-xs btn-disabled join-item" aria-hidden="true">…</span>
+      {% else %}
+      <a class="btn btn-xs join-item tabular-nums{{ page == pager.page ? ' btn-primary' }}" href="{{ pager.url(page) }}"{% if page == pager.page %} aria-current="page"{% endif %}>{{ page }}</a>
+      {% endif %}
       {% endfor %}
-      {% if pager.page < pager.pages %}{{ list.pager_link(pager, pager.page + 1, t('Next') ~ ' >') }}{% endif %}
-      {% if pager.last < pager.pages %}{{ list.pager_link(pager, pager.pages, '[' ~ pager.pages ~ ']') }}{% endif %}
-    </span>
+      {{ list.pager_step(pager, 1) }}
+    </nav>
+    {% endif %}
   </div>
   {% endif %}
 {%- endmacro %}

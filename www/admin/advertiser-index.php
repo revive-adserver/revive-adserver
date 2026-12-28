@@ -23,9 +23,6 @@ require_once MAX_PATH . '/lib/OX/Admin/UI/ViewHooks.php';
 
 require_once RV_PATH . '/lib/RV/Admin/DateTimeFormat.php';
 
-// strPagerRange
-Language_Loader::load('userlog');
-
 // Register input variables
 phpAds_registerGlobal('hideinactive', 'listorder', 'orderdirection');
 
@@ -123,7 +120,7 @@ if ($hideinactive && !empty($clients)) {
     }
 }
 
-$oPager = new \RV\Admin\UI\Pager(count($clients), 100);
+$oPager = \RV\Admin\UI\Pager::fromRequest(count($clients), 100);
 $clients = $oPager->slice($clients);
 
 $oTpl->assign('pager', $oPager);

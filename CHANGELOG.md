@@ -18,6 +18,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Forms say when their session token has expired, and keep what was entered
 - TinyMCE is upgraded to version 7, and the password strength meter now uses zxcvbn-ts
 - File permission errors are shown to administrators only, once logged in
+- The lists, statistics and logs shown a page at a time now all have the same pager ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - Plugins are installed and exported with PHP's `ZipArchive` instead of PclZip. Packages with files outside of the plugin folders are refused, and files that can't be replaced are now reported as errors ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
 
