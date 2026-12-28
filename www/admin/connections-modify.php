@@ -22,9 +22,7 @@ require_once MAX_PATH . '/lib/max/Admin_DA.php';
 require_once MAX_PATH . '/lib/max/other/stats.php';
 
 require_once MAX_PATH . '/lib/OA/Dal.php';
-require_once MAX_PATH . '/lib/OA/ServiceLocator.php';
 
-require_once LIB_PATH . '/Dal/Maintenance/Statistics/Factory.php';
 require_once LIB_PATH . '/OperationInterval.php';
 require_once OX_PATH . '/lib/pear/Date.php';
 
@@ -176,7 +174,7 @@ if (!empty($aConversions)) {
                     $opHour,
                 );
 
-                // Update "data_summary_ad_hourly" table
+                // Update "data_summary_ad_hourly" table, including the revenue
                 $dalData_intermediate_ad->addConversion(
                     $operation,
                     $basketValue,
@@ -188,17 +186,6 @@ if (!empty($aConversions)) {
                     $opHour,
                     'data_summary_ad_hourly',
                 );
-
-                // Update finance info
-                $oServiceLocator = OA_ServiceLocator::instance();
-                $oDal = &$oServiceLocator->get('OX_Dal_Maintenance_Statistics');
-                if (!$oDal) {
-                    $oFactory = new OX_Dal_Maintenance_Statistics_Factory();
-                    $oDal = $oFactory->factory();
-                }
-                $oStartDate = new Date($oConnectionDate->format('%Y-%m-%d %H:00:00'));
-                $oEndDate = new Date($oConnectionDate->format('%Y-%m-%d %H:00:00'));
-                $oDal->_saveSummaryUpdateWithFinanceInfo($oStartDate, $oEndDate, 'data_summary_ad_hourly');
             }
         }
     }

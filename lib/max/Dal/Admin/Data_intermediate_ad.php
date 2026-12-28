@@ -101,6 +101,10 @@ class MAX_Dal_Admin_Data_intermediate_ad extends MAX_Dal_Common
     }
 
     /**
+     * A method to add an approved conversion to a statistics table, or to
+     * remove it. In a summary table, the revenue is updated too, if the
+     * campaign is paid per conversion.
+     *
      * TODO: Should we refactor this method in more general one?
      * (maybe by creating common abstract class for all summary tables?)
      *
@@ -110,8 +114,10 @@ class MAX_Dal_Admin_Data_intermediate_ad extends MAX_Dal_Common
      * @param int $ad_id
      * @param int $creative_id
      * @param int $zone_id
-     * @param strin $day
+     * @param string $day
      * @param string $hour
+     * @param string|null $table The table to update, without the prefix.
+     *                           Defaults to data_intermediate_ad.
      * @return unknown
      */
     public function addConversion(
@@ -132,14 +138,28 @@ class MAX_Dal_Admin_Data_intermediate_ad extends MAX_Dal_Common
         if ($table == null) {
             $table = $this->table;
         }
+
+        $aSet = [];
+
+        // Only the summary tables have the revenue
+        if ($table != $this->table) {
+            $revenue = $this->getConversionRevenueSql($operation, $ad_id);
+            if ($revenue !== null) {
+                // This must come before the conversions, or MySQL would use their new value
+                $aSet[] = 'total_revenue = ' . $revenue;
+            }
+        }
+
+        $aSet[] = 'conversions = conversions ' . $operation . ' 1';
+        $aSet[] = 'total_basket_value = total_basket_value ' . $operation . ' ' . DBC::makeLiteral($basketValue);
+        $aSet[] = 'total_num_items = total_num_items ' . $operation . ' ' . DBC::makeLiteral($numItems);
+        $aSet[] = 'updated = ' . DBC::makeLiteral(OA::getNow());
+
         $oDbh = OA_DB::singleton();
         $table = $oDbh->quoteIdentifier($prefix . $table, true);
         $query = '
-            UPDATE ' . $table
-                . ' SET conversions=conversions' . $operation . '1
-                    , total_basket_value=total_basket_value' . $operation . DBC::makeLiteral($basketValue) . '
-                    , total_num_items=total_num_items' . $operation . DBC::makeLiteral($numItems) . '
-                    , updated = \'' . OA::getNow() . '\'
+            UPDATE ' . $table . '
+                SET ' . implode(', ', $aSet) . '
                 WHERE
                        ad_id       = ' . DBC::makeLiteral($ad_id) . '
                    AND creative_id = ' . DBC::makeLiteral($creative_id) . '
@@ -147,5 +167,37 @@ class MAX_Dal_Admin_Data_intermediate_ad extends MAX_Dal_Common
                    AND date_time   = ' . DBC::makeLiteral(sprintf("%s %02d:00:00", $day, $hour));
 
         return DBC::execute($query);
+    }
+
+    /**
+     * A method to get the SQL expression for the revenue of a summary table
+     * row, once a conversion is added to it or removed from it.
+     *
+     * An added conversion has the current price of the campaign. The price of
+     * a removed one is not stored, so it's the average of those in the row.
+     *
+     * @param string $operation Either + or -
+     * @param int $ad_id
+     * @return string|null Null if the campaign isn't paid per conversion, as
+     *                     conversions don't change its revenue.
+     */
+    private function getConversionRevenueSql($operation, $ad_id)
+    {
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->bannerid = $ad_id;
+
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->revenue_type = MAX_FINANCE_CPA;
+        $doCampaigns->joinAdd($doBanners);
+
+        if (!$doCampaigns->find(true)) {
+            return null;
+        }
+
+        if ($operation == '-') {
+            return 'CASE WHEN conversions > 1 THEN total_revenue * (conversions - 1) / conversions ELSE 0 END';
+        }
+
+        return 'COALESCE(total_revenue, 0) + ' . DBC::makeLiteral((float) $doCampaigns->revenue);
     }
 }
