@@ -1780,11 +1780,9 @@ function addTrackerPageTools($advertiserId, $trackerId, $aOtherAdvertisers)
         $form .= "</select><input type='image' class='submit' src='" . OX::assetPath() . "/images/" . $GLOBALS['phpAds_TextDirection'] . "/go_blue.gif'></form>";
         addPageFormTool($GLOBALS['strMoveTo'], 'iconTrackerMove', $form);
 
-        if (OA_Permission::hasPermission(OA_PERM_MANAGER_DELETE)) {
-            //delete
-            $deleteConfirm = phpAds_DelConfirm($GLOBALS['strConfirmDeleteTracker']);
-            addPageLinkTool($GLOBALS["strDelete"], MAX::constructUrl(MAX_URL_ADMIN, "tracker-delete.php?token=" . urlencode($token) . "&clientid=" . $advertiserId . "&trackerid=" . $trackerId . "&returnurl=advertiser-trackers.php"), "iconDelete", null, $deleteConfirm);
-        }
+        //delete
+        $deleteConfirm = phpAds_DelConfirm($GLOBALS['strConfirmDeleteTracker']);
+        addPageLinkTool($GLOBALS["strDelete"], MAX::constructUrl(MAX_URL_ADMIN, "tracker-delete.php?token=" . urlencode($token) . "&clientid=" . $advertiserId . "&trackerid=" . $trackerId . "&returnurl=advertiser-trackers.php"), "iconDelete", null, $deleteConfirm);
 
         addPageShortcut($GLOBALS['strBackToTrackers'], MAX::constructUrl(MAX_URL_ADMIN, "advertiser-trackers.php?clientid=$advertiserId"), "iconBack");
     }

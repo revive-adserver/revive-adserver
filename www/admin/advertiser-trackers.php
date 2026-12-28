@@ -96,7 +96,7 @@ $oTpl->assign('url', 'advertiser-trackers.php?clientid=' . $clientid);
 $oTpl->assign('canAdd', true);
 $oTpl->assign('canEdit', true);
 $oTpl->assign('canLink', true);
-$oTpl->assign('canDelete', OA_Permission::hasPermission(OA_PERM_MANAGER_DELETE));
+$oTpl->assign('canDelete', true);
 
 
 /*-------------------------------------------------------*/
