@@ -20,6 +20,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - The installer now checks at every step whether an existing installation is present, and ignores a final dot in the host name ([#1862](https://github.com/revive-adserver/revive-adserver/issues/1862))
 - Fixed the click redirects for URLs without a host and for some host names, long regular expressions in delivery rules always matching, and empty click cookies when the source isn't valid UTF-8 ([#1872](https://github.com/revive-adserver/revive-adserver/issues/1872))
 - Banners of suspended and inactive accounts are no longer delivered through direct selection or in pop-ups: the message set for these accounts is displayed instead, as in zones ([#1859](https://github.com/revive-adserver/revive-adserver/issues/1859))
+- Deleting a banner, or moving the images out of the database, no longer deletes a database image that another banner is using ([#1861](https://github.com/revive-adserver/revive-adserver/issues/1861))
 
 ## [6.1.1] - 2026-12-16
 

@@ -25,7 +25,7 @@ class DataObjects_BannersTest extends DalUnitTestCase
 {
     public function tearDown()
     {
-        DataGenerator::cleanUp(['ad_zone_assoc']);
+        DataGenerator::cleanUp(['ad_zone_assoc', 'images']);
     }
 
     public function testDuplicate()
@@ -68,6 +68,71 @@ class DataObjects_BannersTest extends DalUnitTestCase
         // Test that the only difference is their description
         $doBanners1->description = $doBanners2->description = null;
         $this->assertEqualDataObjects($this->stripKeys($doBanners1), $this->stripKeys($doBanners2));
+    }
+
+    private function createBanner($storageType, $fileName, $campaignId = null)
+    {
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->storagetype = $storageType;
+        $doBanners->filename = $fileName;
+        $doBanners->acls_updated = '2007-04-03 19:28:06';
+        if ($campaignId) {
+            $doBanners->campaignid = $campaignId;
+        }
+
+        return DataGenerator::generateOne($doBanners, true);
+    }
+
+    private function deleteBanner($bannerId)
+    {
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->bannerid = $bannerId;
+        $this->assertTrue($doBanners->delete());
+    }
+
+    public function testDeleteSqlImage()
+    {
+        // The image is deleted with its banner
+        $this->assertEqual(phpAds_ImageStore('sql', 'test.gif', 'contents'), 'test.gif');
+        $bannerId = $this->createBanner('sql', 'test.gif');
+        $this->deleteBanner($bannerId);
+        $this->assertIdentical(phpAds_ImageRetrieve('sql', 'test.gif'), false);
+
+        // Banners of other types don't own the image, even if they have its name
+        phpAds_ImageStore('sql', 'test.gif', 'contents');
+        $bannerId = $this->createBanner('sql', 'test.gif');
+        foreach (['html', 'url', 'txt', 'web'] as $storageType) {
+            $this->deleteBanner($this->createBanner($storageType, 'test.gif'));
+            $this->assertEqual(phpAds_ImageRetrieve('sql', 'test.gif'), 'contents');
+        }
+
+        // The image is only deleted with the last SQL banner that uses it
+        $otherId = $this->createBanner('sql', 'test.gif');
+        $this->createBanner('html', 'test.gif');
+        $this->deleteBanner($bannerId);
+        $this->assertEqual(phpAds_ImageRetrieve('sql', 'test.gif'), 'contents');
+        $this->deleteBanner($otherId);
+        $this->assertIdentical(phpAds_ImageRetrieve('sql', 'test.gif'), false);
+    }
+
+    public function testDeleteSqlImageWithCampaign()
+    {
+        phpAds_ImageStore('sql', 'shared.gif', 'contents');
+        phpAds_ImageStore('sql', 'kept.gif', 'contents');
+
+        $campaignId = DataGenerator::generateOne('campaigns', true);
+        $this->createBanner('sql', 'shared.gif', $campaignId);
+        $this->createBanner('sql', 'shared.gif', $campaignId);
+        $this->createBanner('sql', 'kept.gif', $campaignId);
+        $this->createBanner('sql', 'kept.gif', DataGenerator::generateOne('campaigns', true));
+
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->campaignid = $campaignId;
+        $this->assertTrue($doCampaigns->delete());
+
+        // Both banners using the first image are gone
+        $this->assertIdentical(phpAds_ImageRetrieve('sql', 'shared.gif'), false);
+        $this->assertEqual(phpAds_ImageRetrieve('sql', 'kept.gif'), 'contents');
     }
 
     public function testInsert()

@@ -126,29 +126,44 @@ class DataObjects_Banners extends DB_DataObjectCommon
     {
         $doBanner = clone ($this);
         $doBanner->find();
+
+        // Several of the banners to delete might be using the same file
+        $aFiles = [];
         while ($doBanner->fetch()) {
-            $this->deleteBannerFile($doBanner->storagetype, $doBanner->filename);
+            $aFiles[$doBanner->storagetype][$doBanner->filename][] = $doBanner->bannerid;
         }
+        foreach ($aFiles as $storageType => $aBannerIds) {
+            foreach ($aBannerIds as $fileName => $aIds) {
+                $this->deleteBannerFile($storageType, (string) $fileName, count($aIds));
+            }
+        }
+
         return parent::delete($useWhere, $cascade, $parentid);
     }
 
     /**
-     * A method to delete the banner file.
+     * A method to delete the banner file, unless other banners are using it.
+     * It needs to be called before the banners are deleted or updated.
      *
      * @param string $storageType The storage type of the banner to delete
      * @param string $fileName    The name of the banner file to be deleted
+     * @param int    $bannerCount The number of banners using the file that are being deleted
      */
-    public function deleteBannerFile($storageType, $fileName)
+    public function deleteBannerFile($storageType, $fileName, $bannerCount = 1)
     {
-        if ($storageType == 'web') {
-            $doBanner = OA_Dal::factoryDO('banners');
-            $doBanner->filename = $fileName;
-            $doBanner->find();
-            // If there is only a banner using the same file delete the file
-            if ($doBanner->getRowCount() == 1) {
-                phpAds_ImageDelete($storageType, $fileName);
-            }
-        } else {
+        // Other banners might have a file name, but their file isn't stored with the local banners
+        if (empty($fileName) || !in_array($storageType, ['web', 'sql'], true)) {
+            return;
+        }
+
+        $doBanner = OA_Dal::factoryDO('banners');
+        $doBanner->filename = $fileName;
+        if ($storageType === 'sql') {
+            // Only SQL banners use the images stored in the database
+            $doBanner->storagetype = $storageType;
+        }
+
+        if ($doBanner->count() <= $bannerCount) {
             phpAds_ImageDelete($storageType, $fileName);
         }
     }
