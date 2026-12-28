@@ -658,4 +658,41 @@ class Test_DeliveryCommon extends UnitTestCase
         $GLOBALS['_HEADERS'] = [];
         $GLOBALS['_MAX']['SSL_REQUEST'] = false;
     }
+
+    public function test_MAX_redirect()
+    {
+        // Used by MAX_sendStatusCode()
+        $serverProtocol = $_SERVER['SERVER_PROTOCOL'] ?? null;
+        $_SERVER['SERVER_PROTOCOL'] = 'HTTP/1.1';
+
+        $aUrls = [
+            'https://www.example.com/a?b=c' => 'https://www.example.com/a?b=c',
+            'https://bücher.example/a' => 'https://xn--bcher-kva.example/a',
+            // The host is converted to lowercase, even when it starts with a digit
+            'https://1Foo.example.com/A' => 'https://1foo.example.com/A',
+            // No host
+            'tel:+123456789' => 'tel:+123456789',
+            'mailto:foo@example.com' => 'mailto:foo@example.com',
+            '/foo/bar' => '/foo/bar',
+            'http:///bad' => 'http:///bad',
+            // Hosts that can't be converted
+            'https://r3---sn-abc.example.com/a' => 'https://r3---sn-abc.example.com/a',
+            'https://-foo.example.com/a' => 'https://-foo.example.com/a',
+            'https://[::1]/a' => 'https://[::1]/a',
+        ];
+
+        foreach ($aUrls as $url => $expected) {
+            $GLOBALS['_HEADERS'] = [];
+            MAX_redirect($url);
+            $this->assertIdentical('Location: ' . $expected, $GLOBALS['_HEADERS'][0] ?? null);
+        }
+
+        foreach (['javascript:alert(1)', 'data:text/html,foo'] as $url) {
+            $GLOBALS['_HEADERS'] = [];
+            MAX_redirect($url);
+            $this->assertIdentical([], $GLOBALS['_HEADERS']);
+        }
+
+        $_SERVER['SERVER_PROTOCOL'] = $serverProtocol;
+    }
 }

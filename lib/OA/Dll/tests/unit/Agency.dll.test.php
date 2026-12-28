@@ -82,7 +82,7 @@ class OA_Dll_AgencyTest extends DllUnitTestCase
         $this->assertTrue(
             ($dllAgencyPartialMock->modify($oDupeAgencyInfo) &&
             $dllAgencyPartialMock->getLastError() != $this->duplicateAgencyNameError),
-            !$this->_getMethodShouldReturnError($this->duplicateAgencyNameError),
+            'Duplicate agency names should be allowed',
         );
 
 
@@ -103,7 +103,7 @@ class OA_Dll_AgencyTest extends DllUnitTestCase
         $this->assertTrue(
             ($dllAgencyPartialMock->modify($oDupeAgencyInfo) &&
             $dllAgencyPartialMock->getLastError() != $this->duplicateAgencyNameError),
-            !$this->_getMethodShouldReturnError($this->duplicateAgencyNameError),
+            'Duplicate agency names should be allowed',
         );
 
         // Suspend
@@ -123,9 +123,9 @@ class OA_Dll_AgencyTest extends DllUnitTestCase
         // Unexpected status
         $oAgencyInfo->status = 99;
         $this->assertTrue(
-            ($dllAgencyPartialMock->modify($oDupeAgencyInfo) &&
-            $dllAgencyPartialMock->getLastError() != $this->invalidStatusError),
-            !$this->_getMethodShouldReturnError($this->invalidStatusError),
+            (!$dllAgencyPartialMock->modify($oAgencyInfo) &&
+            $dllAgencyPartialMock->getLastError() == $this->invalidStatusError),
+            $this->_getMethodShouldReturnError($this->invalidStatusError),
         );
 
         // Delete (both of the agencies)

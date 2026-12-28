@@ -497,13 +497,15 @@ function MAX_redirect($url)
 {
     if (!preg_match('/^(?:javascript|data):/i', $url)) {
         $host = @parse_url($url, PHP_URL_HOST);
-        if (function_exists('idn_to_ascii')) {
+        // The host is missing in some valid URLs, e.g. "tel:" or relative ones
+        if (is_string($host) && '' !== $host && function_exists('idn_to_ascii')) {
             $idn = idn_to_ascii($host);
-            if ($host != $idn) {
-                $url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '$1' . $idn, $url);
+            // Some hosts can't be converted, e.g. IPv6 addresses: leave them as they are
+            if (false !== $idn && $host !== $idn) {
+                $url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '${1}' . $idn, $url);
             }
         }
-        header('Location: ' . $url);
+        MAX_header('Location: ' . $url);
         MAX_sendStatusCode(302);
     }
 }

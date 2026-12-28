@@ -64,7 +64,7 @@ if (!empty($row['html'])) {
         MAX_Delivery_log_logAdImpression($row['bannerid'], $zoneid);
     }
     // Redirect to the banner
-    MAX_cookieAdd($conf['var']['vars'] . "[$n]", json_encode($cookie, JSON_UNESCAPED_SLASHES));
+    MAX_cookieAdd($conf['var']['vars'] . "[$n]", json_encode($cookie, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
     MAX_cookieFlush();
     if ($row['bannerid'] == '') {
         if ($row['default_banner_image_url'] != '') {

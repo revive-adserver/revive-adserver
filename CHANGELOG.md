@@ -18,6 +18,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Banner keywords are no longer cleared when an advertiser user saves a banner ([#1857](https://github.com/revive-adserver/revive-adserver/issues/1857))
 - The zone advanced settings can now only be saved by managers, the only users who can open the page ([#1870](https://github.com/revive-adserver/revive-adserver/issues/1870))
 - The installer now checks at every step whether an existing installation is present, and ignores a final dot in the host name ([#1862](https://github.com/revive-adserver/revive-adserver/issues/1862))
+- Fixed the click redirects for URLs without a host and for some host names, long regular expressions in delivery rules always matching, and empty click cookies when the source isn't valid UTF-8 ([#1872](https://github.com/revive-adserver/revive-adserver/issues/1872))
 
 ## [6.1.1] - 2026-12-16
 

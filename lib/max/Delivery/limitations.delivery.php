@@ -497,6 +497,10 @@ function _safe_preg_match($limitation, $value): bool
     }
     $limitationMiddle = floor(strlen($limitation) / 2);
     $limitationSplitPoint = strpos($limitation, '|', $limitationMiddle);
+    if (false === $limitationSplitPoint) {
+        // The expression can't be split: an empty first half would match everything
+        return (bool) preg_match(_getSRegexpDelimited($limitation), $value);
+    }
     $firstLimitation = substr($limitation, 0, $limitationSplitPoint);
     if (_safe_preg_match($firstLimitation, $value)) {
         return true;

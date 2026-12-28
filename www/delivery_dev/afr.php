@@ -48,7 +48,7 @@ if (!empty($n)) {
             $cookie[$conf['var']['channel']] = $source;
         }
         // Set the cookie
-        MAX_cookieAdd($conf['var']['vars'] . "[$n]", json_encode($cookie, JSON_UNESCAPED_SLASHES));
+        MAX_cookieAdd($conf['var']['vars'] . "[$n]", json_encode($cookie, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
     } else {
         MAX_cookieUnset($conf['var']['vars'] . "[$n]");
     }
