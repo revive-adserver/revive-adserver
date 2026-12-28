@@ -20,11 +20,23 @@ All notable changes to Revive Adserver will be documented in this file.
 - File permission errors are shown to administrators only, once logged in
 - The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
 
+### Deprecated
+
+The following bundled libraries will be removed in 7.1. Third-party plugins should stop using them ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874)):
+
+- Smarty (`lib/smarty`), with the `OA_Admin_Template` and `OA_Plugin_Template` classes: use Twig templates and `RV\Admin\Template` instead. The admin interface no longer renders any page with Smarty
+- jQuery 1.2, its plugins and the JSCalendar date picker, which are now only loaded on plugin pages that are not ported to the new interface
+- PEAR Pager (`lib/pear/Pager`) and the `OX_buildPager()` function, still used by a few lists in the admin interface
+- PclZip (`lib/pclzip`), still used to install and export plugins: use PHP's `ZipArchive` instead, as the `zip` extension is already required
+- Services_JSON (`lib/JSON`), no longer used: use `json_encode()` and `json_decode()` instead
+- The PEAR packages that Revive Adserver no longer uses: HTML_Template_Flexy, HTML_TreeMenu, HTTP_Request, Image_Canvas, Image_Color, Image_Graph, Net_Socket and Net_URL
+
 ### Removed
 
 - The legacy stylesheets, images, scripts and Smarty templates no longer used, and the old dashboard widgets
 - Direct upgrades from versions earlier than Revive Adserver 3.0: phpAdsNew/phpPgAds, Max Media Manager and Openads/OpenX installations must first upgrade to Revive Adserver 6.1.x ([#1815](https://github.com/revive-adserver/revive-adserver/issues/1815))
 - The warning shown in statistics and reports for data logged before the upgrade to UTC timezone support, and the installer option to hide it
+- The PEAR installer from `lib/pear/PEAR` and the unused PEAR packages: Archive_Tar, Date_Human, HTML_Template_IT, Net_IPv4, Numbers_Roman, Numbers_Words, Services_ExchangeRates, Structures_Graph, Text_Password, XML_RSS and XML_Tree ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - The xajax library from `lib/xajax`, which the admin interface no longer uses; the Developer Toolbox's Schema Editor bundles its own copy
 - The leftovers of an old arrivals plugin: the "arrival" conversion type in statistics and reports, and the updates of its `data_summary_ad_arrival_hourly` table ([#1871](https://github.com/revive-adserver/revive-adserver/issues/1871))
 

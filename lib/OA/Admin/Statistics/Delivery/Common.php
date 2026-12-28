@@ -11,7 +11,6 @@
 */
 
 require_once MAX_PATH . '/lib/OA/Admin/Statistics/Common.php';
-require_once 'Image/Graph.php';
 
 /**
  * A common class that defines a common "interface" and common methods for

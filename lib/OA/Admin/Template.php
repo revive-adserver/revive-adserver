@@ -24,6 +24,8 @@ require_once MAX_PATH . '/lib/RV/Admin/DateTimeFormat.php';
  * A UI templating class.
  *
  * @package    OpenXAdmin
+ *
+ * @deprecated 7.0.0 Will be removed in 7.1, use RV\Admin\Template instead
  */
 class OA_Admin_Template extends Smarty
 {

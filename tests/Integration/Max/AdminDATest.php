@@ -30,7 +30,6 @@ use DataGenerator;
 
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
 require_once MAX_PATH . '/lib/pear/Date.php';
-require_once 'Text/Password.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 Language_Loader::load();
