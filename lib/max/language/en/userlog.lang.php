@@ -57,5 +57,4 @@ $GLOBALS['strEvent'] = "Event";
 $GLOBALS['strEventHistory'] = "Event history";
 $GLOBALS['strRelatedEvents'] = "Related events";
 $GLOBALS['strAuditEmptyValue'] = "empty";
-$GLOBALS['strPagerRange'] = "%1\$s–%2\$s of %3\$s";
 $GLOBALS['strDeleteLogConfirm'] = "Do you really want to delete the whole maintenance log?";

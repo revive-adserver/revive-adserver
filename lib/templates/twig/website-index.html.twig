@@ -16,7 +16,7 @@ Same data, sorting, pager and delete URL as admin/website-index-list.html.
 
 {{ view_before_content|raw }}
 
-{% embed 'partials/page_head.html.twig' with {count: pager.numItems()} %}
+{% embed 'partials/page_head.html.twig' with {count: pager.total} %}
   {% block actions %}
     {% import 'layout/_icons.html.twig' as icons %}
     <a class="btn btn-primary" href="affiliate-edit.php">{{ icons.svg('plus') }} {{ t('AddNewAffiliate') }}</a>
@@ -24,12 +24,12 @@ Same data, sorting, pager and delete URL as admin/website-index-list.html.
 {% endembed %}
 
 <div class="card overflow-hidden border border-base-300 bg-base-100" data-rv-list>
-  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5"{% if not topPager.links %} data-rv-when-selected hidden{% endif %}>
+  <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5"{% if pager.pages <= 1 %} data-rv-when-selected hidden{% endif %}>
     {% if canDelete %}
     {{ list.bulk_delete('affiliate-delete.php?' ~ (session_token()) ~ '&affiliateid=', t('ConfirmDeleteAffiliates')) }}
     {% endif %}
 
-    {{ list.pager_top(topPager) }}
+    {{ list.pager_top(pager) }}
   </div>
 
   <div class="overflow-x-auto">
@@ -85,7 +85,7 @@ Same data, sorting, pager and delete URL as admin/website-index-list.html.
     </table>
   </div>
 
-  {{ list.pager_foot(pager) }}
+  {{ list.pager_foot(pager, t('Affiliates')) }}
 </div>
 
 {{ view_after_content|raw }}

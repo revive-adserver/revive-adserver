@@ -330,11 +330,16 @@ final class StatsPresenter
         }
 
         $pager = null;
-        if ($oStats->aPager) {
-            $pager = $oStats->aPager + [
-                'url' => $oStats->pageURI . 'page=',
-                'hidden' => self::params($oStats, ['setPerPage']),
-            ];
+        if ($oStats->oPager) {
+            $pager = new \RV\Admin\UI\Pager(
+                $oStats->oPager->total,
+                $oStats->oPager->perPage,
+                $oStats->oPager->page,
+                $oStats->pageURI . 'page=',
+                perPageOptions: $oStats->oPager->perPageOptions,
+                perPageAction: $oStats->pageName,
+                perPageParams: self::params($oStats, ['setPerPage']),
+            );
         }
 
         return [

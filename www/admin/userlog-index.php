@@ -138,9 +138,29 @@ if (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER)) {
 
 $oUserlog = new OA_Dll_Audit();
 $totalItems = (int) $oUserlog->countAuditLog($aParams);
-$pages = max(1, (int) ceil($totalItems / $setPerPage));
-$pageID = min($pageID, $pages);
-$aParams['startRecord'] = ($pageID - 1) * $setPerPage;
+
+// The filters, kept by the links of the pager and the sorting
+$aFilters = array_filter([
+    'advertiserId' => $advertiserId,
+    'campaignId' => $campaignId,
+    'publisherId' => $publisherId,
+    'zoneId' => $zoneId,
+    'period_preset' => $periodPreset,
+    'period_start' => $startDate,
+    'period_end' => $endDate,
+    'setPerPage' => $setPerPage,
+]);
+$url = 'userlog-index.php?' . http_build_query($aFilters);
+
+$oPager = new \RV\Admin\UI\Pager(
+    $totalItems,
+    $setPerPage,
+    $pageID,
+    $url . '&orderdirection=' . $orderdirection . '&pageID=',
+    perPageOptions: range(10, 100, 10),
+    perPageAction: 'userlog-index.php',
+);
+$aParams['startRecord'] = $oPager->offset;
 
 $aEvents = [];
 foreach ($oUserlog->getAuditLog($aParams) as $aValue) {
@@ -159,19 +179,6 @@ foreach ($oUserlog->getAuditLog($aParams) as $aValue) {
         'has_children' => !empty($aValue['hasChildren']),
     ];
 }
-
-// The filters, kept by the links of the pager and the sorting
-$aFilters = array_filter([
-    'advertiserId' => $advertiserId,
-    'campaignId' => $campaignId,
-    'publisherId' => $publisherId,
-    'zoneId' => $zoneId,
-    'period_preset' => $periodPreset,
-    'period_start' => $startDate,
-    'period_end' => $endDate,
-    'setPerPage' => $setPerPage,
-]);
-$url = 'userlog-index.php?' . http_build_query($aFilters);
 
 $aPresets = (new OA_Admin_UI_Audit_DaySpanField('period'))->getDefaultSelectionNames();
 
@@ -200,15 +207,7 @@ phpAds_UserlogHeader('index');
         'events' => $aEvents,
         'url' => $url,
         'orderdirection' => $orderdirection,
-        'pager' => [
-            'page' => $pageID,
-            'pages' => $pages,
-            'total' => $totalItems,
-            'from' => $totalItems > 0 ? ($pageID - 1) * $setPerPage + 1 : 0,
-            'to' => min($totalItems, $pageID * $setPerPage),
-            'per_page' => $setPerPage,
-            'url' => $url . '&orderdirection=' . $orderdirection . '&pageID=',
-        ],
+        'pager' => $oPager,
     ])
     ->display();
 

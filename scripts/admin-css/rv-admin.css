@@ -283,7 +283,7 @@
 }
 
 /* List pages: details under an entity name, and the PEAR pager's markup
-   (OX_buildPager(): a.page, span.current, span.summary) */
+   (OX_buildPager(): a.page, span.current, span.summary), for plugins until 7.1 */
 @layer components {
   .rv-row-meta { display: flex; flex-wrap: wrap; gap: .125rem .75rem; margin-top: .125rem; padding-inline-start: 2.25rem; font-size: .75rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
   .rv-row-meta > span { white-space: nowrap; }

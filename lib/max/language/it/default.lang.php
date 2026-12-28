@@ -772,6 +772,7 @@ $GLOBALS['strBreakdownByMonth'] = "Mese";
 $GLOBALS['strBreakdownByDow'] = "Giorno della settimana";
 $GLOBALS['strBreakdownByHour'] = "Ora";
 $GLOBALS['strItemsPerPage'] = "Oggetti per pagina";
+$GLOBALS['strPagerRange'] = "%1\$s–%2\$s di %3\$s";
 $GLOBALS['strDistributionHistoryCampaign'] = "Statistiche Di Distribuzione (Campagna)";
 $GLOBALS['strDistributionHistoryBanner'] = "Statistiche Di Distribuzione (Banner)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Statistiche Di Distribuzione (Sito Web)";

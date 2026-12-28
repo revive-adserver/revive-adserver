@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\Manager\PluginZipManager;
+
 // Required files
 require_once LIB_PATH . '/Extension/deliveryLog/Setup.php';
 require_once LIB_PATH . '/Plugin/ComponentGroupManager.php';
@@ -1096,13 +1098,7 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
     }
 
     /**
-     * use the pclZip lib to list the contents of the file
-     *
-     * the following files can be acquired and used to trace errors if necessary
-     * require_once( MAX_PATH . '/lib/pclzip/pclerror.lib.php' );
-     * require_once( MAX_PATH . '/lib/pclzip/pcltrace.lib.php' );
-     * require_once( MAX_PATH . '/lib/pclzip/pcltar.lib.php' );
-     *
+     * check the contents of the zip file against the definitions it contains
      *
      * @param string $pkgFileUploaded
      * @param string $zipFile
@@ -1120,10 +1116,14 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
         $aExpectedPackage = $this->_parsePackageFilename($pkgFileUploaded);
         $pkgFile = $aExpectedPackage['name'] . '.xml';
         $this->_logMessage('expecting definition ' . $pkgFile);
-        require_once(MAX_PATH . '/lib/pclzip/pclzip.lib.php');
-        $oZip = new PclZip($zipFile);
-        $aContents = $oZip->listContent();
-        if (!$aContents) {
+        $oZip = new PluginZipManager(OX_PLUGIN_DIR_WRITE_MODE);
+        try {
+            $aContents = $oZip->list($zipFile);
+        } catch (RuntimeException $e) {
+            $this->_logError($e->getMessage());
+            $aContents = [];
+        }
+        if ($aContents === []) {
             $this->_logError('Failed to read contents of zip file ' . $zipFile);
             return false;
         }
@@ -1136,6 +1136,12 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
         foreach ($aContents as $i => &$aItem) {
             $aPath = pathinfo($aItem['filename']);
             $file = '/' . $aItem['filename'];
+
+            if (!PluginZipManager::isSafePath($aItem['filename'])) {
+                $this->_logError('Illegal file location found :' . $aItem['filename']);
+                $this->errcode = OX_PLUGIN_ERROR_ILLEGAL_FILE;
+                return false;
+            }
 
             if ($aItem['folder']) {  // ignore folders
                 continue;
@@ -1168,9 +1174,9 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
             return false;
         }
         // extract the plugin package definition file to var/tmp folder
-        $aResult = $oZip->extractByIndex($aPkgFile['storedinfo']['index'], PCLZIP_OPT_ADD_PATH, $this->basePath . '/var/tmp', PCLZIP_OPT_SET_CHMOD, OX_PLUGIN_DIR_WRITE_MODE, PCLZIP_OPT_REPLACE_NEWER);
-        if ((!is_array($aResult)) || ($aResult[0]['status'] != 'ok')) {
-            $this->_logError('Error extracting plugin definition file: ' . $aResult[0]['status'] . ' : ' . $aResult[0]['stored_filename']);
+        $aResult = $oZip->extract($zipFile, $this->basePath . '/var/tmp', true, [$aPkgFile['storedinfo']['index']]);
+        if ($aResult[0]['status'] !== PluginZipManager::STATUS_OK) {
+            $this->_logError('Error extracting plugin definition file: ' . $aResult[0]['status'] . ' : ' . $aResult[0]['filename']);
             $this->errcode = OX_PLUGIN_ERROR_PACKAGE_EXTRACT_FAILED;
             return false;
         }
@@ -1215,9 +1221,9 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
                 $this->errcode = OX_PLUGIN_ERROR_PACKAGE_CONTENTS_MISMATCH;
                 return false;
             }
-            $aResult = $oZip->extractByIndex($aXMLFiles[$aItem['name'] . '.xml']['storedinfo']['index'], PCLZIP_OPT_ADD_PATH, $this->basePath . '/var/tmp', PCLZIP_OPT_SET_CHMOD, OX_PLUGIN_DIR_WRITE_MODE, PCLZIP_OPT_REPLACE_NEWER);
-            if ((!is_array($aResult)) || ($aResult[0]['status'] != 'ok')) {
-                $this->_logError('Error extracting group definition file: ' . $aResult[0]['status'] . ' : ' . $aResult[0]['stored_filename']);
+            $aResult = $oZip->extract($zipFile, $this->basePath . '/var/tmp', true, [$aXMLFiles[$aItem['name'] . '.xml']['storedinfo']['index']]);
+            if ($aResult[0]['status'] !== PluginZipManager::STATUS_OK) {
+                $this->_logError('Error extracting group definition file: ' . $aResult[0]['status'] . ' : ' . $aResult[0]['filename']);
                 $this->errcode = OX_PLUGIN_ERROR_PLUGIN_EXTRACT_FAILED;
                 return false;
             }
@@ -1303,65 +1309,38 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
     }
 
     /**
-     * use the pclZip lib to decompress the file
+     * decompress the zip file
      *
-     * the following files can be acquired and used to trace errors if necessary
-     * require_once( MAX_PATH . '/lib/pclzip/pclerror.lib.php' );
-     * require_once( MAX_PATH . '/lib/pclzip/pcltrace.lib.php' );
-     * require_once( MAX_PATH . '/lib/pclzip/pcltar.lib.php' );
-     *
-     *
-     * @param string $file
-     * @param string $relPath
+     * @param string $source
+     * @param string $target
+     * @param bool $overwrite Whether to also replace files that are newer
      * @return array | boolean false on error
      */
     public function _decompressFile($source, $target, $overwrite = false)
     {
-        require_once(MAX_PATH . '/lib/pclzip/pclzip.lib.php');
-
-        if (!defined('OS_WINDOWS')) {
-            define('OS_WINDOWS', ((str_starts_with(PHP_OS, 'WIN')) ? 1 : 0));
+        try {
+            $result = (new PluginZipManager(OX_PLUGIN_DIR_WRITE_MODE))->extract($source, $target, $overwrite);
+        } catch (RuntimeException $e) {
+            $this->_logError('Unrecoverable decompression error: ' . $e->getMessage());
+            return false;
         }
-
-        $oZip = new PclZip($source);
-
-        if (!$overwrite) {
-            $result = $oZip->extract(PCLZIP_OPT_PATH, $target, PCLZIP_OPT_SET_CHMOD, OX_PLUGIN_DIR_WRITE_MODE);
-        } else {
-            $result = $oZip->extract(PCLZIP_OPT_REPLACE_NEWER, PCLZIP_OPT_PATH, $target, PCLZIP_OPT_SET_CHMOD, OX_PLUGIN_DIR_WRITE_MODE);
-        }
-        if (!$result) {
-            $this->_logError('Unrecoverable decompression error: ' . $oZip->errorName(true));
+        if ($result === []) {
+            $this->_logError('Unrecoverable decompression error: no files in ' . $source);
             return false;
         }
 
         $error = false;
 
-        foreach ($result as $i => &$aInfo) {
-            if ($aInfo['status'] != 'ok') {
-                switch ($aInfo['status']) {
-                    case 'path_creation_fail':
-                    case 'write_error':
-                    case 'read_error':
-                    case 'invalid_header':
-                        $this->_logError('Error: ' . $aInfo['status'] . ' : ' . $aInfo['filename']);
-                        $error = true;
-                        break;
-                    case 'newer_exist':
-                        $this->_logError('Error: ' . $aInfo['status'] . ' : ' . $aInfo['filename']);
-                        if ((!$aInfo['folder']) && ($time = @filectime($aInfo['filename']))) {
-                            $this->_logError('Existing file\'s timestamp is ' . date('d/m/Y h:i:s', $time) . ' ... Replacement file\'s timestamp is ' . date('d/m/Y h:i:s', $aInfo['mtime']));
-                        } else {
-                            $this->_logError('Unable to determine newer file\'s timestamp ... Replacement file\'s timestamp is ' . date('d/m/Y h:i:s', $aInfo['mtime']));
-                        }
-                        $error = true;
-                        break;
-                    case 'already_a_directory':
-                    case 'filtered':
-                    default:
-                        break;
-                }
+        foreach ($result as $aInfo) {
+            if (in_array($aInfo['status'], [PluginZipManager::STATUS_OK, PluginZipManager::STATUS_ALREADY_A_DIRECTORY], true)) {
+                continue;
             }
+
+            $this->_logError('Error: ' . $aInfo['status'] . ' : ' . $aInfo['filename']);
+            if ($aInfo['status'] === PluginZipManager::STATUS_NEWER_EXIST) {
+                $this->_logError('Existing file\'s timestamp is ' . date('d/m/Y H:i:s', filemtime($aInfo['filename'])) . ' ... Replacement file\'s timestamp is ' . date('d/m/Y H:i:s', $aInfo['mtime']));
+            }
+            $error = true;
         }
         return ($error ? false : $result);
     }

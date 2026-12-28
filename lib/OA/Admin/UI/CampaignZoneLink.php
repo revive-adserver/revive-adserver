@@ -51,43 +51,20 @@ class OA_Admin_UI_CampaignZoneLink
             'matching' => $matchingZones,
         ];
 
-        $pagerFileName = 'campaign-zone-zones.php';
-        $pagerParams = [
-            'clientid' => $GLOBALS['clientid'],
-            'campaignid' => $GLOBALS['campaignid'],
-            'status' => $panel,
-            'text' => $text,
-        ];
-
-        $currentPage = null;
-        if (!$single) {
-            $currentPage = $GLOBALS["page$infix"];
-        }
-
         $oTpl = new \RV\Admin\Template('campaign-zone/panel.html.twig');
-        $oPager = OX_buildPager(
-            $websites,
+        $oPager = \RV\Admin\UI\Pager::fromRequest(
+            count($websites),
             self::WEBSITES_PER_PAGE,
-            true,
-            'websites',
-            2,
-            $currentPage,
-            $pagerFileName,
-            $pagerParams,
+            $single ? null : (int) $GLOBALS["page$infix"],
+            'campaign-zone-zones.php',
+            [
+                'clientid' => $GLOBALS['clientid'],
+                'campaignid' => $GLOBALS['campaignid'],
+                'status' => $panel,
+                'text' => $text,
+            ],
         );
-        $oTopPager = OX_buildPager(
-            $websites,
-            self::WEBSITES_PER_PAGE,
-            false,
-            'websites',
-            2,
-            $currentPage,
-            $pagerFileName,
-            $pagerParams,
-        );
-
-        [$itemsFrom, $itemsTo] = $oPager->getOffsetByPageId();
-        $websites = array_slice($websites, $itemsFrom - 1, self::WEBSITES_PER_PAGE, true);
+        $websites = $oPager->slice($websites);
 
         // Add statistics for the displayed zones if required
         if ($showStats) {
@@ -102,7 +79,6 @@ class OA_Admin_UI_CampaignZoneLink
         $aZonesCounts['showing'] = $showingCount;
 
         $oTpl->assign('pager', $oPager);
-        $oTpl->assign('topPager', $oTopPager);
 
         // Names with the searched text in bold, as {boldSearchPhrase}
         foreach ($websites as &$website) {
@@ -118,7 +94,7 @@ class OA_Admin_UI_CampaignZoneLink
         $oTpl->assign('zonescounts', $aZonesCounts);
         $oTpl->assign('text', $text);
         $oTpl->assign('status', $panel);
-        $oTpl->assign('page', $oTopPager->getCurrentPageID());
+        $oTpl->assign('page', $oPager->page);
 
         $oTpl->assign('showStats', $showStats);
         $oTpl->assign('colspan', ($showStats ? 5 : 2));

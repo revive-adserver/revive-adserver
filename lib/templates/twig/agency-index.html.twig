@@ -27,7 +27,7 @@ No bulk delete: agency-delete.php deletes a single agencyid.
   <div class="flex min-h-14 flex-wrap items-center gap-3 border-b border-base-300 px-4 py-2.5">
     {{ list.show_filter('agency-index.php?', hideinactive, aCount.agencies_hidden, t('InactiveAgenciesHidden')) }}
 
-    {{ list.pager_top(topPager) }}
+    {{ list.pager_top(pager) }}
   </div>
 
   <div class="overflow-x-auto">
@@ -85,7 +85,7 @@ No bulk delete: agency-delete.php deletes a single agencyid.
     </table>
   </div>
 
-  {{ list.pager_foot(pager) }}
+  {{ list.pager_foot(pager, t('Agencies')) }}
 </div>
 
 {{ view_after_content|raw }}

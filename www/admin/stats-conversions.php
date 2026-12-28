@@ -22,9 +22,6 @@ require_once MAX_PATH . '/lib/max/other/html.php';
 require_once MAX_PATH . '/lib/max/other/stats.php';
 require_once MAX_PATH . '/lib/pear/Date.php';
 
-// strPagerRange
-Language_Loader::load('userlog');
-
 // Security check
 OA_Permission::enforceAccount(OA_ACCOUNT_MANAGER, OA_ACCOUNT_ADVERTISER, OA_ACCOUNT_TRAFFICKER);
 
@@ -39,7 +36,7 @@ $day = MAX_getStoredValue('day', null, 'stats-conversions.php');
 $howLong = MAX_getStoredValue('howLong', 'd');
 $hour = MAX_getStoredValue('hour', null, 'stats-conversions.php', true);
 $setPerPage = MAX_getSetPerPageValue(15);
-$pageID = (int) MAX_getStoredValue('pageID', 1);
+$pageID = max(1, (int) MAX_getStoredValue('pageID', 1));
 
 if (!empty($day)) {
     // Reset period
@@ -190,20 +187,33 @@ $aParams['zonesIds'] = $aZonesIds;
 $aParams['perPage'] = '999999';
 $totalItems = count(Admin_DA::fromCache('getConversions', $aParams + $aDates));
 
-$pages = max(1, (int) ceil($totalItems / $setPerPage));
-$pageID = min(max(1, $pageID), $pages);
-$aParams['totalItems'] = $totalItems;
-$aParams['perPage'] = $setPerPage;
-$aParams['startRecord'] = ($pageID - 1) * $setPerPage;
-
-$aConversions = Admin_DA::fromCache('getConversions', $aParams + $aDates);
-
 // The page with its parameters, without those the links set
 $baseUrl = 'stats.php?' . $addUrl;
 $listUrl = 'stats.php?' . http_build_query(array_filter(
     ['listorder' => $listorder, 'orderdirection' => $orderdirection] + $entityIds,
     fn($v) => null !== $v && '' !== $v,
 ));
+
+$oPager = new \RV\Admin\UI\Pager(
+    $totalItems,
+    $setPerPage,
+    $pageID,
+    preg_replace('/&pageID=\d*/', '', $listUrl) . '&pageID=',
+    perPageOptions: range(15, 90, 15),
+    perPageAction: 'stats.php',
+    perPageParams: array_filter(
+        ['listorder' => $listorder, 'orderdirection' => $orderdirection, 'pageID' => 1] + $entityIds,
+        fn($v, $k) => null !== $v && '' !== $v && 'setPerPage' !== $k,
+        ARRAY_FILTER_USE_BOTH,
+    ),
+);
+$pageID = $oPager->page;
+
+$aParams['totalItems'] = $totalItems;
+$aParams['perPage'] = $setPerPage;
+$aParams['startRecord'] = $oPager->offset;
+
+$aConversions = Admin_DA::fromCache('getConversions', $aParams + $aDates);
 
 $statusKeys = [
     MAX_CONNECTION_STATUS_IGNORE => 'ignore',
@@ -313,20 +323,7 @@ $aPresets = array_map(static fn(string $label): string => $GLOBALS['str' . $labe
         'setPerPage' => $setPerPage,
         'pageID' => $pageID,
     ], fn($v) => null !== $v && '' !== $v),
-    'pager' => [
-        'page' => $pageID,
-        'pages' => $pages,
-        'total' => $totalItems,
-        'from' => $totalItems > 0 ? ($pageID - 1) * $setPerPage + 1 : 0,
-        'to' => min($totalItems, $pageID * $setPerPage),
-        'per_page' => $setPerPage,
-        'url' => preg_replace('/&pageID=\d*/', '', $listUrl) . '&pageID=',
-        'hidden' => array_filter(
-            ['listorder' => $listorder, 'orderdirection' => $orderdirection, 'pageID' => 1] + $entityIds,
-            fn($v, $k) => null !== $v && '' !== $v && 'setPerPage' !== $k,
-            ARRAY_FILTER_USE_BOTH,
-        ),
-    ],
+    'pager' => $oPager,
 ])->display();
 
 // Store preferences

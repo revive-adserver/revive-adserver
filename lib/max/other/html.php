@@ -1468,6 +1468,8 @@ function addChannelPageTools($agencyid, $websiteId, $channelid, $channelType)
  * @param bool $withNumbers
  * @param string $itemsName
  * @return Pager_Common
+ *
+ * @deprecated 7.0.0 Will be removed in 7.1 with PEAR Pager, use RV\Admin\UI\Pager instead
  */
 function OX_buildPager(
     $items,

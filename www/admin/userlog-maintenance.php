@@ -28,14 +28,18 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 // Load the required language files
 Language_Loader::load('userlog');
 
-$limit = 10;
-$count = (int) OA_Dal::factoryDO('userlog')->count();
-$pages = max(1, (int) ceil($count / $limit));
-$start = min(max(0, (int) ($start ?? 0)), $pages - 1);
+// The legacy "start" parameter counts the pages from 0
+$oPager = new \RV\Admin\UI\Pager(
+    (int) OA_Dal::factoryDO('userlog')->count(),
+    10,
+    (int) ($start ?? 0) + 1,
+    'userlog-maintenance.php?start=',
+    firstNumber: 0,
+);
 
 $doUserLog = OA_Dal::factoryDO('userlog');
 $doUserLog->orderBy('timestamp DESC');
-$doUserLog->limit($start * $limit, $limit);
+$doUserLog->limit($oPager->offset, $oPager->perPage);
 $doUserLog->find();
 
 $aEntries = [];
@@ -49,15 +53,7 @@ phpAds_UserlogHeader('maintenance');
     ->assign([
         'entries' => $aEntries,
         'token' => phpAds_SessionGetToken(),
-        'pager' => [
-            'page' => $start + 1,
-            'pages' => $pages,
-            'total' => $count,
-            'from' => $count > 0 ? $start * $limit + 1 : 0,
-            'to' => min($count, ($start + 1) * $limit),
-            // The legacy "start" parameter counts pages from 0
-            'url' => 'userlog-maintenance.php?start=',
-        ],
+        'pager' => $oPager,
     ])
     ->display();
 

@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\Manager\PluginZipManager;
+
 require_once LIB_PATH . '/Plugin/PluginManager.php';
 
 class OX_PluginExport
@@ -155,46 +157,20 @@ class OX_PluginExport
 
     public function _compressFiles($name)
     {
-        require_once(MAX_PATH . '/lib/pclzip/pclzip.lib.php');
-
-        if (!defined('OS_WINDOWS')) {
-            define('OS_WINDOWS', ((str_starts_with(PHP_OS, 'WIN')) ? 1 : 0));
-        }
-
-        $target = $this->outputDir . $name . '.zip';
-        $oZip = new PclZip($target);
-
-        $result = $oZip->create($this->aFileList, PCLZIP_OPT_REMOVE_PATH, $this->basePath);
-        if ($oZip->errorCode()) {
-            $this->aErrors[] = 'compression error: ' . $oZip->errorName(true);
-            return false;
-        }
-        if ((!$result) || (!count($result))) {
+        if (!$this->aFileList) {
             $this->aErrors[] = 'no files were compressed';
             return false;
         }
-        //$aContents = $oZip->listContent();
-        $error = (!file_exists($target));
-        if (!$error) {
-            foreach ($result as $i => $aInfo) {
-                if ($aInfo['status'] != 'ok') {
-                    switch ($aInfo['status']) {
-                        case 'filename_too_long':
-                        case 'write_error':
-                        case 'read_error':
-                        case 'invalid_header':
-                            $this->aErrors[] = 'Error: ' . $aInfo['status'] . ' : ' . $aInfo['filename'];
-                            $error = true;
-                            break;
-                        case 'filtered':
-                        case 'skipped':
-                        default:
-                            break;
-                    }
-                }
-            }
+
+        $target = $this->outputDir . $name . '.zip';
+        try {
+            (new PluginZipManager())->create($target, $this->aFileList, $this->basePath);
+        } catch (RuntimeException $e) {
+            $this->aErrors[] = 'compression error: ' . $e->getMessage();
+            return false;
         }
-        return ($error ? false : $target);
+
+        return $target;
     }
 
     public function _getSchemaFiles($aSchema, $name)

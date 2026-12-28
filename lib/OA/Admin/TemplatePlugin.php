@@ -22,6 +22,8 @@ require_once MAX_PATH . '/lib/pear/Date.php';
  * A UI templating class.
  *
  * @package    OpenadsAdmin
+ *
+ * @deprecated 7.0.0 Will be removed in 7.1, use RV\Admin\Template instead
  */
 class OA_Plugin_Template extends OA_Admin_Template
 {
@@ -48,6 +50,8 @@ class OA_Plugin_Template extends OA_Admin_Template
     public function __construct($templateName, $adminGroupName)
     {
         $this->adminGroupName = $adminGroupName;
+
+        OA::debug("The '{$adminGroupName}' plugin uses OA_Plugin_Template, which is deprecated and will be removed in 7.1: use RV\\Admin\\Template instead", PEAR_LOG_WARNING);
 
         parent::__construct($templateName);
     }

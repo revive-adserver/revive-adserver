@@ -93,14 +93,10 @@ foreach ($aManagers as $key => $agency) {
     $aManagers[$key]['can_switch'] = OA_Permission::hasAccess($agency['account_id']);
 }
 
-$itemsPerPage = 100;
-$oPager = OX_buildPager($aManagers, $itemsPerPage);
-$oTopPager = OX_buildPager($aManagers, $itemsPerPage, false);
-[$itemsFrom, $itemsTo] = $oPager->getOffsetByPageId();
-$aManagers = array_slice($aManagers, $itemsFrom - 1, $itemsPerPage, true);
+$oPager = \RV\Admin\UI\Pager::fromRequest(count($aManagers), 100);
+$aManagers = $oPager->slice($aManagers);
 
 $oTpl->assign('pager', $oPager);
-$oTpl->assign('topPager', $oTopPager);
 $oTpl->assign('aAgencies', $aManagers);
 $oTpl->assign('aCount', $aCount);
 $oTpl->assign('hideinactive', $hideinactive);

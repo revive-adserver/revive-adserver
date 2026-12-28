@@ -18,7 +18,7 @@ use Language_Loader;
 use TestEnv;
 use OX_PluginExport;
 use OA_DB_Table;
-use PclZip;
+use ZipArchive;
 
 require_once LIB_PATH . '/Plugin/PluginExport.php';
 /**
@@ -226,16 +226,10 @@ class PluginExportTest extends TestCase
         $this->assertTrue((bool) $oExport->_compressFiles('test'));
         $this->assertTrue(file_exists($dirOut . 'test.zip'));
 
-        $oZip = new PclZip($dirOut . 'test.zip');
-        $aContents = $oZip->listContent();
-        $this->assertIsArray($aContents);
-        $this->assertEquals(2, count($aContents));
-        $this->assertEquals($aContents[0]['filename'], ltrim($this->testpathData, '/') . 'bar.xml');
-        $this->assertEquals('ok', $aContents[0]['status']);
-        $this->assertEquals($aContents[0]['stored_filename'], ltrim($this->testpathData, '/') . 'bar.xml');
-        $this->assertEquals('ok', $aContents[1]['status']);
-        $this->assertEquals($aContents[1]['filename'], ltrim($this->testpathPackages, '/') . 'testPluginPackage.xml');
-        $this->assertEquals($aContents[1]['stored_filename'], ltrim($this->testpathPackages, '/') . 'testPluginPackage.xml');
+        $this->assertSame([
+            ltrim($this->testpathData, '/') . 'bar.xml',
+            ltrim($this->testpathPackages, '/') . 'testPluginPackage.xml',
+        ], array_keys($this->getZipContents($dirOut . 'test.zip')));
 
         @unlink($dirOut . 'test.zip');
     }
@@ -259,56 +253,56 @@ class PluginExportTest extends TestCase
 
         $this->assertTrue(file_exists($pathExport . 'openXTests.zip'));
 
-        $oZip = new PclZip($pathExport . 'openXTests.zip');
-        $aContents = $oZip->listContent();
-        $this->assertIsArray($aContents);
-        $this->assertEquals(4, count($aContents));
-
-        $this->assertEquals('ok', $aContents[0]['status']);
-        $this->assertEquals($aContents[0]['filename'], ltrim($pathPackages, '/') . 'Dummy/Dummy.xml');
-        $this->assertEquals($aContents[0]['stored_filename'], ltrim($pathPackages, '/') . 'Dummy/Dummy.xml');
-
-        $this->assertEquals('ok', $aContents[1]['status']);
-        $this->assertEquals($aContents[1]['filename'], ltrim($pathPlugins, '/') . 'deliveryLimitations/Dummy/Dummy.class.php');
-        $this->assertEquals($aContents[1]['stored_filename'], ltrim($pathPlugins, '/') . 'deliveryLimitations/Dummy/Dummy.class.php');
-
-        $this->assertEquals('ok', $aContents[2]['status']);
-        $this->assertEquals($aContents[2]['filename'], ltrim($pathPlugins, '/') . 'deliveryLimitations/Dummy/Dummy.delivery.php');
-        $this->assertEquals($aContents[2]['stored_filename'], ltrim($pathPlugins, '/') . 'deliveryLimitations/Dummy/Dummy.delivery.php');
-
-        $this->assertEquals('ok', $aContents[3]['status']);
-        $this->assertEquals($aContents[3]['filename'], ltrim($pathPackages, '/') . 'openXTests.xml');
-        $this->assertEquals($aContents[3]['stored_filename'], ltrim($pathPackages, '/') . 'openXTests.xml');
+        $aContents = $this->getZipContents($pathExport . 'openXTests.zip');
+        $this->assertSame([
+            ltrim($pathPackages, '/') . 'Dummy/Dummy.xml',
+            ltrim($pathPlugins, '/') . 'deliveryLimitations/Dummy/Dummy.class.php',
+            ltrim($pathPlugins, '/') . 'deliveryLimitations/Dummy/Dummy.delivery.php',
+            ltrim($pathPackages, '/') . 'openXTests.xml',
+        ], array_keys($aContents));
 
         @unlink($pathExport . 'openXTests.zip');
 
-        $aContentsNew = $aContents;
-
-        $oZip = new PclZip(MAX_PATH . '/plugins_repo/release/openXTests.zip');
-        $aContentsOld = $oZip->listContent();
-        foreach ($aContentsOld as $i => $aItemOld) {
-            if (!$aItemOld['folder']) {
-                foreach ($aContentsNew as $n => $aItemNew) {
-                    if (($aItemOld['filename'] == $aItemNew['filename']) &&
-                         ($aItemOld['stored_filename'] == $aItemNew['stored_filename']) &&
-                         ($aItemOld['size'] == $aItemNew['size']) &&
-                         ($aItemOld['crc'] == $aItemNew['crc'])
-                    ) {
-                        unset($aContentsOld[$i]);
-                        unset($aContentsNew[$n]);
-                        break;
-                    }
-                }
-            } else {
-                // For somewhat reason "new" doesn't seem to contain folders. Bug?
-                unset($aContentsOld[$i]);
-            }
-        }
-        $this->assertFalse((bool) count($aContentsNew));
-        $this->assertFalse((bool) count($aContentsOld));
+        // The same files as in the original package, which also has the folders
+        $aOriginal = $this->getZipContents(MAX_PATH . '/plugins_repo/release/openXTests.zip');
+        ksort($aOriginal);
+        ksort($aContents);
+        $this->assertSame($aOriginal, $aContents);
 
         TestEnv::uninstallPluginPackage('openXTests', false);
         TestEnv::restoreConfig();
+    }
+
+    public function test_compressFilesErrors(): void
+    {
+        $oExport = new OX_PluginExport();
+        $oExport->outputDir = MAX_PATH . '/var/';
+        $this->assertFalse($oExport->_compressFiles('test'));
+        $this->assertSame(['no files were compressed'], $oExport->aErrors);
+
+        $oExport->aErrors = [];
+        $oExport->_addToFileList($this->testpathData . 'missing.xml');
+        $this->assertFalse($oExport->_compressFiles('test'));
+        $this->assertCount(1, $oExport->aErrors);
+        $this->assertStringContainsString('missing.xml', $oExport->aErrors[0]);
+        $this->assertFileDoesNotExist(MAX_PATH . '/var/test.zip');
+    }
+
+    /** @return array<string, string> File name => contents, without the folders */
+    private function getZipContents(string $file): array
+    {
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($file, ZipArchive::RDONLY));
+
+        $contents = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            if (!str_ends_with($name, '/')) {
+                $contents[$name] = $zip->getFromIndex($i);
+            }
+        }
+
+        return $contents;
     }
 
     /*    function test_copyFiles()

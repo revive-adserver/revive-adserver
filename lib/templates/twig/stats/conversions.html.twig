@@ -21,8 +21,7 @@ Conversion statistics (stats.php?entity=conversions, stats-conversions.php).
   hidden          the fields of the form saving the statuses
   list_url        this page with its parameters; base_url without sorting
   listorder, orderdirection
-  pager           {page, pages, total, from, to, per_page, url (ends with
-                  pageID=), hidden (the parameters kept by "Items per page")}
+  pager           RV\Admin\UI\Pager
 #}
 {% import 'layout/_icons.html.twig' as icons %}
 {% import 'macros/list.html.twig' as list %}
@@ -116,23 +115,7 @@ Conversion statistics (stats.php?entity=conversions, stats-conversions.php).
       </tbody>
     </table>
   </div>
-  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
-    <form class="flex items-center gap-2" action="stats.php" method="get">
-      {% for name, value in pager.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-      <label for="setPerPage">{{ t('ItemsPerPage') }}</label>
-      <select class="select select-sm w-20" id="setPerPage" name="setPerPage" data-rv-autosubmit>
-        {% for n in 15..120 %}{% if n % 15 == 0 %}<option value="{{ n }}"{{ n == pager.per_page ? ' selected' }}>{{ n }}</option>{% endif %}{% endfor %}
-      </select>
-    </form>
-    <nav class="flex items-center gap-2" aria-label="{{ t('Conversions') }}">
-      <span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
-      <div class="join">
-        {% if pager.page > 1 %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page - 1 }}" aria-label="{{ t('Previous') }}">‹</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">‹</span>{% endif %}
-        <span class="btn btn-sm join-item pointer-events-none tabular-nums">{{ pager.page }} / {{ pager.pages }}</span>
-        {% if pager.page < pager.pages %}<a class="btn btn-sm join-item" href="{{ pager.url }}{{ pager.page + 1 }}" aria-label="{{ t('Next') }}">›</a>{% else %}<span class="btn btn-sm join-item btn-disabled" aria-hidden="true">›</span>{% endif %}
-      </div>
-    </nav>
-  </div>
+  {{ list.pager_foot(pager, t('Conversions')) }}
 </div>
 {% if edit %}
 <div class="rv-action-bar mt-2">

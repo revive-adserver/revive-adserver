@@ -120,14 +120,10 @@ if ($hideinactive && !empty($clients)) {
     }
 }
 
-$itemsPerPage = 100;
-$oPager = OX_buildPager($clients, $itemsPerPage);
-$oTopPager = OX_buildPager($clients, $itemsPerPage, false);
-[$itemsFrom, $itemsTo] = $oPager->getOffsetByPageId();
-$clients = array_slice($clients, $itemsFrom - 1, $itemsPerPage, true);
+$oPager = \RV\Admin\UI\Pager::fromRequest(count($clients), 100);
+$clients = $oPager->slice($clients);
 
 $oTpl->assign('pager', $oPager);
-$oTpl->assign('topPager', $oTopPager);
 
 $oTpl->assign('aAdvertisers', $clients);
 $oTpl->assign('aCount', $aCount);
