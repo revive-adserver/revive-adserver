@@ -243,8 +243,8 @@ if (empty($_SERVER[$key]) || !is_string($_SERVER[$key])) {
 continue;
 }
 $host = explode(':', $_SERVER[$key])[0];
-if (preg_match('/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.?$/iD', $host)) {
-return $host;
+if (preg_match('/^([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)\.?$/iD', $host, $aMatches)) {
+return $aMatches[1];
 }
 }
 return '';
@@ -256,7 +256,7 @@ $host = $_SERVER['HTTP_HOST'];
 } elseif (!empty($_SERVER['SERVER_NAME'])) {
 $host = $_SERVER['SERVER_NAME'];
 }
-return $host;
+return preg_replace('/\.(?=(?::\d+)?$)/D', '', $host ?? '');
 }
 function setupIncludePath()
 {
