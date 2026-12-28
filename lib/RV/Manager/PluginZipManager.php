@@ -191,9 +191,10 @@ final readonly class PluginZipManager
             return self::STATUS_OK;
         }
 
-        // Also checks the CRC
+        // Before PHP 8.4, damaged contents are returned as if they were fine
         $contents = @$zip->getFromIndex($entry['index']);
-        if (false === $contents) {
+        $crc = $zip->statIndex($entry['index'])['crc'] ?? null;
+        if (false === $contents || crc32($contents) !== $crc) {
             return self::STATUS_READ_ERROR;
         }
         if (strlen($contents) !== @file_put_contents($path, $contents)) {
