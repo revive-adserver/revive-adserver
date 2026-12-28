@@ -422,11 +422,23 @@ function MAX_commonIsAdActionBlockedBecauseInactive($adId)
             return false;
         }
 
-        // OA_ENTITY_STATUS_RUNNING == 0, but the constant is not set during delivery, so we use a shortcut:
-        return $aAdInfo['status'] > 0 || $aAdInfo['campaign_status'] > 0;
+        return MAX_commonIsAdInactive($aAdInfo);
     }
 
     return false;
+}
+
+/**
+ * A function that determines if a banner is inactive, because of either its
+ * own status or the status of its campaign.
+ *
+ * @param array $aAdInfo The ad details, as returned by MAX_cacheGetAd().
+ * @return bool
+ */
+function MAX_commonIsAdInactive(array $aAdInfo): bool
+{
+    // OA_ENTITY_STATUS_RUNNING == 0, but the constant is not set during delivery, so we use a shortcut:
+    return $aAdInfo['status'] > 0 || $aAdInfo['campaign_status'] > 0;
 }
 
 /**
