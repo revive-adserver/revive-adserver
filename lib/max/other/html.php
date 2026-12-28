@@ -1232,11 +1232,9 @@ function addTrackerPageTools($advertiserId, $trackerId, $aOtherAdvertisers)
         $form .= "</select><input type='image' class='submit' src='" . OX::assetPath() . "/images/" . $GLOBALS['phpAds_TextDirection'] . "/go_blue.gif'></form>";
         addPageFormTool($GLOBALS['strMoveTo'], 'iconTrackerMove', $form);
 
-        if (OA_Permission::hasPermission(OA_PERM_MANAGER_DELETE)) {
-            //delete
-            $deleteConfirm = phpAds_DelConfirm($GLOBALS['strConfirmDeleteTracker']);
-            addPageLinkTool($GLOBALS["strDelete"], MAX::constructUrl(MAX_URL_ADMIN, "tracker-delete.php?token=" . urlencode($token) . "&clientid=" . $advertiserId . "&trackerid=" . $trackerId . "&returnurl=advertiser-trackers.php"), "iconDelete", null, $deleteConfirm);
-        }
+        //delete
+        $deleteConfirm = phpAds_DelConfirm($GLOBALS['strConfirmDeleteTracker']);
+        addPageLinkTool($GLOBALS["strDelete"], MAX::constructUrl(MAX_URL_ADMIN, "tracker-delete.php?token=" . urlencode($token) . "&clientid=" . $advertiserId . "&trackerid=" . $trackerId . "&returnurl=advertiser-trackers.php"), "iconDelete", null, $deleteConfirm);
 
         addPageShortcut($GLOBALS['strBackToTrackers'], MAX::constructUrl(MAX_URL_ADMIN, "advertiser-trackers.php?clientid=$advertiserId"), "iconBack");
     }
@@ -1305,59 +1303,61 @@ function addBannerPageTools($advertiserId, $campaignId, $bannerId, $aOtherCampai
         return;
     }
 
-    $token = phpAds_SessionGetToken();
+    if (!OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER)) {
+        $token = phpAds_SessionGetToken();
 
-    //duplicate
-    addPageLinkTool($GLOBALS["strDuplicate"], MAX::constructUrl(MAX_URL_ADMIN, "banner-modify.php?token=" . urlencode($token) . "&duplicate=true&clientid=$advertiserId&campaignid=$campaignId&bannerid=$bannerId&returnurl=" . urlencode(basename($_SERVER['SCRIPT_NAME']))), "iconBannerDuplicate");
+        //duplicate
+        addPageLinkTool($GLOBALS["strDuplicate"], MAX::constructUrl(MAX_URL_ADMIN, "banner-modify.php?token=" . urlencode($token) . "&duplicate=true&clientid=$advertiserId&campaignid=$campaignId&bannerid=$bannerId&returnurl=" . urlencode(basename($_SERVER['SCRIPT_NAME']))), "iconBannerDuplicate");
 
-    //move to
-    $form = "<form action='" . MAX::constructUrl(MAX_URL_ADMIN, 'banner-modify.php') . "'>
-    <input type='hidden' name='token' value='" . htmlspecialchars($token, ENT_QUOTES) . "'>
-    <input type='hidden' name='clientid' value='$advertiserId'>
-    <input type='hidden' name='campaignid' value='$campaignId'>
-    <input type='hidden' name='bannerid' value='$bannerId'>
-    <input type='hidden' name='returnurl' value='" . htmlspecialchars(basename($_SERVER['SCRIPT_NAME'])) . "'>
-    <select name='moveto'>";
-    $aOtherCampaigns = _multiSort($aOtherCampaigns, 'name', 'placement_id');
-    foreach ($aOtherCampaigns as $otherCampaignId => $aOtherCampaign) {
-        // mask campaign name if anonymous campaign
-        $aOtherCampaign['name'] = MAX_getPlacementName($aOtherCampaign);
-        $otherCampaignName = $aOtherCampaign['name'];
-
-        if ($aOtherCampaign['placement_id'] != $campaignId) {
-            $form .= "<option value='" . $aOtherCampaign['placement_id'] . "'>" . htmlspecialchars($otherCampaignName) . "</option>";
-        } else {
-            $campaignName = $otherCampaignName;
-        }
-    }
-    $form .= "</select><input name='moveto' class='submit' type='image' src='" . OX::assetPath() . "/images/$phpAds_TextDirection/go_blue.gif'></form>";
-    addPageFormTool($GLOBALS['strMoveTo'], 'iconBannerMove', $form);
-
-    //apply to
-    if (basename($_SERVER['SCRIPT_NAME']) == 'banner-acl.php') {
+        //move to
         $form = "<form action='" . MAX::constructUrl(MAX_URL_ADMIN, 'banner-modify.php') . "'>
         <input type='hidden' name='token' value='" . htmlspecialchars($token, ENT_QUOTES) . "'>
         <input type='hidden' name='clientid' value='$advertiserId'>
         <input type='hidden' name='campaignid' value='$campaignId'>
         <input type='hidden' name='bannerid' value='$bannerId'>
         <input type='hidden' name='returnurl' value='" . htmlspecialchars(basename($_SERVER['SCRIPT_NAME'])) . "'>
-        <select name='applyto'>";
+        <select name='moveto'>";
+        $aOtherCampaigns = _multiSort($aOtherCampaigns, 'name', 'placement_id');
+        foreach ($aOtherCampaigns as $otherCampaignId => $aOtherCampaign) {
+            // mask campaign name if anonymous campaign
+            $aOtherCampaign['name'] = MAX_getPlacementName($aOtherCampaign);
+            $otherCampaignName = $aOtherCampaign['name'];
 
-        $aOtherBanners = _multiSort($aOtherBanners, 'name', 'ad_id');
-        foreach ($aOtherBanners as $idx => $aOtherBanner) {
-            if ($aOtherBanner['ad_id'] != $bannerId) {
-                $form .= "<option value='{$aOtherBanner['ad_id']}'>" . htmlspecialchars($aOtherBanner['name']) . "</option>";
+            if ($aOtherCampaign['placement_id'] != $campaignId) {
+                $form .= "<option value='" . $aOtherCampaign['placement_id'] . "'>" . htmlspecialchars($otherCampaignName) . "</option>";
+            } else {
+                $campaignName = $otherCampaignName;
             }
         }
-        $form .= "</select><input type='image' class='submit' name='applyto' src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/go_blue.gif'></form>";
+        $form .= "</select><input name='moveto' class='submit' type='image' src='" . OX::assetPath() . "/images/$phpAds_TextDirection/go_blue.gif'></form>";
+        addPageFormTool($GLOBALS['strMoveTo'], 'iconBannerMove', $form);
 
-        addPageFormTool($GLOBALS['strApplyLimitationsTo'], 'iconBannerApplyLimitations', $form);
-    }
+        //apply to
+        if (basename($_SERVER['SCRIPT_NAME']) == 'banner-acl.php') {
+            $form = "<form action='" . MAX::constructUrl(MAX_URL_ADMIN, 'banner-modify.php') . "'>
+            <input type='hidden' name='token' value='" . htmlspecialchars($token, ENT_QUOTES) . "'>
+            <input type='hidden' name='clientid' value='$advertiserId'>
+            <input type='hidden' name='campaignid' value='$campaignId'>
+            <input type='hidden' name='bannerid' value='$bannerId'>
+            <input type='hidden' name='returnurl' value='" . htmlspecialchars(basename($_SERVER['SCRIPT_NAME'])) . "'>
+            <select name='applyto'>";
 
-    //delete
-    if (!OA_Permission::isAccount(OA_ACCOUNT_ADVERTISER) && OA_Permission::hasPermission(OA_PERM_MANAGER_DELETE)) {
-        $deleteConfirm = phpAds_DelConfirm($GLOBALS['strConfirmDeleteBanner']);
-        addPageLinkTool($GLOBALS["strDelete"], MAX::constructUrl(MAX_URL_ADMIN, "banner-delete.php?token=" . urlencode($token) . "&clientid=$advertiserId&campaignid=$campaignId&bannerid=$bannerId&returnurl=campaign-banners.php"), "iconDelete", null, $deleteConfirm);
+            $aOtherBanners = _multiSort($aOtherBanners, 'name', 'ad_id');
+            foreach ($aOtherBanners as $idx => $aOtherBanner) {
+                if ($aOtherBanner['ad_id'] != $bannerId) {
+                    $form .= "<option value='{$aOtherBanner['ad_id']}'>" . htmlspecialchars($aOtherBanner['name']) . "</option>";
+                }
+            }
+            $form .= "</select><input type='image' class='submit' name='applyto' src='" . OX::assetPath() . "/images/" . $phpAds_TextDirection . "/go_blue.gif'></form>";
+
+            addPageFormTool($GLOBALS['strApplyLimitationsTo'], 'iconBannerApplyLimitations', $form);
+        }
+
+        //delete
+        if (OA_Permission::hasPermission(OA_PERM_MANAGER_DELETE)) {
+            $deleteConfirm = phpAds_DelConfirm($GLOBALS['strConfirmDeleteBanner']);
+            addPageLinkTool($GLOBALS["strDelete"], MAX::constructUrl(MAX_URL_ADMIN, "banner-delete.php?token=" . urlencode($token) . "&clientid=$advertiserId&campaignid=$campaignId&bannerid=$bannerId&returnurl=campaign-banners.php"), "iconDelete", null, $deleteConfirm);
+        }
     }
 
     /* Shortcuts */

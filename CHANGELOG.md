@@ -45,6 +45,10 @@ All notable changes to Revive Adserver will be documented in this file.
 - Fixed the priority calculation failing with invalid time zones, half-hour time zones and campaigns ending in the distant future ([#1867](https://github.com/revive-adserver/revive-adserver/issues/1867))
 - Delivery rules without a valid operator are now refused, and a banner with invalid rules no longer stops the delivery of the other banners in the zone ([#1868](https://github.com/revive-adserver/revive-adserver/issues/1868))
 - Pop-ups no longer display inactive banners, or banners of inactive campaigns ([#1864](https://github.com/revive-adserver/revive-adserver/issues/1864))
+- The delete action for trackers is now shown to all managers, as trackers aren't covered by the "delete items" permission ([#1844](https://github.com/revive-adserver/revive-adserver/issues/1844))
+- Advertiser users are no longer offered the banner Duplicate and Move to actions, which only managers can use ([#1856](https://github.com/revive-adserver/revive-adserver/issues/1856))
+- Banner keywords are no longer cleared when an advertiser user saves a banner ([#1857](https://github.com/revive-adserver/revive-adserver/issues/1857))
+- The zone advanced settings can now only be saved by managers, the only users who can open the page ([#1870](https://github.com/revive-adserver/revive-adserver/issues/1870))
 
 ## [6.1.1] - 2026-12-16
 
