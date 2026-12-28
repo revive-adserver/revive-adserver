@@ -385,7 +385,6 @@ $GLOBALS['strConversionWindow'] = "Konverteringsfönster";
 $GLOBALS['strUniqueWindow'] = "Unikt fönster";
 $GLOBALS['strClick'] = "Klicka";
 $GLOBALS['strView'] = "Visa";
-$GLOBALS['strArrival'] = "Ankomst";
 $GLOBALS['strManual'] = "Manuell";
 $GLOBALS['strImpression'] = "Visningar";
 $GLOBALS['strConversionType'] = "Konversionstyp";

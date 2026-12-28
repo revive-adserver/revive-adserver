@@ -401,7 +401,6 @@ $GLOBALS['strConversionWindow'] = "Okno převodu";
 $GLOBALS['strUniqueWindow'] = "Jedinečné okno";
 $GLOBALS['strClick'] = "Klik";
 $GLOBALS['strView'] = "Zobrazení";
-$GLOBALS['strArrival'] = "Příjezd";
 $GLOBALS['strManual'] = "Manuál";
 $GLOBALS['strImpression'] = "Zobrazení";
 $GLOBALS['strConversionType'] = "Typ konverze";

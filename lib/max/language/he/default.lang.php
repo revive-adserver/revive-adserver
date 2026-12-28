@@ -450,7 +450,6 @@ $GLOBALS['strConversionWindow'] = "Conversion window";
 $GLOBALS['strUniqueWindow'] = "Unique window";
 $GLOBALS['strClick'] = "Click";
 $GLOBALS['strView'] = "View";
-$GLOBALS['strArrival'] = "Arrival";
 $GLOBALS['strManual'] = "Manual";
 $GLOBALS['strImpression'] = "Impression";
 $GLOBALS['strConversionType'] = "Conversion Type";

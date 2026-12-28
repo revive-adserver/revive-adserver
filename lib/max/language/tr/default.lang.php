@@ -399,7 +399,6 @@ $GLOBALS['strConversionWindow'] = "Dönüştürme penceresi";
 $GLOBALS['strUniqueWindow'] = "Tekil pencere";
 $GLOBALS['strClick'] = "Tıkla";
 $GLOBALS['strView'] = "Görüntüle";
-$GLOBALS['strArrival'] = "Varış";
 $GLOBALS['strManual'] = "Elle";
 $GLOBALS['strImpression'] = "İzlenim";
 $GLOBALS['strConversionType'] = "Dönüşüm tipi";

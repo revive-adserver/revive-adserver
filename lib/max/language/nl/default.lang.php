@@ -457,7 +457,6 @@ $GLOBALS['strConversionWindow'] = "Conversie tijdsvenster";
 $GLOBALS['strUniqueWindow'] = "Uniek scherm";
 $GLOBALS['strClick'] = "Klik";
 $GLOBALS['strView'] = "Impressie";
-$GLOBALS['strArrival'] = "Aankomst";
 $GLOBALS['strManual'] = "Handmatig";
 $GLOBALS['strImpression'] = "Impressie";
 $GLOBALS['strConversionType'] = "Conversietype";

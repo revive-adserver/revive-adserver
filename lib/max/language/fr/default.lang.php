@@ -436,7 +436,6 @@ $GLOBALS['strConversionWindow'] = "Fenêtre de conversion";
 $GLOBALS['strUniqueWindow'] = "Fenêtre unique";
 $GLOBALS['strClick'] = "Clic";
 $GLOBALS['strView'] = "Affichage";
-$GLOBALS['strArrival'] = "Arrivée";
 $GLOBALS['strManual'] = "Manuel";
 $GLOBALS['strImpression'] = "Impressions";
 $GLOBALS['strConversionType'] = "Type de conversion";

@@ -445,7 +445,6 @@ $GLOBALS['strConversionWindow'] = "Pretvorbeno okno";
 $GLOBALS['strUniqueWindow'] = "Edinstveno okno";
 $GLOBALS['strClick'] = "Klik";
 $GLOBALS['strView'] = "Pogled";
-$GLOBALS['strArrival'] = "Prihod";
 $GLOBALS['strManual'] = "Navodila";
 $GLOBALS['strImpression'] = "Ogled";
 $GLOBALS['strConversionType'] = "Tip pretvorbe";

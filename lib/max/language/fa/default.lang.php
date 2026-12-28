@@ -518,7 +518,6 @@ $GLOBALS['strUniqueWindow'] = "
 پنجره های منحصر به فرد";
 $GLOBALS['strClick'] = "کلیک";
 $GLOBALS['strView'] = "مشاهده";
-$GLOBALS['strArrival'] = "ورود";
 $GLOBALS['strManual'] = "
 کتابچه راهنمای";
 $GLOBALS['strImpression'] = "حساس";

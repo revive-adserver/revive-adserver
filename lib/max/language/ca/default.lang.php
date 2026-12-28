@@ -352,7 +352,6 @@ $GLOBALS['strConversionWindow'] = "Finestra de conversió";
 $GLOBALS['strUniqueWindow'] = "Finestra única";
 $GLOBALS['strClick'] = "Clic";
 $GLOBALS['strView'] = "Vista";
-$GLOBALS['strArrival'] = "Arribada";
 $GLOBALS['strManual'] = "Manual";
 $GLOBALS['strImpression'] = "Impressió";
 $GLOBALS['strConversionType'] = "Tipus de conversió";
