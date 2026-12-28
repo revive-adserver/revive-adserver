@@ -51,6 +51,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Advertiser users are no longer offered the banner Duplicate and Move to actions, which only managers can use ([#1856](https://github.com/revive-adserver/revive-adserver/issues/1856))
 - Banner keywords are no longer cleared when an advertiser user saves a banner ([#1857](https://github.com/revive-adserver/revive-adserver/issues/1857))
 - The zone advanced settings can now only be saved by managers, the only users who can open the page ([#1870](https://github.com/revive-adserver/revive-adserver/issues/1870))
+- The installer now checks at every step whether an existing installation is present, and ignores a final dot in the host name ([#1862](https://github.com/revive-adserver/revive-adserver/issues/1862))
 
 ## [6.1.1] - 2026-12-16
 

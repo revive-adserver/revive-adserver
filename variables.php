@@ -160,7 +160,8 @@ function OA_setTimeZoneLocal()
  *
  * As the hostname is used to build configuration and cache file paths, only
  * values made of valid hostname characters are accepted. If the Host header
- * is invalid, SERVER_NAME is used instead, if valid.
+ * is invalid, SERVER_NAME is used instead, if valid. The final dot of fully
+ * qualified names is removed, so that the same configuration is always used.
  *
  * @return string containing the hostname (with port number stripped), or an
  *                empty string if no valid hostname is available.
@@ -174,8 +175,8 @@ function OX_getHostName()
 
         $host = explode(':', $_SERVER[$key])[0];
 
-        if (preg_match('/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.?$/iD', $host)) {
-            return $host;
+        if (preg_match('/^([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)\.?$/iD', $host, $aMatches)) {
+            return $aMatches[1];
         }
     }
 
@@ -183,7 +184,8 @@ function OX_getHostName()
 }
 
 /**
- * Returns the hostname (with port) the script is running under.
+ * Returns the hostname (with port) the script is running under. The final dot
+ * of fully qualified names is removed, as in OX_getHostName().
  *
  * @return string containing the hostname with port
  */
@@ -194,7 +196,8 @@ function OX_getHostNameWithPort()
     } elseif (!empty($_SERVER['SERVER_NAME'])) {
         $host = $_SERVER['SERVER_NAME'];
     }
-    return $host;
+
+    return preg_replace('/\.(?=(?::\d+)?$)/D', '', $host ?? '');
 }
 
 /**

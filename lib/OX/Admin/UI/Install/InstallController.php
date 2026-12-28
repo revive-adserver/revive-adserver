@@ -122,16 +122,21 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
         // 1) it's null
         // 2) recovery was recently discovered
         // 3) upgrader reports need for recovery
+        // 4) an existing installation is configured during a new installation
         // AD1) If recovery was finished we need to give installer a chanse to
         //      reset to new state after recovery
         // AD2) If upgrader requires recovery we need to enforce it
+        // AD4) The last step marks the new installation as installed, and it
+        //      always requires the administrator to be logged in
         if ($oStatus == null || $oStatus->isRecovery()
             || $this->oUpgrader->isRecoveryRequired() || $forceInit
+            || ('finish' != $this->getRequest()->getParam('action') && $oStatus->isOutdated())
         ) {
             //ask upgrader to determine installation status, also reset any data
             //stored by wizard
             $oStatus = new OX_Admin_UI_Install_InstallStatus($this->oUpgrader);
             $oStorage->set('installStatus', $oStatus);
+            $oStorage->set('isAdminCreated', null);
             $oWizard = new OX_Admin_UI_Install_Wizard($oStatus);
             $oWizard->reset();
 
@@ -476,8 +481,9 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
         }
 
 
-        // Log in at this stage, for install-job.php to accept the jobs
-        if ($this->getInstallStatus()->isInstall()) {
+        // Log in at this stage, for install-job.php to accept the jobs, but only
+        // if the administrator was created during this installation
+        if ($this->getInstallStatus()->isInstall() && $oStorage->get('isAdminCreated')) {
             OA_Upgrade_Login::autoLogin();
         }
 
@@ -809,7 +815,9 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
             }
             // Save admin credentials
             $adminSaved = $oUpgrader->putAdmin($aConfig['admin'], $aConfig['prefs']);
-            if (!$adminSaved) {
+            if ($adminSaved) {
+                OX_Admin_UI_Install_InstallUtils::getSessionStorage()->set('isAdminCreated', true);
+            } else {
                 $errMessage = $GLOBALS['strUnableToCreateAdmin'];
                 $configStepSuccess = false;
             }

@@ -61,7 +61,9 @@ class ConfParseTest extends TestCase
             ['www.example.com:8080', null, 'www.example.com'],
             ['Revive-Main_1', null, 'Revive-Main_1'],
             ['127.0.0.1:80', null, '127.0.0.1'],
-            ['example.com.', null, 'example.com.'],
+            ['example.com.', null, 'example.com'],
+            ['example.com.:8080', null, 'example.com'],
+            ['example.com..', 'server.example.com.', 'server.example.com'],
             ['../../www/admin/test', 'server.example.com', 'server.example.com'],
             ['..', 'server.example.com', 'server.example.com'],
             ['a..b', 'server.example.com', 'server.example.com'],
@@ -86,6 +88,37 @@ class ConfParseTest extends TestCase
             }
 
             $this->assertSame($expected, OX_getHostName(), var_export($httpHost, true) . ' / ' . var_export($serverName, true) . ': %s');
+        }
+
+        $_SERVER = $aServer;
+    }
+
+    public function test_OX_getHostNameWithPort(): void
+    {
+        $aServer = $_SERVER;
+
+        $aTests = [
+            // [HTTP_HOST, SERVER_NAME, expected]
+            ['www.example.com', 'server.example.com', 'www.example.com'],
+            ['www.example.com:8080', null, 'www.example.com:8080'],
+            ['example.com.', null, 'example.com'],
+            ['example.com.:8080', null, 'example.com:8080'],
+            ['[::1]:8080', null, '[::1]:8080'],
+            [null, 'server.example.com.', 'server.example.com'],
+            [null, null, ''],
+        ];
+
+        foreach ($aTests as [$httpHost, $serverName, $expected]) {
+            unset($_SERVER['HTTP_HOST'], $_SERVER['SERVER_NAME']);
+
+            if (null !== $httpHost) {
+                $_SERVER['HTTP_HOST'] = $httpHost;
+            }
+            if (null !== $serverName) {
+                $_SERVER['SERVER_NAME'] = $serverName;
+            }
+
+            $this->assertSame($expected, OX_getHostNameWithPort(), var_export($httpHost, true) . ' / ' . var_export($serverName, true));
         }
 
         $_SERVER = $aServer;
