@@ -89,12 +89,15 @@ Helpers for list pages.
   {% endif %}
 {%- endmacro %}
 
-{# The pager above the table: x-y of n, previous and next #}
+{#
+  The pager above the table: x-y of n, previous and next. The direction of the
+  text is its own, as it may not be translated in right-to-left languages.
+#}
 {% macro pager_top(pager, class = 'ms-auto') %}
   {% import _self as list %}
   {% if pager.pages > 1 %}
   <div class="rv-pager flex flex-wrap items-center gap-2 text-[13px] text-base-content/70 {{ class }}">
-    <span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
+    <span dir="auto" class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
     <div class="join">{{ list.pager_step(pager, -1) }}{{ list.pager_step(pager, 1) }}</div>
   </div>
   {% endif %}
@@ -116,7 +119,7 @@ Helpers for list pages.
         <noscript><button type="submit" class="btn btn-xs">{{ t('Show') }}</button></noscript>
       </form>
       {% endif %}
-      {% if pager.total > 0 %}<span class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }} {{ items }}</span>{% endif %}
+      {% if pager.total > 0 %}<span dir="auto" class="tabular-nums">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }} {{ items }}</span>{% endif %}
     </div>
     {% if pager.pages > 1 %}
     <nav class="join" aria-label="{{ label }}">

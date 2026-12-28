@@ -129,14 +129,14 @@ class PagerTest extends TestCase
 
         $top = $this->render('pager_top(pager)', $pager);
         $this->assertSame(['9', '11'], $this->linkedPages($top));
-        $this->assertStringContainsString('91–100 of 200', $top);
+        $this->assertMatchesRegularExpression('/<span dir="auto"[^>]*>91–100 of 200</', $top);
 
         $foot = $this->render("pager_foot(pager, 'Websites', 'websites')", $pager);
         $this->assertSame(['9', '1', '8', '9', '10', '11', '12', '20', '11'], $this->linkedPages($foot));
         $this->assertMatchesRegularExpression('/aria-current="page">10</', $foot);
         $this->assertSame(1, substr_count($foot, 'aria-current'));
         $this->assertSame(2, substr_count($foot, '…'));
-        $this->assertStringContainsString('91–100 of 200 websites', $foot);
+        $this->assertMatchesRegularExpression('/<span dir="auto"[^>]*>91–100 of 200 websites</', $foot);
         $this->assertStringNotContainsString('<script>', $foot);
         $this->assertStringNotContainsString('<form', $foot);
     }
