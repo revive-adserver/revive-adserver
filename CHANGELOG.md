@@ -18,6 +18,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Forms say when their session token has expired, and keep what was entered
 - TinyMCE is upgraded to version 7, and the password strength meter now uses zxcvbn-ts
 - File permission errors are shown to administrators only, once logged in
+- Plugins are installed and exported with PHP's `ZipArchive` instead of PclZip. Packages with files outside of the plugin folders are refused, and files that can't be replaced are now reported as errors ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
 
 ### Deprecated
@@ -27,7 +28,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Smarty (`lib/smarty`), with the `OA_Admin_Template` and `OA_Plugin_Template` classes: use Twig templates and `RV\Admin\Template` instead. The admin interface no longer renders any page with Smarty
 - jQuery 1.2, its plugins and the JSCalendar date picker, which are now only loaded on plugin pages that are not ported to the new interface
 - PEAR Pager (`lib/pear/Pager`) and the `OX_buildPager()` function, no longer used: use `RV\Admin\UI\Pager` instead
-- PclZip (`lib/pclzip`), still used to install and export plugins: use PHP's `ZipArchive` instead, as the `zip` extension is already required
+- PclZip (`lib/pclzip`), no longer used: use PHP's `ZipArchive` instead, as the `zip` extension is already required
 - Services_JSON (`lib/JSON`), no longer used: use `json_encode()` and `json_decode()` instead
 - The PEAR packages that Revive Adserver no longer uses: HTML_Template_Flexy, HTML_TreeMenu, HTTP_Request, Image_Canvas, Image_Color, Image_Graph, Net_Socket and Net_URL
 
