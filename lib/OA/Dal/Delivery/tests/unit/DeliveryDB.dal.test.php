@@ -10,6 +10,7 @@
 +---------------------------------------------------------------------------+
 */
 
+require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/max/Dal/Delivery.php';
 require_once MAX_PATH . '/lib/max/Delivery/cache.php';
 require_once MAX_PATH . '/lib/pear/DB/DataObject/Cast.php';
@@ -233,6 +234,92 @@ class Test_OA_Dal_DeliveryDB extends UnitTestCase
         $aReturn = OA_Dal_Delivery_getAd($ad_id);
         $this->assertIsA($aReturn, 'array');
         $this->assertEqual($aReturn['ad_id'], $ad_id);
+    }
+
+    /**
+     * Creates a banner in a manager account of its own.
+     */
+    private function createAccountBanner()
+    {
+        $agencyId = DataGenerator::generateOne('agency');
+
+        $doClients = OA_Dal::factoryDO('clients');
+        $doClients->agencyid = $agencyId;
+        $clientId = DataGenerator::generateOne($doClients);
+
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $doCampaigns->clientid = $clientId;
+        $doCampaigns->status = OA_ENTITY_STATUS_RUNNING;
+        $doCampaigns->priority = 0;
+        $campaignId = DataGenerator::generateOne($doCampaigns);
+
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $campaignId;
+        $doBanners->status = OA_ENTITY_STATUS_RUNNING;
+        $bannerId = DataGenerator::generateOne($doBanners);
+
+        // Direct selection uses the banners linked to zone 0
+        $doAdZone = OA_Dal::factoryDO('ad_zone_assoc');
+        $doAdZone->zone_id = 0;
+        $doAdZone->ad_id = $bannerId;
+        if (!$doAdZone->count()) {
+            $doAdZone->insert();
+        }
+
+        return [$agencyId, $campaignId, $bannerId];
+    }
+
+    private function setAccountStatus($agencyId, $status)
+    {
+        $doAgency = OA_Dal::staticGetDO('agency', $agencyId);
+        $doAgency->status = $status;
+        $doAgency->update();
+    }
+
+    public function test_accountStatus()
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $GLOBALS['_MAX']['CONF']['defaultBanner']['inactiveAccountHtmlBanner'] = '<h1>Inactive</h1>';
+        $GLOBALS['_MAX']['CONF']['defaultBanner']['suspendedAccountHtmlBanner'] = '<h1>Suspended</h1>';
+
+        [$agencyId, $campaignId, $bannerId] = $this->createAccountBanner();
+        [, , $otherBannerId] = $this->createAccountBanner();
+
+        $aSelections = ["bannerid:{$bannerId}", "campaignid:{$campaignId}"];
+        $both = "bannerid:{$bannerId},bannerid:{$otherBannerId}";
+
+        $this->setAccountStatus($agencyId, OA_ENTITY_STATUS_RUNNING);
+        $this->assertEqual(OA_Dal_Delivery_getAd($bannerId)['account_status'], OA_ENTITY_STATUS_RUNNING);
+        foreach ($aSelections as $search) {
+            $this->assertEqual(OA_Dal_Delivery_getLinkedAdInfos($search)['count_active'], 1);
+        }
+        $this->assertEqual(OA_Dal_Delivery_getLinkedAdInfos($both)['count_active'], 2);
+
+        foreach ([
+            OA_ENTITY_STATUS_INACTIVE => '<h1>Inactive</h1>',
+            OA_ENTITY_STATUS_PAUSED => '<h1>Suspended</h1>',
+        ] as $status => $html) {
+            $this->setAccountStatus($agencyId, $status);
+
+            $this->assertEqual(OA_Dal_Delivery_getAd($bannerId)['account_status'], $status);
+            foreach ($aSelections as $search) {
+                $this->assertIdentical(OA_Dal_Delivery_getLinkedAdInfos($search), [
+                    'default' => true,
+                    'default_banner_html' => $html,
+                    'skip_log_blank' => true,
+                ]);
+            }
+
+            // The banners of other accounts are still delivered
+            $aReturn = OA_Dal_Delivery_getLinkedAdInfos($both);
+            $this->assertEqual($aReturn['count_active'], 1);
+            $this->assertIdentical(array_keys($aReturn['lAds']), [$otherBannerId]);
+
+            // No banner found
+            $this->assertIdentical(OA_Dal_Delivery_getLinkedAdInfos('bannerid:999999')['count_active'], 0);
+        }
+
+        $GLOBALS['_MAX']['CONF'] = $aConf;
     }
 
     /**

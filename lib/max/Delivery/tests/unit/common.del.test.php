@@ -455,6 +455,28 @@ class Test_DeliveryCommon extends UnitTestCase
         }
     }
 
+    public function test_MAX_commonGetBlockedAccountBanner()
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $GLOBALS['_MAX']['CONF']['defaultBanner']['inactiveAccountHtmlBanner'] = '<h1>Inactive</h1>';
+        $GLOBALS['_MAX']['CONF']['defaultBanner']['suspendedAccountHtmlBanner'] = '<h1>Suspended</h1>';
+
+        // The status is null if the advertiser doesn't belong to any manager account
+        foreach ([OA_ENTITY_STATUS_RUNNING, '0', null] as $status) {
+            $this->assertNull(MAX_commonGetBlockedAccountBanner($status));
+        }
+
+        foreach ([OA_ENTITY_STATUS_INACTIVE, (string) OA_ENTITY_STATUS_INACTIVE] as $status) {
+            $this->assertIdentical('<h1>Inactive</h1>', MAX_commonGetBlockedAccountBanner($status)['default_banner_html']);
+        }
+
+        foreach ([OA_ENTITY_STATUS_PAUSED, (string) OA_ENTITY_STATUS_PAUSED] as $status) {
+            $this->assertIdentical('<h1>Suspended</h1>', MAX_commonGetBlockedAccountBanner($status)['default_banner_html']);
+        }
+
+        $GLOBALS['_MAX']['CONF'] = $aConf;
+    }
+
     /**
      * @todo create this as web test as it sends headers
      *

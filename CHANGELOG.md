@@ -19,6 +19,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - The zone advanced settings can now only be saved by managers, the only users who can open the page ([#1870](https://github.com/revive-adserver/revive-adserver/issues/1870))
 - The installer now checks at every step whether an existing installation is present, and ignores a final dot in the host name ([#1862](https://github.com/revive-adserver/revive-adserver/issues/1862))
 - Fixed the click redirects for URLs without a host and for some host names, long regular expressions in delivery rules always matching, and empty click cookies when the source isn't valid UTF-8 ([#1872](https://github.com/revive-adserver/revive-adserver/issues/1872))
+- Banners of suspended and inactive accounts are no longer delivered through direct selection or in pop-ups: the message set for these accounts is displayed instead, as in zones ([#1859](https://github.com/revive-adserver/revive-adserver/issues/1859))
 
 ## [6.1.1] - 2026-12-16
 

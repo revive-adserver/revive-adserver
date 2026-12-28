@@ -354,6 +354,11 @@ function _adSelectDirect($what, $campaignid = '', $context = [], $source = '', $
     // Set a flag to let the selection algorithm know that this is a direct request
     $GLOBALS['_MAX']['DIRECT_SELECTION'] = true;
 
+    // The account is inactive or suspended
+    if (!empty($aDirectLinkedAdInfos['default'])) {
+        return $aDirectLinkedAdInfos;
+    }
+
     $aLinkedAd = _adSelectCommon($aDirectLinkedAdInfos, $context, $source, $richMedia);
 
     if (is_array($aLinkedAd)) {
