@@ -166,21 +166,10 @@ function OA_Dal_Delivery_getZoneInfo($zoneid)
         ];
     }
 
-    // Is the account active? We need to check the actual values, as the constants are not defined during delivery
-    switch ($aZoneInfo['account_status']) {
-        case 4: // OA_ENTITY_STATUS_INACTIVE
-            return [
-                'default' => true,
-                'default_banner_html' => $aConf['defaultBanner']['inactiveAccountHtmlBanner'] ?? '',
-                'skip_log_blank' => true,
-            ];
-
-        case 1: // OA_ENTITY_STATUS_PAUSED
-            return [
-                'default' => true,
-                'default_banner_html' => $aConf['defaultBanner']['suspendedAccountHtmlBanner'] ?? '',
-                'skip_log_blank' => true,
-            ];
+    // Is the account active?
+    $aBlockedAccountBanner = MAX_commonGetBlockedAccountBanner($aZoneInfo['account_status']);
+    if ($aBlockedAccountBanner) {
+        return $aBlockedAccountBanner;
     }
 
     // Set the default banner preference information for the zone
@@ -704,7 +693,15 @@ function OA_Dal_Delivery_getLinkedAdInfos($search, $campaignid = '', $lastpart =
         return (defined('OA_DELIVERY_CACHE_FUNCTION_ERROR')) ? OA_DELIVERY_CACHE_FUNCTION_ERROR : null;
     }
 
+    $blockedAccountStatus = 0;
+
     while ($aAd = OA_Dal_Delivery_fetchAssoc($rAds)) {
+        // Skip the creatives of inactive and suspended accounts
+        if (MAX_commonGetBlockedAccountBanner($aAd['account_status'])) {
+            $blockedAccountStatus = max($blockedAccountStatus, (int) $aAd['account_status']);
+            continue;
+        }
+
         // Is the creative from an override, contract or remnant campaign?
         if ($aAd['campaign_priority'] == -1) {
             // Creative is in an override campaign
@@ -727,6 +724,11 @@ function OA_Dal_Delivery_getLinkedAdInfos($search, $campaignid = '', $lastpart =
             $aRows['ads'][$aAd['campaign_priority']][$aAd['ad_id']] = $aAd;
             $aRows['count_active']++;
         }
+    }
+
+    // Only creatives of inactive or suspended accounts were found
+    if (0 === $aRows['count_active'] && $blockedAccountStatus > 0) {
+        return MAX_commonGetBlockedAccountBanner($blockedAccountStatus);
     }
 
     return $aRows;
@@ -892,11 +894,13 @@ function OA_Dal_Delivery_getAd($ad_id)
         c.viewwindow AS viewwindow,
         m.advertiser_limitation AS advertiser_limitation,
         m.agencyid AS agency_id,
-        c.status AS campaign_status
+        c.status AS campaign_status,
+        a.status AS account_status
     FROM
         " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['banners']) . " AS d,
         " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['campaigns']) . " AS c,
         " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['clients']) . " AS m
+        LEFT JOIN " . OX_escapeIdentifier($conf['table']['prefix'] . $conf['table']['agency']) . " AS a ON (a.agencyid = m.agencyid)
     WHERE
         d.bannerid={$ad_id}
         AND
@@ -1464,6 +1468,7 @@ function OA_Dal_Delivery_buildAdInfoQuery($part, $lastpart, $precondition)
         'm.ecpm_enabled AS ecpm_enabled',
         'm.ecpm AS ecpm',
         'ct.status AS tracker_status',
+        'a.status AS account_status',
         OX_Dal_Delivery_regex("d.htmlcache", "src\\s?=\\s?[\\'\"]http:") . " AS html_ssl_unsafe",
         OX_Dal_Delivery_regex("d.imageurl", "^http:") . " AS url_ssl_unsafe",
     ];

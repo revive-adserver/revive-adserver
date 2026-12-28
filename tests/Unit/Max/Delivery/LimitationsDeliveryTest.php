@@ -64,6 +64,23 @@ class LimitationsDeliveryTest extends TestCase
         $this->assertTrue((bool) MAX_limitationsMatchString('ua', 'x11;', '=~'));
     }
 
+    public function test_MAX_limitationsMatchString_LongRegexp(): void
+    {
+        // No "|" at all, or none after the middle: it can't be split
+        foreach ([str_repeat('a', 10000), 'foo|' . str_repeat('a', 10000)] as $limitation) {
+            $this->assertFalse(MAX_limitationsMatchString('organisation', $limitation, '=x', ['organisation' => 'bar']));
+            $this->assertTrue(MAX_limitationsMatchString('organisation', $limitation, '!x', ['organisation' => 'bar']));
+            $this->assertTrue(MAX_limitationsMatchString('organisation', $limitation, '=x', ['organisation' => str_repeat('a', 10000)]));
+        }
+        $this->assertTrue(MAX_limitationsMatchString('organisation', $limitation, '=x', ['organisation' => 'foo']));
+
+        // Split in two halves
+        $limitation = 'foo|' . str_repeat('a', 10000) . '|baz';
+        $this->assertTrue(MAX_limitationsMatchString('organisation', $limitation, '=x', ['organisation' => 'foo']));
+        $this->assertTrue(MAX_limitationsMatchString('organisation', $limitation, '=x', ['organisation' => 'baz']));
+        $this->assertFalse(MAX_limitationsMatchString('organisation', $limitation, '=x', ['organisation' => 'bar']));
+    }
+
     public function testMax_limitationsGetPreprocessedString(): void
     {
         $this->assertEquals('abcdefg', MAX_limitationsGetPreprocessedString('abcdefg'));

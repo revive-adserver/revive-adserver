@@ -555,6 +555,11 @@ function bannerEditProcessForm($bannerid, $form, &$oComponent, $formDisabled = f
     $aVariables['comments'] = $aFields['comments'];
     $aVariables['iframe_friendly'] = $aFields['iframe_friendly'] ? 1 : 0;
 
+    if (!empty($bannerid) && $aBanner['storagetype'] !== $aFields['type']) {
+        // The files of the previous type can't be used by the new one
+        $aBanner['filename'] = $aBanner['alt_filename'] = '';
+    }
+
     $aVariables['filename'] = empty($aBanner['filename']) ? '' : $aBanner['filename'];
     $aVariables['contenttype'] = empty($aBanner['contenttype']) ? '' : $aBanner['contenttype'];
 

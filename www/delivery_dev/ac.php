@@ -38,7 +38,14 @@ if ($zoneid > 0) {
 // Get the banner from cache
 $aBanner = MAX_cacheGetAd($bannerid) ?: [];
 
-if (empty($aBanner) || MAX_commonIsAdInactive($aBanner)) {
+$aBlockedAccountBanner = MAX_commonGetBlockedAccountBanner($aBanner['account_status'] ?? null);
+
+if ($aBlockedAccountBanner) {
+    // The account is inactive or suspended: display its message, as zones do
+    $aBanner = [];
+    $prepend = $append = '';
+    $html = $aBlockedAccountBanner['default_banner_html'];
+} elseif (empty($aBanner) || MAX_commonIsAdInactive($aBanner)) {
     // Nothing to display: return an empty page, which still closes after the timeout
     $aBanner = [];
     $prepend = $html = $append = '';

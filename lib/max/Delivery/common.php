@@ -442,6 +442,39 @@ function MAX_commonIsAdInactive(array $aAdInfo): bool
 }
 
 /**
+ * Returns what to display in place of the ads of a manager account that is
+ * inactive or suspended.
+ *
+ * @param int|string|null $status The status of the manager account.
+ * @return array|null A default banner, as returned by OA_Dal_Delivery_getZoneInfo(),
+ *                    or null if the ads of the account can be delivered.
+ */
+function MAX_commonGetBlockedAccountBanner($status): ?array
+{
+    $aConf = $GLOBALS['_MAX']['CONF'];
+
+    // We need to check the actual values, as the constants are not defined during delivery
+    switch ((int) $status) {
+        case 4: // OA_ENTITY_STATUS_INACTIVE
+            $html = $aConf['defaultBanner']['inactiveAccountHtmlBanner'] ?? '';
+            break;
+
+        case 1: // OA_ENTITY_STATUS_PAUSED
+            $html = $aConf['defaultBanner']['suspendedAccountHtmlBanner'] ?? '';
+            break;
+
+        default:
+            return null;
+    }
+
+    return [
+        'default' => true,
+        'default_banner_html' => $html,
+        'skip_log_blank' => true,
+    ];
+}
+
+/**
  * Display a 1x1 pixel gif.  Include the appropriate image headers
  */
 function MAX_commonDisplay1x1()
@@ -497,13 +530,15 @@ function MAX_redirect($url)
 {
     if (!preg_match('/^(?:javascript|data):/i', $url)) {
         $host = @parse_url($url, PHP_URL_HOST);
-        if (function_exists('idn_to_ascii')) {
+        // The host is missing in some valid URLs, e.g. "tel:" or relative ones
+        if (is_string($host) && '' !== $host && function_exists('idn_to_ascii')) {
             $idn = idn_to_ascii($host);
-            if ($host != $idn) {
-                $url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '$1' . $idn, $url);
+            // Some hosts can't be converted, e.g. IPv6 addresses: leave them as they are
+            if (false !== $idn && $host !== $idn) {
+                $url = preg_replace('#^(.*?://)' . preg_quote($host, '#') . '#', '${1}' . $idn, $url);
             }
         }
-        header('Location: ' . $url);
+        MAX_header('Location: ' . $url);
         MAX_sendStatusCode(302);
     }
 }

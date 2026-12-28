@@ -41,7 +41,8 @@ while ($doBanners->fetch()) {
 
     // TODO: Would be nice if we gave some indication to the user of success or failure!
     if ($doBanners->filename != false) {
-        phpAds_ImageDelete('sql', $filename);
+        // The image is still needed if other banners have yet to be moved
+        $doBanners->deleteBannerFile('sql', $filename);
 
         $doBannersClone = clone ($doBanners);
 
