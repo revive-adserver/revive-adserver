@@ -34,6 +34,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Uninstalling a plugin now deletes its translations, which kept it from being installed again when they were newer than the ones in its package
 - Fixed the PHP deprecations and notices the tests reported on PHP 8.2 to 8.6
 - Zipping files, e.g. when exporting a plugin, no longer triggers float to int deprecations on PHP 8.7 ([#1854](https://github.com/revive-adserver/revive-adserver/issues/1854))
+- Changing the status of a conversion no longer recalculates the revenue of every banner with statistics in the same hour. For campaigns paid per conversion, an approved conversion adds the current price to its own banner, and a rejected one takes off the average recorded in that hour ([#1863](https://github.com/revive-adserver/revive-adserver/issues/1863))
 
 ## [6.1.2]
 
