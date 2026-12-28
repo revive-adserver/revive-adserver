@@ -30,7 +30,7 @@ Same data, filters, sorting, pager and delete URL as admin/advertiser-index-list
     {{ list.bulk_delete('advertiser-delete.php?' ~ (session_token()) ~ '&clientid=', t('ConfirmDeleteClients')) }}
     {% endif %}
 
-    {{ list.pager_top(topPager) }}
+    {{ list.pager_top(pager) }}
   </div>
 
   <div class="overflow-x-auto">

@@ -74,16 +74,38 @@ Helpers for list pages.
   <span class="badge badge-sm badge-soft whitespace-nowrap {{ color }}">{{ content }}</span>
 {%- endmacro %}
 
-{# The pager above the table: Back / x-y of n / Next #}
-{% macro pager_top(pager) %}
-  {% if pager.links %}<div class="rv-pager ms-auto flex flex-wrap items-center gap-1 text-[13px] text-base-content/70">{{ pager.links|raw }}</div>{% endif %}
+{# One link of the pagers below, which take a RV\Admin\UI\Pager #}
+{% macro pager_link(pager, page, content) %}
+  <a class="page" href="{{ pager.url ~ page }}">{{ content }}</a>
 {%- endmacro %}
 
-{% macro pager_foot(pager) %}
-  {% if pager.links %}
+{# The pager above the table: Back / x-y of n / Next #}
+{% macro pager_top(pager, class = 'ms-auto') %}
+  {% import _self as list %}
+  {% if pager.pages > 1 %}
+  <div class="rv-pager flex flex-wrap items-center gap-1 text-[13px] text-base-content/70 {{ class }}">
+    {% if pager.page > 1 %}{{ list.pager_link(pager, pager.page - 1, '< ' ~ t('Back')) }}{% endif %}
+    <span class="summary">{{ t('PagerRange', [pager.from, pager.to, pager.total]) }}</span>
+    {% if pager.page < pager.pages %}{{ list.pager_link(pager, pager.page + 1, t('Next') ~ ' >') }}{% endif %}
+  </div>
+  {% endif %}
+{%- endmacro %}
+
+{# The pager below the table: x-y of n [items], and the links to the pages #}
+{% macro pager_foot(pager, items = '') %}
+  {% import _self as list %}
+  {% if pager.pages > 1 %}
   <div class="rv-pager flex flex-wrap items-center justify-between gap-3 border-t border-base-300 px-4 py-2.5 text-[13px] text-base-content/70">
-    <span>{{ pager.summary|raw }}</span>
-    <span class="flex flex-wrap items-center gap-1">{{ pager.links|raw }}</span>
+    <span>{{ t('PagerRange', [pager.from, pager.to, pager.total]) }} {{ items }}</span>
+    <span class="flex flex-wrap items-center gap-1">
+      {% if pager.first > 1 %}{{ list.pager_link(pager, 1, '[1]') }}{% endif %}
+      {% if pager.page > 1 %}{{ list.pager_link(pager, pager.page - 1, '< ' ~ t('Back')) }}{% endif %}
+      {% for page in pager.first..pager.last %}
+      {% if page == pager.page %}<span class="current" aria-current="page">{{ page }}</span>{% else %}{{ list.pager_link(pager, page, page) }}{% endif %}
+      {% endfor %}
+      {% if pager.page < pager.pages %}{{ list.pager_link(pager, pager.page + 1, t('Next') ~ ' >') }}{% endif %}
+      {% if pager.last < pager.pages %}{{ list.pager_link(pager, pager.pages, '[' ~ pager.pages ~ ']') }}{% endif %}
+    </span>
   </div>
   {% endif %}
 {%- endmacro %}

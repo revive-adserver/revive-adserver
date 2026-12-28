@@ -19,6 +19,9 @@ require_once MAX_PATH . '/www/admin/config.php';
 
 require_once RV_PATH . '/lib/RV/Admin/DateTimeFormat.php';
 
+// strPagerRange
+Language_Loader::load('userlog');
+
 // Register input variables
 phpAds_registerGlobalUnslashed(
     'hideinactive',
@@ -70,14 +73,10 @@ $oTpl = new \RV\Admin\Template('website-index.html.twig');
 $dalAffiliates = OA_Dal::factoryDAL('affiliates');
 $aWebsitesZones = $dalAffiliates->getWebsitesAndZonesByAgencyId(OA_Permission::getEntityId(), $listorder, $orderdirection);
 
-$itemsPerPage = 100;
-$oPager = OX_buildPager($aWebsitesZones, $itemsPerPage);
-$oTopPager = OX_buildPager($aWebsitesZones, $itemsPerPage, false);
-[$itemsFrom, $itemsTo] = $oPager->getOffsetByPageId();
-$aWebsitesZones = array_slice($aWebsitesZones, $itemsFrom - 1, $itemsPerPage, true);
+$oPager = new \RV\Admin\UI\Pager(count($aWebsitesZones), 100);
+$aWebsitesZones = $oPager->slice($aWebsitesZones);
 
 $oTpl->assign('pager', $oPager);
-$oTpl->assign('topPager', $oTopPager);
 
 $oTpl->assign('affiliates', $aWebsitesZones);
 $oTpl->assign('listorder', $listorder);

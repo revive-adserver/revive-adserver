@@ -26,7 +26,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 
 - Smarty (`lib/smarty`), with the `OA_Admin_Template` and `OA_Plugin_Template` classes: use Twig templates and `RV\Admin\Template` instead. The admin interface no longer renders any page with Smarty
 - jQuery 1.2, its plugins and the JSCalendar date picker, which are now only loaded on plugin pages that are not ported to the new interface
-- PEAR Pager (`lib/pear/Pager`) and the `OX_buildPager()` function, still used by a few lists in the admin interface
+- PEAR Pager (`lib/pear/Pager`) and the `OX_buildPager()` function, no longer used: use `RV\Admin\UI\Pager` instead
 - PclZip (`lib/pclzip`), still used to install and export plugins: use PHP's `ZipArchive` instead, as the `zip` extension is already required
 - Services_JSON (`lib/JSON`), no longer used: use `json_encode()` and `json_decode()` instead
 - The PEAR packages that Revive Adserver no longer uses: HTML_Template_Flexy, HTML_TreeMenu, HTTP_Request, Image_Canvas, Image_Color, Image_Graph, Net_Socket and Net_URL

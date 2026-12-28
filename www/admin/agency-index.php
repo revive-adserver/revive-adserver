@@ -21,6 +21,9 @@ require_once MAX_PATH . '/www/admin/config.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/lib/OX/Admin/UI/ViewHooks.php';
 
+// strPagerRange
+Language_Loader::load('userlog');
+
 // Register input variables
 phpAds_registerGlobal('hideinactive', 'listorder', 'orderdirection');
 
@@ -93,14 +96,10 @@ foreach ($aManagers as $key => $agency) {
     $aManagers[$key]['can_switch'] = OA_Permission::hasAccess($agency['account_id']);
 }
 
-$itemsPerPage = 100;
-$oPager = OX_buildPager($aManagers, $itemsPerPage);
-$oTopPager = OX_buildPager($aManagers, $itemsPerPage, false);
-[$itemsFrom, $itemsTo] = $oPager->getOffsetByPageId();
-$aManagers = array_slice($aManagers, $itemsFrom - 1, $itemsPerPage, true);
+$oPager = new \RV\Admin\UI\Pager(count($aManagers), 100);
+$aManagers = $oPager->slice($aManagers);
 
 $oTpl->assign('pager', $oPager);
-$oTpl->assign('topPager', $oTopPager);
 $oTpl->assign('aAgencies', $aManagers);
 $oTpl->assign('aCount', $aCount);
 $oTpl->assign('hideinactive', $hideinactive);
