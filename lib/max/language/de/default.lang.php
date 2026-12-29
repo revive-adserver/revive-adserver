@@ -448,7 +448,6 @@ $GLOBALS['strConversionWindow'] = "Konversionsintervall";
 $GLOBALS['strUniqueWindow'] = "Eindeutiger Zeitrahmen";
 $GLOBALS['strClick'] = "Klick";
 $GLOBALS['strView'] = "View";
-$GLOBALS['strArrival'] = "Eingangsbenachrichtigung";
 $GLOBALS['strManual'] = "Handbuch";
 $GLOBALS['strImpression'] = "Impressionen";
 $GLOBALS['strConversionType'] = "Konversionstyp";

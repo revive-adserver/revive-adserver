@@ -453,7 +453,6 @@ $GLOBALS['strConversionWindow'] = "نافذة التحويل";
 $GLOBALS['strUniqueWindow'] = "نافذة فريدة";
 $GLOBALS['strClick'] = "ضغطة";
 $GLOBALS['strView'] = "عرض";
-$GLOBALS['strArrival'] = "الوصول";
 $GLOBALS['strManual'] = "يدوي";
 $GLOBALS['strImpression'] = "مرات الظهور";
 $GLOBALS['strConversionType'] = "نوع التحويل";

@@ -443,7 +443,6 @@ $GLOBALS['strConversionWindow'] = "Pandangan konversi";
 $GLOBALS['strUniqueWindow'] = "Window unik";
 $GLOBALS['strClick'] = "Klik";
 $GLOBALS['strView'] = "Pandangan";
-$GLOBALS['strArrival'] = "Kedatangan";
 $GLOBALS['strManual'] = "Manual";
 $GLOBALS['strImpression'] = "Kesan";
 $GLOBALS['strConversionType'] = "Jenis konversi";

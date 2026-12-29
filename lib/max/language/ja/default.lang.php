@@ -346,7 +346,6 @@ $GLOBALS['strConversionWindow'] = "コンバージョン ウィンドウ";
 $GLOBALS['strUniqueWindow'] = "ユニーク ウィンドウ";
 $GLOBALS['strClick'] = "クリック";
 $GLOBALS['strView'] = "ビュー";
-$GLOBALS['strArrival'] = "到達";
 $GLOBALS['strManual'] = "マニュアル";
 $GLOBALS['strImpression'] = "インプレッション数";
 $GLOBALS['strConversionType'] = "コンバージョンタイプ";

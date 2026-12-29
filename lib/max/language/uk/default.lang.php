@@ -433,7 +433,6 @@ $GLOBALS['strConversionWindow'] = "Період дії";
 $GLOBALS['strUniqueWindow'] = "Період унікального користувача";
 $GLOBALS['strClick'] = "Клік";
 $GLOBALS['strView'] = "Показ";
-$GLOBALS['strArrival'] = "Прибуття";
 $GLOBALS['strManual'] = "Інструкція";
 $GLOBALS['strImpression'] = "Показів";
 $GLOBALS['strConversionType'] = "Тип конверсії";
