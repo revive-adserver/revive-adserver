@@ -345,7 +345,6 @@ All notable changes to Revive Adserver will be documented in this file.
   - [CVE-2025-52671](https://www.cve.org/CVERecord?id=CVE-2025-52671)
   - [CVE-2025-55123](https://www.cve.org/CVERecord?id=CVE-2025-55123)
   - [CVE-2025-55124](https://www.cve.org/CVERecord?id=CVE-2025-55124)
-  - [CVE-2025-55125](https://www.cve.org/CVERecord?id=CVE-2025-55125)
 
 ### Fixes
 
