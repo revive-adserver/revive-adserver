@@ -419,9 +419,7 @@ return $cookiePrefix . substr(md5($_SERVER['REMOTE_ADDR'] . $_SERVER['HTTP_USER_
 }
 function MAX_Delivery_cookie_cappingOnRequest()
 {
-if (isset($GLOBALS['_OA']['invocationType']) &&
-($GLOBALS['_OA']['invocationType'] == 'xmlrpc' || $GLOBALS['_OA']['invocationType'] == 'view')
-) {
+if (isset($GLOBALS['_OA']['invocationType']) && $GLOBALS['_OA']['invocationType'] == 'view') {
 return true;
 }
 return !$GLOBALS['_MAX']['CONF']['logging']['adImpressions'];
@@ -461,10 +459,6 @@ MAX_cookieAdd("_{$conf['var']['block' . $type]}[{$id}]", MAX_commonGetTimeNow(),
 }
 function MAX_cookieClientCookieSet($name, $value, $expires, $path = '/', $domain = null, $secure = null, $httpOnly = false, $sameSite = 'none')
 {
-if (isset($GLOBALS['_OA']['invocationType']) && $GLOBALS['_OA']['invocationType'] == 'xmlrpc') {
-$GLOBALS['_OA']['COOKIE']['XMLRPC_CACHE'] ??= [];
-$GLOBALS['_OA']['COOKIE']['XMLRPC_CACHE'][$name] = [$value, $expires];
-} else {
 $secure ??= !empty($GLOBALS['_MAX']['SSL_REQUEST']);
 @setcookie($name, $value, [
 'expires' => $expires,
@@ -474,7 +468,6 @@ $secure ??= !empty($GLOBALS['_MAX']['SSL_REQUEST']);
 'httponly' => $httpOnly,
 'samesite' => $sameSite,
 ]);
-}
 }
 function MAX_cookieClientCookieUnset($name)
 {
@@ -542,14 +535,12 @@ MAX_cookieSet($cookieName, implode('_', $data), $expire, '/', $domain);
 
 $file = '/lib/max/Delivery/remotehost.php';
 $GLOBALS['_MAX']['FILES'][$file] = true;
-function MAX_remotehostSetInfo($run = false)
+function MAX_remotehostSetInfo()
 {
-if (empty($GLOBALS['_OA']['invocationType']) || $run || ($GLOBALS['_OA']['invocationType'] != 'xmlrpc')) {
 MAX_remotehostProxyLookup();
 MAX_remotehostAnonymise();
 MAX_remotehostReverseLookup();
 MAX_remotehostSetGeoInfo();
-}
 }
 function MAX_remotehostProxyLookup()
 {
@@ -3208,9 +3199,7 @@ MAX_remotehostSetInfo();
 MAX_commonInitVariables();
 MAX_cookieLoad();
 MAX_cookieUnpackCapping();
-if (empty($GLOBALS['_OA']['invocationType']) || $GLOBALS['_OA']['invocationType'] != 'xmlrpc') {
 OX_Delivery_Common_hook('postInit');
-}
 
 $file = '/lib/OA/Delivery/image.php';
 $GLOBALS['_MAX']['FILES'][$file] = true;
@@ -3234,14 +3223,10 @@ return match (MAX_imageGetContentTypeByExtension($filename)) {
 'gif' => 'image/gif',
 'webp' => 'image/webp',
 'avif' => 'image/avif',
-'swf' => 'application/x-shockwave-flash',
-'dcr' => 'application/x-director',
-'rpm' => 'audio/x-pn-realaudio-plugin',
-'mov' => 'video/quicktime',
 default => 'application/octet-stream',
 };
 }
-function MAX_imageGetContentTypeByExtension($filename, $alt = false)
+function MAX_imageGetContentTypeByExtension($filename)
 {
 return match (strtolower(substr((string) strrchr($filename, '.'), 1))) {
 'jpeg', 'jpg' => 'jpeg',
@@ -3249,10 +3234,6 @@ return match (strtolower(substr((string) strrchr($filename, '.'), 1))) {
 'gif' => 'gif',
 'webp' => 'webp',
 'avif' => 'avif',
-'swf' => $alt ? '' : 'swf',
-'dcr' => $alt ? '' : 'dcr',
-'rpm' => $alt ? '' : 'rpm',
-'mov' => $alt ? '' : 'mov',
 default => '',
 };
 }
