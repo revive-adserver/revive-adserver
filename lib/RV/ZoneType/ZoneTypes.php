@@ -25,10 +25,18 @@ final class ZoneTypes
     public const EXTENSION = 'zoneTypes';
 
     /**
+     * A plugin that doesn't exist, for the types that are no longer supported: their zones are
+     * like those whose plugin is missing
+     */
+    private const LEGACY_PLUGIN = 'zoneTypes:legacyZones:';
+
+    /**
      * The types that were part of the core before plugins could add their own, by "delivery"
      * value: component identifier and language string
      */
     private const FORMER_CORE_TYPES = [
+        phpAds_ZoneInterstitial => [self::LEGACY_PLUGIN . 'interstitial', 'strInterstitial'],
+        phpAds_ZonePopup => [self::LEGACY_PLUGIN . 'popup', 'strPopup'],
         OX_ZoneVideoInstream => ['zoneTypes:vastInlineBannerTypeHtml:inline', 'strZoneVideoInstream'],
         OX_ZoneVideoOverlay => ['zoneTypes:vastOverlayBannerTypeHtml:overlay', 'strZoneVideoOverlay'],
     ];
@@ -146,6 +154,39 @@ final class ZoneTypes
     }
 
     /**
+     * Whether a type is no longer supported, so that there is no plugin to install or enable
+     */
+    public static function isLegacy(ZoneTypeInterface $oType): bool
+    {
+        return $oType->isMissing() && str_starts_with((string) $oType->getExtZoneType(), self::LEGACY_PLUGIN);
+    }
+
+    /**
+     * What to show with the icon of a zone whose type doesn't work, null for the others: an error
+     * when it's no longer supported, a warning when there is a plugin to install or enable. The
+     * tag is a short text to show next to the name of the type
+     *
+     * @param array<string, mixed> $aZone See getForZone()
+     *
+     * @return array{level: 'error'|'warning', text: string, tag: string}|null
+     */
+    public static function getProblem(array $aZone): ?array
+    {
+        $oType = self::getForZone($aZone);
+        if (!$oType->isMissing()) {
+            return null;
+        }
+
+        [$level, $key] = self::isLegacy($oType) ? ['error', 'strZoneTypeLegacy'] : ['warning', 'strZoneTypeMissing'];
+
+        return [
+            'level' => $level,
+            'text' => sprintf($GLOBALS[$key] ?? '%s', $oType->getName()),
+            'tag' => $GLOBALS[$key . 'Tag'] ?? '',
+        ];
+    }
+
+    /**
      * The zone pages use an asterisk for any size
      */
     private static function getSize(int|string $size): int
@@ -172,8 +213,6 @@ final class ZoneTypes
     {
         return [
             phpAds_ZoneBanner => new CoreZoneType(phpAds_ZoneBanner, 'strBannerButtonRectangle'),
-            phpAds_ZoneInterstitial => new CoreZoneType(phpAds_ZoneInterstitial, 'strInterstitial', false),
-            phpAds_ZonePopup => new CoreZoneType(phpAds_ZonePopup, 'strPopup', false),
             phpAds_ZoneText => new CoreZoneType(phpAds_ZoneText, 'strTextAdZone'),
             MAX_ZoneEmail => new CoreZoneType(MAX_ZoneEmail, 'strEmailAdZone'),
         ];

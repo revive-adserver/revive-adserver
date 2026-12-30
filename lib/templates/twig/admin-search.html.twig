@@ -72,7 +72,7 @@ reloads the results (rv-admin.js, data-rv-opener).
           <tr class="{{ row.level == 0 and not loop.first ? 'border-t-base-300' }}">
             <td>
               <div class="flex min-w-0 items-center gap-2" style="padding-inline-start: {{ row.level * 1.75 }}rem">
-                {{ list.ent_icon(row.icon) }}
+                {{ list.ent_icon(row.icon, true, row.problem|default(null)) }}
                 <a class="link link-hover font-medium" href="{{ row.url }}" data-rv-opener>{{ row.name }}</a>
               </div>
             </td>

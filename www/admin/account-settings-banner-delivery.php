@@ -129,15 +129,12 @@ if ($oSettings->isFormSubmitted()) {
         'file_click' => ['file' => 'click'],
         'file_signedClick' => ['file' => 'signedClick'],
         'file_conversionvars' => ['file' => 'conversionvars'],
-        'file_content' => ['file' => 'content'],
         'file_conversion' => ['file' => 'conversion'],
         'file_conversionjs' => ['file' => 'conversionjs'],
         'file_frame' => ['file' => 'frame'],
         'file_image' => ['file' => 'image'],
         'file_js' => ['file' => 'js'],
-        'file_layer' => ['file' => 'layer'],
         'file_log' => ['file' => 'log'],
-        'file_popup' => ['file' => 'popup'],
         'file_view' => ['file' => 'view'],
         'file_frontcontroller' => ['file' => 'frontcontroller'],
         'file_singlepagecall' => ['file' => 'singlepagecall'],
@@ -428,15 +425,6 @@ $aSettings = [
             ],
             [
                 'type' => 'text',
-                'name' => 'file_content',
-                'text' => $strDeliveryFilenamesAdContent,
-                'req' => true,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
                 'name' => 'file_conversion',
                 'text' => $strDeliveryFilenamesAdConversion,
                 'req' => true,
@@ -482,26 +470,8 @@ $aSettings = [
             ],
             [
                 'type' => 'text',
-                'name' => 'file_layer',
-                'text' => $strDeliveryFilenamesAdLayer,
-                'req' => true,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
                 'name' => 'file_log',
                 'text' => $strDeliveryFilenamesAdLog,
-                'req' => true,
-            ],
-            [
-                'type' => 'break',
-            ],
-            [
-                'type' => 'text',
-                'name' => 'file_popup',
-                'text' => $strDeliveryFilenamesAdPopup,
                 'req' => true,
             ],
             [

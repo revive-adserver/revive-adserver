@@ -26,7 +26,6 @@ final readonly class CoreZoneType implements ZoneTypeInterface
     public function __construct(
         private int $delivery,
         private string $nameKey,
-        private bool $available = true,
     ) {}
 
     public function getTypeId(): string
@@ -51,7 +50,7 @@ final readonly class CoreZoneType implements ZoneTypeInterface
 
     public function isAvailable(): bool
     {
-        return $this->available;
+        return true;
     }
 
     public function isMissing(): bool
@@ -84,7 +83,7 @@ final readonly class CoreZoneType implements ZoneTypeInterface
 
     public function isInWebsiteCode(): bool
     {
-        return !in_array($this->delivery, [phpAds_ZoneInterstitial, MAX_ZoneEmail], true);
+        return MAX_ZoneEmail !== $this->delivery;
     }
 
     public function supportsChaining(): bool

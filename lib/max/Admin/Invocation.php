@@ -60,8 +60,6 @@ class MAX_Admin_Invocation
             'cachebuster',
             'charset',
             'comments',
-            'delay',
-            'delay_type',
             'domains_table',
             'extra',
             'frame_width',
@@ -70,26 +68,15 @@ class MAX_Admin_Invocation
             'hostlanguage',
             'https',
             'ilayer',
-            'layerstyle',
-            'left',
-            'location',
-            'menubar',
             'noscript',
             'parameters',
-            'popunder',
             'raw',
             'refresh',
-            'resizable',
             'resize',
-            'scrollbars',
             'source',
             'ssl',
-            'status',
             'target',
             'template',
-            'timeout',
-            'toolbars',
-            'top',
             'transparent',
             'uniqueid',
             'website',
@@ -320,7 +307,7 @@ class MAX_Admin_Invocation
         if (is_array($extra) && isset($extra['delivery'])) {
             $oZoneType = ZoneTypes::getForZone($extra);
             if ($oZoneType->isMissing()) {
-                $aForm['header_html'] = '<p>' . htmlspecialchars($GLOBALS['strZoneTypeMissingInvocation']) . '</p>';
+                $aForm['header_html'] = '<p>' . htmlspecialchars($GLOBALS[ZoneTypes::isLegacy($oZoneType) ? 'strZoneTypeLegacyInvocation' : 'strZoneTypeMissingInvocation']) . '</p>';
 
                 return $aForm;
             }
@@ -332,8 +319,8 @@ class MAX_Admin_Invocation
             }
         }
 
-        // Pop-up, interstitial and email zones have a tag type of their own, the others a choice
-        if (!is_array($extra) || !in_array($extra['delivery'] ?? null, [phpAds_ZoneInterstitial, phpAds_ZonePopup, MAX_ZoneEmail], false)) {
+        // Email zones have a tag type of their own, the others a choice
+        if (!is_array($extra) || ($extra['delivery'] ?? null) != MAX_ZoneEmail) {
             $aOrderedComponents = [];
             foreach ($invocationTags as $pluginKey => $invocationTag) {
                 if ($invocationTag->isAllowed($extra)) {

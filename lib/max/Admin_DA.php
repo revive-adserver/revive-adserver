@@ -973,7 +973,9 @@ class Admin_DA
                 }
                 $oZoneType = ZoneTypes::getForZone($aZone);
                 if ($oZoneType->isMissing()) {
-                    return PEAR::raiseError('The plugin of the type of this zone is not installed or enabled', MAX_ERROR_INVALIDREQUEST);
+                    return PEAR::raiseError(ZoneTypes::isLegacy($oZoneType)
+                        ? 'The type of this zone is no longer supported'
+                        : 'The plugin of the type of this zone is not installed or enabled', MAX_ERROR_INVALIDREQUEST);
                 }
                 if (!$oZoneType->acceptsBanner(Admin_DA::getAd($azParams['ad_id']))) {
                     return PEAR::raiseError('This banner is the wrong type for this zone', MAX_ERROR_INVALIDREQUEST);
@@ -1420,8 +1422,6 @@ class Admin_DA
     /*
     possible zones type IDs are:
         define ("phpAds_ZoneBanner", 0);
-        define ("phpAds_ZoneInterstitial", 1);
-        define ("phpAds_ZonePopup", 2);
         define ("phpAds_ZoneText", 3);
     */
     public static function addZone($aVariables)

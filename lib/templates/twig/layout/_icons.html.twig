@@ -70,6 +70,16 @@ Inline SVG icons (no icon font, no external requests).
 <svg class="{{ class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ (paths[name] ?? paths[fallback] ?? paths.dot)|raw }}</svg>
 {%- endmacro %}
 
+{# The icon of an entity that doesn't work, with the reason: problem has a level (error or warning) and a text #}
+{% macro problem(name, problem, size) %}
+{% import _self as icons %}
+<span class="relative grid {{ size }} shrink-0 place-items-center rounded-md {{ problem.level == 'error' ? 'bg-error/10 text-error' : 'bg-warning/15 text-warning' }}" title="{{ problem.text }}">
+  {{- icons.svg(name) -}}
+  {{- icons.svg('warning', 'absolute -end-1.5 -top-1.5 size-3') -}}
+  <span class="sr-only">{{ problem.text }}</span>
+</span>
+{% endmacro %}
+
 {% macro chevron(class = 'size-3.5 shrink-0 opacity-60') -%}
 <svg class="{{ class }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z"/></svg>
 {%- endmacro %}

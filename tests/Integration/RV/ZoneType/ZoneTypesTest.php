@@ -15,6 +15,7 @@ namespace RV\Tests\Integration\RV\ZoneType;
 use Admin_DA;
 use DataGenerator;
 use Language_Loader;
+use OA_DB;
 use OA_Dal;
 use OA_Dll_Zone;
 use OA_Dll_ZoneInfo;
@@ -61,11 +62,11 @@ class ZoneTypesTest extends TestCase
     {
         $this->assertSame([0, 3, 4, self::TYPE], array_keys(ZoneTypes::getSelectable()));
 
-        // The type of the zone is always there
-        $this->assertSame([0, 3, 4, self::TYPE, 2], array_keys(ZoneTypes::getSelectable(['delivery' => 2])));
-
         $this->enablePlugin(false);
         $this->assertSame([0, 3, 4], array_keys(ZoneTypes::getSelectable()));
+
+        // The type of the zone is always there, even when it's no longer supported
+        $this->assertSame([0, 3, 4, 'zoneTypes:legacyZones:popup'], array_keys(ZoneTypes::getSelectable(['delivery' => 2])));
         $this->assertSame([0, 3, 4, self::TYPE], array_keys(ZoneTypes::getSelectable(['delivery' => RV_ZonePlugin, 'ext_zonetype' => self::TYPE])));
     }
 
@@ -101,7 +102,9 @@ class ZoneTypesTest extends TestCase
         $this->enablePlugin(false);
         $oType = ZoneTypes::getForZone($aZone);
         $this->assertTrue($oType->isMissing());
-        $this->assertSame(self::TYPE . ' (plugin missing)', $oType->getName());
+        $this->assertSame(self::TYPE, $oType->getName());
+        $this->assertSame(['level' => 'warning', 'text' => self::TYPE . ', plugin missing', 'tag' => 'Plugin missing'], ZoneTypes::getProblem($aZone));
+        $this->assertSame('Custom', (new AdminExtension())->zoneSize(-3, -3, 6));
         $this->assertSame([RV_ZonePlugin, self::TYPE], [$oType->getDelivery(), $oType->getExtZoneType()]);
         $this->assertNull($oType->getFixedSize());
         $this->assertFalse($oType->acceptsInvocationTag('invocationTags:oxInvocationTags:async'));
@@ -109,17 +112,82 @@ class ZoneTypesTest extends TestCase
         // The video zones have a name, and are found without their identifier too
         $oVideo = ZoneTypes::getForZone(['delivery' => 6, 'width' => -3, 'height' => -3]);
         $this->assertSame('zoneTypes:vastInlineBannerTypeHtml:inline', $oVideo->getExtZoneType());
-        $this->assertSame('Inline Video ad (plugin missing)', $oVideo->getName());
+        $this->assertSame('Inline Video ad', $oVideo->getName());
         $this->assertSame([-3, -3], $oVideo->getFixedSize());
 
         // Without the identifier there is no way to tell the plugin
         $oUnknown = ZoneTypes::getForZone(['delivery' => '-1', 'width' => 468, 'height' => 60]);
         $this->assertTrue($oUnknown->isMissing());
-        $this->assertSame('Unknown (plugin missing)', $oUnknown->getName());
+        $this->assertSame('Unknown', $oUnknown->getName());
 
         // Other components are not zone types
         $this->assertTrue(ZoneTypes::getForZone(['delivery' => RV_ZonePlugin, 'ext_zonetype' => 'invocationTags:oxInvocationTags:async'])->isMissing());
         $this->assertTrue(ZoneTypes::getForZone(['delivery' => RV_ZonePlugin, 'ext_zonetype' => '../../foo'])->isMissing());
+    }
+
+    public function testLegacyTypes(): void
+    {
+        foreach ([
+            1 => ['zoneTypes:legacyZones:interstitial', 'Interstitial or Floating DHTML'],
+            2 => ['zoneTypes:legacyZones:popup', 'Popup'],
+        ] as $delivery => [$identifier, $name]) {
+            $oType = ZoneTypes::getForZone(['delivery' => (string) $delivery, 'width' => 468, 'height' => 60]);
+            $this->assertTrue($oType->isMissing());
+            $this->assertSame($name, $oType->getName());
+            $this->assertTrue(ZoneTypes::isLegacy($oType));
+            $this->assertSame([$delivery, $identifier], [$oType->getDelivery(), $oType->getExtZoneType()]);
+            $this->assertNull($oType->getFixedSize());
+            $this->assertFalse($oType->isInWebsiteCode());
+        }
+
+        $this->assertSame(['level' => 'error', 'text' => 'Popup, no longer supported', 'tag' => 'No longer supported'], ZoneTypes::getProblem(['type' => '2']));
+        $this->assertNull(ZoneTypes::getProblem(['type' => '0']));
+
+        $oExtension = new AdminExtension();
+        $this->assertSame($oExtension->bannerSize(468, 60), $oExtension->zoneSize(468, 60, 2));
+    }
+
+    public function testLegacyZone(): void
+    {
+        [$zoneId, $campaignId, $htmlId, $webId] = $this->createEntities();
+        $this->assertFalse(PEAR::isError(Admin_DA::addAdZone(['zone_id' => $zoneId, 'ad_id' => $htmlId])));
+        // As in the zones created before the upgrade, only "delivery" has the type
+        $prefix = $GLOBALS['_MAX']['CONF']['table']['prefix'];
+        OA_DB::singleton()->exec("UPDATE {$prefix}zones SET delivery = 2, ext_zonetype = NULL WHERE zoneid = {$zoneId}");
+
+        // Linked banners stay, but there can't be new ones
+        $this->assertFalse(Admin_DA::canLinkPlacementToZone($zoneId, $campaignId));
+        $result = Admin_DA::addAdZone(['zone_id' => $zoneId, 'ad_id' => $webId]);
+        $this->assertTrue(PEAR::isError($result));
+        $this->assertSame('The type of this zone is no longer supported', $result->getMessage());
+        $this->assertEquals(0, OA_Dal::factoryDAL('zones')->_linkZonesToCampaignsBannersOrSingleBanner([$zoneId], $campaignId, $webId));
+        $this->assertSame([$htmlId], $this->getLinkedAds($zoneId));
+
+        // The API can still change the zone, which keeps its type
+        $oDll = $this->createPartialMock(OA_Dll_Zone::class, ['checkPermissions']);
+        $oDll->method('checkPermissions')->willReturn(true);
+        $oZone = new OA_Dll_ZoneInfo();
+        $oZone->zoneId = $zoneId;
+        $oZone->type = 2;
+        $oZone->zoneName = 'Renamed';
+        $this->assertTrue($oDll->modify($oZone), (string) $oDll->getLastError());
+        $doZones = OA_Dal::staticGetDO('zones', $zoneId);
+        $this->assertEquals([2, 'Renamed', 'zoneTypes:legacyZones:popup'], [$doZones->delivery, $doZones->zonename, $doZones->ext_zonetype]);
+
+        // Or change it to another type
+        $oZone->type = 0;
+        $this->assertTrue($oDll->modify($oZone), (string) $oDll->getLastError());
+        $doZones = OA_Dal::staticGetDO('zones', $zoneId);
+        $this->assertEquals([0, null], [$doZones->delivery, $doZones->ext_zonetype]);
+
+        // There can't be new ones
+        foreach (['type' => 2, 'extZoneType' => 'zoneTypes:legacyZones:popup'] as $field => $value) {
+            $oNewZone = new OA_Dll_ZoneInfo();
+            $oNewZone->publisherId = (int) $doZones->affiliateid;
+            $oNewZone->zoneName = 'New';
+            $oNewZone->{$field} = $value;
+            $this->assertFalse($oDll->modify($oNewZone));
+        }
     }
 
     public function testZoneSize(): void

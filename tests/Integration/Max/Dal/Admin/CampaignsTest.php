@@ -973,7 +973,7 @@ class CampaignsTest extends DalTestCase
 
         $doZones = OA_Dal::factoryDO('zones');
         $doZones->affiliateid = $websiteId;
-        $doZones->delivery = phpAds_ZonePopup;
+        $doZones->delivery = phpAds_ZoneText;
         $zoneId2 = $oDataGenerator->generateOne($doZones);
 
         $result = $dalZones->linkZonesToCampaign([$zoneId2], $campaignId);

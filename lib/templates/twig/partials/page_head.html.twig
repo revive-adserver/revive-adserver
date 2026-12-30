@@ -49,7 +49,7 @@ overriding the "actions" block:
     </nav>
     {% endif %}
     {# Like the legacy title: the entity name whenever there is one (some callers pass odd page types) #}
-    {% set head_icon %}<span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-brand-navy">{{ icons.svg(page_head.icon|default('dot')) }}</span>{% endset %}
+    {% set head_icon %}{% if page_head.problem|default(null) %}{{ icons.problem(page_head.icon|default('dot'), page_head.problem, 'size-8') }}{% else %}<span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-brand-navy">{{ icons.svg(page_head.icon|default('dot')) }}</span>{% endif %}{% endset %}
     <h1 class="m-0 flex items-center gap-2.5 text-[22px] font-semibold tracking-tight">
     {% if page_head and page_head.entity_name and page_head.type not in ['list', 'edit-new'] %}
       {% if page_head.icon %}{{ head_icon }}{% endif %}<span class="sr-only">{{ page_head.title }}: </span><bdi>{{ page_head.entity_name }}</bdi>{% if entity_id is defined and entity_id and show_entity_ids() %} <span class="font-mono text-[13px] font-normal text-base-content/50">[{{ entity_id }}]</span>{% endif %}

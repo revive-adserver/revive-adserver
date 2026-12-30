@@ -48,7 +48,7 @@ final readonly class MissingZoneType implements ZoneTypeInterface
     {
         // A plugin that isn't there can't tell the name of its types: only those that used to be
         // part of the core have one
-        return sprintf($GLOBALS['strZoneTypeMissing'] ?? '%s', $GLOBALS[$this->nameKey ?? ''] ?? ($this->identifier ?: $GLOBALS['strUnknown'] ?? ''));
+        return $GLOBALS[$this->nameKey ?? ''] ?? ($this->identifier ?: $GLOBALS['strUnknown'] ?? '');
     }
 
     public function isAvailable(): bool

@@ -65,7 +65,6 @@
     <include name="www/images/.htaccess"/>
     <include name="www/images/1x1.gif"/>
     <include name="www/images/robots.txt"/>
-    <include name="www/images/layerstyles/**"/>
     <exclude name="www/images/*.jpg"/>
     <exclude name="www/images/*.png"/>
 
@@ -138,7 +137,6 @@
     <exclude name="www/images/.htaccess"/>
     <exclude name="www/images/1x1.gif"/>
     <exclude name="www/images/robots.txt"/>
-    <exclude name="www/images/layerstyles/**"/>
     <include name="www/images/*.jpg"/>
     <include name="www/images/*.png"/>
 

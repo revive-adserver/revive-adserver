@@ -21,7 +21,6 @@ require_once MAX_PATH . '/lib/max/Admin/Invocation.php';
 require_once MAX_PATH . '/lib/max/other/html.php';
 require_once MAX_PATH . '/lib/max/other/capping/lib-capping.inc.php';
 require_once MAX_PATH . '/www/admin/config.php';
-require_once MAX_PATH . '/www/admin/lib-append.inc.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once MAX_PATH . '/www/admin/lib-size.inc.php';
 require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
@@ -32,9 +31,7 @@ require_once MAX_PATH . '/lib/OA/Admin/UI/component/Form.php';
 phpAds_registerGlobal(
     'append',
     'forceappend',
-    'appendid',
     'appendsave',
-    'appendtype',
     'chaintype',
     'chainzone',
     'prepend',
@@ -61,12 +58,6 @@ phpAds_SessionDataStore();
 $doZones = OA_Dal::factoryDO('zones');
 if ($doZones->get($zoneid)) {
     $aZone = $doZones->toArray();
-}
-// Determine appendtype
-if (isset($appendtype)) {
-    $aZone['appendtype'] = $appendtype;
-} else {
-    $aZone['appendtype'] = phpAds_ZoneAppendRaw;
 }
 //extract chainzone
 if (preg_match("/^zone:([0-9]+)$/D", $aZone['chain'], $regs)) {
@@ -181,7 +172,6 @@ function buildAppendFormSection($form, $aZone)
 
     $form->addElement('header', 'header_append', $GLOBALS['strAppendSettings']);
     $form->addElement('hidden', 'appendsave', 1);
-    $form->addElement('hidden', 'appendtype', phpAds_ZoneAppendRaw);
 
     $form->addElement(
         'advcheckbox',
@@ -262,11 +252,9 @@ function zoneAdvancedProcessForm($aZone, $form, $oComponent = null)
     // Do not save append until not finished with zone appending, if present
     if (!empty($aFields['appendsave'])) {
         $aFields['append'] ??= '';
-        $aFields['appendtype'] ??= phpAds_ZoneAppendZone;
         $aFields['append'] = MAX_commonGetValueUnslashed('append');
 
         $doZones->append = $aFields['append'];
-        $doZones->appendtype = $aFields['appendtype'];
     }
 
     if (isset($aFields['forceappend'])) {
@@ -336,12 +324,10 @@ function _getChainZones($aZone)
     // Get list of zones to link to
     $doZones = OA_Dal::factoryDO('zones');
 
-    $allowothersizes = $aZone['delivery'] == phpAds_ZoneInterstitial
-        || $aZone['delivery'] == phpAds_ZonePopup;
-    if ($aZone['width'] != -1 && !$allowothersizes) {
+    if ($aZone['width'] != -1) {
         $doZones->whereAdd('width = ' . $aZone['width'] . " OR width=-1");
     }
-    if ($aZone['height'] != -1 && !$allowothersizes) {
+    if ($aZone['height'] != -1) {
         $doZones->whereAdd('height = ' . $aZone['height'] . " OR height=-1");
     }
     $doZones->delivery = $aZone['delivery'];
@@ -362,44 +348,4 @@ function _getChainZones($aZone)
     }
 
     return $aChainZones;
-}
-
-
-function _getAppendZones($aZone)
-{
-    // Get list of zones to link to
-    $doZones = OA_Dal::factoryDO('zones');
-
-    $allowothersizes = $aZone['delivery'] == phpAds_ZoneInterstitial || $aZone['delivery'] == phpAds_ZonePopup;
-    if ($aZone['width'] != -1 && !$allowothersizes) {
-        $doZones->width = $aZone['width'];
-    }
-    if ($aZone['height'] != -1 && !$allowothersizes) {
-        $doZones->height = $aZone['height'];
-    }
-    $doZones->delivery = $aZone['delivery'];
-    $doZones->whereAdd('zoneid <> ' . $aZone['zoneid']);
-    $doZones->find();
-
-    $available = [phpAds_ZonePopup => [], phpAds_ZoneInterstitial => []];
-    while ($doZones->fetch() && $row = $doZones->toArray()) {
-        $available[$row['delivery']][$row['zoneid']] = $row['zonename'];
-    }
-
-    return $available;
-}
-
-
-function _getAppendTypes($aZone)
-{
-    $aTypes = [];
-    $available = _getAppendZones($aZone);
-
-    // Appendtype choices
-    $aTypes[phpAds_ZoneAppendRaw] = $GLOBALS['strZoneAppendHTMLCode'];
-    if (count($available[phpAds_ZonePopup]) || count($available[phpAds_ZoneInterstitial])) {
-        $aTypes[phpAds_ZoneAppendZone] = $GLOBALS['strZoneAppendZoneSelection'];
-    }
-
-    return $aTypes;
 }

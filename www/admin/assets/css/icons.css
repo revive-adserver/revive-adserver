@@ -188,12 +188,6 @@ div.breadcrumb .inlineIcon {
 .iconZoneTextDisabled {
     background-image: url("../images/icon-zone-text-disabled.png");
 }
-.iconZoneFloating {
-    background-image: url("../images/icon-zone-floating.png");
-}
-.iconZoneFloatingDisabled {
-    background-image: url("../images/icon-zone-floating-disabled.png");
-}
 .iconZoneVideoInstream {
     background-image: url("../images/icon-zone-video-instream.png");
 }

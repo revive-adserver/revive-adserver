@@ -296,6 +296,7 @@ final class Layout
 
         return [
             'icon' => self::headerIcon((string) $oHeaderModel->getIconClass()),
+            'problem' => $oHeaderModel->getProblem(),
             'title' => (string) $oHeaderModel->getTitle(),
             'type' => $oHeaderModel->getPageType(),
             'entity_name' => $oHeaderModel->getEntityName(),

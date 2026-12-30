@@ -18,20 +18,9 @@
         <files>
             <file path="{MODULEPATH}invocationTags/oxInvocationTags/">adframe.class.php</file>
             <file path="{MODULEPATH}invocationTags/oxInvocationTags/">adjs.class.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/">adlayer.class.php</file>
             <file path="{MODULEPATH}invocationTags/oxInvocationTags/">adview.class.php</file>
             <file path="{MODULEPATH}invocationTags/oxInvocationTags/">adviewnocookies.class.php</file>
             <file path="{MODULEPATH}invocationTags/oxInvocationTags/">async.class.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/">popup.class.php</file>
-
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/cursor/">invocation.inc.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/cursor/">layerstyle.inc.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/floater/">invocation.inc.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/floater/">layerstyle.inc.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/geocities/">invocation.inc.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/geocities/">layerstyle.inc.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/simple/">invocation.inc.php</file>
-            <file path="{MODULEPATH}invocationTags/oxInvocationTags/layerstyles/simple/">layerstyle.inc.php</file>
 
             <file path="{ADMINPATH}/templates/">website-code.html.twig</file>
         </files>

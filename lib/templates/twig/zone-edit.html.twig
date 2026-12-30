@@ -16,7 +16,12 @@ zone type and size fields.
 
 {% include 'form/general-errors.html.twig' with {errors: zoneErrors, title: 'ErrorEditingZone', text: 'UnableToChangeZone'} only %}
 
-{% if zoneTypeMissing %}
+{% if zoneTypeLegacy %}
+<div class="alert alert-error alert-soft mb-4" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span>{{ t('ErrorZoneTypeLegacy') }}</span>
+</div>
+{% elseif zoneTypeMissing %}
 <div class="alert alert-warning alert-soft mb-4" role="alert">
   {{ icons.svg('warning', 'size-5 shrink-0') }}
   <span><b>{{ t('Warning') }}:</b> {{ t('WarnZoneTypeMissing') }}</span>

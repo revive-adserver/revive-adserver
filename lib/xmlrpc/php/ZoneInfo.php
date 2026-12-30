@@ -50,7 +50,7 @@ class OA_Dll_ZoneInfo extends OA_Info
     var $zoneName;
 
     /**
-     * The type variable type of zone, one of the following: banner, interstitial, popup, text, email.
+     * The type variable type of zone, one of the following: banner (0), text (3), email (4).
      *
      * @var integer $type
      */

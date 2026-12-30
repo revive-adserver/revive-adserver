@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "Include comments";
 $GLOBALS['strIFrameRefreshAfter'] = "Refresh after";
 $GLOBALS['strIframeMakeTransparent'] = "Make the iframe transparent";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Pop-up type";
-$GLOBALS['strPopUpCreateInstance'] = "Instance when the pop-up is created";
-$GLOBALS['strPopUpImmediately'] = "Immediately";
-$GLOBALS['strPopUpOnClose'] = "When the page is closed";
-$GLOBALS['strPopUpAfterSec'] = "After";
-$GLOBALS['strAutoCloseAfter'] = "Automatically close after";
-$GLOBALS['strPopUpTop'] = "Initial position (top)";
-$GLOBALS['strPopUpLeft'] = "Initial position (left)";
-$GLOBALS['strWindowOptions'] = "Window options";
-$GLOBALS['strShowToolbars'] = "Toolbars";
-$GLOBALS['strShowLocation'] = "Location";
-$GLOBALS['strShowMenubar'] = "Menubar";
-$GLOBALS['strShowStatus'] = "Status";
-$GLOBALS['strWindowResizable'] = "Resizable";
-$GLOBALS['strShowScrollbars'] = "Scrollbars";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Insert Cache-Busting code";
 

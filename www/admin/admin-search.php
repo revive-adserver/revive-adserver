@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 // Require the initialisation file
 require_once '../../init.php';
 
@@ -225,6 +227,7 @@ $affiliateRow = static fn(array $a): array => [
 ];
 $zoneRow = static fn(array $z, int $level): array => [
     'level' => $level, 'icon' => 'zone', 'id' => $z['zoneid'], 'name' => $z['zonename'],
+    'problem' => ZoneTypes::getProblem($z),
     'url' => "zone-edit.php?affiliateid={$z['affiliateid']}&zoneid={$z['zoneid']}",
     'actions' => [
         $action($GLOBALS['strIncludedBanners'], 'link', "zone-include.php?affiliateid={$z['affiliateid']}&zoneid={$z['zoneid']}"),

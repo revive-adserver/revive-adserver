@@ -90,7 +90,7 @@ Variables:
             <td class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" name="includezone[{{ zone.id }}]" value="t" id="z{{ zone.id }}" data-rv-tree-child="{{ website.id }}"{% if zone.linked %} checked{% endif %} aria-label="{{ zone.name }}"></td>
             <td>
               <div class="flex min-w-0 items-center gap-2 ps-6">
-                {{ list.ent_icon('zone', zone.active) }}
+                {{ list.ent_icon('zone', zone.active, zone.problem) }}
                 <label class="min-w-0 cursor-pointer truncate" for="z{{ zone.id }}"><bdi>{{ zone.name }}</bdi></label>
                 <a class="btn btn-ghost btn-xs btn-square" href="zone-edit.php?affiliateid={{ website.id }}&amp;zoneid={{ zone.id }}" title="{{ t('EditZone') }}">{{ icons.svg('edit') }}</a>
               </div>

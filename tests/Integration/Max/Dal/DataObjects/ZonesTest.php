@@ -72,13 +72,6 @@ class ZonesTest extends DalTestCase
         // Add our testing zone
         $zoneId = DataGenerator::generateOne('zones');
 
-        // add appending zones
-        $doZones = OA_Dal::factoryDO('zones');
-        $doZones->appendtype = phpAds_ZoneAppendZone;
-        $doZones->append = 'zone:' . $zoneId;
-        $doZones->chain = '';
-        $aZoneIdAppends = DataGenerator::generate($doZones, $numZonesAppened = 3);
-
         // add chained zones
         $doZones = OA_Dal::factoryDO('zones');
         $doZones->append = '';
@@ -89,14 +82,7 @@ class ZonesTest extends DalTestCase
         $ret = $doZones->delete(); // delete
         $this->assertTrue((bool) $ret);
 
-        $numAllZones = $numZones1 + $numZonesAppened + $numZonesChained;
-
-        // check appended zones were cleaned up
-        $doZones = OA_Dal::factoryDO('zones');
-        $doZones->append = '';
-        //$doZones->whereAdd("append = ''");
-        // $countWhat = true
-        $this->assertEquals($doZones->count(), $numAllZones);
+        $numAllZones = $numZones1 + $numZonesChained;
 
         // check chained zones were cleaned up
         $doZones = OA_Dal::factoryDO('zones');

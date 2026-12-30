@@ -181,8 +181,6 @@ if ($aAd['type'] == 'txt') {
         // email/newsletter zone
         $aTypes = [
             phpAds_ZoneBanner,
-            phpAds_ZoneInterstitial,
-            phpAds_ZonePopup,
             MAX_ZoneClick,
             OX_ZoneVideoInstream,
             OX_ZoneVideoOverlay,
@@ -244,6 +242,7 @@ foreach ($aPublishers as $publisherId => $aPublisher) {
             'description' => $aZone['description'],
             'active' => isset($aZone['active']) && $aZone['active'] == 't',
             'linked' => isset($aLinkedZones[$zoneId]),
+            'problem' => ZoneTypes::getProblem($aZone),
         ];
     }
     $aWebsites[] = ['id' => $publisherId, 'name' => $aPublisher['name'], 'zones' => $zones];

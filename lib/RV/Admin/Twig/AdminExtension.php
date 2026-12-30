@@ -42,6 +42,7 @@ final class AdminExtension extends AbstractExtension
             // phpAds_getBannerSize() returns markup (<bdi>), so these are html-safe
             new TwigFunction('banner_size', $this->bannerSize(...), ['is_safe' => ['html']]),
             new TwigFunction('zone_size', $this->zoneSize(...), ['is_safe' => ['html']]),
+            new TwigFunction('zone_problem', ZoneTypes::getProblem(...)),
             new TwigFunction('number_separators', $this->numberSeparators(...)),
         ];
     }
@@ -207,14 +208,17 @@ final class AdminExtension extends AbstractExtension
             'height' => $height,
         ]);
 
+        // The types that don't work are shown with the icon of the zone, see zone_problem()
+        $typeName = $type->isMissing() ? '' : ' (' . htmlspecialchars($type->getName()) . ')';
+
         // Types can also have a fixed size which is a real one
         if (($type->getFixedSize()[0] ?? 1) <= 0) {
-            return htmlspecialchars($this->translate('Custom') . ' (' . $type->getName() . ')');
+            return htmlspecialchars($this->translate('Custom')) . $typeName;
         }
 
         $name = ZoneTypes::getSizes($type)[ZoneTypes::getSizeKey($width, $height)] ?? null;
         $size = null === $name ? $this->bannerSize($width, $height) : '<bdi>' . htmlspecialchars($name) . '</bdi>';
 
-        return null === $type->getExtZoneType() ? $size : $size . ' (' . htmlspecialchars($type->getName()) . ')';
+        return null === $type->getExtZoneType() ? $size : $size . $typeName;
     }
 }

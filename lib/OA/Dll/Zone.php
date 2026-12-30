@@ -64,7 +64,7 @@ class OA_Dll_Zone extends OA_Dll
 
     /**
      * This method validates the zone type.
-     * Types: banner=0, interstitial=1, popup=2, text=3, email=4
+     * Types: banner=0, text=3, email=4
      *
      * @access private
      *
@@ -75,7 +75,7 @@ class OA_Dll_Zone extends OA_Dll
      */
     public function _validateZoneType($type)
     {
-        $arType = [0, 1, 2, 3, 4];
+        $arType = [0, 3, 4];
 
         if (!isset($type) || in_array($type, $arType)) {
             return true;
@@ -911,11 +911,9 @@ class OA_Dll_Zone extends OA_Dll
         $aBackwardsCompatibityTypes = [
             'adframe' => 'invocationTags:oxInvocationTags:adframe',
             'adjs' => 'invocationTags:oxInvocationTags:adjs',
-            'adlayer' => 'invocationTags:oxInvocationTags:adlayer',
             'adview' => 'invocationTags:oxInvocationTags:adview',
             'adviewnocookies' => 'invocationTags:oxInvocationTags:adviewnocookies',
             'local' => 'invocationTags:oxInvocationTags:local',
-            'popup' => 'invocationTags:oxInvocationTags:popup',
             'xmlrpc' => 'invocationTags:oxInvocationTags:xmlrpc',
         ];
         // Translate old code type to new Component Identifier

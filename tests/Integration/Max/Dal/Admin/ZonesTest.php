@@ -199,14 +199,14 @@ class ZonesTest extends DalTestCase
         $doZone->affiliateid = $affiliateId;
         $doZone->height = 5;
         $doZone->width = 10;
-        $doZone->delivery = 1;
+        $doZone->delivery = 3;
         $zoneId = DataGenerator::generateOne($doZone);
 
         $aExpected = [
             'affiliateid' => $affiliateId,
             'height' => 5,
             'width' => 10,
-            'delivery' => 1,
+            'delivery' => 3,
             'ext_zonetype' => null,
             'website' => 'http://example.com',
         ];

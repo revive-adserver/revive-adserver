@@ -93,6 +93,13 @@ class OA_Admin_UI_Model_PageHeaderModel
     private $hasEntityList;
 
     /**
+     * What is wrong with the entity, shown with its icon: a level (error or warning) and a text
+     *
+     * @var array{level: string, text: string}|null
+     */
+    private $problem;
+
+    /**
      * A header constructor
      *
      */
@@ -160,6 +167,22 @@ class OA_Admin_UI_Model_PageHeaderModel
     public function setIconClass($iconClass)
     {
         $this->iconClass = $iconClass;
+    }
+
+    /**
+     * @return array{level: string, text: string}|null
+     */
+    public function getProblem(): ?array
+    {
+        return $this->problem;
+    }
+
+    /**
+     * @param array{level: string, text: string}|null $problem
+     */
+    public function setProblem(?array $problem): void
+    {
+        $this->problem = $problem;
     }
 
     /**

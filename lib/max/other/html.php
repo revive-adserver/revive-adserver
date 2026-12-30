@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
 require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once LIB_PATH . '/Plugin/Component.php';
@@ -70,10 +72,6 @@ function MAX_getEntityIcon($entity, $active = true, $type = '')
             switch ($type) {
                 default:
                 case phpAds_ZoneBanner: $icon = 'images/icon-zone.gif';
-                    break;
-                case phpAds_ZoneInterstitial: $icon = 'images/icon-interstitial.gif';
-                    break;
-                case phpAds_ZonePopup: $icon = 'images/icon-popup.gif';
                     break;
                 case phpAds_ZoneText: $icon = 'images/icon-textzone.gif';
                     break;
@@ -1111,6 +1109,7 @@ function MAX_displayNavigationZone($pageName, $aOtherPublishers, $aOtherZones, $
     ], "zone", empty($zoneId));
 
     if (!empty($zoneId)) {
+        $oHeaderModel->setProblem(ZoneTypes::getProblem($aOtherZones[$zoneId]));
         addZonePageTools($websiteId, $zoneId, $aOtherPublishers, $aEntities);
     }
     MAX_showPageHeader($tabValue, $oHeaderModel, $layout);

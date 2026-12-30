@@ -58,7 +58,7 @@ as admin/zone-index-list.html.
           {% endif %}
           <td>
             <div class="flex min-w-0 items-center gap-2">
-              {{ list.ent_icon('zone', zone.active) }}
+              {{ list.ent_icon('zone', zone.active, zone_problem(zone)) }}
               <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                 {% if canEdit %}
                   <a class="font-semibold text-base-content hover:text-primary" href="zone-edit.php?{{ zoneUrl }}"><bdi>{{ zone.zonename }}</bdi></a>

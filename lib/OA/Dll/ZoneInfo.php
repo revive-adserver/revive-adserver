@@ -47,7 +47,7 @@ class OA_Dll_ZoneInfo extends OA_Info
     public $zoneName;
 
     /**
-     * This field provides the type of the zone (banner, interstitial, popup, text, email).
+     * This field provides the type of the zone (banner=0, text=3, email=4).
      * It can be omitted for the types added by plugins, which are set with "extZoneType".
      *
      * @var integer $type

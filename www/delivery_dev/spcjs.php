@@ -92,30 +92,8 @@ function OA_SPCGetJavaScript($affiliateid)
         }
     }
 
+    // Pop-ups were removed in 7.0: the calls still on websites do nothing
     function {$varprefix}showpop(name) {
-        zones = window.{$varprefix}zones ? window.{$varprefix}zones : false;
-        var zoneid = name;
-        if (typeof(window.{$varprefix}zones) != 'undefined') {
-            if (typeof(zones[name]) == 'undefined') {
-                return;
-            }
-            zoneid = zones[name];
-        }
-
-        {$varprefix}p=location.protocol=='https:'?'" .
-        MAX_commonConstructSecureDeliveryUrl($aConf['file']['popup'], true) .
-        "':'" .
-        MAX_commonConstructDeliveryUrl($aConf['file']['popup']) . "';
-
-        var {$varprefix}pop=\"<\"+\"script type='text/javascript' \";
-        {$varprefix}pop+=\"src='\"+{$varprefix}p+\"?zoneid=\"+zoneid;
-        {$varprefix}pop+=\"&amp;source=\"+escape({$varprefix}source)+\"&amp;r=\"+{$varprefix}r;" .
-        ((empty($additionalParams)) ? '' : "\n        {$varprefix}spc+=\"{$additionalParams}\";") . "
-        if (window.location) {$varprefix}pop+=\"&amp;loc=\"+escape(window.location);
-        if (document.referrer) {$varprefix}pop+=\"&amp;referer=\"+escape(document.referrer);
-        {$varprefix}pop+=\"'><\"+\"/script>\";
-
-        document.write({$varprefix}pop);
     }
 ";
 

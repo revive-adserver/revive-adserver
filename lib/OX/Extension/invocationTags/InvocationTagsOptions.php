@@ -53,10 +53,6 @@ class Plugins_InvocationTagsOptions
         'block' => 0,
         'blockcampaign' => 0,
         'raw' => 0,
-        'delay' => '-',
-        'absolute' => ['top' => '-', 'left' => '-'],
-        'timeout' => '-',
-        'windowoptions' => ['toolbars' => 0, 'location' => 0, 'menubar' => 0, 'status' => 0, 'resizable' => 0, 'scrollbars' => 0],
         'hostlanguage' => '',
         'cachebuster' => 1,
         'comments' => 0,
@@ -250,55 +246,6 @@ class Plugins_InvocationTagsOptions
     public function raw()
     {
         return self::yesNo('raw', $GLOBALS['strInvocationTemplate'], empty($this->maxInvocation->raw) ? 0 : 1);
-    }
-
-    public function delay()
-    {
-        $mi = &$this->maxInvocation;
-        $type = in_array($mi->delay_type ?? null, ['exit', 'seconds'], true) ? $mi->delay_type : 'none';
-
-        return [
-            'type' => 'radio',
-            'name' => 'delay_type',
-            'label' => $GLOBALS['strPopUpCreateInstance'],
-            'value' => $type,
-            'options' => [
-                ['value' => 'none', 'label' => $GLOBALS['strPopUpImmediately']],
-                ['value' => 'exit', 'label' => $GLOBALS['strPopUpOnClose']],
-                [
-                    'value' => 'seconds',
-                    'label' => $GLOBALS['strPopUpAfterSec'],
-                    'input' => self::text('delay', $GLOBALS['strPopUpAfterSec'], $mi->delay ?? $this->defaultValues['delay'], $GLOBALS['strAbbrSeconds'], 'xs'),
-                ],
-            ],
-        ];
-    }
-
-    public function absolute()
-    {
-        $mi = &$this->maxInvocation;
-
-        // A row each
-        return [
-            self::text('top', $GLOBALS['strPopUpTop'], $mi->top ?? $this->defaultValues['absolute']['top'], $GLOBALS['strAbbrPixels'], 'xs'),
-            self::text('left', $GLOBALS['strPopUpLeft'], $mi->left ?? $this->defaultValues['absolute']['left'], $GLOBALS['strAbbrPixels'], 'xs'),
-        ];
-    }
-
-    public function timeout()
-    {
-        return self::text('timeout', $GLOBALS['strAutoCloseAfter'], $this->maxInvocation->timeout ?? $this->defaultValues['timeout'], $GLOBALS['strAbbrSeconds'], 'xs');
-    }
-
-    public function windowoptions()
-    {
-        $mi = &$this->maxInvocation;
-        $fields = [];
-        foreach (['toolbars' => 'strShowToolbars', 'location' => 'strShowLocation', 'menubar' => 'strShowMenubar', 'status' => 'strShowStatus', 'resizable' => 'strWindowResizable', 'scrollbars' => 'strShowScrollbars'] as $name => $label) {
-            $fields[] = self::yesNo($name, $GLOBALS[$label], empty($mi->$name) ? 0 : 1);
-        }
-
-        return ['type' => 'fields', 'label' => $GLOBALS['strWindowOptions'], 'fields' => $fields, 'stacked' => true];
     }
 
     public function hostlanguage()

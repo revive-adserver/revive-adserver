@@ -58,12 +58,17 @@ class ZoneTest extends DllTestCase
     {
         $zone = new OA_Dll_Zone();
         $zone->clearErrors();
-        foreach ([0, 1, 2, 3, 4, null] as $type) {
+        foreach ([0, 3, 4, null] as $type) {
             $this->assertTrue((bool) $zone->_validateZoneType($type));
             $this->assertEquals('', (string) $zone->getLastError());
         }
-        $this->assertFalse((bool) $zone->_validateZoneType(99));
-        $this->assertEquals('Zone type is wrong!', (string) $zone->getLastError());
+
+        // Interstitials (1) and pop-ups (2) were removed in 7.0
+        foreach ([1, 2, 99] as $type) {
+            $zone->clearErrors();
+            $this->assertFalse((bool) $zone->_validateZoneType($type));
+            $this->assertEquals('Zone type is wrong!', (string) $zone->getLastError());
+        }
     }
 
     protected function setUp(): void
@@ -264,7 +269,7 @@ class ZoneTest extends DllTestCase
         $oZoneInfo1 = new OA_Dll_ZoneInfo();
         $oZoneInfo1->publisherId = $oPublisherInfo->publisherId;
         $oZoneInfo1->zoneName = 'test name 1';
-        $oZoneInfo1->type = 2;
+        $oZoneInfo1->type = 3;
         $oZoneInfo1->width = 4;
         $oZoneInfo1->height = 5;
 
@@ -618,7 +623,7 @@ class ZoneTest extends DllTestCase
         TestEnv::installPluginPackage('openXInvocationTags');
         $dllZonePartialMock = $this->createPartialMock(OA_Dll_Zone::class, ['checkPermissions']);
 
-        $dllZonePartialMock->expects($this->exactly(4))->method('checkPermissions')->willReturn(true);
+        $dllZonePartialMock->expects($this->exactly(6))->method('checkPermissions')->willReturn(true);
 
         // Non existent zone
         $this->assertFalse((bool) $dllZonePartialMock->generateTags(1, 'foo'));
@@ -630,6 +635,10 @@ class ZoneTest extends DllTestCase
 
         // Non existent code type
         $this->assertFalse((bool) $dllZonePartialMock->generateTags($zoneId, 'foo'));
+
+        // The pop-up and interstitial tags were removed in 7.0
+        $this->assertFalse((bool) $dllZonePartialMock->generateTags($zoneId, 'popup'));
+        $this->assertFalse((bool) $dllZonePartialMock->generateTags($zoneId, 'adlayer'));
 
         // Not allowed code type
         $isAllowedAdjsTags = $GLOBALS['_MAX']['CONF']['oxInvocationTags']['isAllowedAdjs'];

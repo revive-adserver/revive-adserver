@@ -144,11 +144,16 @@ function buildZoneForm($zone, $oComponent = null)
         } elseif (null !== $aTypeSizes) {
             $aAttributes['data-rv-sizes'] = getSizesAttribute($aTypeSizes);
         }
+        $label = htmlspecialchars($oZoneType->getName());
+        // Only the type of the zone can be missing
+        if ($oZoneType->isMissing()) {
+            $label .= ' <span class="badge badge-sm badge-soft badge-error">' . htmlspecialchars(ZoneTypes::getProblem($zone)['tag']) . '</span>';
+        }
         $zoneTypes[] = $form->createElement(
             'radio',
             'delivery',
             '',
-            htmlspecialchars($oZoneType->getName()),
+            $label,
             $typeId,
             $aAttributes,
         );
@@ -352,28 +357,6 @@ function processForm($form, array $zone)
         $doZones->zoneid = $aFields['zoneid'];
         $doZones->update();
 
-        // Reset append codes which called this zone
-        $doZones = OA_Dal::factoryDO('zones');
-        $doZones->appendtype = phpAds_ZoneAppendZone;
-
-        if (OA_Permission::isAccount(OA_ACCOUNT_MANAGER)) {
-            $doZones->addReferenceFilter('agency', OA_Permission::getEntityId());
-        } elseif (OA_Permission::isAccount(OA_ACCOUNT_TRAFFICKER)) {
-            $doZones->addReferenceFilter('affiliates', OA_Permission::getEntityId());
-        }
-        $doZones->find();
-
-        while ($doZones->fetch() && $row = $doZones->toArray()) {
-            $append = phpAds_ZoneParseAppendCode($row['append']);
-
-            if ($append[0]['zoneid'] == $aFields['zoneid']) {
-                $doZonesClone = clone ($doZones);
-                $doZonesClone->appendtype = phpAds_ZoneAppendRaw;
-                $doZonesClone->append = '';
-                $doZonesClone->update();
-            }
-        }
-
         if ($type_changed && $aFields['delivery'] == MAX_ZoneEmail) {
             // Unlink all campaigns/banners linked to this zone
             $aPlacementZones = Admin_DA::getPlacementZones(['zone_id' => $aFields['zoneid']], true, 'placement_id');
@@ -496,7 +479,9 @@ function displayZoneEditPage($zone, $form, $zoneErrors = null)
     $oTpl->assign('zoneHeight', $zone["height"]);
     $oTpl->assign('zoneWidth', $zone["width"]);
 
-    $oTpl->assign('zoneTypeMissing', ZoneTypes::getForZone($zone)->isMissing());
+    $oZoneType = ZoneTypes::getForZone($zone);
+    $oTpl->assign('zoneTypeLegacy', ZoneTypes::isLegacy($oZoneType));
+    $oTpl->assign('zoneTypeMissing', $oZoneType->isMissing());
 
     $oTpl->assign('zoneErrors', $zoneErrors);
     $oTpl->assignForm('form', $form);

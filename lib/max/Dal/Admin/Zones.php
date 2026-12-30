@@ -43,6 +43,8 @@ class MAX_Dal_Admin_Zones extends MAX_Dal_Common
             z.zoneid AS zoneid,
             z.zonename AS zonename,
             z.description AS description,
+            z.delivery AS delivery,
+            z.ext_zonetype AS ext_zonetype,
             a.affiliateid AS affiliateid
         FROM
             {$tableZ} AS z INNER JOIN

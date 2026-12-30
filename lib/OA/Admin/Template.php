@@ -549,7 +549,6 @@ class OA_Admin_Template extends Smarty
 
                 if ($active) {
                     return match ($delivery) {
-                        phpAds_ZoneInterstitial => 'iconZoneFloating',
                         phpAds_ZoneText => 'iconZoneText',
                         MAX_ZoneEmail => 'iconZoneEmail',
                         OX_ZoneVideoInstream => 'iconZoneVideoInstream',
@@ -559,7 +558,6 @@ class OA_Admin_Template extends Smarty
                 }
 
                 return match ($delivery) {
-                    phpAds_ZoneInterstitial => 'iconZoneFloatingDisabled',
                     phpAds_ZoneText => 'iconZoneTextDisabled',
                     MAX_ZoneEmail => 'iconZoneEmailDisabled',
                     OX_ZoneVideoInstream => 'iconZoneVideoInstreamDisabled',

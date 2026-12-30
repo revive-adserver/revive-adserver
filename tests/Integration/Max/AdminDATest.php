@@ -632,7 +632,7 @@ class AdminDATest extends DalTestCase
     {
         $id = Admin_DA::addZone([
             'publisher_id' => random_int(1, 999),
-            'type' => random_int(0, 4),
+            'type' => phpAds_ZoneBanner,
             'name' => 'myzone',
             'ad_selection' => '',
             'chain' => '',

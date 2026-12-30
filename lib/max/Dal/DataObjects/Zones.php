@@ -125,9 +125,7 @@ class DataObjects_Zones extends DB_DataObjectCommon
 
     /**
      * ON DELETE CASCADE is handled by parent class but we have
-     * to also make sure here that we are handling here:
-     * - zone chaining
-     * - zone appending
+     * to also make sure here that we are handling zone chaining
      *
      * @param boolean $useWhere
      * @param boolean $cascadeDelete
@@ -136,20 +134,6 @@ class DataObjects_Zones extends DB_DataObjectCommon
      */
     public function delete($useWhere = false, $cascadeDelete = true, $parentid = null)
     {
-        // Handle all "appended" zones
-        $doZones = $this->factory('zones');
-        $doZones->init();
-        $doZones->appendtype = phpAds_ZoneAppendZone;
-        $doZones->whereAdd("append LIKE '%zone:" . $this->zoneid . "%'");
-        $doZones->find();
-
-        while ($doZones->fetch()) {
-            $doZoneUpdate = clone ($doZones);
-            $doZoneUpdate->appendtype = phpAds_ZoneAppendRaw;
-            $doZoneUpdate->append = '';
-            $doZoneUpdate->update();
-        }
-
         // Handle all "chained" zones
         $doZones = $this->factory('zones');
         $doZones->init();

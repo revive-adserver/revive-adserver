@@ -184,7 +184,7 @@ EOF;
         $doZones->affiliateid = $mi->affiliateid;
         $doZones->find();
         while ($doZones->fetch() && $row = $doZones->toArray()) {
-            // Email/Newsletter and DHTML zones, and some of those added by plugins, are not included in SPC
+            // Email/Newsletter zones, and some of those added by plugins, are not included in SPC
             if (ZoneTypes::getForZone($row)->isInWebsiteCode()) {
                 $aZones[] = $row;
             }

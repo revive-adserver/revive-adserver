@@ -57,10 +57,14 @@ Helpers for list pages.
   <td class="w-10 pe-0"><input type="checkbox" class="checkbox checkbox-sm" value="{{ value }}" aria-label="{{ label }}" data-rv-row-check></td>
 {%- endmacro %}
 
-{# Entity icon in the name column, greyed out when inactive #}
-{% macro ent_icon(icon, active = true) %}
+{# Entity icon in the name column, greyed out when inactive, or with the mark of a problem, e.g. from zone_problem() #}
+{% macro ent_icon(icon, active = true, problem = null) %}
   {% import 'layout/_icons.html.twig' as icons %}
+  {% if problem %}
+  {{ icons.problem(icon, problem, 'size-7') }}
+  {% else %}
   <span class="grid size-7 shrink-0 place-items-center rounded-md {{ active ? 'bg-primary/10 text-brand-navy' : 'bg-base-200 text-base-content/40' }}">{{ icons.svg(icon) }}</span>
+  {% endif %}
 {%- endmacro %}
 
 {# Row action button: icon always, label from xl up (kept for screen readers) #}

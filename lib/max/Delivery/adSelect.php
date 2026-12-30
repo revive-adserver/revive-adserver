@@ -206,8 +206,9 @@ function MAX_adSelect($what, $campaignid = '', $target = '', $source = '', $with
                 // Log the ad request
                 MAX_Delivery_log_logAdRequest($row['bannerid'], $row['zoneid'], $row);
 
+                // Banners with a pop-up tag, which no longer does anything, are not redirected to its zone
                 if (($row['adserver'] == 'max' || $row['adserver'] == '3rdPartyServers:ox3rdPartyServers:max')
-                    && preg_match("#{$conf['webpath']['delivery']}.*zoneid=([0-9]+)#", $row['htmltemplate'], $matches) && !stristr($row['htmltemplate'], (string) $conf['file']['popup'])) {
+                    && preg_match("#{$conf['webpath']['delivery']}.*zoneid=([0-9]+)#", $row['htmltemplate'], $matches) && !stristr($row['htmltemplate'], 'apu.php')) {
                     // The ad selected was an OpenX HTML ad on the same server... do internal redirecty stuff
                     $GLOBALS['_MAX']['adChain'][] = $row;
                     $found = false;

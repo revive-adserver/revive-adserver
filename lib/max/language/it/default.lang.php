@@ -712,8 +712,6 @@ $GLOBALS['strZoneAppend'] = "Aggiungi sempre il seguente codice HTML ai banner d
 $GLOBALS['strAppendSettings'] = "Impostazioni prefisso e suffisso";
 $GLOBALS['strZonePrependHTML'] = "Codice HTML da utilizzare come prefisso per i banner testuali visualizzati in questa zona";
 $GLOBALS['strZoneAppendNoBanner'] = "Utilizza come suffisso anche se non viene fornito alcun banner";
-$GLOBALS['strZoneAppendHTMLCode'] = "Codice HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup o interstiziale";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Tutti i banner collegati alla zona selezionata sono al momento disattivati. <br />Questa è la catena di zone che verrà seguita:";
