@@ -417,6 +417,55 @@ jobs:
           git push origin
           echo "next=skip" >> $GITHUB_OUTPUT
 
+  already-tested:
+    name: Check for previous results
+
+    if: github.event_name == 'push'
+
+    needs:
+      - type-checker
+      - code-style-checker
+      - compatibility-checker
+      - refactoring-checker
+      - js-tests
+
+    runs-on: ubuntu-24.04
+
+    permissions:
+      actions: read
+
+    outputs:
+      tested: ${{ steps.check.outputs.tested }}
+      run-id: ${{ steps.check.outputs.run-id }}
+
+    steps:
+      - name: Look for a successful test run of the same commit
+        id: check
+        # On failure the tests just run as usual
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A run can be successful even if the tests were skipped, so make sure that the results were collected
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '.workflow_runs[].id'); do
+            job=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "Trigger tests / Collect results" and .conclusion == "success") | .id')
+
+            if [ -z "$job" ]; then
+              continue
+            fi
+
+            echo "Already tested: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+
+            # The artifacts might have expired, or belong to yet another run if the results were reused
+            artifacts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[] | select((.name | startswith("test-results-")) and (.expired | not)) | .id')
+
+            if [ -n "$artifacts" ]; then
+              echo "run-id=$id" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+
   trigger-tests:
     name: Trigger tests
 
@@ -427,10 +476,13 @@ jobs:
       - refactoring-checker
       - js-tests
       - post-commit
+      - already-tested
 
-    if: always() && needs.type-checker.result == 'success' && needs.code-style-checker.result == 'success' && needs.compatibility-checker.result == 'success' && needs.refactoring-checker.result == 'success' && needs.js-tests.result == 'success' && needs.post-commit.result != 'failure' && needs.post-commit.result != 'cancelled' && needs.post-commit.outputs.next != 'skip'
+    if: always() && needs.type-checker.result == 'success' && needs.code-style-checker.result == 'success' && needs.compatibility-checker.result == 'success' && needs.refactoring-checker.result == 'success' && needs.js-tests.result == 'success' && needs.post-commit.result != 'failure' && needs.post-commit.result != 'cancelled' && needs.post-commit.outputs.next != 'skip' && (needs.already-tested.outputs.tested != 'true' || needs.already-tested.outputs.run-id != '')
 
     uses: ./.github/workflows/test.yml
+    with:
+      run-id: ${{ needs.already-tested.outputs.run-id }}
     secrets: inherit
 
   upload-to-crowdin:

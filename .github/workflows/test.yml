@@ -1,7 +1,13 @@
 name: Test Runner
 
 on:
-  workflow_call: ~
+  workflow_call:
+    inputs:
+      run-id:
+        type: string
+        required: false
+        default: ''
+        description: Collect the results of a previous run, instead of running the tests
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -14,6 +20,8 @@ permissions:
 jobs:
   run-tests:
     name: Run tests
+
+    if: inputs.run-id == ''
 
     runs-on: ubuntu-24.04
 
@@ -174,7 +182,8 @@ jobs:
         with:
           name: test-results-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}
           path: '**/build/test-*'
-          retention-days: 1
+          # Long enough to be reused when the same commit is pushed to another branch
+          retention-days: 7
 
   report:
     name: Collect results
@@ -184,7 +193,7 @@ jobs:
     needs:
       - run-tests
 
-    if: always() && needs.run-tests.result != 'cancelled' && needs.run-tests.result != 'skipped'
+    if: always() && (inputs.run-id != '' || (needs.run-tests.result != 'cancelled' && needs.run-tests.result != 'skipped'))
 
     steps:
       - name: Checkout
@@ -193,7 +202,7 @@ jobs:
       - name: Download Test Report
         uses: dawidd6/action-download-artifact@v28
         with:
-          run_id: ${{ github.run_id }}
+          run_id: ${{ inputs.run-id || github.run_id }}
           name: test-results-.*
           name_is_regexp: true
           if_no_artifact_found: warn
