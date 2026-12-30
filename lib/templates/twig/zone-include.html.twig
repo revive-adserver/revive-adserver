@@ -59,11 +59,11 @@ Variables:
       <span class="pt-2 text-sm font-medium">{{ view == 'ad' ? t('SelectBannerToLink') : t('SelectCampaignToLink') }}</span>
       <div class="flex flex-wrap items-start gap-2">
         {% for select in selection %}
-        <form class="join" method="get" action="zone-include.php" data-rv-busy>
+        <form class="flex max-w-full gap-2" method="get" action="zone-include.php" data-rv-busy>
           {% for name, value in select.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
           <input type="hidden" name="token" value="{{ token }}">
           {% if select.last %}<input type="hidden" name="action" value="set">{% endif %}
-          <label class="select join-item w-64 max-w-full">
+          <label class="select w-80 min-w-0">
             {{ icons.svg(select.icon, 'size-4 shrink-0 opacity-50') }}
             <span class="sr-only">{{ select.label }}</span>
             <select name="{{ select.name }}"{% if not select.last %} data-rv-autosubmit{% endif %}{% if select.last %} required{% endif %}>
@@ -72,9 +72,9 @@ Variables:
             </select>
           </label>
           {% if select.last %}
-          <button class="btn btn-primary join-item" type="submit"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ icons.svg('link') }} {{ t('Link') }}</button>
+          <button class="btn btn-primary" type="submit"><span class="loading loading-spinner loading-sm rv-busy-spinner" aria-hidden="true"></span>{{ icons.svg('link') }} {{ t('Link') }}</button>
           {% else %}
-          <noscript><button class="btn join-item" type="submit">{{ icons.svg('next', 'size-4 shrink-0 rv-flip') }}</button></noscript>
+          <noscript><button class="btn" type="submit">{{ icons.svg('next', 'size-4 shrink-0 rv-flip') }}</button></noscript>
           {% endif %}
         </form>
         {% endfor %}
