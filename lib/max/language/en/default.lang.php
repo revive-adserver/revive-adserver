@@ -625,6 +625,7 @@ $GLOBALS['strHideParentAffiliates'] = "Hide parent websites";
 // Website (properties)
 $GLOBALS['strWebsite'] = "Website";
 $GLOBALS['strWebsiteURL'] = "Website URL";
+$GLOBALS['strWebsiteDetailsInfo'] = "The contact, email and website URL are optional. They are only for your own reference: no emails are sent to this address.";
 $GLOBALS['strAllowAffiliateModifyZones'] = "Allow this user to modify their own zones";
 $GLOBALS['strAllowAffiliateLinkBanners'] = "Allow this user to link banners to their own zones";
 $GLOBALS['strAllowAffiliateAddZone'] = "Allow this user to define new zones";

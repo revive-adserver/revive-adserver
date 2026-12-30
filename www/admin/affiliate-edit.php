@@ -60,11 +60,14 @@ if ($affiliateid != "") {
         $doAffiliates = OA_Dal::factoryDO('affiliates');
         if ($doAffiliates->get($affiliateid)) {
             $affiliate = $doAffiliates->toArray();
+            if ('http://' === $affiliate['website']) {
+                // What the field used to be filled with
+                $affiliate['website'] = '';
+            }
         }
     }
 } else {
-    //set some default
-    $affiliate['website'] = 'http://';
+    $affiliate = [];
 }
 
 
@@ -96,25 +99,20 @@ function buildWebsiteForm($affiliate)
     $form->addElement('hidden', 'affiliateid', $affiliate['affiliateid']);
 
     $form->addElement('header', 'basic_info', $GLOBALS['strBasicInformation']);
-    $form->addElement('text', 'website', $GLOBALS['strWebsiteURL'], ['dir' => 'ltr']);
     $form->addElement('text', 'name', $GLOBALS['strName']);
     $form->addElement('text', 'contact', $GLOBALS['strContact']);
     $form->addElement('text', 'email', $GLOBALS['strEMail']);
+    $form->addElement('text', 'website', $GLOBALS['strWebsiteURL'], ['dir' => 'ltr']);
+    $form->addElement('custom', 'website-details-note');
 
     $form->addElement('controls', 'form-controls');
     $form->addElement('submit', 'save', 'Save changes');
 
     //Form validation rules
     $translation = new OX_Translation();
-    $urlRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strWebsiteURL']]);
-    $form->addRule('website', $urlRequiredMsg, 'required');
     $form->addRule('website', $GLOBALS['strInvalidWebsiteURL'], 'regex', '#^http(s?)\://.+$#');
-    $contactRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strContact']]);
-    $form->addRule('contact', $contactRequiredMsg, 'required');
     $nameRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strName']]);
     $form->addRule('name', $nameRequiredMsg, 'required');
-    $emailRequiredMsg = $translation->translate($GLOBALS['strXRequiredField'], [$GLOBALS['strEMail']]);
-    $form->addRule('email', $emailRequiredMsg, 'required');
     $form->addRule('email', $GLOBALS['strEmailField'], 'email');
     $form->addRule('email', sprintf($GLOBALS['strEmailTooLong'], OA_Auth::MAX_EMAIL_LENGTH), 'maxlength', OA_Auth::MAX_EMAIL_LENGTH);
 

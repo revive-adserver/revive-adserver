@@ -27,6 +27,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - `fc.php` no longer runs the scripts of disabled plugins, so the video tags stop working when their plugin is disabled ([#1879](https://github.com/revive-adserver/revive-adserver/issues/1879))
 - The script that logs the video events is now `deliveryLog:oxLogVast:vastEvent` instead of `videoAds:vastEvent` ([#1879](https://github.com/revive-adserver/revive-adserver/issues/1879))
 - The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
+- The contact, email and URL of a website are now optional ([#776](https://github.com/revive-adserver/revive-adserver/issues/776), [#777](https://github.com/revive-adserver/revive-adserver/issues/777))
 
 ### Deprecated
 

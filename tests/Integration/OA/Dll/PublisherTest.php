@@ -114,6 +114,34 @@ class PublisherTest extends DllTestCase
      * A method to test that adding requires an agency, which the admin
      * account, unlike a manager one, has no default for.
      */
+    /**
+     * Only the name of a website is required, the rest can be left or made empty
+     */
+    public function testOptionalDetails(): void
+    {
+        $dllPublisher = $this->createPartialMock(OA_Dll_Publisher::class, ['checkPermissions']);
+        $dllPublisher->method('checkPermissions')->willReturn(true);
+
+        $oPublisher = new OA_Dll_PublisherInfo();
+        $oPublisher->publisherName = 'Website';
+        $oPublisher->agencyId = $this->agencyId;
+        $oPublisher->contactName = $oPublisher->emailAddress = $oPublisher->website = '';
+        $this->assertTrue((bool) $dllPublisher->modify($oPublisher), (string) $dllPublisher->getLastError());
+
+        $oPublisher->contactName = 'Contact';
+        $oPublisher->emailAddress = 'name@example.com';
+        $oPublisher->website = 'https://example.com';
+        $this->assertTrue((bool) $dllPublisher->modify($oPublisher), (string) $dllPublisher->getLastError());
+
+        $oPublisher->contactName = $oPublisher->emailAddress = $oPublisher->website = '';
+        $this->assertTrue((bool) $dllPublisher->modify($oPublisher), (string) $dllPublisher->getLastError());
+        $doAffiliates = OA_Dal::staticGetDO('affiliates', $oPublisher->publisherId);
+        $this->assertSame(['', '', ''], [(string) $doAffiliates->contact, (string) $doAffiliates->email, (string) $doAffiliates->website]);
+
+        $oPublisher->emailAddress = 'not an email';
+        $this->assertFalse((bool) $dllPublisher->modify($oPublisher));
+    }
+
     public function testAddRequiresAgency(): void
     {
         $dllPublisherPartialMock = $this->createPartialMock(OA_Dll_Publisher::class, ['checkPermissions']);

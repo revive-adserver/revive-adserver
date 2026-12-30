@@ -27,17 +27,3 @@ Same form as admin/affiliate-edit.html.
 {% endif %}
 
 {% include 'form/form.html.twig' with {form: form} only %}
-
-<script>
-// Suggest the name from the URL when it is left empty
-(function () {
-    var url = document.getElementById('website');
-    var name = document.getElementById('name');
-    if (!url || !name) { return; }
-    name.addEventListener('focus', function () {
-        if (name.value.trim() === '') {
-            name.value = url.value.replace(/^https?:\/\//, '');
-        }
-    });
-}());
-</script>

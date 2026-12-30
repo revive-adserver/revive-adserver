@@ -83,7 +83,7 @@ class OA_Dll_Publisher extends OA_Dll
             return false;
         }
 
-        if ((isset($oPublisher->emailAddress) &&
+        if (('' !== ($oPublisher->emailAddress ?? '') &&
             !$this->checkEmail($oPublisher->emailAddress)) ||
             !$this->checkStructureNotRequiredIntegerField($oPublisher, 'agencyId') ||
             !$this->checkStructureNotRequiredStringField($oPublisher, 'contactName', 255) ||
