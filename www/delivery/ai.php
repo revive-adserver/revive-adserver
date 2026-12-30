@@ -2865,6 +2865,16 @@ $functionName .= '_' . $hook;
 }
 return $functionName;
 }
+function OX_Delivery_Common_isPluginScriptEnabled(string $script): bool
+{
+$aParts = array_values(array_diff(preg_split('#[:/\\\\]#', $script), ['', '.']));
+$aConf = $GLOBALS['_MAX']['CONF'];
+if (count($aParts) > 2) {
+return !empty($aConf['pluginGroupComponents'][$aParts[1]]);
+}
+$name = $aParts[0] ?? '';
+return (bool) ($aConf['pluginGroupComponents'][$name] ?? $aConf['plugins'][$name] ?? true);
+}
 function OX_Delivery_Common_getSignature(array $aSecrets, string $data): string
 {
 if (empty($GLOBALS['_MAX']['CONF']['delivery']['secret'])) {

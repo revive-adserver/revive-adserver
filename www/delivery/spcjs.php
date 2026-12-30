@@ -2865,6 +2865,16 @@ $functionName .= '_' . $hook;
 }
 return $functionName;
 }
+function OX_Delivery_Common_isPluginScriptEnabled(string $script): bool
+{
+$aParts = array_values(array_diff(preg_split('#[:/\\\\]#', $script), ['', '.']));
+$aConf = $GLOBALS['_MAX']['CONF'];
+if (count($aParts) > 2) {
+return !empty($aConf['pluginGroupComponents'][$aParts[1]]);
+}
+$name = $aParts[0] ?? '';
+return (bool) ($aConf['pluginGroupComponents'][$name] ?? $aConf['plugins'][$name] ?? true);
+}
 function OX_Delivery_Common_getSignature(array $aSecrets, string $data): string
 {
 if (empty($GLOBALS['_MAX']['CONF']['delivery']['secret'])) {
@@ -3314,30 +3324,8 @@ $script .= "
         }
     }
 
+    // Pop-ups were removed in 7.0: the calls still on websites do nothing
     function {$varprefix}showpop(name) {
-        zones = window.{$varprefix}zones ? window.{$varprefix}zones : false;
-        var zoneid = name;
-        if (typeof(window.{$varprefix}zones) != 'undefined') {
-            if (typeof(zones[name]) == 'undefined') {
-                return;
-            }
-            zoneid = zones[name];
-        }
-
-        {$varprefix}p=location.protocol=='https:'?'" .
-MAX_commonConstructSecureDeliveryUrl($aConf['file']['popup'], true) .
-"':'" .
-MAX_commonConstructDeliveryUrl($aConf['file']['popup']) . "';
-
-        var {$varprefix}pop=\"<\"+\"script type='text/javascript' \";
-        {$varprefix}pop+=\"src='\"+{$varprefix}p+\"?zoneid=\"+zoneid;
-        {$varprefix}pop+=\"&amp;source=\"+escape({$varprefix}source)+\"&amp;r=\"+{$varprefix}r;" .
-((empty($additionalParams)) ? '' : "\n        {$varprefix}spc+=\"{$additionalParams}\";") . "
-        if (window.location) {$varprefix}pop+=\"&amp;loc=\"+escape(window.location);
-        if (document.referrer) {$varprefix}pop+=\"&amp;referer=\"+escape(document.referrer);
-        {$varprefix}pop+=\"'><\"+\"/script>\";
-
-        document.write({$varprefix}pop);
     }
 ";
 $script .= MAX_javascriptToHTML(MAX_flashGetFlashObjectExternal(), $varprefix . 'fo');

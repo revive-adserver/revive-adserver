@@ -37,4 +37,10 @@ echo "Unable to find delivery script ({$scriptFileName}) for specified plugin-co
 }
 exit(1);
 }
+if (!OX_Delivery_Common_isPluginScriptEnabled($script)) {
+if (empty($conf['debug']['production'])) {
+echo "The plugin of the specified plugin-component-identifier is not enabled: {$script}";
+}
+exit(1);
+}
 include $scriptFileName;

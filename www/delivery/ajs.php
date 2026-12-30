@@ -2865,6 +2865,16 @@ $functionName .= '_' . $hook;
 }
 return $functionName;
 }
+function OX_Delivery_Common_isPluginScriptEnabled(string $script): bool
+{
+$aParts = array_values(array_diff(preg_split('#[:/\\\\]#', $script), ['', '.']));
+$aConf = $GLOBALS['_MAX']['CONF'];
+if (count($aParts) > 2) {
+return !empty($aConf['pluginGroupComponents'][$aParts[1]]);
+}
+$name = $aParts[0] ?? '';
+return (bool) ($aConf['pluginGroupComponents'][$name] ?? $aConf['plugins'][$name] ?? true);
+}
 function OX_Delivery_Common_getSignature(array $aSecrets, string $data): string
 {
 if (empty($GLOBALS['_MAX']['CONF']['delivery']['secret'])) {
@@ -3826,7 +3836,7 @@ $row = _adSelectDirect($what, $campaignid, $context, $source, $richmedia, $remai
 if (is_array($row) && empty($row['default'])) {
 MAX_Delivery_log_logAdRequest($row['bannerid'], $row['zoneid'], $row);
 if (($row['adserver'] == 'max' || $row['adserver'] == '3rdPartyServers:ox3rdPartyServers:max')
-&& preg_match("#{$conf['webpath']['delivery']}.*zoneid=([0-9]+)#", $row['htmltemplate'], $matches) && !stristr($row['htmltemplate'], (string) $conf['file']['popup'])) {
+&& preg_match("#{$conf['webpath']['delivery']}.*zoneid=([0-9]+)#", $row['htmltemplate'], $matches) && !stristr($row['htmltemplate'], 'apu.php')) {
 $GLOBALS['_MAX']['adChain'][] = $row;
 $found = false;
 $what = "zone:{$matches[1]}";
