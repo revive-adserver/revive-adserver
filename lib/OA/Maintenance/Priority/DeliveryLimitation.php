@@ -349,7 +349,7 @@ class OA_Maintenance_Priority_DeliveryLimitation
 
         // Step 2: Calculate how many times each day of the week occurs between the end of
         //         "today" (i.e. starting "tomorrow morning") and the last day the ad can run
-        $aDays = [];
+        $aDays = array_fill(0, 7, 0);
         $oStartOfTomorrow = new Date($oEndOfToday);
         $oStartOfTomorrow->addSeconds(1);
         if ($oStartOfTomorrow->before($oEndDateCopy)) {
@@ -370,7 +370,7 @@ class OA_Maintenance_Priority_DeliveryLimitation
         // Step 3: For every possible day of the week (assuming that day of the week is in the
         //         ad's remaining lifetime), calculate the sum of the forecast values for every
         //         operation interval in that day
-        if (!empty($aDays)) {
+        if (array_sum($aDays) > 0) {
             $operationIntervalsPerDay = OX_OperationInterval::operationIntervalsPerDay();
             $oTempDate = new Date($oStartOfTomorrow);
             $aDates = OX_OperationInterval::convertDateToOperationIntervalStartAndEndDates($oTempDate);

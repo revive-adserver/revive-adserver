@@ -325,6 +325,7 @@ function _adRenderImage(&$aBanner, $zoneId = 0, $source = '', $ct0 = '', $withTe
         $clickTag = "<a href='{clickurl_html}' target='{target}' rel='{rel}'{$status}>";
         $clickTagEnd = '</a>';
     } else {
+        $status = '';
         $clickTag = '';
         $clickTagEnd = '';
     }
