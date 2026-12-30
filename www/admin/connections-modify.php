@@ -31,7 +31,7 @@ require_once OX_PATH . '/lib/pear/Date.php';
 $clientId = MAX_getValue('clientid');
 $campaignId = MAX_getValue('campaignid');
 $bannerId = MAX_getValue('bannerid');
-$affiliateId = MAX_getValue('affiliteid');
+$affiliateId = MAX_getValue('affiliateid');
 $zoneId = MAX_getValue('zoneid');
 $period_preset = MAX_getValue('period_preset');
 $period_start = MAX_getValue('period_start');
