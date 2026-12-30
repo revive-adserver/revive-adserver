@@ -16,6 +16,13 @@ zone type and size fields.
 
 {% include 'form/general-errors.html.twig' with {errors: zoneErrors, title: 'ErrorEditingZone', text: 'UnableToChangeZone'} only %}
 
+{% if zoneTypeMissing %}
+<div class="alert alert-warning alert-soft mb-4" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <span><b>{{ t('Warning') }}:</b> {{ t('WarnZoneTypeMissing') }}</span>
+</div>
+{% endif %}
+
 {% if zoneid %}
 {# Only when changing a zone, not for new ones; shown by rv-admin-zone.js #}
 <div class="alert alert-error alert-soft mb-4" id="warning_change_zone_type" role="alert" hidden>

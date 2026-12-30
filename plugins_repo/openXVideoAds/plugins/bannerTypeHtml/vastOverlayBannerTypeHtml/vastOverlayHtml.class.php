@@ -18,20 +18,31 @@
  *    You should have received a copy of the GNU General Public License
  *    along with the plug-in.  If not, see <http://www.gnu.org/licenses/>.
  */
+
+use RV\Extension\Api\ApiFieldsInterface;
+use RV\Extension\Api\ApiFile;
+use RV_Plugins\openXVideoAds\OverlayVideoFields;
+
 require_once RV_PATH . '/lib/RV.php';
 
 require_once MAX_PATH . '/plugins/bannerTypeHtml/vastInlineBannerTypeHtml/common.php';
 require_once MAX_PATH . '/plugins/bannerTypeHtml/vastInlineBannerTypeHtml/commonAdmin.php';
 require_once MAX_PATH . '/lib/OA.php';
+require_once MAX_PATH . '/lib/OA/Creative/File.php';
 require_once LIB_PATH . '/Extension/bannerTypeHtml/bannerTypeHtml.php';
 require_once MAX_PATH . '/lib/max/Plugin/Common.php';
 
 /**
  * @package    OpenXPlugin
  * @subpackage Plugins_BannerTypes
+ *
+ * @implements ApiFieldsInterface<OverlayVideoFields>
  */
-class Plugins_BannerTypeHTML_vastOverlayBannerTypeHtml_vastOverlayHtml extends Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase
+class Plugins_BannerTypeHTML_vastOverlayBannerTypeHtml_vastOverlayHtml extends Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase implements ApiFieldsInterface
 {
+    /** The upload of the form, and the field of the API */
+    private const IMAGE_FIELD = VAST_OVERLAY_FORMAT_IMAGE . '_upload';
+
     public const URL_FLASH_HELP_HTML_SUPPORTED = 'http://livedocs.adobe.com/flash/9.0/ActionScriptLangRefV3/flash/text/TextField.html#htmlText';
 
     public function getBannerShortName()
@@ -290,7 +301,7 @@ OVERLAY_OPTION_JS;
         $form->addElement('header', 'overlay_image_header', "Overlay Image");
         $form->addDecorator('overlay_image_header', 'tag', [ 'tag' => 'div', 'attributes' => ['id' => 'div-overlay-format-image'] ]);
         //$form->addElement('text', 'filename', 'filename');
-        $this->addVastFileUploadGroup($form, $aBanner, VAST_OVERLAY_FORMAT_IMAGE . '_upload');
+        $this->addVastFileUploadGroup($form, $aBanner, self::IMAGE_FIELD);
     }
 
     public function addVastFileUploadGroup($form, $aBanner, $fileFieldName)
@@ -384,6 +395,130 @@ OVERLAY_OPTION_JS;
         $form->addElement('html', 'jsForOverlayAction', $overlayOptionJs);
     }
 
+    public function getApiFieldsClass(): string
+    {
+        return OverlayVideoFields::class;
+    }
+
+    public function readApiFields(array $aEntity): array
+    {
+        $aFields = $this->readVideoApiFields($aEntity);
+
+        // Old banners might not have them
+        $aFields['vast_overlay_format'] = ($aFields['vast_overlay_format'] ?? null) ?: VAST_OVERLAY_FORMAT_IMAGE;
+        if (!empty($aEntity['url']) || empty($aFields['vast_overlay_action'])) {
+            $aFields['vast_overlay_action'] = VAST_OVERLAY_CLICK_TO_PAGE;
+        }
+
+        if (VAST_OVERLAY_FORMAT_IMAGE === $aFields['vast_overlay_format'] && !empty($aEntity['filename'])) {
+            $aFields[self::IMAGE_FIELD] = ['filename' => $aEntity['filename']];
+        }
+
+        return $aFields;
+    }
+
+    public function validateApiFields(object $fields, array $aEntity): array
+    {
+        $aValues = $this->clearUnusedVideo(get_object_vars($fields));
+        foreach (['vast_video_filename', 'vast_video_type', 'vast_video_duration'] as $fieldName) {
+            $this->setElementIsRequired($fieldName, 'vast_overlay_action', VAST_OVERLAY_CLICK_TO_VIDEO);
+        }
+        $aErrors = $this->validateVideoApiFields($aValues, $aEntity);
+
+        if (VAST_OVERLAY_CLICK_TO_PAGE === $aValues['vast_overlay_action'] && empty($aEntity['url'])) {
+            $aErrors['vast_overlay_action'] = 'The url of the banner is required to open a page';
+        }
+
+        switch ($aValues['vast_overlay_format']) {
+            case VAST_OVERLAY_FORMAT_IMAGE:
+                if (null === $fields->image_overlay_upload) {
+                    $aErrors[self::IMAGE_FIELD] = 'The image is required for image overlays';
+                }
+                break;
+
+            case VAST_OVERLAY_FORMAT_TEXT:
+                if (empty($aValues['vast_overlay_text_title'])
+                    && empty($aValues['vast_overlay_text_description'])
+                    && empty($aValues['vast_overlay_text_call'])) {
+                    $aErrors['vast_overlay_text_title'] = 'The text is required for text overlays';
+                }
+                break;
+
+            case VAST_OVERLAY_FORMAT_HTML:
+                if (empty($aEntity['htmltemplate'])) {
+                    $aErrors['vast_overlay_format'] = 'The htmlTemplate of the banner is required for HTML overlays';
+                }
+                break;
+        }
+
+        if (isset($fields->image_overlay_upload->content)) {
+            if (VAST_OVERLAY_FORMAT_IMAGE !== $aValues['vast_overlay_format']) {
+                $aErrors[self::IMAGE_FIELD] = 'Only image overlays have an image';
+            } else {
+                $oFile = $this->createImage($fields->image_overlay_upload);
+                if (PEAR::isError($oFile)) {
+                    $aErrors[self::IMAGE_FIELD] = $oFile->getMessage();
+                }
+            }
+        }
+
+        return $aErrors;
+    }
+
+    public function prepareApiFields(object $fields, array &$aEntity): void
+    {
+        // What the form has about the current image
+        $aStored = $this->getStoredFields($aEntity);
+        $aFields = $this->clearUnusedVideo(get_object_vars($fields));
+        foreach (['vast_creative_type', 'vast_overlay_width', 'vast_overlay_height'] as $fieldName) {
+            $aFields[$fieldName] = $aStored[$fieldName] ?? null;
+        }
+
+        if (isset($fields->image_overlay_upload->content)) {
+            $oFile = $this->createImage($fields->image_overlay_upload);
+            if (!PEAR::isError($oFile)) {
+                $this->storeImage($oFile, $aFields, $aEntity);
+            }
+            if (PEAR::isError($oFile) || empty($aEntity['filename'])) {
+                throw new RuntimeException($GLOBALS['strErrorStoringFile']);
+            }
+        }
+        unset($aFields[self::IMAGE_FIELD]);
+
+        $this->prepareVideoApiFields($aFields, $aEntity, VAST_OVERLAY_DIMENSIONS);
+
+        if (VAST_OVERLAY_CLICK_TO_VIDEO === $aFields['vast_overlay_action']) {
+            // Otherwise the click would open it
+            $aEntity['url'] = '';
+        }
+    }
+
+    public function saveApiFields(int $id, object $fields): void
+    {
+        $this->saveVideoApiFields($id);
+    }
+
+    /**
+     * Overlays that open a page have no video: the form empties these fields too
+     */
+    private function clearUnusedVideo(array $aValues): array
+    {
+        if (VAST_OVERLAY_CLICK_TO_VIDEO !== $aValues['vast_overlay_action']) {
+            $aValues['vast_video_filename'] = $aValues['vast_net_connection_url'] = null;
+            $aValues['vast_video_delivery'] = VAST_VIDEO_URL_PROGRESSIVE_FORMAT;
+        }
+
+        return $aValues;
+    }
+
+    /**
+     * @return OA_Creative_File|PEAR_Error
+     */
+    private function createImage(ApiFile $oApiFile): object
+    {
+        return OA_Creative_File::factoryString($oApiFile->filename, $oApiFile->content);
+    }
+
     public function getFieldLabel($fieldName)
     {
         $labels = [
@@ -397,13 +532,18 @@ OVERLAY_OPTION_JS;
     {
         $incomingFieldName = null;
         if ($aFields['vast_overlay_format'] === VAST_OVERLAY_FORMAT_IMAGE) {
-            $incomingFieldName = VAST_OVERLAY_FORMAT_IMAGE . '_upload';
+            $incomingFieldName = self::IMAGE_FIELD;
         }
         if (empty($_FILES[$incomingFieldName]['name'])) {
             return;
         }
         $oFile = OA_Creative_File::factoryUploadedFile($incomingFieldName);
         checkForErrorFileUploaded($oFile);
+        $this->storeImage($oFile, $aFields, $aVariables);
+    }
+
+    private function storeImage(OA_Creative_File $oFile, array &$aFields, array &$aVariables): void
+    {
         $oFile->store('web'); // store file on webserver
         $aFile = $oFile->getFileDetails();
 

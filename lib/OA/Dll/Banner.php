@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\Api\ExtFields;
+
 /**
  * @package    OpenXDll
  *
@@ -63,6 +65,103 @@ class OA_Dll_Banner extends OA_Dll
     }
 
     /**
+     * The type of the banners that don't choose one, null for the storage types without plugins
+     */
+    private static function getDefaultExtBannerType(string $storageType): ?string
+    {
+        return match ($storageType) {
+            'html' => 'bannerTypeHtml:oxHtml:genericHtml',
+            'txt' => 'bannerTypeText:oxText:genericText',
+            default => null,
+        };
+    }
+
+    private static function getExtBannerTypeComponent(?string $extBannerType): ?OX_Component
+    {
+        return OX_Component::factoryByComponentIdentifier($extBannerType) ?: null;
+    }
+
+    /**
+     * Validates the type added by a plugin: the current one is always accepted, even if its
+     * plugin is missing, so that a banner can be read and sent back
+     */
+    private function validateExtBannerType(OA_Dll_BannerInfo $oBanner, ?string $currentType): bool
+    {
+        if (!$this->checkStructureNotRequiredStringField($oBanner, 'extBannerType', 255)) {
+            return false;
+        }
+
+        $extBannerType = $oBanner->extBannerType ?? '';
+        if ('' === $extBannerType || $extBannerType === $currentType) {
+            return true;
+        }
+
+        $extension = match ($oBanner->storageType) {
+            'html' => 'bannerTypeHtml',
+            'txt' => 'bannerTypeText',
+            default => null,
+        };
+        if (null === $extension) {
+            $this->raiseError('Field \'extBannerType\' can\'t be used when \'storageType\' is ' . $oBanner->storageType);
+            return false;
+        }
+
+        $oComponent = OX_Component::getComponents($extension)[$extBannerType] ?? null;
+        if ($oComponent?->getStorageType() !== $oBanner->storageType) {
+            $this->raiseError('Field \'extBannerType\' is not an available type of ' . $oBanner->storageType . ' banners: ' . $extBannerType);
+            return false;
+        }
+
+        if ($extBannerType !== self::getDefaultExtBannerType($oBanner->storageType) && !ExtFields::isSupported($oComponent)) {
+            $this->raiseError('Field \'extBannerType\' is a type that can\'t be set through the API: ' . $extBannerType);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The types of banners that can be set, with the fields of their plugins
+     *
+     * @param array|null &$aTypes
+     *
+     * @return boolean
+     */
+    public function getBannerTypes(&$aTypes)
+    {
+        $aTypes = [];
+        $aStorageTypes = [
+            'sql' => 'strMySQLBanner',
+            'web' => 'strWebBanner',
+            'url' => 'strURLBanner',
+            'html' => 'bannerTypeHtml',
+            'txt' => 'bannerTypeText',
+        ];
+
+        foreach (array_intersect_key($aStorageTypes, array_flip(self::getAllowedStorageTypes())) as $storageType => $value) {
+            $default = self::getDefaultExtBannerType($storageType);
+            if (null === $default) {
+                $aTypes[] = ['storageType' => $storageType, 'name' => $GLOBALS[$value] ?? $storageType];
+                continue;
+            }
+
+            foreach (OX_Component::getComponents($value) as $extBannerType => $oComponent) {
+                $isSupported = ExtFields::isSupported($oComponent);
+                if ($isSupported || $extBannerType === $default) {
+                    $aTypes[] = [
+                        'storageType' => $storageType,
+                        'extBannerType' => $extBannerType,
+                        'name' => $oComponent->getOptionDescription(),
+                        'extFields' => $isSupported ? ExtFields::describe($oComponent) : [],
+                    ];
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * This method sets BannerInfo from a data array.
      *
      * @access private
@@ -82,6 +181,10 @@ class OA_Dll_Banner extends OA_Dll
         $bannerData['bannerId'] = $bannerData['bannerid'];
         $bannerData['bannerText'] = $bannerData['bannertext'];
         $bannerData['sessionCapping'] = $bannerData['session_capping'];
+        $bannerData['extBannerType'] = $bannerData['ext_bannertype'] ?: null;
+        if ($oBanner instanceof OA_Dll_BannerInfo && isset($bannerData['extBannerType'])) {
+            $bannerData['extFields'] = ExtFields::read(self::getExtBannerTypeComponent($bannerData['extBannerType']), $bannerData);
+        }
 
         $oBanner->readDataFromArray($bannerData);
         return true;
@@ -150,10 +253,16 @@ class OA_Dll_Banner extends OA_Dll
                 return false;
             }
             $contentType = '';
+            $currentType = null;
         } else {
             $doBanners = OA_Dal::staticGetDO('banners', $oBanner->bannerId);
             $oBanner->storageType = $doBanners->storagetype;
             $contentType = $doBanners->contenttype;
+            $currentType = $doBanners->ext_bannertype;
+        }
+
+        if (!$this->validateExtBannerType($oBanner, $currentType)) {
+            return false;
         }
 
         // Check that image is provided when storagetype is sql or web
@@ -230,11 +339,11 @@ class OA_Dll_Banner extends OA_Dll
      * @param OA_Dll_BannerInfo &$oBanner <br />
      *          <b>For adding</b><br />
      *          <b>Required properties:</b> campaignId<br />
-     *          <b>Optional properties:</b> bannerName, storageType, imageURL, htmlTemplate, width, height, weight, url, alt<br />
+     *          <b>Optional properties:</b> bannerName, storageType, extBannerType, extFields, imageURL, htmlTemplate, width, height, weight, url, alt<br />
      *
      *          <b>For modify</b><br />
      *          <b>Required properties:</b> bannerId<br />
-     *          <b>Optional properties:</b> campaignId, bannerName, storageType, imageURL, htmlTemplate, width, height, weight, url, altText<br />
+     *          <b>Optional properties:</b> campaignId, bannerName, storageType, extBannerType, extFields, imageURL, htmlTemplate, width, height, weight, url, altText<br />
      *
      * @return boolean  True if the operation was successful
      *
@@ -300,14 +409,26 @@ class OA_Dll_Banner extends OA_Dll
                 $bannerData['iframe_friendly'] = $bannerData['storagetype'] === 'html';
             }
 
+            // Keep the current type, unless another one is sent
+            $aBanner = isset($oBanner->bannerId)
+                ? OA_Dal::staticGetDO('banners', $oBanner->bannerId)->toArray()
+                : [];
+            $currentType = $aBanner['ext_bannertype'] ?? null;
+            $bannerData['ext_bannertype'] = ($oBanner->extBannerType ?? '')
+                ?: $currentType
+                ?: self::getDefaultExtBannerType($bannerData['storagetype']);
+            if (!empty($currentType) && $bannerData['ext_bannertype'] !== $currentType) {
+                // The parameters of the previous type can't be used by the new one
+                $bannerData['parameters'] = serialize(null);
+            } elseif (min($aBanner['width'] ?? 0, $aBanner['height'] ?? 0) < -1) {
+                // The types without a size of their own have a special one, which can't change
+                $bannerData['width'] = $bannerData['height'] = null;
+            }
+
             switch ($bannerData['storagetype']) {
                 case 'html':
-                    $bannerData['contenttype'] = $bannerData['storagetype'];
-                    $bannerData['ext_bannertype'] = 'bannerTypeHtml:oxHtml:genericHtml';
-                    break;
                 case 'txt':
                     $bannerData['contenttype'] = $bannerData['storagetype'];
-                    $bannerData['ext_bannertype'] = 'bannerTypeText:oxText:genericText';
                     break;
                 case 'sql':
                 case 'web':
@@ -324,14 +445,36 @@ class OA_Dll_Banner extends OA_Dll
                     break;
             }
 
+            $isNew = !isset($bannerData['bannerId']);
             $doBanner = OA_Dal::factoryDO('banners');
-            if (!isset($bannerData['bannerId'])) {
-                $doBanner->setFrom($bannerData);
-                $oBanner->bannerId = $doBanner->insert();
-            } else {
-                $doBanner->get($bannerData['bannerId']);
-                $doBanner->setFrom($bannerData);
-                $doBanner->update();
+            try {
+                $aBanner = array_merge($aBanner, array_filter($bannerData, static fn($value): bool => null !== $value));
+                $oExtFields = ExtFields::create(
+                    self::getExtBannerTypeComponent($bannerData['ext_bannertype']),
+                    $oBanner->extFields,
+                    $aBanner,
+                    !$isNew && $bannerData['ext_bannertype'] === $currentType,
+                );
+                $bannerData = array_merge($bannerData, $oExtFields?->prepare($aBanner) ?? []);
+
+                if ($isNew) {
+                    $doBanner->setFrom($bannerData);
+                    $oBanner->bannerId = $doBanner->insert();
+                } else {
+                    $doBanner->get($bannerData['bannerId']);
+                    $doBanner->setFrom($bannerData);
+                    $doBanner->update();
+                }
+
+                $oExtFields?->save((int) $oBanner->bannerId);
+            } catch (\RuntimeException $e) {
+                if ($isNew && isset($oBanner->bannerId)) {
+                    // Don't leave an incomplete banner
+                    $doBanner->delete();
+                    $oBanner->bannerId = null;
+                }
+                $this->raiseError($e->getMessage());
+                return false;
             }
             return true;
         }

@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 /**
  * @package    OpenXPlugin
  * @subpackage InvocationTags
@@ -182,8 +184,8 @@ EOF;
         $doZones->affiliateid = $mi->affiliateid;
         $doZones->find();
         while ($doZones->fetch() && $row = $doZones->toArray()) {
-            // Email/Newsletter and DHTML and Video zones are not included in SPC
-            if (!in_array($row['delivery'], [MAX_ZoneEmail, phpAds_ZoneInterstitial, OX_ZoneVideoInstream, OX_ZoneVideoOverlay])) {
+            // Email/Newsletter and DHTML zones, and some of those added by plugins, are not included in SPC
+            if (ZoneTypes::getForZone($row)->isInWebsiteCode()) {
                 $aZones[] = $row;
             }
         }

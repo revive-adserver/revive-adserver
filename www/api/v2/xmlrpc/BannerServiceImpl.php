@@ -356,4 +356,23 @@ class BannerServiceImpl extends BaseServiceImpl
         }
         return false;
     }
+
+    /**
+     * The getBannerTypes method returns the types of banners that can be set, with
+     * the fields of their plugins.
+     *
+     * @access public
+     *
+     * @param string $sessionId
+     * @param array|null &$aTypes
+     *
+     * @return boolean
+     */
+    public function getBannerTypes($sessionId, &$aTypes)
+    {
+        if ($this->verifySession($sessionId)) {
+            return $this->_validateResult($this->_dllBanner->getBannerTypes($aTypes));
+        }
+        return false;
+    }
 }

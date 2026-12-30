@@ -73,11 +73,11 @@ class BannerXmlRpcService extends BaseBannerService
                 $oBannerInfo,
                 $oParams,
                 1,
-                ['campaignId', 'bannerName', 'storageType', 'fileName',
+                ['campaignId', 'bannerName', 'storageType', 'extBannerType', 'fileName',
                     'imageURL', 'htmlTemplate', 'width', 'height', 'weight',
                     'target', 'url', 'bannerText', 'status', 'adserver', 'transparent',
                     'capping', 'sessionCapping', 'block', 'comments', 'alt', 'append', 'prepend'],
-                ['aImage', 'aBackupImage'],
+                ['aImage', 'aBackupImage', 'extFields'],
                 $oResponseWithError,
             )) {
             return $oResponseWithError;
@@ -115,11 +115,11 @@ class BannerXmlRpcService extends BaseBannerService
                 $oBannerInfo,
                 $oParams,
                 1,
-                ['bannerId', 'campaignId', 'bannerName', 'storageType', 'fileName',
+                ['bannerId', 'campaignId', 'bannerName', 'storageType', 'extBannerType', 'fileName',
                     'imageURL', 'htmlTemplate', 'width', 'height', 'weight',
                     'target', 'url', 'bannerText', 'status', 'adserver', 'transparent',
                     'capping', 'sessionCapping', 'block', 'comments', 'alt', 'append', 'prepend'],
-                ['aImage', 'aBackupImage'],
+                ['aImage', 'aBackupImage', 'extFields'],
                 $oResponseWithError,
             )) {
             return $oResponseWithError;
@@ -493,6 +493,31 @@ class BannerXmlRpcService extends BaseBannerService
             return XmlRpcUtils::getArrayOfEntityResponse($aBannerList);
         }
 
+        return XmlRpcUtils::generateError($this->_oBannerServiceImp->getLastError());
+    }
+
+    /**
+     * The getBannerTypes method returns the types of banners that can be set, with
+     * the fields of their plugins, or returns an error message.
+     *
+     * @access public
+     *
+     * @param XML_RPC_Message &$oParams
+     *
+     * @return generated result (data or error)
+     */
+    public function getBannerTypes(&$oParams)
+    {
+        $sessionId = null;
+        $oResponseWithError = null;
+        if (!XmlRpcUtils::getRequiredScalarValue($sessionId, $oParams, 0, $oResponseWithError)) {
+            return $oResponseWithError;
+        }
+
+        $aTypes = null;
+        if ($this->_oBannerServiceImp->getBannerTypes($sessionId, $aTypes)) {
+            return new XML_RPC_Response(XmlRpcUtils::encodeValue($aTypes));
+        }
         return XmlRpcUtils::generateError($this->_oBannerServiceImp->getLastError());
     }
 }

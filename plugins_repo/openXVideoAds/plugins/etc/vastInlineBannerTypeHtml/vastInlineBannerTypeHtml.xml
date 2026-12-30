@@ -18,10 +18,13 @@
         <files>
             <file path="{MODULEPATH}bannerTypeHtml/vastInlineBannerTypeHtml/">vastInlineHtml.class.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/vastInlineBannerTypeHtml/">vastInlineHtml.delivery.php</file>
+            <file path="{MODULEPATH}zoneTypes/vastInlineBannerTypeHtml/">inline.class.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/vastInlineBannerTypeHtml/">common.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/vastInlineBannerTypeHtml/">commonAdmin.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/vastInlineBannerTypeHtml/">commonDelivery.php</file>
             <file path="{MODULEPATH}videoAds/">vastEvent.delivery.php</file>
+            <file path="{MODULEPATH}openXVideoAds/">InlineVideoFields.php</file>
+            <file path="{MODULEPATH}openXVideoAds/">VideoFieldsTrait.php</file>
         </files>
 
         <schema>

@@ -10,6 +10,9 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\Extension\ZoneTypes\ZoneTypeInterface;
+use RV\ZoneType\ZoneTypes;
+
 require_once MAX_PATH . '/lib/max/Dal/Common.php';
 require_once MAX_PATH . '/lib/OA/Dal/Statistics/Zone.php';
 
@@ -83,6 +86,7 @@ class MAX_Dal_Admin_Zones extends MAX_Dal_Common
                 z.width,
                 z.height,
                 z.delivery,
+                z.ext_zonetype,
                 af.website
             FROM
                 {$tableZ} AS z,
@@ -449,6 +453,10 @@ class MAX_Dal_Admin_Zones extends MAX_Dal_Common
     public function _linkZonesToCampaign($aZonesIds, $campaignId)
     {
         $prefix = $this->getTablePrefix();
+        $aZonesIds = array_diff($aZonesIds, array_keys($this->getPluginZoneTypes($aZonesIds, true)));
+        if ($aZonesIds === []) {
+            return 0;
+        }
         $fromWhereClause =
             " FROM
                 {$prefix}campaigns AS c
@@ -509,6 +517,11 @@ class MAX_Dal_Admin_Zones extends MAX_Dal_Common
     {
         $prefix = $this->getTablePrefix();
 
+        $aZonesIds = array_diff($aZonesIds, array_keys($this->getPluginZoneTypes($aZonesIds, true)));
+        if ($aZonesIds === []) {
+            return 0;
+        }
+
         $rsEmailZones = DBC::NewRecordSet("SELECT zoneid FROM {$prefix}zones WHERE delivery = " . MAX_ZoneEmail . " AND zoneid IN (" . implode(',', array_map(intval(...), $aZonesIds)) . ")");
         $aEmailZoneIds = $rsEmailZones->getAll();
 
@@ -549,6 +562,22 @@ class MAX_Dal_Admin_Zones extends MAX_Dal_Common
         }
         if (empty($aZonesIds)) {
             return $okToLink;
+        }
+
+        // Leave out the banners that the types of zones added by plugins don't accept
+        $aPluginZoneTypes = $this->getPluginZoneTypes($aZonesIds);
+        if ($aPluginZoneTypes !== []) {
+            $aAds = empty($bannerId)
+                ? Admin_DA::getAds(['placement_id' => $campaignId], true)
+                : [$bannerId => Admin_DA::getAd($bannerId)];
+            foreach ($aPluginZoneTypes as $zoneId => $oZoneType) {
+                $aRefused = array_keys(array_filter($aAds, static fn(array $aAd): bool => !$oZoneType->acceptsBanner($aAd)));
+                if ($aRefused !== []) {
+                    $fromWhereClause .= "
+                NOT (z.zoneid = " . $zoneId . " AND b.bannerid IN (" . implode(',', array_map(intval(...), $aRefused)) . "))
+                AND";
+                }
+            }
         }
 
         $fromWhereClause .= "
@@ -617,6 +646,35 @@ class MAX_Dal_Admin_Zones extends MAX_Dal_Common
             $doAdZoneAssoc->insert();
         }
         return count($aAdZones);
+    }
+
+    /**
+     * The types of the given zones that were added by plugins, by zone ID
+     *
+     * @param array $aZonesIds array of zones IDs
+     * @param bool $missing whether to return those whose plugin is missing, or the others
+     * @return array<int, ZoneTypeInterface>
+     */
+    private function getPluginZoneTypes(array $aZonesIds, bool $missing = false): array
+    {
+        if ($aZonesIds === []) {
+            return [];
+        }
+
+        $rsZones = DBC::NewRecordSet("
+            SELECT zoneid, delivery, ext_zonetype, width, height
+            FROM {$this->getTablePrefix()}zones
+            WHERE zoneid IN (" . implode(',', array_map(intval(...), $aZonesIds)) . ")");
+
+        $aTypes = [];
+        foreach ($rsZones->getAll() as $aZone) {
+            $oZoneType = ZoneTypes::getForZone($aZone);
+            if (null !== $oZoneType->getExtZoneType() && $missing === $oZoneType->isMissing()) {
+                $aTypes[(int) $aZone['zoneid']] = $oZoneType;
+            }
+        }
+
+        return $aTypes;
     }
 
     /**

@@ -22,7 +22,7 @@ use OA_Dll_CampaignInfo;
  */
 abstract class BannerTestCase extends ApiTestCase
 {
-    private int $campaignId;
+    protected int $campaignId;
 
     protected function setUp(): void
     {

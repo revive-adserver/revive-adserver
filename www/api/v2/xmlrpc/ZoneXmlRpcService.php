@@ -69,12 +69,13 @@ class ZoneXmlRpcService extends BaseZoneService
             0,
             $oResponseWithError,
         ) ||
-            !XmlRpcUtils::getStructureScalarFields(
+            !XmlRpcUtils::getStructureScalarAndNotScalarFields(
                 $oZoneInfo,
                 $oParams,
                 1,
-                ['publisherId', 'zoneName', 'type', 'width', 'height', 'comments',
+                ['publisherId', 'zoneName', 'type', 'extZoneType', 'width', 'height', 'comments',
                     'capping', 'sessionCapping', 'block', 'append', 'prepend', 'chainedZoneId'],
+                ['extFields'],
                 $oResponseWithError,
             )) {
             return $oResponseWithError;
@@ -108,12 +109,13 @@ class ZoneXmlRpcService extends BaseZoneService
             0,
             $oResponseWithError,
         ) ||
-            !XmlRpcUtils::getStructureScalarFields(
+            !XmlRpcUtils::getStructureScalarAndNotScalarFields(
                 $oZoneInfo,
                 $oParams,
                 1,
-                ['zoneId', 'publisherId', 'zoneName', 'type', 'width',
+                ['zoneId', 'publisherId', 'zoneName', 'type', 'extZoneType', 'width',
                     'height', 'comments', 'capping', 'sessionCapping', 'block', 'append', 'prepend', 'chainedZoneId'],
+                ['extFields'],
                 $oResponseWithError,
             )) {
             return $oResponseWithError;
@@ -547,6 +549,31 @@ class ZoneXmlRpcService extends BaseZoneService
 
         if ($this->_oZoneServiceImp->generateTags($sessionId, $zoneId, $codeType, $aParams, $generatedTag)) {
             return XmlRpcUtils::stringTypeResponse($generatedTag);
+        }
+        return XmlRpcUtils::generateError($this->_oZoneServiceImp->getLastError());
+    }
+
+    /**
+     * The getZoneTypes method returns the types of zones that can be set, with
+     * the fields of their plugins, or returns an error message.
+     *
+     * @access public
+     *
+     * @param XML_RPC_Message &$oParams
+     *
+     * @return generated result (data or error)
+     */
+    public function getZoneTypes(&$oParams)
+    {
+        $sessionId = null;
+        $oResponseWithError = null;
+        if (!XmlRpcUtils::getRequiredScalarValue($sessionId, $oParams, 0, $oResponseWithError)) {
+            return $oResponseWithError;
+        }
+
+        $aTypes = null;
+        if ($this->_oZoneServiceImp->getZoneTypes($sessionId, $aTypes)) {
+            return new XML_RPC_Response(XmlRpcUtils::encodeValue($aTypes));
         }
         return XmlRpcUtils::generateError($this->_oZoneServiceImp->getLastError());
     }

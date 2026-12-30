@@ -56,6 +56,23 @@ class OA_Dll_BannerInfo extends OA_Info
     public $storageType;
 
     /**
+     * This field provides the component identifier of the type of the banner, for the HTML and
+     * text banners, whose types are added by plugins, e.g. bannerTypeHtml:oxHtml:genericHtml.
+     *
+     * @var string $extBannerType
+     */
+    public $extBannerType;
+
+    /**
+     * This field provides the values of the fields added by the plugin of the type, by name:
+     * getBannerTypes() tells which ones there are. Files are arrays with "filename" and "content", but
+     * only the former is there when they're read.
+     *
+     * @var array $extFields
+     */
+    public $extFields;
+
+    /**
      * This field provides the URL for the image file for an external banner.
      *
      * @var string $imageURL
@@ -297,6 +314,8 @@ class OA_Dll_BannerInfo extends OA_Info
             'campaignId' => 'integer',
             'bannerName' => 'string',
             'storageType' => 'string',
+            'extBannerType' => 'string',
+            'extFields' => 'struct',
             'imageURL' => 'string',
             'htmlTemplate' => 'string',
             'width' => 'integer',

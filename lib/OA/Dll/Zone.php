@@ -10,6 +10,10 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\Api\ExtFields;
+use RV\Extension\ZoneTypes\ZoneTypeInterface;
+use RV\ZoneType\ZoneTypes;
+
 /**
  * @package    OpenXDll
  */
@@ -47,6 +51,8 @@ class OA_Dll_Zone extends OA_Dll
         $zoneData['zoneName'] = $zoneData['zonename'];
         $zoneData['sessionCapping'] = $zoneData['session_capping'];
         $zoneData['block'] = $zoneData['block'];
+        $zoneData['extZoneType'] = ZoneTypes::getExtZoneType((int) $zoneData['delivery'], $zoneData['ext_zonetype']);
+        $zoneData['extFields'] = ExtFields::read(ZoneTypes::getForZone($zoneData), $zoneData);
 
         if (preg_match('/^zone:(\d+)$/D', $zoneData['chain'], $m)) {
             $zoneData['chainedZoneId'] = (int) $m[1];
@@ -79,6 +85,122 @@ class OA_Dll_Zone extends OA_Dll
     }
 
     /**
+     * The types that can't be set by number, e.g. those added by plugins, are accepted when the
+     * zone has them already, so that a zone can be read and sent back
+     */
+    private function isCurrentZoneType(OA_Dll_ZoneInfo $oZone): bool
+    {
+        $aZone = $this->getCurrentZone($oZone);
+
+        return isset($oZone->type, $aZone) && (int) $aZone['delivery'] === (int) $oZone->type;
+    }
+
+    /**
+     * @return array<string, mixed>|null The zone being modified, as a row of the zones table
+     */
+    private function getCurrentZone(OA_Dll_ZoneInfo $oZone): ?array
+    {
+        $doZones = isset($oZone->zoneId) ? OA_Dal::staticGetDO('zones', (int) $oZone->zoneId) : false;
+
+        return $doZones ? $doZones->toArray() : null;
+    }
+
+    /**
+     * Validates the type of a plugin, which can be sent without its number, but has to match it
+     * when both are there
+     */
+    private function validateExtZoneType(OA_Dll_ZoneInfo $oZone): bool
+    {
+        if (!$this->checkStructureNotRequiredStringField($oZone, 'extZoneType', 255) ||
+            !$this->checkStructureNotRequiredIntegerField($oZone, 'type')) {
+            return false;
+        }
+
+        // The core types are listed too, by number
+        $aZone = $this->getCurrentZone($oZone);
+        $oZoneType = ZoneTypes::getSelectable($aZone)[$oZone->extZoneType] ?? null;
+        if ($oZoneType?->getExtZoneType() !== $oZone->extZoneType) {
+            $this->raiseError('Field \'extZoneType\' is not an available zone type: ' . $oZone->extZoneType);
+            return false;
+        }
+
+        $isCurrentType = null !== $aZone && ZoneTypes::getForZone($aZone)->getExtZoneType() === $oZone->extZoneType;
+        if (!$isCurrentType && !ExtFields::isSupported($oZoneType)) {
+            $this->raiseError('Field \'extZoneType\' is a type that can\'t be set through the API: ' . $oZone->extZoneType);
+            return false;
+        }
+
+        $delivery = ZoneTypes::getPluginDelivery($oZone->extZoneType);
+        if (isset($oZone->type) && $oZone->type !== $delivery) {
+            $this->raiseError('Field \'type\' must be ' . $delivery . ' or omitted when \'extZoneType\' is ' . $oZone->extZoneType);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The plugin type that a valid zone will have once saved, null if it's a core one
+     */
+    private function getPluginZoneType(OA_Dll_ZoneInfo $oZone): ?ZoneTypeInterface
+    {
+        $aZone = $this->getCurrentZone($oZone);
+
+        if ($this->hasExtZoneType($oZone)) {
+            return ZoneTypes::getSelectable($aZone)[$oZone->extZoneType];
+        }
+
+        if (null === $aZone || (isset($oZone->type) && !$this->isCurrentZoneType($oZone))) {
+            return null;
+        }
+
+        $oZoneType = ZoneTypes::getForZone($aZone);
+
+        return null === $oZoneType->getExtZoneType() ? null : $oZoneType;
+    }
+
+    /**
+     * The types of zones that can be set, with the fields of their plugins and their sizes, for
+     * those that have a list of them
+     *
+     * @param array|null &$aTypes
+     *
+     * @return boolean
+     */
+    public function getZoneTypes(&$aTypes)
+    {
+        $aTypes = [];
+        foreach (ZoneTypes::getSelectable() as $oZoneType) {
+            $extZoneType = $oZoneType->getExtZoneType();
+            if (null === $extZoneType) {
+                $aTypes[] = ['type' => $oZoneType->getDelivery(), 'name' => $oZoneType->getName()];
+            } elseif (ExtFields::isSupported($oZoneType)) {
+                $aType = [
+                    'type' => $oZoneType->getDelivery(),
+                    'extZoneType' => $extZoneType,
+                    'name' => $oZoneType->getName(),
+                    'extFields' => ExtFields::describe($oZoneType),
+                ];
+                foreach (ZoneTypes::getSizes($oZoneType) ?? [] as $size => $name) {
+                    [$width, $height] = array_map(intval(...), explode('x', $size));
+                    $aType['sizes'][] = ['width' => $width, 'height' => $height, 'name' => $name];
+                }
+                $aTypes[] = $aType;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * An empty string is the same as not sending the field
+     */
+    private function hasExtZoneType(OA_Dll_ZoneInfo $oZone): bool
+    {
+        return '' !== ($oZone->extZoneType ?? '');
+    }
+
+    /**
      * This method performs data validation for a zone, for example to check
      * that an email address is an email address. Where necessary, the method connects
      * to the OA_Dal to obtain information for other business validations.
@@ -92,7 +214,11 @@ class OA_Dll_Zone extends OA_Dll
      */
     public function _validate(&$oZone)
     {
-        if (!$this->_validateZoneType($oZone->type) ||
+        $validType = $this->hasExtZoneType($oZone)
+            ? $this->validateExtZoneType($oZone)
+            : $this->isCurrentZoneType($oZone) || $this->_validateZoneType($oZone->type);
+
+        if (!$validType ||
             !$this->checkStructureNotRequiredStringField($oZone, 'zoneName', 245) ||
             !$this->checkStructureNotRequiredIntegerField($oZone, 'width') ||
             !$this->checkStructureNotRequiredIntegerField($oZone, 'capping') ||
@@ -132,7 +258,25 @@ class OA_Dll_Zone extends OA_Dll
             }
         }
 
-        return true;
+        return $this->validateSize($oZone);
+    }
+
+    /**
+     * The types of plugins can have a list of sizes
+     */
+    private function validateSize(OA_Dll_ZoneInfo $oZone): bool
+    {
+        $aZone = $this->getCurrentZone($oZone);
+        $oZoneType = $this->getPluginZoneType($oZone);
+        $aSizes = $oZoneType instanceof ZoneTypeInterface ? ZoneTypes::getSizes($oZoneType, $aZone) : null;
+        $size = ZoneTypes::getSizeKey($oZone->width ?? $aZone['width'] ?? 0, $oZone->height ?? $aZone['height'] ?? 0);
+
+        if (null === $aSizes || isset($aSizes[$size])) {
+            return true;
+        }
+
+        $this->raiseError('Fields \'width\' and \'height\' must be one of the sizes of the zone type: ' . implode(', ', array_keys($aSizes)));
+        return false;
     }
 
     /**
@@ -175,11 +319,11 @@ class OA_Dll_Zone extends OA_Dll
      * @param OA_Dll_ZoneInfo &$oZone <br />
      *          <b>For adding</b><br />
      *          <b>Required properties:</b> publisherId<br />
-     *          <b>Optional properties:</b> zoneName, type, width, height<br />
+     *          <b>Optional properties:</b> zoneName, type, extZoneType, extFields, width, height<br />
      *
      *          <b>For modify</b><br />
      *          <b>Required properties:</b> zoneId<br />
-     *          <b>Optional properties:</b> publisherId, zoneName, type, width, height<br />
+     *          <b>Optional properties:</b> publisherId, zoneName, type, extZoneType, extFields, width, height<br />
      *
      * @return boolean True if the operation was successful
      *
@@ -233,14 +377,47 @@ class OA_Dll_Zone extends OA_Dll
         $zoneData['chain'] = empty($oZone->chainedZoneId) ? null : 'zone:' . $oZone->chainedZoneId;
 
         if ($this->_validate($oZone)) {
+            $oZoneType = $this->getPluginZoneType($oZone);
+            if ($oZoneType instanceof ZoneTypeInterface) {
+                $zoneData['delivery'] = $oZoneType->getDelivery();
+                // Zones can be there without an identifier, which is then unknown
+                $zoneData['ext_zonetype'] = $oZoneType->getExtZoneType() ?: null;
+                if (null !== $oZoneType->getFixedSize()) {
+                    [$zoneData['width'], $zoneData['height']] = $oZoneType->getFixedSize();
+                }
+            }
+
+            $isNew = !isset($zoneData['zoneId']);
             $doZone = OA_Dal::factoryDO('zones');
-            if (!isset($zoneData['zoneId'])) {
-                $doZone->setFrom($zoneData);
-                $oZone->zoneId = $doZone->insert();
-            } else {
-                $doZone->get($zoneData['zoneId']);
-                $doZone->setFrom($zoneData);
-                $doZone->update();
+            try {
+                $aCurrentZone = $this->getCurrentZone($oZone) ?? [];
+                $aZone = array_merge($aCurrentZone, array_filter($zoneData, static fn($value): bool => null !== $value));
+                $oExtFields = ExtFields::create(
+                    $oZoneType,
+                    $oZone->extFields,
+                    $aZone,
+                    !$isNew && ZoneTypes::getForZone($aCurrentZone)->getExtZoneType() === $oZoneType?->getExtZoneType(),
+                );
+                $zoneData = array_merge($zoneData, $oExtFields?->prepare($aZone) ?? []);
+
+                if ($isNew) {
+                    $doZone->setFrom($zoneData);
+                    $oZone->zoneId = $doZone->insert();
+                } else {
+                    $doZone->get($zoneData['zoneId']);
+                    $doZone->setFrom($zoneData);
+                    $doZone->update();
+                }
+
+                $oExtFields?->save((int) $oZone->zoneId);
+            } catch (\RuntimeException $e) {
+                if ($isNew && isset($oZone->zoneId)) {
+                    // Don't leave an incomplete zone
+                    $doZone->delete();
+                    $oZone->zoneId = null;
+                }
+                $this->raiseError($e->getMessage());
+                return false;
             }
             return true;
         }
@@ -753,6 +930,10 @@ class OA_Dll_Zone extends OA_Dll
             $aAllowedTags = $this->getAllowedTags();
             if (!in_array($codeType, $aAllowedTags)) {
                 $this->raiseError('Field \'codeType\' must be one of the enum: ' . implode(', ', $aAllowedTags));
+                return false;
+            }
+            if (!ZoneTypes::getForZone($doZones->toArray())->acceptsInvocationTag($codeType)) {
+                $this->raiseError('This code type can\'t be used for the type of the zone');
                 return false;
             }
             if (!empty($codeType)) {

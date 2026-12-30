@@ -20,6 +20,7 @@ define("phpAds_ZoneRaw", 2);
 define("phpAds_ZoneCampaign", 3);
 
 // delivery
+define("RV_ZonePlugin", -1); // The type is in ext_zonetype, see RV\ZoneType\ZoneTypes
 define("phpAds_ZoneBanner", 0);
 define("phpAds_ZoneInterstitial", 1);
 define("phpAds_ZonePopup", 2);

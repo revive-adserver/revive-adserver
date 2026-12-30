@@ -340,6 +340,14 @@ $dispatches = [
     ],
 
 
+    'ox.getBannerTypes' => [
+        'function' => $fc->getBannerTypes(...),
+        'signature' => [
+            ['array', 'string'],
+        ],
+        'docstring' => 'Get the types of banners, with the fields of their plugins',
+    ],
+
     'ox.getBanner' => [
         'function' => $fc->getBanner(...),
         'signature' => [
@@ -888,6 +896,14 @@ $dispatches = [
             ['array', 'string', 'int'],
         ],
         'docstring' => 'Generate Zone Banner Statistics',
+    ],
+
+    'ox.getZoneTypes' => [
+        'function' => $fc->getZoneTypes(...),
+        'signature' => [
+            ['array', 'string'],
+        ],
+        'docstring' => 'Get the types of zones, with the fields of their plugins',
     ],
 
     'ox.getZone' => [

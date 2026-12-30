@@ -226,6 +226,12 @@ class XmlRpcFrontController
         return $service->deleteBanner($message);
     }
 
+    public function getBannerTypes($message)
+    {
+        $service = new BannerXmlRpcService();
+        return $service->getBannerTypes($message);
+    }
+
     public function getBanner($message)
     {
         $service = new BannerXmlRpcService();
@@ -584,6 +590,12 @@ class XmlRpcFrontController
     {
         $service = new ZoneXmlRpcService();
         return $service->generateTags($message);
+    }
+
+    public function getZoneTypes($message)
+    {
+        $service = new ZoneXmlRpcService();
+        return $service->getZoneTypes($message);
     }
 
     public function getZone($message)

@@ -5,7 +5,7 @@
  <name>openads</name>
  <create>true</create>
  <overwrite>false</overwrite>
- <version>629</version>
+ <version>630</version>
  <status>final</status>
 
  <table>
@@ -5832,6 +5832,14 @@
 
    <field>
     <name>ext_adselection</name>
+    <type>openads_varchar</type>
+    <length>255</length>
+    <notnull>false</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>ext_zonetype</name>
     <type>openads_varchar</type>
     <length>255</length>
     <notnull>false</notnull>

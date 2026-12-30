@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
 require_once MAX_PATH . '/lib/max/other/lib-acl.inc.php';
 
@@ -202,7 +204,9 @@ function MAX_checkZone($publisherId, $zoneId)
 function MAX_checkAdZoneValid($aZone, $aAd)
 {
     $valid = true;
-    if ($aZone['width'] != -1 && $aZone['width'] != $aAd['width']) {
+    if (!ZoneTypes::getForZone($aZone)->acceptsBanner($aAd)) {
+        $valid = false;
+    } elseif ($aZone['width'] != -1 && $aZone['width'] != $aAd['width']) {
         $valid = false;
     } elseif ($aZone['height'] != -1 && $aZone['height'] != $aAd['height']) {
         $valid = false;

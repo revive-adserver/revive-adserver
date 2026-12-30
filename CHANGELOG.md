@@ -9,6 +9,9 @@ All notable changes to Revive Adserver will be documented in this file.
 - A new administration interface, built with Twig templates and Tailwind CSS: a responsive layout with a sidebar, a user menu and a search box, light and dark themes, and a Home page with the main figures
 - Statistics with charts, and date pickers that show dates in the user's language
 - Plugins can render their admin pages with Twig templates and set the sidebar icons of their menu entries
+- Plugins can add their own zone types, with `zoneTypes` components. Zones whose plugin is not installed or enabled keep their settings, statistics and linked banners, and can be deleted or changed to another type. A type can have a fixed size or its own list of sizes ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
+- API v2 can read and set the types added by plugins, with the new `extZoneType` field of zones and `extBannerType` field of banners ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
+- Plugins can tell API v2 which fields their zone and banner types need, with `RV\Extension\Api\ApiFieldsInterface` and a class whose properties have the constraints of `symfony/validator`. They are read and set with the new `extFields` field, and `ox.getZoneTypes` and `ox.getBannerTypes` list them. Video ads (inline, overlay and network) and HTML5 banners can now be created through the API. Types that don't implement the interface can't be set ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878), [#899](https://github.com/revive-adserver/revive-adserver/issues/899))
 - Support for -alphaN, -betaN and -rcN pre-release versions
 
 ### Changed
@@ -20,6 +23,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - File permission errors are shown to administrators only, once logged in
 - The lists, statistics and logs shown a page at a time now all have the same pager ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - Plugins are installed and exported with PHP's `ZipArchive` instead of PclZip. Packages with files outside of the plugin folders are refused, and files that can't be replaced are now reported as errors ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
+- The inline and overlay video zone types moved to the IAB VAST plugin ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
 - The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
 
 ### Deprecated
@@ -49,6 +53,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Fixed the PHP deprecations and notices the tests reported on PHP 8.2 to 8.6
 - Zipping files, e.g. when exporting a plugin, no longer triggers float to int deprecations on PHP 8.7 ([#1854](https://github.com/revive-adserver/revive-adserver/issues/1854))
 - Changing the status of a conversion no longer recalculates the revenue of every banner with statistics in the same hour. For campaigns paid per conversion, an approved conversion adds the current price to its own banner, and a rejected one takes off the average recorded in that hour ([#1863](https://github.com/revive-adserver/revive-adserver/issues/1863))
+- Editing an HTML or text banner through the API no longer resets its type to the generic one, when it was added by another plugin ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
 
 ## [6.1.2]
 

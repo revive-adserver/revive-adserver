@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 require_once MAX_PATH . '/lib/max/SqlBuilder.php';
 require_once MAX_PATH . '/lib/max/other/common.php';
 require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
@@ -969,6 +971,13 @@ class Admin_DA
                 if (null === $aZone) {
                     return PEAR::raiseError('Zone not found', MAX_ERROR_INVALIDREQUEST);
                 }
+                $oZoneType = ZoneTypes::getForZone($aZone);
+                if ($oZoneType->isMissing()) {
+                    return PEAR::raiseError('The plugin of the type of this zone is not installed or enabled', MAX_ERROR_INVALIDREQUEST);
+                }
+                if (!$oZoneType->acceptsBanner(Admin_DA::getAd($azParams['ad_id']))) {
+                    return PEAR::raiseError('This banner is the wrong type for this zone', MAX_ERROR_INVALIDREQUEST);
+                }
                 if ($aZone['type'] == MAX_ZoneEmail) {
                     $aAd = Admin_DA::getAd($azParams['ad_id']);
                     $okToLink = Admin_DA::_checkEmailZoneAdAssoc($aZone['zone_id'], $aAd['placement_id']);
@@ -1242,7 +1251,11 @@ class Admin_DA
         $doCampaigns->campaignid = (int) $placementId;
         $doClients->joinAdd($doCampaigns);
 
-        return $doAffiliates->find(true) && $doClients->find(true) && $doAffiliates->agencyid == $doClients->agencyid;
+        if (!$doAffiliates->find(true) || !$doClients->find(true) || $doAffiliates->agencyid != $doClients->agencyid) {
+            return false;
+        }
+
+        return !ZoneTypes::getForZone(Admin_DA::getZone($zoneId) ?? [])->isMissing();
     }
 
     public static function addPlacementZone($aVariables, $autoLinkMatchingBanners = true)

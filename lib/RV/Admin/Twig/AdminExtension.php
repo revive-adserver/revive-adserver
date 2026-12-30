@@ -12,6 +12,7 @@
 
 namespace RV\Admin\Twig;
 
+use RV\ZoneType\ZoneTypes;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -194,23 +195,26 @@ final class AdminExtension extends AbstractExtension
     }
 
     /**
-     * Same output as {ox_zone_size}.
+     * Same output as {ox_zone_size}, with the names of the zone types added by plugins.
      */
-    public function zoneSize(int|string $width, int|string $height, int|string $delivery): string
+    public function zoneSize(int|string $width, int|string $height, int|string $delivery, ?string $extZoneType = null): string
     {
-        require_once MAX_PATH . '/www/admin/lib-zones.inc.php';
 
-        $custom = match ((int) $delivery) {
-            phpAds_ZoneText => 'TextAdZone',
-            OX_ZoneVideoInstream => 'ZoneVideoInstream',
-            OX_ZoneVideoOverlay => 'ZoneVideoOverlay',
-            default => null,
-        };
+        $type = ZoneTypes::getForZone([
+            'delivery' => $delivery,
+            'ext_zonetype' => $extZoneType,
+            'width' => $width,
+            'height' => $height,
+        ]);
 
-        if (null !== $custom) {
-            return htmlspecialchars($this->translate('Custom') . ' (' . $this->translate($custom) . ')');
+        // Types can also have a fixed size which is a real one
+        if (($type->getFixedSize()[0] ?? 1) <= 0) {
+            return htmlspecialchars($this->translate('Custom') . ' (' . $type->getName() . ')');
         }
 
-        return $this->bannerSize($width, $height);
+        $name = ZoneTypes::getSizes($type)[ZoneTypes::getSizeKey($width, $height)] ?? null;
+        $size = null === $name ? $this->bannerSize($width, $height) : '<bdi>' . htmlspecialchars($name) . '</bdi>';
+
+        return null === $type->getExtZoneType() ? $size : $size . ' (' . htmlspecialchars($type->getName()) . ')';
     }
 }

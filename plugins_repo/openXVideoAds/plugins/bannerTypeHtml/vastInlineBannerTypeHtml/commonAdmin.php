@@ -29,11 +29,17 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
     abstract public function getHelpAdTypeDescription();
     private $requiredElement = [];
 
+    /** What fits in the column */
+    private const MAX_DURATION = 8388607;
+
     /** The banner form, set by buildForm() */
     private $form;
 
     /** Whether the video is streamed (RTMP), set by addVastParametersToForm() */
     private $isStreaming = false;
+
+    /** The fields to save after the banner, set by prepareVideoApiFields() */
+    private array $aApiFormFields = [];
 
     /**
      * Return the media (content) type
@@ -185,6 +191,11 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
             }
         }
 
+        $duration = $aValues['vast_video_duration'] ?? null;
+        if (!empty($duration) && !filter_var($duration, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::MAX_DURATION]])) {
+            $aErrors['vast_video_duration'] ??= 'The video duration must be a number of seconds';
+        }
+
         if (($aValues['vast_video_type'] ?? null) == 'video/webm' && ($aValues['vast_video_delivery'] ?? null) != 'progressive') {
             $aErrors['vast_video_type'] ??= 'WEBM video type is not compatible with streaming delivery';
         }
@@ -201,6 +212,95 @@ abstract class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase extends 
     public function validateForm(&$form)
     {
         return true;
+    }
+
+    protected function readVideoApiFields(array $aEntity): array
+    {
+        $aFields = $this->getStoredFields($aEntity);
+        if (isset($aFields['vast_video_outgoing_filename'])) {
+            $aDeliveryFields = [];
+            parseVideoUrl($aFields, $aDeliveryFields, $aFields);
+        }
+
+        // Zero is no companion
+        $aFields['vast_companion_banner_id'] = ($aFields['vast_companion_banner_id'] ?? null) ?: null;
+
+        return $aFields;
+    }
+
+    /**
+     * @return array<string, string> The errors by field
+     */
+    protected function validateVideoApiFields(array $aValues, array $aEntity): array
+    {
+        $this->setElementIsRequired('vast_net_connection_url', 'vast_video_delivery', VAST_VIDEO_URL_STREAMING_FORMAT);
+        $aErrors = $this->checkVideoFields($aValues);
+        if (true === $aErrors) {
+            $aErrors = [];
+        }
+
+        $companionId = $aValues['vast_companion_banner_id'];
+        if ($companionId
+            && $companionId !== (int) ($this->getStoredFields($aEntity)['vast_companion_banner_id'] ?? 0)
+            && !isset($this->getPossibleCompanions($aEntity)[$companionId])) {
+            $aErrors['vast_companion_banner_id'] = 'The banner is a video or is not in the same campaign';
+        }
+
+        return $aErrors;
+    }
+
+    /**
+     * Changes the row of the banner as the form does
+     *
+     * @param array $aValues The fields of the API, and those of the form that it doesn't have
+     */
+    protected function prepareVideoApiFields(array $aValues, array &$aEntity, int $dimensions): void
+    {
+        $aFields = $aValues + array_fill_keys([
+            'vast_video_id',
+            'vast_video_outgoing_filename',
+            'vast_overlay_height',
+            'vast_overlay_width',
+            'vast_overlay_action',
+            'vast_overlay_format',
+            'vast_overlay_text_title',
+            'vast_overlay_text_description',
+            'vast_overlay_text_call',
+            'vast_creative_type',
+        ], null);
+        $aFields['vast_element_type'] = 'singlerow';
+        $aFields['vast_companion_banner_id'] ??= 0;
+        // Empty as in the form: null would leave the current value in the table of the plugin
+        $aFields = array_map(static fn(mixed $value): mixed => $value ?? '', $aFields);
+
+        // Not the one of overlays, which deals with the files uploaded by the form
+        self::preprocessForm(!isset($aEntity['bannerid']), $aEntity['bannerid'] ?? null, $aFields, $aEntity);
+
+        $aEntity['width'] = $aEntity['height'] = $dimensions;
+        $aEntity['iframe_friendly'] = 0;
+
+        $this->aApiFormFields = $aFields;
+    }
+
+    /**
+     * @throws RuntimeException
+     */
+    protected function saveVideoApiFields(int $id): void
+    {
+        $aVariables = [];
+        if (false === $this->processForm(false, $id, $this->aApiFormFields, $aVariables)) {
+            throw new RuntimeException('The video could not be saved');
+        }
+    }
+
+    /**
+     * The copy of the fields for the delivery, to avoid a query for each banner
+     */
+    protected function getStoredFields(array $aEntity): array
+    {
+        $aFields = empty($aEntity['parameters']) ? null : unserialize($aEntity['parameters'], ['allowed_classes' => false]);
+
+        return is_array($aFields) ? $aFields : [];
     }
 
     public function getPossibleCompanions($aBannerRow)

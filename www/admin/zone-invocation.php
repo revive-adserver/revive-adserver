@@ -61,6 +61,7 @@ if ($zone = $dalZones->getZoneForInvocationForm($zoneid)) {
         'width' => $zone['width'],
         'height' => $zone['height'],
         'delivery' => $zone['delivery'],
+        'ext_zonetype' => $zone['ext_zonetype'],
         'website' => $zone['website'],
     ];
 

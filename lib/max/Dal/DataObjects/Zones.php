@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 /**
  * Table Definition for zones
  */
@@ -53,6 +55,7 @@ class DataObjects_Zones extends DB_DataObjectCommon
     public $rate;                            // DECIMAL(19,2) => openads_decimal => 1
     public $pricing;                         // VARCHAR(50) => openads_varchar => 130
     public $ext_adselection;                 // VARCHAR(255) => openads_varchar => 2
+    public $ext_zonetype;                    // VARCHAR(255) => openads_varchar => 2
     public $show_capped_no_cookie;           // TINYINT(4) => openads_tinyint => 129
 
     /* Static get */
@@ -81,11 +84,44 @@ class DataObjects_Zones extends DB_DataObjectCommon
         'session_capping' => 0,
         'what' => '',
         'pricing' => 'CPM',
+        'ext_zonetype' => OX_DATAOBJECT_NULL,
         'show_capped_no_cookie' => 0,
     ];
 
     /* the code above is auto generated do not remove the tag below */
     ###END_AUTOCODE
+
+    public function insert()
+    {
+        $this->setExtZoneType();
+
+        return parent::insert();
+    }
+
+    public function update($dataObject = false)
+    {
+        $this->setExtZoneType();
+
+        return parent::update($dataObject);
+    }
+
+    /**
+     * Keeps "ext_zonetype" in line with "delivery", for the code that only sets the latter
+     */
+    private function setExtZoneType(): void
+    {
+        if (!isset($this->delivery)) {
+            return;
+        }
+
+        $extZoneType = ZoneTypes::getExtZoneType((int) $this->delivery, $this->ext_zonetype);
+
+        if (null !== $extZoneType) {
+            $this->ext_zonetype = $extZoneType;
+        } elseif (isset($this->ext_zonetype)) {
+            $this->ext_zonetype = OX_DATAOBJECT_NULL;
+        }
+    }
 
     /**
      * ON DELETE CASCADE is handled by parent class but we have

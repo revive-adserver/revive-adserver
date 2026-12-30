@@ -57,6 +57,23 @@ class OA_Dll_ZoneInfo extends OA_Info
     var $type;
 
     /**
+     * This field provides the component identifier of the type of the zone, for the types
+     * added by plugins, e.g. zoneTypes:vastInlineBannerTypeHtml:inline.
+     *
+     * @var string $extZoneType
+     */
+    var $extZoneType;
+
+    /**
+     * This field provides the values of the fields added by the plugin of the type, by name:
+     * getZoneTypes() tells which ones there are. Files are arrays with "filename" and "content", but
+     * only the former is there when they're read.
+     *
+     * @var array $extFields
+     */
+    var $extFields;
+
+    /**
      * The width variable is the width of the zone.
      *
      * @var integer $width
@@ -127,7 +144,7 @@ class OA_Dll_ZoneInfo extends OA_Info
      *
      */
     function setDefaultForAdd() {
-        if (is_null($this->type)) {
+        if (is_null($this->type) && empty($this->extZoneType)) {
             $this->type = 0;
         }
 
@@ -170,6 +187,8 @@ class OA_Dll_ZoneInfo extends OA_Info
                     'publisherId' => 'integer',
                     'zoneName' => 'string',
                     'type' => 'integer',
+                    'extZoneType' => 'string',
+                    'extFields' => 'struct',
                     'width' => 'integer',
                     'height' => 'integer',
                     'capping' => 'integer',

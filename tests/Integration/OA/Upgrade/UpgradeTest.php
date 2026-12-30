@@ -237,6 +237,11 @@ class UpgradeTest extends TestCase
         $this->assertEquals($oUpgrade->getUpgradePackageList('6.2.0-beta3', $aVersions), array_slice($aExpected, 6));
         $this->assertEquals(['openads_upgrade_6.2.0.xml'], $oUpgrade->getUpgradePackageList('6.2.0-rc1', $aVersions));
         $this->assertEquals([], $oUpgrade->getUpgradePackageList('6.2.0', $aVersions));
+
+        // Development versions come before the packages of the same version
+        $this->assertEquals(array_slice($aExpected, 2), $oUpgrade->getUpgradePackageList('6.2.0-dev', $aVersions));
+        $this->assertEquals(array_slice($aExpected, 2), $oUpgrade->getUpgradePackageList('6.1.1-dev', $aVersions));
+        $this->assertEquals(array_slice($aExpected, 8), $oUpgrade->getUpgradePackageList('6.2.0-rc1-dev', $aVersions));
     }
 
     /**

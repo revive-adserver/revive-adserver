@@ -2028,7 +2028,8 @@ class OA_Upgrade
      */
     public function getUpgradePackageList($verPrev, $aVersions = null)
     {
-        $verPrev = RV::stripVersion($verPrev);
+        // Development versions come before any package of the same version, not after
+        $verPrev = RV::stripVersion($verPrev, ['dev']);
         $aFiles = [];
         if (is_array($aVersions)) {
             ksort($aVersions, SORT_NUMERIC);

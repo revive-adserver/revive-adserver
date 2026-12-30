@@ -207,6 +207,7 @@ class ZonesTest extends DalTestCase
             'height' => 5,
             'width' => 10,
             'delivery' => 1,
+            'ext_zonetype' => null,
             'website' => 'http://example.com',
         ];
         $aActual = $this->dalZones->getZoneForInvocationForm($zoneId);

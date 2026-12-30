@@ -10,6 +10,10 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\Extension\Api\ApiFieldsInterface;
+use RV\Extension\Api\ApiFieldsTrait;
+use RV_Plugins\openXBannerTypes\Html5Fields;
+
 require_once RV_PATH . '/lib/RV.php';
 
 require_once MAX_PATH . '/lib/OA.php';
@@ -21,13 +25,24 @@ require_once MAX_PATH . '/lib/max/Plugin/Translation.php';
  *
  * @package    OpenXPlugin
  * @subpackage Plugins_BannerTypes
+ *
+ * @implements ApiFieldsInterface<Html5Fields>
  */
-class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
+class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML implements ApiFieldsInterface
 {
+    use ApiFieldsTrait;
+
     /**
      * @var \RV\Manager\Html5ZipManager
      */
     private $manager;
+
+    /**
+     * The package sent through the API, deleted once closed
+     *
+     * @var resource|null
+     */
+    private $file;
 
     /**
      * Return type of plugin
@@ -107,42 +122,110 @@ class Plugins_BannerTypeHTML_oxHtml_html5 extends Plugins_BannerTypeHTML
     public function checkNewUploadedFile($aFields)
     {
         if (!empty($_FILES['html5zip']) && !empty($_FILES['html5zip']['size']) && $aFields['rhtml5zip'] == 't') {
-            try {
-                $this->manager = RV_getContainer()->get('html5.zip.manager');
-                $this->manager->open($_FILES['html5zip']['tmp_name']);
-            } catch (\Exception $e) {
-                return [
-                    'html5zip_group' => $e->getMessage(),
-                ];
-            }
-
-            [$width, $height] = $this->getUploadSize($aFields);
-            if ($width < 1 || $height < 1) {
-                return ['size' => $GLOBALS['strHtml5SizeRequired']];
-            }
+            return $this->openPackage($_FILES['html5zip']['tmp_name'], $aFields) ?: true;
         }
 
         return true;
     }
 
+    /**
+     * @return array<string, string> The errors by form field
+     */
+    private function openPackage(string $path, array $aFields): array
+    {
+        try {
+            $this->manager = RV_getContainer()->get('html5.zip.manager');
+            $this->manager->open($path);
+        } catch (\Exception $e) {
+            return ['html5zip_group' => $e->getMessage()];
+        }
+
+        [$width, $height] = $this->getUploadSize($aFields);
+        if ($width < 1 || $height < 1) {
+            return ['size' => $GLOBALS['strHtml5SizeRequired']];
+        }
+
+        return [];
+    }
+
     public function preprocessForm($insert, $bannerid, &$aFields, &$aVariables)
     {
         if (null !== $this->manager) {
-            [$aVariables['width'], $aVariables['height']] = $this->getUploadSize($aFields);
-
-            $aVariables['filename'] = $this->manager->copyToWebdir();
-
-            $aVariables['parameters'] = serialize([
-                'html5_name' => $_FILES['html5zip']['name'],
-                'html5_size' => $_FILES['html5zip']['size'],
-            ]);
+            $this->storePackage($_FILES['html5zip']['name'], $_FILES['html5zip']['size'], $aFields, $aVariables);
         }
 
+        $this->setBannerDefaults($aVariables);
+
+        return true;
+    }
+
+    public function getApiFieldsClass(): string
+    {
+        return Html5Fields::class;
+    }
+
+    public function readApiFields(array $aEntity): array
+    {
+        if (empty($aEntity['filename'])) {
+            return [];
+        }
+
+        $aParameters = empty($aEntity['parameters']) ? null : unserialize($aEntity['parameters'], ['allowed_classes' => false]);
+
+        return ['html5zip' => ['filename' => $aParameters['html5_name'] ?? $aEntity['filename']]];
+    }
+
+    public function validateApiFields(object $fields, array $aEntity): array
+    {
+        if (!isset($fields->html5zip->content)) {
+            return [];
+        }
+
+        $this->file = tmpfile();
+        if (!$this->file || strlen($fields->html5zip->content) !== fwrite($this->file, $fields->html5zip->content)) {
+            return ['html5zip' => $GLOBALS['strErrorStoringFile']];
+        }
+
+        $aErrors = $this->openPackage(stream_get_meta_data($this->file)['uri'], $aEntity);
+
+        return [] === $aErrors ? [] : ['html5zip' => reset($aErrors)];
+    }
+
+    public function prepareApiFields(object $fields, array &$aEntity): void
+    {
+        if (isset($fields->html5zip->content)) {
+            try {
+                $this->storePackage($fields->html5zip->filename, strlen($fields->html5zip->content), $aEntity, $aEntity);
+            } catch (\Exception) {
+                throw new RuntimeException($GLOBALS['strErrorStoringFile']);
+            } finally {
+                $this->file = null;
+            }
+        }
+
+        $this->setBannerDefaults($aEntity);
+    }
+
+    /**
+     * Stores the open package
+     */
+    private function storePackage(string $name, int $size, array $aFields, array &$aVariables): void
+    {
+        [$aVariables['width'], $aVariables['height']] = $this->getUploadSize($aFields);
+
+        $aVariables['filename'] = $this->manager->copyToWebdir();
+
+        $aVariables['parameters'] = serialize([
+            'html5_name' => $name,
+            'html5_size' => $size,
+        ]);
+    }
+
+    private function setBannerDefaults(array &$aVariables): void
+    {
         $aVariables['content_type'] = 'html';
         $aVariables['adserver'] = 'none';
         $aVariables['iframe_friendly'] = false;
-
-        return true;
     }
 
     private function getUploadSize($aFields): array

@@ -26,6 +26,7 @@
             <file path="{MODULEPATH}apVideo/">vast2.delivery.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/apVideo/">Network.class.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/apVideo/">Network.delivery.php</file>
+            <file path="{MODULEPATH}apVideo/">NetworkVideoFields.php</file>
         </files>
 
         <schema>

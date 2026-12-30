@@ -18,6 +18,10 @@
  *    You should have received a copy of the GNU General Public License
  *    along with the plug-in.  If not, see <http://www.gnu.org/licenses/>.
  */
+
+use RV\Extension\Api\ApiFieldsInterface;
+use RV_Plugins\openXVideoAds\InlineVideoFields;
+
 require_once RV_PATH . '/lib/RV.php';
 
 require_once MAX_PATH . '/plugins/bannerTypeHtml/vastInlineBannerTypeHtml/common.php';
@@ -29,8 +33,10 @@ require_once MAX_PATH . '/lib/max/Plugin/Common.php';
 /**
  * @package    OpenXPlugin
  * @subpackage Plugins_BannerTypes
+ *
+ * @implements ApiFieldsInterface<InlineVideoFields>
  */
-class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastInlineHtml extends Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase
+class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastInlineHtml extends Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastBase implements ApiFieldsInterface
 {
     public function getBannerShortName()
     {
@@ -91,6 +97,31 @@ class Plugins_BannerTypeHTML_vastInlineBannerTypeHtml_vastInlineHtml extends Plu
 
         $this->addThirdPartyImpressionTracking($form);
         $this->addVastCompanionsToForm($form, $selectableCompanions);
+    }
+
+    public function getApiFieldsClass(): string
+    {
+        return InlineVideoFields::class;
+    }
+
+    public function readApiFields(array $aEntity): array
+    {
+        return $this->readVideoApiFields($aEntity);
+    }
+
+    public function validateApiFields(object $fields, array $aEntity): array
+    {
+        return $this->validateVideoApiFields(get_object_vars($fields), $aEntity);
+    }
+
+    public function prepareApiFields(object $fields, array &$aEntity): void
+    {
+        $this->prepareVideoApiFields(get_object_vars($fields), $aEntity, VAST_INLINE_DIMENSIONS);
+    }
+
+    public function saveApiFields(int $id, object $fields): void
+    {
+        $this->saveVideoApiFields($id);
     }
 
     public function onEnable()

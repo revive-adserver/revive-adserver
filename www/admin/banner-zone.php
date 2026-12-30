@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 // Require the initialisation file
 require_once '../../init.php';
 
@@ -184,6 +186,7 @@ if ($aAd['type'] == 'txt') {
             MAX_ZoneClick,
             OX_ZoneVideoInstream,
             OX_ZoneVideoOverlay,
+            RV_ZonePlugin,
         ];
         $aExtraParams['zone_type'] = implode(',', $aTypes);
     }
@@ -211,10 +214,15 @@ $aWebsites = [];
 foreach ($aPublishers as $publisherId => $aPublisher) {
     $aZones = Admin_DA::getZones($aParams + $aExtraParams + ['publisher_id' => $publisherId], true);
 
-    // Filter out zones by name
+    // Filter out zones by name, and those that can't be linked because of their type
     $aZones = array_filter(
         $aZones,
-        function ($aZone) use ($zoneFilterZone) {
+        function ($aZone) use ($zoneFilterZone, $aLinkedZones, $aAd) {
+            $oZoneType = ZoneTypes::getForZone($aZone);
+            if (!isset($aLinkedZones[$aZone['zone_id']]) && ($oZoneType->isMissing() || !$oZoneType->acceptsBanner($aAd))) {
+                return false;
+            }
+
             if (!empty($zoneFilterZone)) {
                 return strstr($aZone['name'], (string) $zoneFilterZone);
             }

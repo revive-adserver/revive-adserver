@@ -167,6 +167,8 @@ class XmlRpcUtils
     {
         $aFieldTypes = $oInfoObject->getFieldsTypes();
         $aInfoData = array_intersect_key((array) $oInfoObject, $aFieldTypes);
+        // API v1 doesn't have the fields of plugins
+        unset($aInfoData['extFields']);
         $aReturnData = [];
 
         foreach ($aInfoData as $fieldName => $fieldValue) {
@@ -193,6 +195,8 @@ class XmlRpcUtils
     public static function getEntityWithNotNullFields(&$oInfoObject)
     {
         $aInfoData = $oInfoObject->toArray();
+        // API v1 doesn't have the fields of plugins
+        unset($aInfoData['extFields']);
         $aReturnData = [];
 
         foreach ($aInfoData as $fieldName => $fieldValue) {

@@ -79,10 +79,45 @@ class XmlRpcUtils
                 $value = $variable->format('%Y%m%d') . 'T00:00:00';
                 return new XML_RPC_Value($value, $GLOBALS['XML_RPC_DateTime']);
 
+            case 'struct':
+                return self::encodeValue($variable);
+
             case 'custom':
                 return $variable;
         }
         die('Unsupported Xml Rpc type \'' . $type . '\'');
     }
 
+    /**
+     * Encodes a value with its PHP type: unlike XML_RPC_encode(), strings are never dates, and
+     * are in Base64 only when they're binary.
+     *
+     * @param mixed $value
+     *
+     * @return XML_RPC_Value
+     */
+    public static function encodeValue($value)
+    {
+        if (is_array($value)) {
+            $isList = array_keys($value) === array_keys(array_keys($value));
+
+            return new XML_RPC_Value(
+                array_map(array('XmlRpcUtils', 'encodeValue'), $value),
+                $GLOBALS[$isList ? 'XML_RPC_Array' : 'XML_RPC_Struct']
+            );
+        }
+        if (is_bool($value)) {
+            return new XML_RPC_Value($value, $GLOBALS['XML_RPC_Boolean']);
+        }
+        if (is_int($value)) {
+            return new XML_RPC_Value($value, $GLOBALS['XML_RPC_Int']);
+        }
+        if (is_float($value)) {
+            return new XML_RPC_Value($value, $GLOBALS['XML_RPC_Double']);
+        }
+
+        $isBinary = !preg_match('/^[^\x00-\x08\x0B\x0C\x0E-\x1F]*$/Du', (string) $value);
+
+        return new XML_RPC_Value((string) $value, $GLOBALS[$isBinary ? 'XML_RPC_Base64' : 'XML_RPC_String']);
+    }
 }

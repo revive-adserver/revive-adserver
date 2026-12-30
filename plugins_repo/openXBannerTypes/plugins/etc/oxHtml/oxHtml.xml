@@ -20,6 +20,7 @@
             <file path="{MODULEPATH}bannerTypeHtml/oxHtml/">genericHtml.delivery.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/oxHtml/">html5.class.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/oxHtml/">html5.delivery.php</file>
+            <file path="{MODULEPATH}openXBannerTypes/">Html5Fields.php</file>
         </files>
 
         <components>

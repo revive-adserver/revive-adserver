@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 require_once RV_PATH . '/lib/RV.php';
 
 require_once MAX_PATH . '/lib/OA.php';
@@ -314,6 +316,21 @@ class MAX_Admin_Invocation
         ];
 
         $invocationTags = OX_Component::getComponents('invocationTags');
+
+        if (is_array($extra) && isset($extra['delivery'])) {
+            $oZoneType = ZoneTypes::getForZone($extra);
+            if ($oZoneType->isMissing()) {
+                $aForm['header_html'] = '<p>' . htmlspecialchars($GLOBALS['strZoneTypeMissingInvocation']) . '</p>';
+
+                return $aForm;
+            }
+            $invocationTags = array_filter($invocationTags, $oZoneType->acceptsInvocationTag(...), ARRAY_FILTER_USE_KEY);
+            if ([] === $invocationTags) {
+                $aForm['header_html'] = '<p>' . htmlspecialchars($GLOBALS['strZoneTypeNoInvocation']) . '</p>';
+
+                return $aForm;
+            }
+        }
 
         // Pop-up, interstitial and email zones have a tag type of their own, the others a choice
         if (!is_array($extra) || !in_array($extra['delivery'] ?? null, [phpAds_ZoneInterstitial, phpAds_ZonePopup, MAX_ZoneEmail], false)) {

@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 // Require the initialisation file
 require_once '../../init.php';
 
@@ -76,7 +78,8 @@ if (preg_match("/^zone:([0-9]+)$/D", $aZone['chain'], $regs)) {
 /*-------------------------------------------------------*/
 /* MAIN REQUEST PROCESSING                               */
 /*-------------------------------------------------------*/
-//build zone adv form
+//build zone adv form, with the fields added by the plugin of the zone type
+$oComponent = ZoneTypes::getForZone($aZone);
 $zoneForm = buildZoneForm($aZone, $oComponent);
 
 if ($zoneForm->validate()) {
@@ -129,7 +132,7 @@ function buildZoneForm($aZone, $oComponent = null)
 
 function buildChainSettingsFormSection($form, $aZone)
 {
-    if ($aZone['delivery'] == MAX_ZoneEmail) {
+    if (!ZoneTypes::getForZone($aZone)->supportsChaining()) {
         return [];
     }
 
@@ -172,52 +175,37 @@ function buildChainSettingsFormSection($form, $aZone)
 
 function buildAppendFormSection($form, $aZone)
 {
-    if ($aZone['delivery'] == phpAds_ZoneBanner || $aZone['delivery'] == phpAds_ZoneText) {
-        $form->addElement('header', 'header_append', $GLOBALS['strAppendSettings']);
-        $form->addElement('hidden', 'appendsave', 1);
-        $form->addElement('hidden', 'appendtype', phpAds_ZoneAppendRaw);
-
-        $form->addElement(
-            'advcheckbox',
-            'forceappend',
-            null,
-            $GLOBALS['strZoneAppendNoBanner'],
-            null,
-            ["f", "t"],
-        );
+    if (!ZoneTypes::getForZone($aZone)->supportsAppend()) {
+        return;
     }
 
-    if ($aZone['delivery'] == phpAds_ZoneBanner) {
-        $form->addElement(
-            'textarea',
-            'prepend',
-            $GLOBALS['strZonePrependHTML'],
-            ['class' => 'code x-large'],
-        );
-        $form->addElement(
-            'textarea',
-            'append',
-            $GLOBALS['strZoneAppend'],
-            ['class' => 'code x-large'],
-        );
-    } elseif ($aZone['delivery'] == phpAds_ZoneText) {
-        // It isn't possible to append other banners to text zones, but
-        // it is possible to prepend and append regular HTML code for
-        // determining the layout of the text ad zone
-        $form->addElement(
-            'textarea',
-            'prepend',
-            $GLOBALS['strZonePrependHTML'],
-            ['class' => 'code x-large'],
-        );
+    $form->addElement('header', 'header_append', $GLOBALS['strAppendSettings']);
+    $form->addElement('hidden', 'appendsave', 1);
+    $form->addElement('hidden', 'appendtype', phpAds_ZoneAppendRaw);
 
-        $form->addElement(
-            'textarea',
-            'append',
-            $GLOBALS['strZoneAppend'],
-            ['class' => 'code x-large'],
-        );
-    }
+    $form->addElement(
+        'advcheckbox',
+        'forceappend',
+        null,
+        $GLOBALS['strZoneAppendNoBanner'],
+        null,
+        ["f", "t"],
+    );
+
+    // Other banners can't be prepended or appended, but regular HTML code can,
+    // e.g. to determine the layout of the text zones
+    $form->addElement(
+        'textarea',
+        'prepend',
+        $GLOBALS['strZonePrependHTML'],
+        ['class' => 'code x-large'],
+    );
+    $form->addElement(
+        'textarea',
+        'append',
+        $GLOBALS['strZoneAppend'],
+        ['class' => 'code x-large'],
+    );
 }
 
 function buildAlgorithmFormSection($form, $aZone)
@@ -260,7 +248,7 @@ function zoneAdvancedProcessForm($aZone, $form, $oComponent = null)
     $doZones->get($aFields['zoneid']);
 
     // QuickForm validates submitted chain targets against the options shown in the form.
-    if ($doZones->delivery != MAX_ZoneEmail && $aFields['chaintype'] == '1' && !empty($aFields['chainzone'])) {
+    if (ZoneTypes::getForZone($doZones->toArray())->supportsChaining() && $aFields['chaintype'] == '1' && !empty($aFields['chainzone'])) {
         $chain = 'zone:' . $aFields['chainzone'];
     } else {
         $chain = '';

@@ -27,6 +27,8 @@ while "deliver another zone" is chosen, as admin/zone-advanced.html did.
     var saved = document.getElementById('rv-zone-size');
     var savedWidth = saved ? saved.getAttribute('data-rv-zone-width') : null;
     var savedHeight = saved ? saved.getAttribute('data-rv-zone-height') : null;
+    // Whether the size comes from the type of the zone, rather than from the user
+    var hasOwnSizes = false;
     var show = function (id, on) { var box = document.getElementById(id); if (box) { box.hidden = !on; } };
 
     var chainZone = document.getElementById('chaintype-z');
@@ -38,10 +40,40 @@ while "deliver another zone" is chosen, as admin/zone-advanced.html did.
         chain();
     }
 
-    // Text ads and video zones have no size
-    var sizeless = ['delivery-t', 'delivery-vi', 'delivery-vo'];
-    function setSizeEnabled(enabled) {
-        sizeTypes.concat([el.width, el.height, el.size]).forEach(function (c) { if (c) { c.disabled = !enabled; } });
+    function setSize(size) {
+        var parts = size.split('x');
+        el.width.value = parts[0] === '-1' ? '*' : parts[0];
+        el.height.value = parts[1] === '-1' ? '*' : parts[1];
+    }
+
+    // The types added by plugins can have their own sizes: custom ones are not for them
+    function setCustomAllowed(allowed) {
+        if (sizeTypes[0]) { sizeTypes[0].closest('label').hidden = !allowed; }
+        if (sizeTypes[1]) { sizeTypes[1].closest('.flex').hidden = !allowed; }
+    }
+
+    function setSizes(sizes, custom) {
+        var current = [el.width.value, el.height.value].join('x').replace(/\*/g, '-1');
+        el.size.replaceChildren.apply(el.size, sizes.map(function (size) { return new Option(size[1], size[0]); }));
+        el.size.value = current;
+        if (el.size.selectedIndex < 0) { el.size.value = custom ? '-' : sizes[0][0]; }
+        if (sizeTypes[1]) { sizeTypes[el.size.value === '-' ? 1 : 0].checked = true; }
+        if (el.size.value !== '-') { setSize(el.size.value); }
+    }
+
+    // Some zone types have a fixed size, or none, e.g. text ads and video (see zone-edit.php)
+    function setZoneType(radio) {
+        var fixed = radio.getAttribute('data-rv-fixed-size');
+        var sizes = radio.getAttribute('data-rv-sizes');
+        sizeTypes.concat([el.width, el.height, el.size]).forEach(function (c) { if (c) { c.disabled = fixed !== null; } });
+        if (!el.size || !el.width || !el.height) { return; }
+        if (fixed) { setSize(fixed); }
+        if (sizes || fixed || hasOwnSizes) {
+            setSizes(JSON.parse(sizes || el.size.getAttribute('data-rv-standard-sizes')), !sizes);
+        }
+        hasOwnSizes = Boolean(sizes || fixed);
+        setCustomAllowed(!sizes);
+        sizeChangeMessage();
     }
 
     function sizeChangeMessage() {
@@ -50,7 +82,11 @@ while "deliver another zone" is chosen, as admin/zone-advanced.html did.
     }
 
     Array.prototype.forEach.call(form.querySelectorAll('input[name="delivery"]'), function (radio) {
-        radio.addEventListener('click', function () { setSizeEnabled(sizeless.indexOf(radio.id) === -1); });
+        radio.addEventListener('change', function () { setZoneType(radio); });
+        if (radio.checked && radio.hasAttribute('data-rv-sizes')) {
+            hasOwnSizes = true;
+            setCustomAllowed(false);
+        }
         radio.addEventListener('change', function () { show('warning_change_zone_type', false); });
     });
 
@@ -58,9 +94,7 @@ while "deliver another zone" is chosen, as admin/zone-advanced.html did.
         el.size.addEventListener('change', function () {
             var size = el.size.value;
             if (size !== '-') {
-                var parts = size.split('x');
-                el.height.value = parts.pop();
-                el.width.value = parts.pop();
+                setSize(size);
                 if (sizeTypes[0]) { sizeTypes[0].checked = true; }
             } else if (sizeTypes[1]) {
                 sizeTypes[1].checked = true;

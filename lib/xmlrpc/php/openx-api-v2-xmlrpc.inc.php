@@ -701,6 +701,17 @@ class OA_Api_Xmlrpc
     }
 
     /**
+     * This method returns the types of banners that can be set: "extFields" are the
+     * fields of their plugins, which are sent in the field of the same name.
+     *
+     * @return array
+     */
+    function getBannerTypes()
+    {
+        return $this->_sendWithSession('ox.getBannerTypes');
+    }
+
+    /**
      * This method returns BannerInfo for a specified banner.
      *
      * @param int $bannerId
@@ -1138,6 +1149,18 @@ class OA_Api_Xmlrpc
     function modifyZone(&$oZoneInfo)
     {
         return (bool) $this->_sendWithSession('ox.modifyZone', array(&$oZoneInfo));
+    }
+
+    /**
+     * This method returns the types of zones that can be set: "extFields" are the
+     * fields of their plugins, which are sent in the field of the same name, and
+     * "sizes" are the only ones they can have, for the types that have a list.
+     *
+     * @return array
+     */
+    function getZoneTypes()
+    {
+        return $this->_sendWithSession('ox.getZoneTypes');
     }
 
     /**

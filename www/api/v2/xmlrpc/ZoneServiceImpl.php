@@ -386,4 +386,23 @@ class ZoneServiceImpl extends BaseServiceImpl
 
         return false;
     }
+
+    /**
+     * The getZoneTypes method returns the types of zones that can be set, with
+     * the fields of their plugins.
+     *
+     * @access public
+     *
+     * @param string $sessionId
+     * @param array|null &$aTypes
+     *
+     * @return boolean
+     */
+    public function getZoneTypes($sessionId, &$aTypes)
+    {
+        if ($this->verifySession($sessionId)) {
+            return $this->_validateResult($this->_dllZone->getZoneTypes($aTypes));
+        }
+        return false;
+    }
 }

@@ -754,6 +754,8 @@ class AdminDATest extends DalTestCase
         unset($aZone1['show_capped_no_cookie']);
         $aZone1 = array_filter($aZone1, fn($value): bool => (string) $value !== '');
 
+        $aZone1['ext_zonetype'] = null;
+
         $aZone2 = Admin_DA::getZones(['zone_id' => $ret]);
         /*
         Array

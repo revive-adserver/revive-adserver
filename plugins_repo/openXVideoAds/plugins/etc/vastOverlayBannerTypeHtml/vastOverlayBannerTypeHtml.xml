@@ -18,6 +18,8 @@
         <files>
             <file path="{MODULEPATH}bannerTypeHtml/vastOverlayBannerTypeHtml/">vastOverlayHtml.class.php</file>
             <file path="{MODULEPATH}bannerTypeHtml/vastOverlayBannerTypeHtml/">vastOverlayHtml.delivery.php</file>
+            <file path="{MODULEPATH}openXVideoAds/">OverlayVideoFields.php</file>
+            <file path="{MODULEPATH}zoneTypes/vastOverlayBannerTypeHtml/">overlay.class.php</file>
         </files>
 
         <configuration>

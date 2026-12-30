@@ -499,6 +499,7 @@ class OA_DB_DataObject_Generator extends DB_DataObject_Generator
             'email_updated',
             'advertiser_account_id',
             'website_account_id',
+            'ext_zonetype',
         ];
 
         $aDefaults = [];

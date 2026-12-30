@@ -10,6 +10,8 @@
 +---------------------------------------------------------------------------+
 */
 
+use RV\ZoneType\ZoneTypes;
+
 // Require the initialisation file
 require_once '../../init.php';
 
@@ -99,12 +101,13 @@ $zone['affiliateid'] = $affiliateid;
 /*-------------------------------------------------------*/
 /* MAIN REQUEST PROCESSING                               */
 /*-------------------------------------------------------*/
-//build form
+//build form, with the fields added by the plugin of the zone type
+$oComponent = ZoneTypes::getForZone($zone);
 $zoneForm = buildZoneForm($zone, $oComponent);
 
 if ($zoneForm->validate()) {
     //process submitted values
-    $errors = processForm($zoneForm, $oComponent);
+    $errors = processForm($zoneForm, $zone);
 
     if (!empty($errors)) {
     }
@@ -118,7 +121,6 @@ displayZoneEditPage($zone, $zoneForm, $errors);
 /*-------------------------------------------------------*/
 function buildZoneForm($zone, $oComponent = null)
 {
-    global $conf;
     $newZone = empty($zone['zoneid']);
 
     $form = new OA_Admin_UI_Component_Form("zoneform", "POST", $_SERVER['SCRIPT_NAME']);
@@ -131,93 +133,37 @@ function buildZoneForm($zone, $oComponent = null)
     $form->addElement('text', 'description', $GLOBALS['strDescription']);
 
     //zone type group
-    $zoneTypes[] = $form->createElement(
-        'radio',
-        'delivery',
-        '',
-        "<img src='" . OX::assetPath() . "/images/icon-zone.gif' align='absmiddle'>&nbsp;" . $GLOBALS['strBannerButtonRectangle'],
-        phpAds_ZoneBanner,
-        ['id' => 'delivery-b',
-            'onClick' => 'phpAds_formEnableSize();',
-            'onChange' => 'oa_hide("warning_change_zone_type");'],
-    );
-    if ($zone['delivery'] == phpAds_ZoneInterstitial) {
+    $zoneTypes = [];
+    foreach (ZoneTypes::getSelectable($zone) as $typeId => $oZoneType) {
+        $aAttributes = ['id' => 'delivery-' . strtr($typeId, ':', '-')];
+        // The sizes are used by rv-admin-zone.js
+        $aFixedSize = $oZoneType->getFixedSize();
+        $aTypeSizes = ZoneTypes::getSizes($oZoneType, $newZone ? null : $zone);
+        if (null !== $aFixedSize) {
+            $aAttributes['data-rv-fixed-size'] = $aFixedSize[0] > 0 ? implode('x', $aFixedSize) : '';
+        } elseif (null !== $aTypeSizes) {
+            $aAttributes['data-rv-sizes'] = getSizesAttribute($aTypeSizes);
+        }
         $zoneTypes[] = $form->createElement(
             'radio',
             'delivery',
             '',
-            "<img src='" . OX::assetPath() . "/images/icon-interstitial.gif' align='absmiddle'>&nbsp;" . $GLOBALS['strInterstitial'],
-            phpAds_ZoneInterstitial,
-            ['id' => 'delivery-i',
-                'onClick' => 'phpAds_formEnableSize();',
-                'onChange' => 'oa_hide("warning_change_zone_type");'],
-        );
-    }
-    if ($zone['delivery'] == phpAds_ZonePopup) {
-        $zoneTypes[] = $form->createElement(
-            'radio',
-            'delivery',
-            '',
-            "<img src='" . OX::assetPath() . "/images/icon-popup.gif' align='absmiddle'>&nbsp;" . $GLOBALS['strPopup'],
-            phpAds_ZonePopup,
-            ['id' => 'delivery-p',
-                'onClick' => 'phpAds_formEnableSize();',
-                'onChange' => 'oa_hide("warning_change_zone_type");'],
-        );
-    }
-    $zoneTypes[] = $form->createElement(
-        'radio',
-        'delivery',
-        '',
-        "<img src='" . OX::assetPath() . "/images/icon-textzone.gif' align='absmiddle'>&nbsp;" . $GLOBALS['strTextAdZone'],
-        phpAds_ZoneText,
-        ['id' => 'delivery-t', 'onClick' => 'phpAds_formDisableSize();',
-            'onChange' => 'oa_hide("warning_change_zone_type");'],
-    );
-    $zoneTypes[] = $form->createElement(
-        'radio',
-        'delivery',
-        '',
-        "<img src='" . OX::assetPath() . "/images/icon-zone-email.gif' align='absmiddle'>&nbsp;" . $GLOBALS['strEmailAdZone'],
-        MAX_ZoneEmail,
-        ['id' => 'delivery-e', 'onClick' => 'phpAds_formEnableSize();',
-            'onChange' => 'oa_hide("warning_change_zone_type");'],
-    );
-    if (!empty($conf['allowedBanners']['video'])) {
-        $zoneTypes[] = $form->createElement(
-            'radio',
-            'delivery',
-            '',
-            "<img src='" . OX::assetPath() . "/images/icon-zone-video-instream.png' align='absmiddle'>&nbsp;" . $GLOBALS['strZoneVideoInstream'],
-            OX_ZoneVideoInstream,
-            ['id' => 'delivery-vi', 'onClick' => 'phpAds_formDisableSize();',
-                'onChange' => 'oa_hide("warning_change_zone_type");'],
-        );
-        $zoneTypes[] = $form->createElement(
-            'radio',
-            'delivery',
-            '',
-            "<img src='" . OX::assetPath() . "/images/icon-zone-video-overlay.png' align='absmiddle'>&nbsp;" . $GLOBALS['strZoneVideoOverlay'],
-            OX_ZoneVideoOverlay,
-            ['id' => 'delivery-vo', 'onClick' => 'phpAds_formDisableSize();',
-                'onChange' => 'oa_hide("warning_change_zone_type");'],
+            htmlspecialchars($oZoneType->getName()),
+            $typeId,
+            $aAttributes,
         );
     }
     $form->addGroup($zoneTypes, 'zone_types', $GLOBALS['strZoneType'], "<br/>");
 
     //size
     global $phpAds_IAB;
-    switch ($zone['delivery']) {
-        case phpAds_ZoneText:
-        case OX_ZoneVideoInstream:
-        case OX_ZoneVideoOverlay:
-            $sizeDisabled = true;
-            $zone['width'] = '*';
-            $zone['height'] = '*';
-            break;
-        default:
-            $sizeDisabled = false;
-            break;
+    // The sizes are those of the submitted type, if any
+    $oSizeType = ZoneTypes::getSelectable($zone)[$_POST['delivery'] ?? ''] ?? ZoneTypes::getForZone($zone);
+    $aFixedSize = $oSizeType->getFixedSize();
+    $aTypeSizes = ZoneTypes::getSizes($oSizeType, $newZone ? null : $zone);
+    $sizeDisabled = null !== $aFixedSize;
+    if ($sizeDisabled) {
+        [$zone['width'], $zone['height']] = $aFixedSize[0] > 0 ? $aFixedSize : ['*', '*'];
     }
 
     $aDefaultSize['radio'] = $form->createElement(
@@ -237,8 +183,12 @@ function buildZoneForm($zone, $oComponent = null)
         'select',
         'size',
         null,
-        $iabSizes,
-        ['onchange' => 'phpAds_formSelectSize(this); oa_sizeChangeUpdateMessage("warning_change_zone_size");', 'class' => 'medium'],
+        $aTypeSizes ?? $iabSizes,
+        [
+            'onchange' => 'phpAds_formSelectSize(this); oa_sizeChangeUpdateMessage("warning_change_zone_size");',
+            'class' => 'medium',
+            'data-rv-standard-sizes' => getSizesAttribute($iabSizes),
+        ],
     );
 
 
@@ -306,9 +256,13 @@ function buildZoneForm($zone, $oComponent = null)
 
     //set form values
     $form->setDefaults($zone);
+    $form->setDefaults(['delivery' => ZoneTypes::getForZone($zone)->getTypeId()]);
 
     //sizes radio
-    if (phpAds_sizeExists($zone['width'], $zone['height'])) {
+    if (null !== $aTypeSizes) {
+        $size = ZoneTypes::getSizeKey($zone['width'], $zone['height']);
+        $sizeType = 'default';
+    } elseif (phpAds_sizeExists($zone['width'], $zone['height'])) {
         $size = $zone['width'] . "x" . $zone['height'];
         $sizeType = 'default';
     } else {
@@ -321,6 +275,16 @@ function buildZoneForm($zone, $oComponent = null)
     return $form;
 }
 
+/**
+ * The sizes as a list, as the order of the keys of an object is up to the browser
+ *
+ * @param array<string, string> $aSizes
+ */
+function getSizesAttribute(array $aSizes): string
+{
+    return json_encode(array_map(null, array_keys($aSizes), array_values($aSizes)), JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+}
+
 
 /*-------------------------------------------------------*/
 /* Process submitted form                                */
@@ -329,33 +293,33 @@ function buildZoneForm($zone, $oComponent = null)
  * Processes submit values of zone form
  *
  * @param OA_Admin_UI_Component_Form $form form to process
+ * @param array $zone the zone being edited
  */
-function processForm($form, $oComponent = null)
+function processForm($form, array $zone)
 {
     $aFields = $form->exportValues();
 
-    switch ($aFields['delivery']) {
-        case phpAds_ZoneText:
-            $aFields['width'] = $aFields['height'] = 0;
-            break;
-        case OX_ZoneVideoOverlay:
-            $aFields['width'] = $aFields['height'] = -2;
-            break;
-        case OX_ZoneVideoInstream:
-            $aFields['width'] = $aFields['height'] = -3;
-            break;
-        default:
-            if ($aFields['sizetype'] == 'custom') {
-                if (isset($aFields['width']) && $aFields['width'] == '*') {
-                    $aFields['width'] = -1;
-                }
-                if (isset($aFields['height']) && $aFields['height'] == '*') {
-                    $aFields['height'] = -1;
-                }
-            } else {
-                [$aFields['width'], $aFields['height']] = explode('x', $aFields['size']);
-            }
-            break;
+    // The current type is kept when none was submitted
+    $oZoneType = ZoneTypes::getSelectable($zone)[$aFields['delivery'] ?? ''] ?? ZoneTypes::getForZone($zone);
+    $aFields['delivery'] = $oZoneType->getDelivery();
+    $aFields['ext_zonetype'] = $oZoneType->getExtZoneType();
+
+    if (null !== $oZoneType->getFixedSize()) {
+        [$aFields['width'], $aFields['height']] = $oZoneType->getFixedSize();
+    } elseif (null !== $aTypeSizes = ZoneTypes::getSizes($oZoneType, empty($zone['zoneid']) ? null : $zone)) {
+        if (!isset($aTypeSizes[$aFields['size'] ?? ''])) {
+            return [['message' => $GLOBALS['strZoneSizeNotAllowed']]];
+        }
+        [$aFields['width'], $aFields['height']] = explode('x', $aFields['size']);
+    } elseif ($aFields['sizetype'] == 'custom') {
+        if (isset($aFields['width']) && $aFields['width'] == '*') {
+            $aFields['width'] = -1;
+        }
+        if (isset($aFields['height']) && $aFields['height'] == '*') {
+            $aFields['height'] = -1;
+        }
+    } else {
+        [$aFields['width'], $aFields['height']] = explode('x', $aFields['size']);
     }
 
     // Edit
@@ -363,7 +327,11 @@ function processForm($form, $oComponent = null)
         // before we commit any changes to db, store whether the size has changed
         $aZone = Admin_DA::getZone($aFields['zoneid']);
         $size_changed = $aFields['width'] != $aZone['width'] || $aFields['height'] != $aZone['height'];
-        $type_changed = $aFields['delivery'] != $aZone['type'];
+        $oOldZoneType = ZoneTypes::getForZone($aZone);
+        $type_changed = $oZoneType->getTypeId() !== $oOldZoneType->getTypeId();
+        // The types of plugins can refuse banners which have the right size
+        $plugin_type_changed = $type_changed
+            && (null !== $oZoneType->getExtZoneType() || null !== $oOldZoneType->getExtZoneType());
 
         $doZones = OA_Dal::factoryDO('zones');
         $doZones->zonename = $aFields['zonename'];
@@ -372,9 +340,13 @@ function processForm($form, $oComponent = null)
         $doZones->height = $aFields['height'];
         $doZones->comments = $aFields['comments'];
         $doZones->delivery = $aFields['delivery'];
-        if ($aFields['delivery'] != phpAds_ZoneText && $aFields['delivery'] != phpAds_ZoneBanner) {
+        $doZones->ext_zonetype = $aFields['ext_zonetype'] ?? OX_DATAOBJECT_NULL;
+        if (!$oZoneType->supportsAppend()) {
             $doZones->prepend = '';
             $doZones->append = '';
+        }
+        if (!$oZoneType->supportsChaining()) {
+            $doZones->chain = '';
         }
 
         $doZones->zoneid = $aFields['zoneid'];
@@ -416,7 +388,7 @@ function processForm($form, $oComponent = null)
                     Admin_DA::deleteAdZones(['zone_id' => $aFields['zoneid'], 'ad_id' => $adId]);
                 }
             }
-        } elseif ($size_changed) {
+        } elseif ($size_changed || $plugin_type_changed) {
             $aZone = Admin_DA::getZone($aFields['zoneid']);
 
             // Loop through all appended banners and make sure that they still fit...
@@ -424,7 +396,8 @@ function processForm($form, $oComponent = null)
             if (!empty($aAds)) {
                 foreach ($aAds as $adId => $aAd) {
                     $aAd = Admin_DA::getAd($adId);
-                    if ((($aZone['type'] == phpAds_ZoneText) && ($aAd['type'] != 'txt'))
+                    if (!$oZoneType->acceptsBanner($aAd)
+                    || (($aZone['type'] == phpAds_ZoneText) && ($aAd['type'] != 'txt'))
                     || (($aAd['width'] != $aZone['width']) && ($aZone['width'] != -1))
                     || (($aAd['height'] != $aZone['height']) && ($aZone['height'] != -1))) {
                         Admin_DA::deleteAdZones(['zone_id' => $aFields['zoneid'], 'ad_id' => $adId]);
@@ -445,8 +418,8 @@ function processForm($form, $oComponent = null)
                 }
             }
         }
-        if ($oComponent && method_exists($oComponent, 'processZoneForm')) {
-            $oComponent->processZoneForm($aFields);
+        if (method_exists($oZoneType, 'processZoneForm')) {
+            $oZoneType->processZoneForm($aFields);
         }
 
         // Queue confirmation message
@@ -473,6 +446,7 @@ function processForm($form, $oComponent = null)
         $doZones->width = $aFields['width'];
         $doZones->height = $aFields['height'];
         $doZones->delivery = $aFields['delivery'];
+        $doZones->ext_zonetype = $aFields['ext_zonetype'] ?? OX_DATAOBJECT_NULL;
 
         // The following fields are NOT NULL but do not get values set in the form.
         // Should these fields be changed to NULL in the schema or should they have a default value?
@@ -485,8 +459,8 @@ function processForm($form, $oComponent = null)
 
         $aFields['zoneid'] = $doZones->insert();
 
-        if ($oComponent && method_exists($oComponent, 'processZoneForm')) {
-            $oComponent->processZoneForm($aFields);
+        if (method_exists($oZoneType, 'processZoneForm')) {
+            $oZoneType->processZoneForm($aFields);
         }
 
         // Queue confirmation message
@@ -521,6 +495,8 @@ function displayZoneEditPage($zone, $form, $zoneErrors = null)
     $oTpl->assign('zoneid', $zone['zoneid']);
     $oTpl->assign('zoneHeight', $zone["height"]);
     $oTpl->assign('zoneWidth', $zone["width"]);
+
+    $oTpl->assign('zoneTypeMissing', ZoneTypes::getForZone($zone)->isMissing());
 
     $oTpl->assign('zoneErrors', $zoneErrors);
     $oTpl->assignForm('form', $form);
