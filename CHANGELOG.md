@@ -79,6 +79,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Banners of suspended and inactive accounts are no longer delivered through direct selection or in pop-ups: the message set for these accounts is displayed instead, as in zones ([#1859](https://github.com/revive-adserver/revive-adserver/issues/1859))
 - Deleting a banner, or moving the images out of the database, no longer deletes a database image that another banner is using ([#1861](https://github.com/revive-adserver/revive-adserver/issues/1861))
 - Conversions are no longer counted more than once when their status is changed by concurrent requests ([#1767](https://github.com/revive-adserver/revive-adserver/issues/1767))
+- The website filter is no longer lost after changing the status of conversions ([#1882](https://github.com/revive-adserver/revive-adserver/issues/1882))
 
 ## [6.1.1] - 2026-12-16
 
