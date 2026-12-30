@@ -10,14 +10,14 @@ msgstr ""
 "Plural-Forms: (n != 1)\n"
 
 
-#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:26
+#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:28
 msgid "Allow overlay video banners to be defined as text"
 msgstr "Allow overlay video banners to be defined as text"
 
-#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:28
+#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:30
 msgid "Allow overlay video banners to be defined as an Image"
 msgstr "Allow overlay video banners to be defined as an Image"
 
-#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:30
+#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:32
 msgid "Allow overlay video banners to be defined as html"
 msgstr "Allow overlay video banners to be defined as html"

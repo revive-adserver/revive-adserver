@@ -10,34 +10,35 @@ msgstr ""
 "Plural-Forms: (n != 1)\n"
 
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:24
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:35
 msgid "Inline Network Video Ad"
 msgstr "Inline Network Video Ad"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:29
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:40
 msgid "Inline Video Ad"
 msgstr "Inline Video Ad"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:34
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:45
 msgid "An Inline Network Video Ad will return a video ad from a 3rd party ad network."
 msgstr "An Inline Network Video Ad will return a video ad from a 3rd party ad network."
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:59
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:70
 msgid "Create an Inline Network Video Ad"
 msgstr "Create an Inline Network Video Ad"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:69
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:80
 msgid "Banner Details"
 msgstr "Banner Details"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:70
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:81
 msgid "Ad Network VAST URL"
 msgstr "Ad Network VAST URL"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:72
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:83
 msgid "URL is required"
 msgstr "URL is required"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:73
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:84
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:100
 msgid "URL is not valid"
 msgstr "URL is not valid"
