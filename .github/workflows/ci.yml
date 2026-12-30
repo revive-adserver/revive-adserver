@@ -332,14 +332,10 @@ jobs:
   post-commit:
     name: Post commit hooks
 
-    if: github.event_name != 'pull_request' && startsWith(github.repository, 'revive-adserver/revive-adserver') && !startsWith(github.actor, 'dependabot') && !startsWith(github.event.head_commit.message, '[PC] ')
+    if: needs.already-tested.outputs.tested != 'true' && github.event_name != 'pull_request' && startsWith(github.repository, 'revive-adserver/revive-adserver') && !startsWith(github.actor, 'dependabot') && !startsWith(github.event.head_commit.message, '[PC] ')
 
     needs:
-      - type-checker
-      - code-style-checker
-      - compatibility-checker
-      - refactoring-checker
-      - js-tests
+      - already-tested
 
     env:
       PHP_VERSION: 8.3
@@ -350,17 +346,22 @@ jobs:
     runs-on: ubuntu-24.04
 
     concurrency:
-      group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      # Not the same group as the code-style checker, which would cancel it
+      group: post-commit-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
 
     outputs:
-      next: ${{ steps.push.outputs.next }}
+      committed: ${{ steps.bundle.outputs.committed }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.MATTEO_PAT }}
+
+      - name: Fetch the history of the pushed commits
+        # Down to the parent of the first one, which is needed to update the plugin packages
+        run: |
+          count=$(jq '.commits | length' "$GITHUB_EVENT_PATH")
+          git fetch --no-tags --deepen="$((count > 0 ? count : 1))" origin "$GITHUB_SHA"
 
       - name: Install PHP with extensions
         uses: ./.github/actions/setup-php
@@ -403,22 +404,22 @@ jobs:
         run: ant generate-xml-cache
 
       - name: Add & Commit
-        id: add-xml
         uses: EndBug/add-and-commit@v11
         with:
           add: etc/xmlcache
           message: '[PC] Regenerated XML cache ${{ steps.gather.outputs.MSG }}'
+          fetch: false
           push: false
 
       - name: Update plugin translations
         run: php scripts/translations/update-plugins.php
 
       - name: Add & Commit
-        id: add-trans
         uses: EndBug/add-and-commit@v11
         with:
           add: plugins_repo
           message: '[PC] Updated plugin translations ${{ steps.gather.outputs.MSG }}'
+          fetch: false
           push: false
 
       - name: Update plugin packages
@@ -427,11 +428,11 @@ jobs:
         run: php scripts/upgrade/rebuildBundledPlugins.php
 
       - name: Add & Commit
-        id: add-plugins
         uses: EndBug/add-and-commit@v11
         with:
           add: etc/plugins plugins_repo
           message: '[PC] Regenerated plugins ${{ steps.gather.outputs.MSG }}'
+          fetch: false
           push: false
 
       - name: Regenerate delivery
@@ -440,30 +441,76 @@ jobs:
           ant minify-delivery
 
       - name: Add & Commit
-        id: add-delivery
         uses: EndBug/add-and-commit@v11
         with:
           add: www/delivery
           message: '[PC] Regenerated delivery scripts ${{ steps.gather.outputs.MSG }}'
+          fetch: false
           push: false
 
       - name: Build admin stylesheet
         run: ant build-admin-css
 
       - name: Add & Commit
-        id: add-admin-css
         uses: EndBug/add-and-commit@v10
         with:
           add: www/admin/assets/css/rv-admin.css
           message: '[PC] Regenerated admin stylesheet ${{ steps.gather.outputs.MSG }}'
+          fetch: false
           push: false
 
-      - name: Push
-        if: steps.add-admin-css.outputs.committed == 'true' || steps.add-delivery.outputs.committed == 'true' || steps.add-plugins.outputs.committed == 'true'  || steps.add-trans.outputs.committed == 'true'  || steps.add-xml.outputs.committed == 'true'
-        id: push
+      - name: Bundle the new commits
+        id: bundle
         run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            git bundle create "$RUNNER_TEMP/post-commit.bundle" "$GITHUB_SHA..HEAD"
+            echo "committed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the new commits
+        if: steps.bundle.outputs.committed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: post-commit-bundle
+          path: ${{ runner.temp }}/post-commit.bundle
+          if-no-files-found: error
+          retention-days: 1
+
+  post-commit-push:
+    name: Push post commit changes
+
+    if: needs.post-commit.outputs.committed == 'true'
+
+    needs:
+      - post-commit
+      - type-checker
+      - code-style-checker
+      - compatibility-checker
+      - refactoring-checker
+      - js-tests
+
+    runs-on: ubuntu-24.04
+
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.MATTEO_PAT }}
+
+      - name: Download the new commits
+        uses: actions/download-artifact@v8
+        with:
+          name: post-commit-bundle
+          path: ${{ runner.temp }}
+
+      - name: Push
+        run: |
+          git fetch "$RUNNER_TEMP/post-commit.bundle" HEAD
+          git merge --ff-only FETCH_HEAD
           git push origin
-          echo "next=skip" >> $GITHUB_OUTPUT
 
   trigger-tests:
     name: Trigger tests
@@ -490,7 +537,7 @@ jobs:
         needs.js-tests.result == 'success' &&
         needs.post-commit.result != 'failure' &&
         needs.post-commit.result != 'cancelled' &&
-        needs.post-commit.outputs.next != 'skip'
+        needs.post-commit.outputs.committed != 'true'
       ))
 
     uses: ./.github/workflows/test.yml
@@ -514,7 +561,7 @@ jobs:
         needs.js-tests.result == 'success' &&
         needs.post-commit.result != 'failure' &&
         needs.post-commit.result != 'cancelled' &&
-        needs.post-commit.outputs.next != 'skip'
+        needs.post-commit.outputs.committed != 'true'
       ))
 
     needs:
