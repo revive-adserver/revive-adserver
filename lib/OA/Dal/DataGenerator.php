@@ -290,8 +290,7 @@ class DataGenerator
                 $fieldValue = DataGenerator::getFieldValueFromDataContainer($table, $fieldName, $counter);
 
                 if (!isset($fieldValue) && !in_array($fieldName, $keys)) {
-                    $fieldValue = DataGenerator::defaultValueForObject($do, $fieldName, $fieldType);
-                    $fieldValue ??= DataGenerator::defaultValueByType($fieldType);
+                    $fieldValue = DataGenerator::defaultValueForObject($do, $fieldName, $fieldType) ?? DataGenerator::defaultValueByType($fieldType);
                 }
                 if (isset($fieldValue) && $fieldValue != OX_DATAOBJECT_NULL) {
                     // exception for NULLs

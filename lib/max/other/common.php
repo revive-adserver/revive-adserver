@@ -464,8 +464,7 @@ function _commonGetValueUnslashed($aValues, $sKey, $oDefault = null)
  */
 function MAX_commonGetPostValueUnslashed($sKey, $sDefault = null)
 {
-    $value = _commonGetValueUnslashed($_POST, $sKey);
-    $value ??= _commonGetValueUnslashed($_GET, $sKey);
+    $value = _commonGetValueUnslashed($_POST, $sKey) ?? _commonGetValueUnslashed($_GET, $sKey);
     $value ??= $sDefault;
     if (is_null($value)) {
         return null;
