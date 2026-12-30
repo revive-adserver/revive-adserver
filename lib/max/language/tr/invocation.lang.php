@@ -33,22 +33,6 @@ $GLOBALS['strInvocationComments'] = "Yorumlarla birlikte";
 $GLOBALS['strIFrameRefreshAfter'] = "Şu zaman sonunda yenile";
 $GLOBALS['strIframeMakeTransparent'] = "Çerçeveyi şeffaf yap";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Pop-up tipi";
-$GLOBALS['strPopUpImmediately'] = "Hemen";
-$GLOBALS['strPopUpOnClose'] = "Sayfa kapandığında";
-$GLOBALS['strPopUpAfterSec'] = "Sonra";
-$GLOBALS['strAutoCloseAfter'] = "Süre sonra otomatik kapat";
-$GLOBALS['strPopUpTop'] = "Başlangıç konumu (üst)";
-$GLOBALS['strPopUpLeft'] = "Başlangıç konumu (sol)";
-$GLOBALS['strWindowOptions'] = "Pencere seçenekleri";
-$GLOBALS['strShowToolbars'] = "Araç Çubukları";
-$GLOBALS['strShowLocation'] = "Konum";
-$GLOBALS['strShowMenubar'] = "Menü çubuğu";
-$GLOBALS['strShowStatus'] = "Durum";
-$GLOBALS['strWindowResizable'] = "Boyutlandırılabilir";
-$GLOBALS['strShowScrollbars'] = "Kaydırma çubukları";
-
 // Support for cachebusting code
 
 // IMG invocation selected for tracker with appended code

@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "Kommentek beágyazása";
 $GLOBALS['strIFrameRefreshAfter'] = "Újratöltés ideje";
 $GLOBALS['strIframeMakeTransparent'] = "Átlátszó iframe";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Ablak típusa";
-$GLOBALS['strPopUpCreateInstance'] = "Előfordulás az előugrás létrehozásakor";
-$GLOBALS['strPopUpImmediately'] = "Azonnal";
-$GLOBALS['strPopUpOnClose'] = "Az oldal bezárásakor";
-$GLOBALS['strPopUpAfterSec'] = "Után:";
-$GLOBALS['strAutoCloseAfter'] = "Automatikus bezárás, után";
-$GLOBALS['strPopUpTop'] = "Kezdő pozíció (fent)";
-$GLOBALS['strPopUpLeft'] = "Kezdő pozíció (balra)";
-$GLOBALS['strWindowOptions'] = "Ablak tulajdonságai";
-$GLOBALS['strShowToolbars'] = "Eszköztárak";
-$GLOBALS['strShowLocation'] = "Hely";
-$GLOBALS['strShowMenubar'] = "Menüsor";
-$GLOBALS['strShowStatus'] = "Állapot";
-$GLOBALS['strWindowResizable'] = "Méretezhető";
-$GLOBALS['strShowScrollbars'] = "Gördítősávok";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Gyorsítótárazás elkerülését szolgáló kód hozzáadása";
 

@@ -177,17 +177,13 @@ $GLOBALS['strDeliveryFilenames'] = "Delivery Bestandsnamen";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Ad Click";
 $GLOBALS['strDeliveryFilenamesSignedAdClick'] = "Gesigneerde advertentie klik";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Advertentie conversie variabelen";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Ad Content";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Advertentie conversie";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Advertentie conversie (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Ad Frame";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Ad Image";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Ad (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Ad Layer";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Ad Log";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Ad Popup";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Ad View";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPC Invocation";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Local Invocation";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Front Controller";
 $GLOBALS['strDeliveryFilenamesSinglePageCall'] = "Single Page Call";
@@ -248,7 +244,6 @@ $GLOBALS['strConfirmationUI'] = "Bevestiging in gebruikersinterface";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Invocation standaardwaardes";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Derde partij Clicktracking standaard inschakelen";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Banner uitleveringsinstellingen";

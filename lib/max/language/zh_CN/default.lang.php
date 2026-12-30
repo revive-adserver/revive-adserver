@@ -39,7 +39,7 @@ $GLOBALS['strInvocationcode'] = "生成代码";
 $GLOBALS['strBasicInformation'] = "基本信息";
 $GLOBALS['strAppendTrackerCode'] = "附加追踪器代码";
 $GLOBALS['strOverview'] = "查看";
-$GLOBALS['strSearch'] = "搜索（<u>S</u>）";
+$GLOBALS['strSearch'] = "搜索";
 $GLOBALS['strDetails'] = "详细";
 $GLOBALS['strUpdateSettings'] = "更新设置";
 $GLOBALS['strCheckForUpdates'] = "检查新版本";
@@ -80,8 +80,6 @@ $GLOBALS['strLinkedTo'] = "链接到";
 $GLOBALS['strDaysLeft'] = "剩余天数";
 $GLOBALS['strCheckAllNone'] = "全选";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "展开（<u>E</u>）";
-$GLOBALS['strCollapseAll'] = "折叠（<u>C</u>）";
 $GLOBALS['strShowAll'] = "显示所有";
 $GLOBALS['strNoAdminInterface'] = "管理屏幕已关闭以进行维护。 这不会影响您的市场活动的交付。";
 $GLOBALS['strFieldContainsErrors'] = "以下字段包含错误：";
@@ -124,13 +122,11 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "详细描述";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "用户组（<u>W</u>）";
 $GLOBALS['strWorkingAs'] = "用户组";
 $GLOBALS['strSwitchTo'] = "切换到";
 $GLOBALS['strWorkingFor'] = "%s 账户";
 $GLOBALS['strRecentlyUsed'] = "最近使用";
 $GLOBALS['strLinkUser'] = "添加";
-$GLOBALS['strLinkUser_Key'] = "添加新的用户（<u>U</u>）";
 $GLOBALS['strUsernameToLink'] = "用户名";
 $GLOBALS['strNewUserWillBeCreated'] = "正在添加新的用户";
 $GLOBALS['strToLinkProvideEmail'] = "请输入 Email";
@@ -261,7 +257,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "查看日志";
 $GLOBALS['strCampaign'] = "项目";
 $GLOBALS['strCampaigns'] = "项目";
 $GLOBALS['strAddCampaign'] = "添加新的项目";
-$GLOBALS['strAddCampaign_Key'] = "添加新的项目（<u>N</u>）";
 $GLOBALS['strCampaignForAdvertiser'] = "到";
 $GLOBALS['strLinkedCampaigns'] = "项目关联";
 $GLOBALS['strCampaignProperties'] = "项目";
@@ -384,7 +379,6 @@ $GLOBALS['strIPAddress'] = "IP 地址";
 $GLOBALS['strBanner'] = "素材";
 $GLOBALS['strBanners'] = "素材";
 $GLOBALS['strAddBanner'] = "添加新的素材";
-$GLOBALS['strAddBanner_Key'] = "添加新的素材（<u>N</u>）";
 $GLOBALS['strBannerToCampaign'] = "到";
 $GLOBALS['strShowBanner'] = "显示素材";
 $GLOBALS['strBannerProperties'] = "素材";
@@ -496,7 +490,6 @@ $GLOBALS['strWebsiteZones'] = "查看版位列表";
 $GLOBALS['strZone'] = "广告位";
 $GLOBALS['strZones'] = "版位";
 $GLOBALS['strAddNewZone'] = "添加新的版位";
-$GLOBALS['strAddNewZone_Key'] = "添加新的版位（<u>N</u>）";
 $GLOBALS['strZoneToWebsite'] = "到";
 $GLOBALS['strLinkedZones'] = "版位关联";
 $GLOBALS['strAvailableZones'] = "可关联的版位";
@@ -594,7 +587,6 @@ $GLOBALS['strBreakdownByMonth'] = "个月";
 $GLOBALS['strBreakdownByDow'] = "星期";
 $GLOBALS['strBreakdownByHour'] = "小时";
 $GLOBALS['strItemsPerPage'] = "每页显示";
-$GLOBALS['strExportStatisticsToExcel'] = "导出为 Excel 格式（<u>E</u>）";
 
 // Expiration
 $GLOBALS['strDaysAgo'] = "天前";
@@ -743,7 +735,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "升级失败";
 $GLOBALS['strAgencyManagement'] = "用户组";
 $GLOBALS['strAgency'] = "用户组";
 $GLOBALS['strAddAgency'] = "添加新的用户组";
-$GLOBALS['strAddAgency_Key'] = "添加新的用户组（<u>N</u>）";
 $GLOBALS['strTotalAgencies'] = "用户组数";
 $GLOBALS['strAgencyProperties'] = "用户组";
 $GLOBALS['strNoAgencies'] = "您还没有添加用户组";
@@ -888,18 +879,3 @@ $GLOBALS['strReportErrorUnknownCode'] = "未知的错误代码 #";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

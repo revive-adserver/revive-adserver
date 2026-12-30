@@ -32,7 +32,6 @@ $GLOBALS['strProbability'] = "Galimybės";
 $GLOBALS['strInvocationcode'] = "Nuorodos kodas";
 $GLOBALS['strBasicInformation'] = "Pradinė informacija";
 $GLOBALS['strOverview'] = "Bendra peržiūra";
-$GLOBALS['strSearch'] = "<u>P</u>aieška";
 $GLOBALS['strDetails'] = "Detalus apibūdinimas";
 $GLOBALS['strCheckForUpdates'] = "Ieškoti atnaujinimų";
 $GLOBALS['strCompact'] = "Glaustai";
@@ -66,8 +65,6 @@ $GLOBALS['strTo'] = "skirta (kam)";
 $GLOBALS['strLinkedTo'] = "Priskirta (kam)";
 $GLOBALS['strDaysLeft'] = "Liko dienų";
 $GLOBALS['strCheckAllNone'] = "Patikrinti visus/ nė vieno";
-$GLOBALS['strExpandAll'] = "<u>P</u>adidinti visus";
-$GLOBALS['strCollapseAll'] = "<u>P</u>anaikinti visus";
 $GLOBALS['strShowAll'] = "Rodyti visus";
 $GLOBALS['strNoAdminInterface'] = "Administratoriaus ekranas buvo išjuntas dėl techninio aptarnavimo darbų. Tai nei kiek nepaveikė Jūsų kampanijų pristatymo";
 $GLOBALS['strFieldContainsErrors'] = "Pastarieji laukai turi klaidų:";
@@ -107,7 +104,6 @@ $GLOBALS['strComments'] = "Komentarai";
 // User access
 $GLOBALS['strWorkingAs'] = "Dirbama kaip";
 $GLOBALS['strWorkingFor'] = "%s skirta...";
-$GLOBALS['strLinkUser_Key'] = "Susieti <u>v</u>artotojus";
 $GLOBALS['strNewUserWillBeCreated'] = "Naujas vartotojas sukurtas";
 $GLOBALS['strUserAccountUpdated'] = "Atnaujinta vartotojo sąskaita";
 $GLOBALS['strUserNotLinkedWithAccount'] = "Toks vartotojas nesusietas su sąskaita";
@@ -221,7 +217,6 @@ $GLOBALS['strAdvertiserLimitation'] = "Rodyti tik banerį ";
 $GLOBALS['strCampaign'] = "Kampanija";
 $GLOBALS['strCampaigns'] = "Kampanija";
 $GLOBALS['strAddCampaign'] = "pridėti naują kampaniją";
-$GLOBALS['strAddCampaign_Key'] = "Pridėti <u>n</u>ają kampaniją";
 $GLOBALS['strCampaignOverview'] = "Kampanijos peržiūra";
 
 // Home (dashboard.php)
@@ -312,7 +307,6 @@ $GLOBALS['strLinkCampaignsByDefault'] = "Sujungti naujai sukurtas kampanijas";
 $GLOBALS['strBanner'] = "Baneris";
 $GLOBALS['strBanners'] = "Baneriai";
 $GLOBALS['strAddBanner'] = "Pridėti naują banerį";
-$GLOBALS['strAddBanner_Key'] = "Pridėti <u>n</u>aują banerį";
 $GLOBALS['strBannerToCampaign'] = "Jūsų kampanija";
 $GLOBALS['strShowBanner'] = "Rodyti banerius";
 $GLOBALS['strBannerProperties'] = "Vartotojo ypatybės";
@@ -341,7 +335,6 @@ $GLOBALS['strTypeTxtAllow'] = "Įgalinti teksto Ads";
 $GLOBALS['strChooseBanner'] = "Prašome pasirinkti kitą naberio tipą";
 $GLOBALS['strUploadOrKeep'] = "Ar pageidaujate išsaugoti Jūsų <br />jau esantį paveikslėlį, ar Jūs norite <br /> įkelti kitą?";
 $GLOBALS['strNewBannerFile'] = "Pasirinkite norimą paveikslėlį <br />, kurį naudosite šiam baneriui  <br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Pasirinkite atsarginį paveikslėlį, kurį Jūs <br />norite naudoti tuo atveju, jei naršyklės<br />nepalaiko rich media<br /><br />";
 $GLOBALS['strNewBannerURL'] = "Vaizdo URL (incl. http://)";
 $GLOBALS['strURL'] = "Galutinio tikslo URL (incl. http://)";
 $GLOBALS['strKeyword'] = "Raktiniai žodžiai";
@@ -420,7 +413,6 @@ $GLOBALS['strWebsiteZones'] = "Internetiniai puslapiai ir zonos";
 $GLOBALS['strZone'] = "Zona";
 $GLOBALS['strZones'] = "Zonos";
 $GLOBALS['strAddNewZone'] = "Pridėti naują zoną";
-$GLOBALS['strAddNewZone_Key'] = "Pridėti <u>n</u>aują zoną";
 $GLOBALS['strZoneToWebsite'] = "Visi internetiniai puslapiai";
 $GLOBALS['strZoneProperties'] = "Vartotojo ypatybės";
 $GLOBALS['strConfirmDeleteZone'] = "Ar tikrai norite ištrinti šią zoną";
@@ -452,8 +444,6 @@ $GLOBALS['strZoneAppend'] = "Visada pridėti HTML kodą baneriams rodomiems šio
 $GLOBALS['strAppendSettings'] = "Papildyti ir pridėti nustatymų";
 $GLOBALS['strZonePrependHTML'] = "Visada įkelti HTML kodus rodomam tekstui šioje zonoje";
 $GLOBALS['strZoneAppendNoBanner'] = "Pridėti net ir tuo atveju jei baneris nepristatytas";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML kodas";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup ir interstitial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Visi baneriai priskirti pasirinktai zonai šiuo metu yra neaktyvūs. <br/> Šios zonos grandinė bus tokia:";
@@ -502,8 +492,6 @@ $GLOBALS['strBreakdownByMonth'] = "Mėnesis";
 $GLOBALS['strBreakdownByDow'] = "Savaitės diena";
 $GLOBALS['strBreakdownByHour'] = "Valanda";
 $GLOBALS['strItemsPerPage'] = "Gaminiai per puslapį";
-$GLOBALS['strShowGraphOfStatistics'] = "Rodyti <u>G</u>rafas statistikos";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>Į</u>kelti statistiką į Excel failą";
 $GLOBALS['strGDnotEnabled'] = "Jūs turite įgalinti GD veikimą pagal PHP. <br />Čia rasite <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> daugiau informacijos, įskaitant ir tai, kaip  įdiegti GD į jūsų serverį.";
 
 // Expiration
@@ -649,7 +637,6 @@ $GLOBALS['strProductUpdates'] = "Prekės atnaujinimas";
 $GLOBALS['strViewPastUpdates'] = "Rasti senus atnaujinimus ir Backups";
 
 // Agency
-$GLOBALS['strAddAgency_Key'] = "Pridėti <u>n</u>aują zoną";
 $GLOBALS['strNoAgencies'] = "Nerasta jokių zonų";
 $GLOBALS['strConfirmDeleteAgency'] = "Ar tikrai norite ištrinti šią zoną";
 $GLOBALS['strInactiveAgenciesHidden'] = "neaktyvios zonos palsėptos";
@@ -744,16 +731,3 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Aktyvuokite Audit Trail norėdami prad
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

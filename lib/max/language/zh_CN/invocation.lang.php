@@ -32,14 +32,6 @@ $GLOBALS['strInvocationComments'] = "包含注释";
 
 // Iframe
 
-// PopUp
-$GLOBALS['strPopUpImmediately'] = "立刻";
-$GLOBALS['strPopUpOnClose'] = "当页面关闭时";
-$GLOBALS['strPopUpTop'] = "初始位置 (顶部)";
-$GLOBALS['strPopUpLeft'] = "初始位置 (左侧)";
-$GLOBALS['strShowToolbars'] = "工具栏";
-$GLOBALS['strShowStatus'] = "状态";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "包含 Cache Buster 参数";
 

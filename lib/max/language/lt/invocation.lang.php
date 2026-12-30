@@ -36,9 +36,6 @@ $GLOBALS['strInvocationComments'] = "Pridėti komentarų";
 $GLOBALS['strIFrameRefreshAfter'] = "Atnaujinti po";
 $GLOBALS['strIframeMakeTransparent'] = "Padaryti rėmelį permatomą";
 
-// PopUp
-$GLOBALS['strShowStatus'] = "Statusas";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Įterpti Cache-Busting kodą";
 

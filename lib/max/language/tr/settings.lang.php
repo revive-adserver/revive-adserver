@@ -121,17 +121,13 @@ $GLOBALS['strTypeFTPErrorNoSupport'] = "PHP kurulumunuz FTP'yi desteklemez.";
 $GLOBALS['strTypeFTPErrorUpload'] = "FTP Sunucusuna dosya yüklenemedi, Ana Dizin için uygun hakları ayarlayın kontrol edin";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Reklam Tıklaması";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Reklam Dönüştürme Değişkenleri";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Reklam İçeriği";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Reklam Dönüştürme";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Reklam Dönüştürme (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Reklam Çerçevesi";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Reklam Resmi";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Reklam (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Reklam Katmanı";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Reklam Günlüğü";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Reklam Açılır Penceresi";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Reklam Görünümü";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPC Çağrısı";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Yerel Çağrı";
 
 // General Settings

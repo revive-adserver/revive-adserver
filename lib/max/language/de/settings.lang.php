@@ -178,17 +178,13 @@ $GLOBALS['strDeliveryFilenames'] = "Namen der Dateien, die das System zur Werbem
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Klick auf Anzeigen";
 $GLOBALS['strDeliveryFilenamesSignedAdClick'] = "Signierter Klick auf Anzeigen";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Ad Conversion Variablen";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Inhalt einer Anzeige";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Konversion einer Anzeige";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Konversion einer Javascript-Anzeige";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Anzeige im Frame";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Anzeige-Bild";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Anzeige (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Anzeige-Layer";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Anzeige-Protokoll";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Anzeige-Popup";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Anzeige-View";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPC Bannercode";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Lokaler Bannercode";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Front-Controller";
 $GLOBALS['strDeliveryFilenamesSinglePageCall'] = "Einzelner Seitenanruf";
@@ -249,7 +245,6 @@ $GLOBALS['strConfirmationUI'] = "Bestätigung in der Benutzeroberfläche";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Banneranforderung Voreinstellung";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Erlaube '3rd Party Clicktracking' als Voreinstellung";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Einstellungen der Auslieferung";

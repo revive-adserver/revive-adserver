@@ -85,7 +85,6 @@ $GLOBALS['strTypeWebModeFtp'] = "FTP Server Luar";
 $GLOBALS['strTypeWebDir'] = "Direktori Tempatan";
 $GLOBALS['strTypeFTPUsername'] = "Log Masuk";
 $GLOBALS['strTypeFTPPassword'] = "Kata Laluan";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Maklumat iklan";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Imej Iklan";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Log Iklan";
 

@@ -31,7 +31,6 @@ $GLOBALS['strProbability'] = "Pravdepodobnosť";
 $GLOBALS['strInvocationcode'] = "Zobrazovací kód";
 $GLOBALS['strBasicInformation'] = "Základné údaje";
 $GLOBALS['strOverview'] = "Prehľad";
-$GLOBALS['strSearch'] = "Vyhľadávanie";
 $GLOBALS['strDetails'] = "Detaily";
 $GLOBALS['strCompact'] = "Zjednodušiť";
 $GLOBALS['strUser'] = "Užívateľ";
@@ -63,8 +62,6 @@ $GLOBALS['strTo'] = "do";
 $GLOBALS['strLinkedTo'] = "nalinkované do";
 $GLOBALS['strDaysLeft'] = "Dní dozadu";
 $GLOBALS['strCheckAllNone'] = "Označiť všetko / nič";
-$GLOBALS['strExpandAll'] = "Rozbaliť všetko";
-$GLOBALS['strCollapseAll'] = "Zabaliť všetko";
 $GLOBALS['strShowAll'] = "Ukázať všetko";
 $GLOBALS['strNoAdminInterface'] = "Administrátorská časť je aktuálne vypnutá z dôvodu údržby.Tento stav nijako neovplyvňuje zobrazovanie Vašich kampaní.";
 $GLOBALS['strFieldContainsErrors'] = "Nasledovné položky obsahujú chyby:";
@@ -196,7 +193,6 @@ $GLOBALS['strAllowClientActivateBanner'] = "Povoliť tomuto užívateľovi aktiv
 $GLOBALS['strCampaign'] = "Kampaň";
 $GLOBALS['strCampaigns'] = "Kampaň";
 $GLOBALS['strAddCampaign'] = "Pridať novú kampaň";
-$GLOBALS['strAddCampaign_Key'] = "Pridať novú kampaň";
 $GLOBALS['strLinkedCampaigns'] = "Odkazované kampane";
 $GLOBALS['strCampaignProperties'] = "Charakterisika kampane";
 $GLOBALS['strCampaignOverview'] = "Prehľad kampane";
@@ -421,16 +417,3 @@ $GLOBALS['strTrackerType'] = "Názov trackeru";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

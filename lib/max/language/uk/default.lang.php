@@ -41,7 +41,7 @@ $GLOBALS['strInvocationcode'] = "Код виклику";
 $GLOBALS['strBasicInformation'] = "Основна інформація";
 $GLOBALS['strAppendTrackerCode'] = "Додати код трекера";
 $GLOBALS['strOverview'] = "Огляд";
-$GLOBALS['strSearch'] = "<u>П</u>оиск";
+$GLOBALS['strSearch'] = "Шукати";
 $GLOBALS['strDetails'] = "Докладніше";
 $GLOBALS['strUpdateSettings'] = "Оновити налаштування";
 $GLOBALS['strCheckForUpdates'] = "Перевірити оновлення";
@@ -82,8 +82,6 @@ $GLOBALS['strLinkedTo'] = "пов'язано з";
 $GLOBALS['strDaysLeft'] = "Залишилося днів";
 $GLOBALS['strCheckAllNone'] = "Помітити все / нічого";
 $GLOBALS['strKiloByte'] = "КБ";
-$GLOBALS['strExpandAll'] = "<u>Р</u>озкрити все";
-$GLOBALS['strCollapseAll'] = "<u>З</u>акрити все";
 $GLOBALS['strShowAll'] = "Показати все";
 $GLOBALS['strNoAdminInterface'] = "Адміністративний інтерфейс недоступний на час планового обслуговування. Це ніяк не позначається на ваших рекламних кампаніях.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "Дата 'З' має бути раніше, ніж дата 'По'";
@@ -134,7 +132,6 @@ $GLOBALS['strVariables'] = "Змінні";
 $GLOBALS['strComments'] = "Коментарі";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>П</u>рацює як";
 $GLOBALS['strWorkingAs'] = "Працює як";
 $GLOBALS['strSwitchTo'] = "Переключитися на";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Щоб знайти більше облікових записів, скористайтеся вікном пошуку перемикача";
@@ -142,7 +139,6 @@ $GLOBALS['strWorkingFor'] = "%s для...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Облікових записів із \"%s\" в імені не знайдено";
 $GLOBALS['strRecentlyUsed'] = "Нещодавно використані";
 $GLOBALS['strLinkUser'] = "Додати користувача";
-$GLOBALS['strLinkUser_Key'] = "Додати <u>к</u>ористувача";
 $GLOBALS['strUsernameToLink'] = "Ім'я користувача для додавання";
 $GLOBALS['strNewUserWillBeCreated'] = "Новий користувач буде створений";
 $GLOBALS['strToLinkProvideEmail'] = "Щоб додати користувача, вкажіть його електронну пошту";
@@ -285,7 +281,6 @@ $GLOBALS['strAllowDeleteItems'] = "Дозволити цьому користу�
 $GLOBALS['strCampaign'] = "Кампанія";
 $GLOBALS['strCampaigns'] = "Кампанія";
 $GLOBALS['strAddCampaign'] = "Додати нову кампанію";
-$GLOBALS['strAddCampaign_Key'] = "Додати <u>н</u>ову кампанію";
 $GLOBALS['strCampaignForAdvertiser'] = "для рекламодавця";
 $GLOBALS['strLinkedCampaigns'] = "Зв'язані кампанії";
 $GLOBALS['strCampaignProperties'] = "Параметри кампанії";
@@ -444,7 +439,6 @@ $GLOBALS['strIPAddress'] = "IP-адреса";
 $GLOBALS['strBanner'] = "Банер";
 $GLOBALS['strBanners'] = "Банери";
 $GLOBALS['strAddBanner'] = "Додати новий банер";
-$GLOBALS['strAddBanner_Key'] = "Додати <u>н</u>овый банер";
 $GLOBALS['strBannerToCampaign'] = "для кампанії";
 $GLOBALS['strShowBanner'] = "Показати банер";
 $GLOBALS['strBannerProperties'] = "Параметри банера";
@@ -488,7 +482,6 @@ $GLOBALS['strAlterHTML'] = "Змінити HTML, щоб увімкнути ві�
 $GLOBALS['strIframeFriendly'] = "Цей банер можне безпечно відображатися всередині iframe (наприклад, не розширювається)";
 $GLOBALS['strUploadOrKeep'] = "Хочете зберегти уже<br>имеющуюся картинку: або хочете <br>загрузить іншу?";
 $GLOBALS['strNewBannerFile'] = "Виберіть зображення, яке Ви хочете <Br /> використовувати для цього банера <Br /> <br />";
-$GLOBALS['strNewBannerFileAlt'] = "Виберіть зображення для показу <br />в тому випадку, якщо браузер клієнта <br />не підтримує Rich Media<br /><br />";
 $GLOBALS['strNewBannerURL'] = "URL зображення (з http://)";
 $GLOBALS['strURL'] = "URL переходу (з http://)";
 $GLOBALS['strKeyword'] = "Ключове слово (латиницею і цифрами)";
@@ -596,7 +589,6 @@ $GLOBALS['strWebsiteZones'] = "Зони сайту";
 $GLOBALS['strZone'] = "Зона";
 $GLOBALS['strZones'] = "Ніхто";
 $GLOBALS['strAddNewZone'] = "Додати нову зону";
-$GLOBALS['strAddNewZone_Key'] = "Додати <u>н</u>овый банер";
 $GLOBALS['strZoneToWebsite'] = "на сайт";
 $GLOBALS['strLinkedZones'] = "Зв'язані зони";
 $GLOBALS['strAvailableZones'] = "Доступні зони";
@@ -645,8 +637,6 @@ $GLOBALS['strZoneAppend'] = "Завжди додавайте наступний 
 $GLOBALS['strAppendSettings'] = "Налаштування влючення";
 $GLOBALS['strZonePrependHTML'] = "Завжди додавати наступний HTML-код до банерів, що відображаються цією зоною";
 $GLOBALS['strZoneAppendNoBanner'] = "Додати, навіть якщо банер не доставлено";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML код";
-$GLOBALS['strZoneAppendZoneSelection'] = "Спливаюче або інтерстиціальне";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Усі банери, пов'язані з вибраною зоною, наразі неактивні. <br />Це ланцюжок зон, який слідуватиме:";
@@ -707,8 +697,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Статистика розпод�
 $GLOBALS['strDistributionHistoryBanner'] = "Статистика розподіла (банер)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Статистика розподіла (веб-сайт)";
 $GLOBALS['strDistributionHistoryZone'] = "Статистика розподілу (зона)";
-$GLOBALS['strShowGraphOfStatistics'] = "Показати <u>Г</u>рафік Статистики";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>Е</u>кспорт статистики до Excel";
 $GLOBALS['strGDnotEnabled'] = "Щоб відображати графіки, у PHP потрібно ввімкнути GD. <br />Див. <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> для отримання додаткової інформації, зокрема про те, щоб встановити GD на вашому сервері.";
 $GLOBALS['strStatsArea'] = "Область";
 
@@ -906,7 +894,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "Обновление не уда
 $GLOBALS['strAgencyManagement'] = "Управление учетными записями";
 $GLOBALS['strAgency'] = "Учетная запись";
 $GLOBALS['strAddAgency'] = "Добавить новую учетную запись";
-$GLOBALS['strAddAgency_Key'] = "Додати <u>н</u>овый банер";
 $GLOBALS['strTotalAgencies'] = "Всего учетных записей";
 $GLOBALS['strAgencyProperties'] = "Свойства учетной записи";
 $GLOBALS['strNoAgencies'] = "Немає банерів";
@@ -1011,24 +998,3 @@ $GLOBALS['strUnsavedChanges'] = "У вас есть несохраненные �
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "П";
-$GLOBALS['keyCollapseAll'] = "З";
-$GLOBALS['keyExpandAll'] = "Р";
-$GLOBALS['keyAddNew'] = "н";
-$GLOBALS['keyNext'] = "н";
-$GLOBALS['keyPrevious'] = "П";

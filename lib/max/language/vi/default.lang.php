@@ -36,7 +36,6 @@ $GLOBALS['strInvocationcode'] = "Mã Invocation";
 $GLOBALS['strBasicInformation'] = "Thông tin cơ bản";
 $GLOBALS['strAppendTrackerCode'] = "Thêm Mã Theo Dõi";
 $GLOBALS['strOverview'] = "Tổng thể";
-$GLOBALS['strSearch'] = "<u>S</u>earch";
 $GLOBALS['strDetails'] = "Chi tiết";
 $GLOBALS['strUpdateSettings'] = "Cập nhật cài đặt";
 $GLOBALS['strCheckForUpdates'] = "Kiểm tra bản cập nhật";
@@ -77,8 +76,6 @@ $GLOBALS['strLinkedTo'] = "Liên kết đến";
 $GLOBALS['strDaysLeft'] = "Ngày còn lại";
 $GLOBALS['strCheckAllNone'] = "Chọn tất cả/Bỏ chọn";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "Xây dựng";
-$GLOBALS['strCollapseAll'] = "<u>T</u>hu gọn tất cả";
 $GLOBALS['strShowAll'] = "Hiện Tất cả";
 $GLOBALS['strNoAdminInterface'] = "Màn hình quản trị đã được tắt để bảo trì.  Điều này không ảnh hưởng đến việc phân phối các chiến dịch của bạn.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "Ngày Bắt đầu phải lớn hơn ngày Kết thúc";
@@ -130,7 +127,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Bình luận";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>W</u>orking as";
 $GLOBALS['strWorkingAs'] = "Làm việc như";
 $GLOBALS['strSwitchTo'] = "Chuyển sang";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Sử dụng hộp tìm kiếm của switcher để tìm thêm tài khoản";
@@ -138,7 +134,6 @@ $GLOBALS['strWorkingFor'] = "%s cho...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Không có tài khoản với \"%s\" trong tên tìm thấy";
 $GLOBALS['strRecentlyUsed'] = "Dùng gần đây";
 $GLOBALS['strLinkUser'] = "Thêm người dùng";
-$GLOBALS['strLinkUser_Key'] = "Thêm <u>N</u> gười dùng";
 $GLOBALS['strUsernameToLink'] = "Tên người dùng của người dùng để thêm";
 $GLOBALS['strNewUserWillBeCreated'] = "Người dùng mới sẽ được tạo ra";
 $GLOBALS['strToLinkProvideEmail'] = "Để thêm người sử dụng, cung cấp thư điện tử của người dùng";
@@ -360,18 +355,3 @@ $GLOBALS['strVariableDescription'] = "Mô tả";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

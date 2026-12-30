@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "Tambahkan komentar";
 $GLOBALS['strIFrameRefreshAfter'] = "Memperbarui setelah";
 $GLOBALS['strIframeMakeTransparent'] = "Ubah iframe menjadi transparan";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Jenis Pop-up";
-$GLOBALS['strPopUpCreateInstance'] = "Halnya kapan pop-up dikreasi";
-$GLOBALS['strPopUpImmediately'] = "Segera";
-$GLOBALS['strPopUpOnClose'] = "Bila halaman ditutup";
-$GLOBALS['strPopUpAfterSec'] = "Setelah";
-$GLOBALS['strAutoCloseAfter'] = "Tutup secara otomatis setelah";
-$GLOBALS['strPopUpTop'] = "Posisi asal (atas)";
-$GLOBALS['strPopUpLeft'] = "Posisi asal (kiri)";
-$GLOBALS['strWindowOptions'] = "Pilihan Jendela";
-$GLOBALS['strShowToolbars'] = "Toolbar";
-$GLOBALS['strShowLocation'] = "Lokasi";
-$GLOBALS['strShowMenubar'] = "Menubar";
-$GLOBALS['strShowStatus'] = "Keadaan";
-$GLOBALS['strWindowResizable'] = "Ukuran dabat diubah";
-$GLOBALS['strShowScrollbars'] = "Scrollbars";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Menambahkan kode Cache-Busting";
 

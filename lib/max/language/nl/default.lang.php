@@ -49,7 +49,7 @@ $GLOBALS['strInvocationcode'] = "Invocatiecode";
 $GLOBALS['strBasicInformation'] = "Standaard informatie";
 $GLOBALS['strAppendTrackerCode'] = "Append tracker-code";
 $GLOBALS['strOverview'] = "Overzicht";
-$GLOBALS['strSearch'] = "<u>Z</u>oeken";
+$GLOBALS['strSearch'] = "Zoeken";
 $GLOBALS['strDetails'] = "Details";
 $GLOBALS['strUpdateSettings'] = "Instellingen bijwerken";
 $GLOBALS['strCheckForUpdates'] = "Controleer voor updates";
@@ -90,8 +90,6 @@ $GLOBALS['strLinkedTo'] = "gekoppeld aan";
 $GLOBALS['strDaysLeft'] = "Dagen resterend";
 $GLOBALS['strCheckAllNone'] = "Selecteer alle / geen";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "Alles <u>u</u>itklappen";
-$GLOBALS['strCollapseAll'] = "Alles <u>i</u>nklappen";
 $GLOBALS['strShowAll'] = "Toon alles";
 $GLOBALS['strNoAdminInterface'] = "Het admin-scherm is voor onderhoud uitgeschakeld.  Dit heeft geen invloed op de uitlevering van uw campagnes.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'Vanaf' datum moet eerder zijn dan 'Tot' datum";
@@ -143,7 +141,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Notities";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>W</u>erken als";
 $GLOBALS['strWorkingAs'] = "Aan het werken als";
 $GLOBALS['strSwitchTo'] = "Overschakelen naar";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Het zoekvak van de switcher gebruiken om meer accounts te zoeken";
@@ -151,7 +148,6 @@ $GLOBALS['strWorkingFor'] = "%s voor...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Geen accounts met \"%s\" in de naam gevonden";
 $GLOBALS['strRecentlyUsed'] = "Recent gebruikt";
 $GLOBALS['strLinkUser'] = "Voeg gebruiker toe";
-$GLOBALS['strLinkUser_Key'] = "Voeg <u>G</u>ebruiker toe";
 $GLOBALS['strUsernameToLink'] = "Gebruikersnaam van toe te voegen gebruiker";
 $GLOBALS['strNewUserWillBeCreated'] = "Nieuwe gebruiker zal worden aangemaakt";
 $GLOBALS['strToLinkProvideEmail'] = "Om een gebruiker toe te voegen, voer het e-mail adres van de gebruiker in";
@@ -300,7 +296,6 @@ $GLOBALS['strAllowDeleteItems'] = "Deze gebruiker kan items verwijderen";
 $GLOBALS['strCampaign'] = "Campagne";
 $GLOBALS['strCampaigns'] = "Campagnes";
 $GLOBALS['strAddCampaign'] = "Voeg een campagne toe";
-$GLOBALS['strAddCampaign_Key'] = "<u>V</u>oeg een campagne toe";
 $GLOBALS['strCampaignForAdvertiser'] = "voor adverteerder";
 $GLOBALS['strLinkedCampaigns'] = "Gekoppelde campagnes";
 $GLOBALS['strCampaignProperties'] = "Campagne eigenschappen";
@@ -468,7 +463,6 @@ $GLOBALS['strIPAddress'] = "IP adres";
 $GLOBALS['strBanner'] = "Banner";
 $GLOBALS['strBanners'] = "Banners";
 $GLOBALS['strAddBanner'] = "Voeg een banner toe";
-$GLOBALS['strAddBanner_Key'] = "<u>V</u>oeg een banner toe";
 $GLOBALS['strBannerToCampaign'] = "aan campagne";
 $GLOBALS['strShowBanner'] = "Toon banner";
 $GLOBALS['strBannerProperties'] = "Banner eigenschappen";
@@ -514,7 +508,6 @@ $GLOBALS['strAlterHTML'] = "HTML code aanpassen om click tracking mogelijk te ma
 $GLOBALS['strIframeFriendly'] = "Deze banner kan veilig worden weergegeven binnen een iframe (is bijvoorbeeld niet uitklapbaar)";
 $GLOBALS['strUploadOrKeep'] = "Wilt u uw bestaande afbeelding <br />houden, of wilt u een <br />nieuwe afbeelding uploaden?";
 $GLOBALS['strNewBannerFile'] = "Selecteer de afbeelding die u <br />wilt gebruiken voor deze banner<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Selecteer een reserve afbeelding die u <br />wilt gebruiken in situaties waarin de browser<br />geen rich media ondersteunt<br /><br />";
 $GLOBALS['strNewBannerURL'] = "Afbeelding URL (incl. http://)";
 $GLOBALS['strURL'] = "Doel URL (incl. http://)";
 $GLOBALS['strKeyword'] = "Sleutelwoorden";
@@ -623,7 +616,6 @@ $GLOBALS['strWebsiteZones'] = "Zones van de website";
 $GLOBALS['strZone'] = "Zone";
 $GLOBALS['strZones'] = "Zones";
 $GLOBALS['strAddNewZone'] = "Voeg een zone toe";
-$GLOBALS['strAddNewZone_Key'] = "<u>V</u>oeg een zone toe";
 $GLOBALS['strZoneToWebsite'] = "aan website";
 $GLOBALS['strLinkedZones'] = "Gekoppelde zones";
 $GLOBALS['strAvailableZones'] = "Beschikbare Zones";
@@ -687,8 +679,6 @@ $GLOBALS['strZoneAppend'] = "Altijd de volgende HTML-code toevoegen aan banners 
 $GLOBALS['strAppendSettings'] = "Instellingen voor toevoegen code voor en na";
 $GLOBALS['strZonePrependHTML'] = "Voeg altijd de volgende HTML code toe aan banners vertoond door deze zone";
 $GLOBALS['strZoneAppendNoBanner'] = "Code ervoor of erna toevoegen, zelfs als geen banner wordt vertoond";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML-code";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup of interstitial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Alle banners gekoppeld aan de geselecteerde zone zijn momenteel niet actief. <br / >Dit is de zone-keten die zal worden gevolgd:";
@@ -749,8 +739,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Distributie statistieken (campagne
 $GLOBALS['strDistributionHistoryBanner'] = "Distributie statistieken (Banner)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Distributie statistieken (Website)";
 $GLOBALS['strDistributionHistoryZone'] = "Distributie statistieken (Zone)";
-$GLOBALS['strShowGraphOfStatistics'] = "Toon <u>G</u>rafiek van statistieken";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>xporteer statistieken naar Excel";
 $GLOBALS['strGDnotEnabled'] = "GD moet ingeschakeld zijn in PHP om grafieken te vertonen. <br />Zie <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> voor meer informatie, inclusief informatie over het installeren van GD op uw server.";
 $GLOBALS['strStatsArea'] = "Gebied";
 
@@ -992,7 +980,6 @@ $GLOBALS['strGlobalAgency'] = 'Accounts';
 $GLOBALS['strAgencyHistory'] = 'Account statistieken';
 $GLOBALS['strAgency'] = "Account";
 $GLOBALS['strAddAgency'] = "Voeg nieuw account toe";
-$GLOBALS['strAddAgency_Key'] = "<u>N</u>ieuw account toevoegen";
 $GLOBALS['strTotalAgencies'] = "Totaal aantal accounts";
 $GLOBALS['strAgencyProperties'] = "Accounteigenschappen";
 $GLOBALS['strNoAgencies'] = "Er zijn momenteel geen accounts gedefinieerd";
@@ -1010,7 +997,6 @@ $GLOBALS['strChannel'] = "Verzameling Uitleveringsregels";
 $GLOBALS['strChannels'] = "Verzamelingen Uitleveringsregels";
 $GLOBALS['strChannelManagement'] = "Beheer van verzamelingen Uitleveringsregels";
 $GLOBALS['strAddNewChannel'] = "Nieuwe Verzameling Uitleveringsregels";
-$GLOBALS['strAddNewChannel_Key'] = "Voeg <u>n</u>ieuwe Verzameling Uitleveringsregels toe";
 $GLOBALS['strChannelToWebsite'] = "aan website";
 $GLOBALS['strNoChannels'] = "Er bestaan geen verzamelingen uitleveringsregels";
 $GLOBALS['strNoChannelsAddWebsite'] = "Er zijn nu geen verzamelingen uitleveringsregels beschikbaar, omdat er geen websites zijn. Om een verzameling uitleveringsregels te maken, dient u eerst <a href='affiliate-edit.php'>een nieuwe website toe te voegen</a>.";
@@ -1256,28 +1242,3 @@ $GLOBALS['strPasswordScore'][1] = "Slecht";
 $GLOBALS['strPasswordScore'][2] = "Redelijk";
 $GLOBALS['strPasswordScore'][3] = "Goed";
 $GLOBALS['strPasswordScore'][4] = "Uitstekend";
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyHome'] = "h";
-$GLOBALS['keyUp'] = "o";
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-$GLOBALS['keyList'] = "l";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "z";
-$GLOBALS['keyCollapseAll'] = "u";
-$GLOBALS['keyExpandAll'] = "i";
-$GLOBALS['keyAddNew'] = "v";
-$GLOBALS['keyNext'] = "v";
-$GLOBALS['keyPrevious'] = "r";
-$GLOBALS['keyLinkUser'] = "o";
-$GLOBALS['keyWorkingAs'] = "w";

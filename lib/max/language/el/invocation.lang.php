@@ -20,9 +20,6 @@ $GLOBALS['strInvocationSource'] = "Πηγή";
 
 // Iframe
 
-// PopUp
-$GLOBALS['strShowStatus'] = "Κατάσταση";
-
 // Support for cachebusting code
 
 // IMG invocation selected for tracker with appended code

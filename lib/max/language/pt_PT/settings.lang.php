@@ -141,17 +141,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "O endereço do Servidor FTP está incorreto";
 $GLOBALS['strDeliveryFilenames'] = "Nome de arquivos de entrega";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Clique em anúncio";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Variáveis de conversão de anúncios";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Conteúdo de anúncios";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Conversão de anúncios";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Conversão de anúncios (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Frame de anúncios";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Imagem do anúncio";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Anúncio (Javascript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Layer de anúncio";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Log de anúncio";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Popup de Anúncio";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Visualização de anúncio";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Inclusão por XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Inserção local";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Ponto de entrada único (Front Controller)";
 $GLOBALS['strDeliveryCaching'] = "Configurações de Cache de Entrega de Banners";
@@ -185,7 +181,6 @@ $GLOBALS['strConfirmationUI'] = "Confirmação na interface do usuário";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Padrões de inserção";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Habilitar por padrão o rastreamento de cliques de terceiros";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Configurações de Entrega de Banners";

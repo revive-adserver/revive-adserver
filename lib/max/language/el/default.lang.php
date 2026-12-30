@@ -33,7 +33,6 @@ $GLOBALS['strInvocationcode'] = "Κώδικας προς Ενσωμάτωση";
 $GLOBALS['strBasicInformation'] = "Βασικές Πληροφορίες";
 $GLOBALS['strAppendTrackerCode'] = "Επισύναψη Κώδικα Παρακολούθησης";
 $GLOBALS['strOverview'] = "Με μια ματιά";
-$GLOBALS['strSearch'] = "<u>Α</u>ναζήτηση";
 $GLOBALS['strDetails'] = "Πληροφορίες";
 $GLOBALS['strUpdateSettings'] = "Ενημέρωση ρυθμίσεων";
 $GLOBALS['strCheckForUpdates'] = "Έλεγχος Ενημερώσεων";
@@ -72,8 +71,6 @@ $GLOBALS['strAdd'] = "Προσθήκη";
 $GLOBALS['strLinkedTo'] = "σύνδεση με";
 $GLOBALS['strDaysLeft'] = "Μέρες που απομένουν";
 $GLOBALS['strCheckAllNone'] = "Τσέκαρε τα όλα / κανένα";
-$GLOBALS['strExpandAll'] = "<u>Ε</u>πέκτεινε τα όλα";
-$GLOBALS['strCollapseAll'] = "<u>Σ</u>υμπίεσε τα όλα";
 $GLOBALS['strShowAll'] = "Εμφάνιση Όλων";
 $GLOBALS['strNoAdminInterface'] = "Η οθόνη διαχειριστή έχει κλείσει για Συντήρηση. Αυτό δεν επηρεάζει την διανομή Διαφημιστικών Campaigns.";
 $GLOBALS['strFieldContainsErrors'] = "Τα επόμενα πεδία έχουν λάθη :";
@@ -199,7 +196,6 @@ $GLOBALS['strSendAdvertisingReport'] = "Αναφορές Καμπάνιας Απ
 $GLOBALS['strCampaign'] = "Καμπάνια";
 $GLOBALS['strCampaigns'] = "Καμπάνια";
 $GLOBALS['strAddCampaign'] = "Προσθήκη νέας καμπάνιας";
-$GLOBALS['strAddCampaign_Key'] = "Προσθήκη <u>ν</u>έας καμπάνιας";
 $GLOBALS['strLinkedCampaigns'] = "Συνδεδεμένες Καμπάνιες";
 $GLOBALS['strCampaignProperties'] = "Ιδιότητες Καμπάνιας";
 $GLOBALS['strCampaignOverview'] = "Σύνοψη Καμπάνιας";
@@ -237,7 +233,6 @@ $GLOBALS['strImpression'] = "Εντυπώσεις";
 
 // Banners (General)
 $GLOBALS['strAddBanner'] = "Προσθήκη νέου banner";
-$GLOBALS['strAddBanner_Key'] = "Προσθήκη <u>ν</u>έου banner";
 $GLOBALS['strShowBanner'] = "Προβολή banner";
 $GLOBALS['strBannerProperties'] = "Ιδιότητες Ζώνης";
 
@@ -289,7 +284,6 @@ $GLOBALS['strWebsiteZones'] = "Ιστοσελίδες & Ζώνες";
 $GLOBALS['strZone'] = "Ζώνη";
 $GLOBALS['strZones'] = "Ζώνες";
 $GLOBALS['strAddNewZone'] = "Προσθήκη νέας ζώνης";
-$GLOBALS['strAddNewZone_Key'] = "Προσθήκη <u>ν</u>έας ζώνης";
 $GLOBALS['strZoneToWebsite'] = "Όλες οι ιστοσελίδες";
 $GLOBALS['strLinkedZones'] = "Συνδεδεμένες Ζώνες";
 $GLOBALS['strZoneProperties'] = "Ιδιότητες Ζώνης";
@@ -385,7 +379,6 @@ $GLOBALS['strProductUpdates'] = "Ενημερώσεις Προϊόντος";
 
 // Agency
 $GLOBALS['strAgency'] = "Λογαριασμός";
-$GLOBALS['strAddAgency_Key'] = "Προσθήκη <u>ν</u>έας ζώνης";
 $GLOBALS['strTotalAgencies'] = "Σύνολο λογαριασμών";
 $GLOBALS['strAgencyProperties'] = "Ιδιότητες λογαριασμού";
 $GLOBALS['strAgencyStatusInactive'] = "ενεργό";
@@ -441,16 +434,3 @@ $GLOBALS['strVariableDescription'] = "Περιγραφή";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

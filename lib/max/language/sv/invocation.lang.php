@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "Inkludera kommentarer";
 $GLOBALS['strIFrameRefreshAfter'] = "Förnya efter";
 $GLOBALS['strIframeMakeTransparent'] = "Gör iframe transparent";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Popup-typ";
-$GLOBALS['strPopUpCreateInstance'] = "Instans när popupen skapas";
-$GLOBALS['strPopUpImmediately'] = "Omedelbart";
-$GLOBALS['strPopUpOnClose'] = "När sidan är stängd";
-$GLOBALS['strPopUpAfterSec'] = "Efter";
-$GLOBALS['strAutoCloseAfter'] = "Stäng automatiskt efter";
-$GLOBALS['strPopUpTop'] = "Initial position (överst)";
-$GLOBALS['strPopUpLeft'] = "Initial position (vänster)";
-$GLOBALS['strWindowOptions'] = "Fönsteralternativ";
-$GLOBALS['strShowToolbars'] = "Verktygsfält";
-$GLOBALS['strShowLocation'] = "Plats";
-$GLOBALS['strShowMenubar'] = "Menyfältet";
-$GLOBALS['strShowStatus'] = "Status";
-$GLOBALS['strWindowResizable'] = "Skalbar";
-$GLOBALS['strShowScrollbars'] = "Rullningslister";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Infoga Cache-Busting code";
 

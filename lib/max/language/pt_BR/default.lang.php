@@ -41,7 +41,7 @@ $GLOBALS['strInvocationcode'] = "Código de inserção";
 $GLOBALS['strBasicInformation'] = "Informações básicas";
 $GLOBALS['strAppendTrackerCode'] = "Anexar código de rastreamento";
 $GLOBALS['strOverview'] = "Visão geral";
-$GLOBALS['strSearch'] = "Bu<u>s</u>ca";
+$GLOBALS['strSearch'] = "Busca";
 $GLOBALS['strDetails'] = "Detalhes";
 $GLOBALS['strUpdateSettings'] = "Configurações de Atualização";
 $GLOBALS['strCheckForUpdates'] = "Procurar atualizações";
@@ -82,8 +82,6 @@ $GLOBALS['strLinkedTo'] = "vinculado com";
 $GLOBALS['strDaysLeft'] = "Dias restantes";
 $GLOBALS['strCheckAllNone'] = "Selecionar todos/nenhum";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "<u>E</u>xpandir todos";
-$GLOBALS['strCollapseAll'] = "Fe<u>c</u>har todos";
 $GLOBALS['strShowAll'] = "Mostrar todos";
 $GLOBALS['strNoAdminInterface'] = "A tela de administração foi desligada para manutenção. Isso não afeta a entrega de suas campanhas.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "A data 'De' deve ser anterior à data 'Até'";
@@ -134,7 +132,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Comentários";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>T</u>rabalhando como";
 $GLOBALS['strWorkingAs'] = "Trabalhando como";
 $GLOBALS['strSwitchTo'] = "Alternar para";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Use caixa de seleção para encontrar mais contas";
@@ -142,7 +139,6 @@ $GLOBALS['strWorkingFor'] = "%s para ....";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Nenhuma conta econtrada com \"%s\" no nome";
 $GLOBALS['strRecentlyUsed'] = "Usado recentemente";
 $GLOBALS['strLinkUser'] = "Adicionar usuário";
-$GLOBALS['strLinkUser_Key'] = "Vincular <u>u</u>suário";
 $GLOBALS['strUsernameToLink'] = "Nome do usuário do usuário que será adicionado";
 $GLOBALS['strNewUserWillBeCreated'] = "Novo usuário será criado";
 $GLOBALS['strToLinkProvideEmail'] = "Para adicionar um usuário, informe o e-mail do mesmo";
@@ -279,7 +275,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "Permitir que este usuário acesse o rast
 $GLOBALS['strCampaign'] = "Campanha";
 $GLOBALS['strCampaigns'] = "Campanhas";
 $GLOBALS['strAddCampaign'] = "Adicionar uma nova campanha";
-$GLOBALS['strAddCampaign_Key'] = "Adicionar <u>n</u>ova campanha";
 $GLOBALS['strCampaignForAdvertiser'] = "Campanha para anunciante";
 $GLOBALS['strLinkedCampaigns'] = "Campanhas vinculadas";
 $GLOBALS['strCampaignProperties'] = "Dados da campanha";
@@ -400,7 +395,6 @@ $GLOBALS['strBackToTrackers'] = "Voltar para rastreadores";
 $GLOBALS['strBanner'] = "Anúncio";
 $GLOBALS['strBanners'] = "Anúncios";
 $GLOBALS['strAddBanner'] = "Adicionar novo banner";
-$GLOBALS['strAddBanner_Key'] = "Adicionar <u>n</u>ovo banner";
 $GLOBALS['strBannerToCampaign'] = "Sua campanha";
 $GLOBALS['strShowBanner'] = "Mostrar banners";
 $GLOBALS['strBannerProperties'] = "Informações do banner";
@@ -441,7 +435,6 @@ $GLOBALS['strHTMLBanner'] = "Banner HTML";
 $GLOBALS['strTextBanner'] = "Anúncio de texto";
 $GLOBALS['strUploadOrKeep'] = "Deseja manter sua <br />imagem atual ou fazer<br />upload de uma nova?";
 $GLOBALS['strNewBannerFile'] = "Selecione a imagem que deseja <br />usar para este banner<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Selecione a imagem de backup que deseja <br />usar caso o navegador<br />não aceite rich media<br /><br />";
 $GLOBALS['strNewBannerURL'] = "URL da Imagem (incl. http://)";
 $GLOBALS['strURL'] = "URL de destino (incl. http://)";
 $GLOBALS['strKeyword'] = "Palavras-chave";
@@ -527,7 +520,6 @@ $GLOBALS['strWebsiteZones'] = "Sites e Zonas";
 $GLOBALS['strZone'] = "Zona";
 $GLOBALS['strZones'] = "Zonas";
 $GLOBALS['strAddNewZone'] = "Adicionar nova zona";
-$GLOBALS['strAddNewZone_Key'] = "Adicionar <u>n</u>ova zona";
 $GLOBALS['strZoneToWebsite'] = "Nenhum site";
 $GLOBALS['strLinkedZones'] = "Zonas vinculadas";
 $GLOBALS['strZoneProperties'] = "Informações da Zona";
@@ -567,8 +559,6 @@ $GLOBALS['strZoneAppend'] = "Sempre inserir este código HTML após anúncios de
 $GLOBALS['strAppendSettings'] = "Configurações de Anexos e prefixos";
 $GLOBALS['strZonePrependHTML'] = "Sempre inserir este código HTML antes de anúncios de texto apresentados por esta zona";
 $GLOBALS['strZoneAppendNoBanner'] = "Anexar mesmo que nenhum banner seja apresentado";
-$GLOBALS['strZoneAppendHTMLCode'] = "Código HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup ou Intersticial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Todos banners ligados a esta zona estão inativos <br />Essa é a corrente que será seguida:";
@@ -619,8 +609,6 @@ $GLOBALS['strBreakdownByMonth'] = "Mês";
 $GLOBALS['strBreakdownByDow'] = "Dia da semana";
 $GLOBALS['strBreakdownByHour'] = "Hora";
 $GLOBALS['strItemsPerPage'] = "Itens por página";
-$GLOBALS['strShowGraphOfStatistics'] = "Mostrar <u>G</u>ráfico de estatísticas";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>xportar estatísticas para o Excel";
 $GLOBALS['strGDnotEnabled'] = "Você precisa ter a biblioteca GD para PHP habilitada para exibir gráficos. <br />Por favor veja <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> para maiores informações, inclusive como instalar GD em seu servidor.";
 $GLOBALS['strStatsArea'] = "�?rea";
 
@@ -801,7 +789,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "FALHA NA ATUALIZAÇÃO";
 $GLOBALS['strAgencyManagement'] = "Gerenciamento de contas";
 $GLOBALS['strAgency'] = "Conta";
 $GLOBALS['strAddAgency'] = "Adicionar nova conta";
-$GLOBALS['strAddAgency_Key'] = "Adicionar <u>n</u>ova conta";
 $GLOBALS['strTotalAgencies'] = "Total de contas";
 $GLOBALS['strAgencyProperties'] = "Propriedades da conta";
 $GLOBALS['strNoAgencies'] = "Atualmente nenhuma conta esta definida";
@@ -907,18 +894,3 @@ $GLOBALS['strUnsavedChanges'] = "Você tem alterações não salvas nesta págin
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

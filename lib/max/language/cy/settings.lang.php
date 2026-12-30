@@ -44,7 +44,6 @@ $GLOBALS['strEmailSettings'] = "Prif Osodiadau";
 // Delivery Settings
 $GLOBALS['strTypeFTPUsername'] = "Mewngofnodi";
 $GLOBALS['strTypeFTPPassword'] = "Cyfrinair";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Actifadu XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Actifadu Lleol";
 
 // General Settings

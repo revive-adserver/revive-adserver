@@ -40,7 +40,6 @@ $GLOBALS['strInvocationcode'] = "Kod wywołujący";
 $GLOBALS['strBasicInformation'] = "Podstawowe Informacje";
 $GLOBALS['strAppendTrackerCode'] = "Dodaj kod trackera";
 $GLOBALS['strOverview'] = "Podgląd";
-$GLOBALS['strSearch'] = "<u>S</u>zukaj";
 $GLOBALS['strDetails'] = "Szczegóły";
 $GLOBALS['strUpdateSettings'] = "Ustawienia aktualizacji";
 $GLOBALS['strCheckForUpdates'] = "Sprawdź dostępne aktualizacje";
@@ -78,8 +77,6 @@ $GLOBALS['strAdd'] = "Dodaj";
 $GLOBALS['strLinkedTo'] = "podłączony do";
 $GLOBALS['strDaysLeft'] = "Pozostało dni";
 $GLOBALS['strCheckAllNone'] = "Zaznacz wszystkie / żaden";
-$GLOBALS['strExpandAll'] = "<u>R</u>ozwiń wszystkie";
-$GLOBALS['strCollapseAll'] = "<u>Z</u>wiń wszystkie";
 $GLOBALS['strShowAll'] = "Pokaż Wszystkie";
 $GLOBALS['strNoAdminInterface'] = "Interfejs admina został wyłączony na czas przeprowadzenia konserwacji. Nie ma to wpływu na obsługę Twoich kampanii.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "Data 'Od' musi być wcześniejsza niż data 'Do'";
@@ -127,7 +124,6 @@ $GLOBALS['strWorkingAs'] = "Działasz jako";
 $GLOBALS['strSwitchTo'] = "Przełącz na";
 $GLOBALS['strWorkingFor'] = "%s dla...";
 $GLOBALS['strLinkUser'] = "Dodaj użytkownika";
-$GLOBALS['strLinkUser_Key'] = "Dodaj <u>u</u>żytkownika";
 $GLOBALS['strUsernameToLink'] = "Nazwa użytkownika, który ma być dodany";
 $GLOBALS['strNewUserWillBeCreated'] = "Utworzony zostanie nowy użytkownik";
 $GLOBALS['strToLinkProvideEmail'] = "Aby dodać użytkownika, podaj jego adres e-mail";
@@ -246,7 +242,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "Zezwól temu użytkownikowi na dostęp d
 $GLOBALS['strCampaign'] = "Kampania";
 $GLOBALS['strCampaigns'] = "Kampanie";
 $GLOBALS['strAddCampaign'] = "Dodaj nową kampanię";
-$GLOBALS['strAddCampaign_Key'] = "Dodaj <u>n</u>ową kampanię";
 $GLOBALS['strLinkedCampaigns'] = "Kampanie podłączone";
 $GLOBALS['strCampaignProperties'] = "Właściwości kampanii";
 $GLOBALS['strCampaignOverview'] = "Przegląd kampanii";
@@ -344,7 +339,6 @@ $GLOBALS['strLinkCampaignsByDefault'] = "Podłącz nowo utworzone kampanie w ram
 $GLOBALS['strBanner'] = "Baner";
 $GLOBALS['strBanners'] = "Banery";
 $GLOBALS['strAddBanner'] = "Dodaj nowy baner";
-$GLOBALS['strAddBanner_Key'] = "Dodaj <u>n</u>owy baner";
 $GLOBALS['strBannerToCampaign'] = "Twoja kampania";
 $GLOBALS['strShowBanner'] = "Pokaż baner";
 $GLOBALS['strBannerProperties'] = "Właściwości banera";
@@ -376,7 +370,6 @@ $GLOBALS['strHTMLBanner'] = "Banner HTML";
 $GLOBALS['strTextBanner'] = "Reklama tekstowa";
 $GLOBALS['strUploadOrKeep'] = "Chcesz zatrzymać <br />istniejący obrazek czy też chcesz <br />dodać inny?";
 $GLOBALS['strNewBannerFile'] = "Wybierz obrazek, którego chcesz <br />użyć dla tego banera<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Wybierz obrazek, którego chcesz <br />użyć jeśli przeglądarka />nie obsługuje Rich Media<br /><br />";
 $GLOBALS['strNewBannerURL'] = "Adres URL obrazka (dodaj http://)";
 $GLOBALS['strURL'] = "Docelowy adres URL (dodaj http://)";
 $GLOBALS['strKeyword'] = "Słowa kluczowe";
@@ -463,7 +456,6 @@ $GLOBALS['strWebsiteZones'] = "Strefy Strony";
 $GLOBALS['strZone'] = "Strefa";
 $GLOBALS['strZones'] = "Strefy";
 $GLOBALS['strAddNewZone'] = "Dodaj strefę";
-$GLOBALS['strAddNewZone_Key'] = "Dodaj <u>n</u>ową strefę";
 $GLOBALS['strZoneToWebsite'] = "Brak Stron";
 $GLOBALS['strLinkedZones'] = "Przyłączone strefy";
 $GLOBALS['strZoneProperties'] = "Właściwości strefy";
@@ -515,8 +507,6 @@ $GLOBALS['strZoneAppend'] = "Zawsze dodawaj poniższy kod HTML do banerów wyśw
 $GLOBALS['strAppendSettings'] = "Ustawienia dodawania";
 $GLOBALS['strZonePrependHTML'] = "Zawsze dodawaj ten kod HTML przed odnośnikami tekstowymi wyświetlanymi przez tę strefę";
 $GLOBALS['strZoneAppendNoBanner'] = "Dodaj, nawet jeśli baner nie jest dostarczany";
-$GLOBALS['strZoneAppendHTMLCode'] = "Kod HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup lub interstitial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Wszystkie banery podłączone do tej strefy są obecnie nieaktywne. <br />Tak wygląda łańcuch strefy, według którego będą ustawione:";
@@ -567,8 +557,6 @@ $GLOBALS['strBreakdownByMonth'] = "Miesiąc";
 $GLOBALS['strBreakdownByDow'] = "Dzień tygodnia";
 $GLOBALS['strBreakdownByHour'] = "godzina";
 $GLOBALS['strItemsPerPage'] = "Pozycji na stronę";
-$GLOBALS['strShowGraphOfStatistics'] = "Pokaż <u>W</u>ykres statystyk";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>ksportuj statystyki do arkusza Excel";
 $GLOBALS['strGDnotEnabled'] = "Aby wyświetlać wykresy musisz uruchomić GD w PHP. <br />Na tej stronie <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> uzyskasz więcej informacji oraz dowiesz się jak zainstalować GD na swoim serwerze.";
 $GLOBALS['strStatsArea'] = "Obszar";
 
@@ -746,7 +734,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "AKTUALIZACJA NIE POWIOD�?A SI�
 $GLOBALS['strAgencyManagement'] = "Zarządzanie kontem";
 $GLOBALS['strAgency'] = "Konto";
 $GLOBALS['strAddAgency'] = "Dodaj nowe konto";
-$GLOBALS['strAddAgency_Key'] = "Dodaj <u>n</u>owe konto";
 $GLOBALS['strTotalAgencies'] = "Wszystkie konta";
 $GLOBALS['strAgencyProperties'] = "Ustawienia konta";
 $GLOBALS['strNoAgencies'] = "Obecnie brak zdefiniowanych kont";
@@ -850,18 +837,3 @@ $GLOBALS['strUnsavedChanges'] = "Nie zapisałeś zmian na tej stronie. Pamiętaj
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

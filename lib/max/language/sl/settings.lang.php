@@ -169,17 +169,13 @@ $GLOBALS['strDeliveryFilenames'] = "Dostavna imena datotek";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Klikov na oglas";
 $GLOBALS['strDeliveryFilenamesSignedAdClick'] = "Podpisan klik na oglas";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Pretvorbenih spremenljivk oglasa";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Vsebina oglasa";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Pretvorba oglasa";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Pretvorba oglasa (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Okvir oglasa";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Slika oglasa";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Oglas (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Sloj oglasa";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Beležka oglasa";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Prikazujoč (Popup) oglas";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Prikaz oglasa";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPC Poziv";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Lokalni poziv";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Sprednji preglednik";
 $GLOBALS['strDeliveryCaching'] = "Nastavitve dostavnega pomnilnika pasice";
@@ -223,7 +219,6 @@ $GLOBALS['strConfirmationUI'] = "Potrditev v Uporabniškem vmesniku";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Privzete pozivne nastavitve";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Omogoči privzeto zunanje sledenje klikov (3rd party)";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Nastavitve dostave pasice";

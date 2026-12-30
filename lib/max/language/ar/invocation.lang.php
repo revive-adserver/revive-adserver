@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "إرفاق التعليقات";
 $GLOBALS['strIFrameRefreshAfter'] = "إعادة العرض بعد";
 $GLOBALS['strIframeMakeTransparent'] = "جعل إطار iframe شفافًا";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "نوع النافذة المنبثقة";
-$GLOBALS['strPopUpCreateInstance'] = "توقيت إنشاء النافذة المنبثقة";
-$GLOBALS['strPopUpImmediately'] = "فورًا";
-$GLOBALS['strPopUpOnClose'] = "عند إغلاق الصفحة";
-$GLOBALS['strPopUpAfterSec'] = "بعد";
-$GLOBALS['strAutoCloseAfter'] = "الإغلاق التلقائي بعد";
-$GLOBALS['strPopUpTop'] = "الموضع الأولي (من الأعلى)";
-$GLOBALS['strPopUpLeft'] = "الموضع الأولي (من اليسار)";
-$GLOBALS['strWindowOptions'] = "خيارات النافذة";
-$GLOBALS['strShowToolbars'] = "أشرطة الأدوات";
-$GLOBALS['strShowLocation'] = "شريط العنوان";
-$GLOBALS['strShowMenubar'] = "شريط القوائم";
-$GLOBALS['strShowStatus'] = "الحالة";
-$GLOBALS['strWindowResizable'] = "قابلة لتغيير الحجم";
-$GLOBALS['strShowScrollbars'] = "أشرطة التمرير";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "إدراج كود منع الكاش";
 

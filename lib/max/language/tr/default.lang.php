@@ -43,7 +43,7 @@ $GLOBALS['strInvocationcode'] = "Çağırma kodu";
 $GLOBALS['strBasicInformation'] = "Temel Bilgiler";
 $GLOBALS['strAppendTrackerCode'] = "İzleme kodunu ekle";
 $GLOBALS['strOverview'] = "Genel Görünüm";
-$GLOBALS['strSearch'] = "Arama";
+$GLOBALS['strSearch'] = "Ara";
 $GLOBALS['strDetails'] = "Ayrıntılar";
 $GLOBALS['strUpdateSettings'] = "Ayarları Güncelle";
 $GLOBALS['strCheckForUpdates'] = "Güncellemeleri Kontrol Et";
@@ -84,8 +84,6 @@ $GLOBALS['strLinkedTo'] = "bağlanmış";
 $GLOBALS['strDaysLeft'] = "Kalan gün";
 $GLOBALS['strCheckAllNone'] = "Tümünü / Hiçbirini Seç";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "Hepsini Aç";
-$GLOBALS['strCollapseAll'] = "Hepsini Kapat";
 $GLOBALS['strShowAll'] = "Hepsini Göster";
 $GLOBALS['strNoAdminInterface'] = "Servis müsait değil...";
 $GLOBALS['strFieldContainsErrors'] = "Aşağıdaki alanlar hata içeriyor:";
@@ -274,7 +272,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "Bu kullanıcının denetim izine erişim
 $GLOBALS['strCampaign'] = "Kampanya";
 $GLOBALS['strCampaigns'] = "Kampanya";
 $GLOBALS['strAddCampaign'] = "Yeni kampanya ekle";
-$GLOBALS['strAddCampaign_Key'] = "Ye<u>n</u>i kampanya ekle";
 $GLOBALS['strCampaignForAdvertiser'] = "reklamcı için";
 $GLOBALS['strLinkedCampaigns'] = "Bağlı kampanyalar";
 $GLOBALS['strCampaignProperties'] = "Kampanya Bilgileri";
@@ -410,7 +407,6 @@ $GLOBALS['strIPAddress'] = "IP Adresi";
 $GLOBALS['strBanner'] = "Afiş";
 $GLOBALS['strBanners'] = "Bannerlar";
 $GLOBALS['strAddBanner'] = "Yeni banner ekle";
-$GLOBALS['strAddBanner_Key'] = "Ye<u>n</u>i banner ekle";
 $GLOBALS['strBannerToCampaign'] = "Kampanyanız";
 $GLOBALS['strShowBanner'] = "Banneri göster";
 $GLOBALS['strBannerProperties'] = "Banner Özellikleri";
@@ -452,7 +448,6 @@ $GLOBALS['strTextBanner'] = "Yazı Olarak Reklam";
 $GLOBALS['strIframeFriendly'] = "Bu afiş, bir iframe içine güvenle görüntülenebilir (ör. Genişletilemez)";
 $GLOBALS['strUploadOrKeep'] = "Varolan resmi korumak mı, <br />yoksa yeni bir tane mi <br />yüklemek istersiniz?";
 $GLOBALS['strNewBannerFile'] = "Bu banner için kullanacağınız <br/>resmi seçiniz<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Tarayıcının zengin medya <br />desteklememesi halinde <br /> kullanmak istediğiniz yedek resmi seçiniz <br /><br />";
 $GLOBALS['strNewBannerURL'] = "Resim URL (http:// dahil yazın)";
 $GLOBALS['strURL'] = "Hedef URL (http:// dahil yazın)";
 $GLOBALS['strKeyword'] = "Anahtar Kelimeler";
@@ -550,7 +545,6 @@ $GLOBALS['strWebsiteZones'] = "Web Siteleri ve Alanlar";
 $GLOBALS['strZone'] = "Alan";
 $GLOBALS['strZones'] = "Alanlar";
 $GLOBALS['strAddNewZone'] = "Yeni alan ekle";
-$GLOBALS['strAddNewZone_Key'] = "Ye<u>n</u>i alan ekle";
 $GLOBALS['strZoneToWebsite'] = "Web sitesi yok";
 $GLOBALS['strLinkedZones'] = "Bağlı alanlar";
 $GLOBALS['strAvailableZones'] = "Mevcut Bölgeler";
@@ -603,8 +597,6 @@ $GLOBALS['strZoneAppend'] = "Bu alanda gösterilen bannerlara her zaman aşağı
 $GLOBALS['strAppendSettings'] = "Başına ve sonuna ekleme ayarları";
 $GLOBALS['strZonePrependHTML'] = "Bu alanda gösterilen bannerların başına her zaman aşağıdaki HTML kodunu ekle";
 $GLOBALS['strZoneAppendNoBanner'] = "Banner gösterilemese bile ekle";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML kodu";
-$GLOBALS['strZoneAppendZoneSelection'] = "Açılır pencere veya arada";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Seçili alanla bağlantılı bannerlar şu anda aktif değil. <br />Takip edilecek alan zinciri şöyle:";
@@ -663,8 +655,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Dağıtım İstatistikleri (Kampan
 $GLOBALS['strDistributionHistoryBanner'] = "Dağıtım İstatistikleri (Afiş)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Dağıtım İstatistikleri (Website)";
 $GLOBALS['strDistributionHistoryZone'] = "Dağıtım İstatistikleri (Bölge)";
-$GLOBALS['strShowGraphOfStatistics'] = "İstatistiklerin <u>G</u>rafiğini göster";
-$GLOBALS['strExportStatisticsToExcel'] = "İstatistikleri <u>E</u>xcel'e aktar";
 $GLOBALS['strGDnotEnabled'] = "Grafikleri görüntüleyebilmek için PHP'de GD'nin etkin olması gerekmektedir. <br/>Lütfen, GD'nin nasıl yükleneceğini de içeren şu sayfaya bakın: <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a>.";
 $GLOBALS['strStatsArea'] = "Alan";
 
@@ -863,7 +853,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "YÜKSELTME BAŞARISIZ";
 $GLOBALS['strAgencyManagement'] = "Hesap Yönetimi";
 $GLOBALS['strAgency'] = "Hesap";
 $GLOBALS['strAddAgency'] = "Yeni hesap ekle";
-$GLOBALS['strAddAgency_Key'] = "Ye<u>n</u>i hesap ekle";
 $GLOBALS['strTotalAgencies'] = "Tüm hesaplar";
 $GLOBALS['strAgencyProperties'] = "Hesap özellikleri";
 $GLOBALS['strNoAgencies'] = "Henüz hiçbir hesap tanımlanmamış";
@@ -975,26 +964,3 @@ $GLOBALS['strReportErrorUnknownCode'] = "Bilinmeyen hata kodu #";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyUp'] = "u";
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "s";
-$GLOBALS['keyCollapseAll'] = "c";
-$GLOBALS['keyExpandAll'] = "e";
-$GLOBALS['keyAddNew'] = "n";
-$GLOBALS['keyNext'] = "n";
-$GLOBALS['keyPrevious'] = "p";
-$GLOBALS['keyLinkUser'] = "u";

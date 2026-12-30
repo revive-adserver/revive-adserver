@@ -18,11 +18,11 @@ msgstr ""
 msgid "Generic HTML Banner"
 msgstr "Простій HTML-банер"
 
-#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:39
+#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:54
 msgid "HTML5 Banner (ZIP package)"
 msgstr "Банер HTML5 (ZIP пакет)"
 
-#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:55
+#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:70
 msgid "Upload an HTML5 banner"
 msgstr "Завантажте банер HTML5"
 

@@ -35,23 +35,6 @@ $GLOBALS['strInvocationComments'] = "مشمول کامنت شدن";
 $GLOBALS['strIFrameRefreshAfter'] = "تازه سازی بعد از";
 $GLOBALS['strIframeMakeTransparent'] = "iframe را شفاف کن";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "نوع پاپ آپ";
-$GLOBALS['strPopUpCreateInstance'] = "به عنوان مثال زمانی که پاپ آپ ایجاد شده است";
-$GLOBALS['strPopUpImmediately'] = "بلافاصله";
-$GLOBALS['strPopUpOnClose'] = "زمانی که صفحه بسته است";
-$GLOBALS['strPopUpAfterSec'] = "بعد از";
-$GLOBALS['strAutoCloseAfter'] = "اتوماتیک بسته شود بعد از";
-$GLOBALS['strPopUpTop'] = "موقعیت اولیه(بالا(";
-$GLOBALS['strPopUpLeft'] = "موقعیت اولیه (سمت چپ)";
-$GLOBALS['strWindowOptions'] = "گزینه های پنجره";
-$GLOBALS['strShowToolbars'] = "نوار ابزار";
-$GLOBALS['strShowLocation'] = "محل";
-$GLOBALS['strShowMenubar'] = "نوار منو";
-$GLOBALS['strShowStatus'] = "وضعیت";
-$GLOBALS['strWindowResizable'] = "قابل اندازه بندی مجدد";
-$GLOBALS['strShowScrollbars'] = "پیمایش";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "کد کش-باستیگ را وارد کنید";
 

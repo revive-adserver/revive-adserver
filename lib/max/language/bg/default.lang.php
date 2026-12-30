@@ -32,7 +32,6 @@ $GLOBALS['strInvocationcode'] = "Извикващ код";
 $GLOBALS['strBasicInformation'] = "Основна информация";
 $GLOBALS['strAppendTrackerCode'] = "Добавяне на проследяващ код";
 $GLOBALS['strOverview'] = "Преглед";
-$GLOBALS['strSearch'] = "<u>Т</u>ърсене";
 $GLOBALS['strDetails'] = "Детайли";
 $GLOBALS['strCompact'] = "Компактен";
 $GLOBALS['strUser'] = "Потребител";
@@ -65,8 +64,6 @@ $GLOBALS['strLinkedTo'] = "свързана към";
 $GLOBALS['strDaysLeft'] = "Оставащи дни";
 $GLOBALS['strCheckAllNone'] = "Избери всичко/нищо";
 $GLOBALS['strKiloByte'] = "КБ";
-$GLOBALS['strExpandAll'] = "<u>О</u>тваряне на всички";
-$GLOBALS['strCollapseAll'] = "<u>З</u>атваряне на всички";
 $GLOBALS['strShowAll'] = "Показване на всички";
 $GLOBALS['strNoAdminInterface'] = "Администраторския панел е затворен за подръжка. Това не се отразява върху доставката на вашите кампании";
 $GLOBALS['strFieldContainsErrors'] = "Следните полета съдържат грешки:";
@@ -199,7 +196,6 @@ $GLOBALS['strAllowClientActivateBanner'] = "Разреши на потребит
 $GLOBALS['strCampaign'] = "Кампания";
 $GLOBALS['strCampaigns'] = "Кампания";
 $GLOBALS['strAddCampaign'] = "Добави нова кампания";
-$GLOBALS['strAddCampaign_Key'] = "Добави <u>н</u>ова кампания";
 $GLOBALS['strLinkedCampaigns'] = "Свържи кампаниите";
 $GLOBALS['strCampaignProperties'] = "Детайли за кампаниите";
 $GLOBALS['strCampaignOverview'] = "Преглед на кампаниите";
@@ -271,7 +267,6 @@ $GLOBALS['strClick'] = "Кликове";
 $GLOBALS['strImpression'] = "Импресия";
 
 // Banners (General)
-$GLOBALS['strAddBanner_Key'] = "Добави <u>н</u>ов тракер";
 $GLOBALS['strBannerProperties'] = "Настройки на тракерите";
 $GLOBALS['strNoBannersAddCampaign'] = "Няма посочени рекламодатели. За да създадете кампания първо <a href='advertiser-edit.php'>добавете нов рекламодател</a>.";
 $GLOBALS['strNoBannersAddAdvertiser'] = "Няма посочени рекламодатели. За да създадете кампания първо <a href='advertiser-edit.php'>добавете нов рекламодател</a>.";
@@ -321,7 +316,6 @@ $GLOBALS['strCountry'] = "Страна";
 // Zone
 $GLOBALS['strZone'] = "Зона";
 $GLOBALS['strZones'] = "Никоя";
-$GLOBALS['strAddNewZone_Key'] = "Добави <u>н</u>ов тракер";
 $GLOBALS['strZoneProperties'] = "Настройки на тракерите";
 $GLOBALS['strNoZonesAddWebsite'] = "Няма посочени рекламодатели. За да създадете кампания първо <a href='advertiser-edit.php'>добавете нов рекламодател</a>.";
 $GLOBALS['strConfirmDeleteZone'] = "Наистина ли искате да изтриете този тракер?";
@@ -400,7 +394,6 @@ $GLOBALS['strClicks_short'] = "Кликове";
 // Product Updates
 
 // Agency
-$GLOBALS['strAddAgency_Key'] = "Добави <u>н</u>ов тракер";
 $GLOBALS['strNoAgencies'] = "Няма определени тракери";
 $GLOBALS['strConfirmDeleteAgency'] = "Наистина ли искате да изтриете тази кампания?";
 $GLOBALS['strInactiveAgenciesHidden'] = "неактивния рекламодател(и) са скрити";
@@ -457,16 +450,3 @@ $GLOBALS['strTrackerType'] = "Име на тракер";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

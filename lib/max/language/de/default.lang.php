@@ -41,7 +41,7 @@ $GLOBALS['strInvocationcode'] = "Bannercode";
 $GLOBALS['strBasicInformation'] = "Basisinformationen";
 $GLOBALS['strAppendTrackerCode'] = "Tracker Code anhängen";
 $GLOBALS['strOverview'] = "Übersicht";
-$GLOBALS['strSearch'] = "<u>S</u>uchen";
+$GLOBALS['strSearch'] = "Suchen";
 $GLOBALS['strDetails'] = "Details";
 $GLOBALS['strUpdateSettings'] = "Update Einstellungen";
 $GLOBALS['strCheckForUpdates'] = "Auf neue Programmversionen prüfen";
@@ -82,8 +82,6 @@ $GLOBALS['strLinkedTo'] = "verknüpft mit";
 $GLOBALS['strDaysLeft'] = "Verbliebene Tage";
 $GLOBALS['strCheckAllNone'] = "Prüfe alle / keine";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "Alle <u>a</u>usklappen";
-$GLOBALS['strCollapseAll'] = "Alle <u>z</u>usammenklappen";
 $GLOBALS['strShowAll'] = "Alle anzeigen";
 $GLOBALS['strNoAdminInterface'] = "Service nicht verfügbar ...";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "Das 'Von-Datum' muß vor dem 'Bis-Datum' liegen";
@@ -135,7 +133,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Kommentare";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>A</u>rbeiten als";
 $GLOBALS['strWorkingAs'] = "Verwendung als";
 $GLOBALS['strSwitchTo'] = "Wechseln zu";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Das \"Wechseln zu\" Suchfeld benutzen, um weitere Accounts zu finden";
@@ -143,7 +140,6 @@ $GLOBALS['strWorkingFor'] = "%s für";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Keine Konten mit \"%s\" im Namen gefunden";
 $GLOBALS['strRecentlyUsed'] = "Zuletzt verwendet";
 $GLOBALS['strLinkUser'] = "Benutzer hinzufügen";
-$GLOBALS['strLinkUser_Key'] = "<u>B</u>enutzer hinzufügen";
 $GLOBALS['strUsernameToLink'] = "Benutzername des hinzuzufügenden Benutzers";
 $GLOBALS['strNewUserWillBeCreated'] = "Ein neuer Benutzer wird angelegt";
 $GLOBALS['strToLinkProvideEmail'] = "Eintragen der E-Mail um den Benutzer hinzuzufügen";
@@ -292,7 +288,6 @@ $GLOBALS['strAllowDeleteItems'] = "Erlaube diesem Benutzer Einträge zu löschen
 $GLOBALS['strCampaign'] = "Kampagne";
 $GLOBALS['strCampaigns'] = "Kampagnen";
 $GLOBALS['strAddCampaign'] = "Neue Kampagnen hinzufügen";
-$GLOBALS['strAddCampaign_Key'] = "<u>N</u>eue Kampagnen hinzufügen";
 $GLOBALS['strCampaignForAdvertiser'] = "für Werbetreibende";
 $GLOBALS['strLinkedCampaigns'] = "Verknüpfte Kampagnen";
 $GLOBALS['strCampaignProperties'] = "Merkmale Kampagnen";
@@ -459,7 +454,6 @@ $GLOBALS['strIPAddress'] = "IP-Adresse";
 $GLOBALS['strBanner'] = "Banner";
 $GLOBALS['strBanners'] = "Banner";
 $GLOBALS['strAddBanner'] = "Neues Banner hinzufügen";
-$GLOBALS['strAddBanner_Key'] = "<u>N</u>eues Banner hinzufügen ";
 $GLOBALS['strBannerToCampaign'] = "Zur Kampagne";
 $GLOBALS['strShowBanner'] = "Banner anzeigen";
 $GLOBALS['strBannerProperties'] = "Bannermerkmale";
@@ -503,7 +497,6 @@ $GLOBALS['strAlterHTML'] = "HTML anpassen, um die Aufzeichnung von Klicks zu erm
 $GLOBALS['strIframeFriendly'] = "Dieser Banner kann ohne Einschränkungen innerhalb eines iFrames angezeigt werden (d.h. nicht expandierend)";
 $GLOBALS['strUploadOrKeep'] = "Soll die vorhandene <br />Bilddatei behalten werden, oder soll <br />ein neues geladen werden?";
 $GLOBALS['strNewBannerFile'] = "Wählen Sie die Bilddatei <br />für dieses Banner<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Wählen Sie eine Alternativdatei (JPG, GIF, ...) aus<br />für den Fall, daß ein Besucher<br />das RichMedia-Werbemittel nicht darstellen kann<br /><br />";
 $GLOBALS['strNewBannerURL'] = "Bild-URL (incl. http://)";
 $GLOBALS['strURL'] = "Ziel-URL (incl. http://)";
 $GLOBALS['strKeyword'] = "Schlüsselwörter";
@@ -612,7 +605,6 @@ $GLOBALS['strWebsiteZones'] = "Zonen der Webseite";
 $GLOBALS['strZone'] = "Zone";
 $GLOBALS['strZones'] = "Zonen";
 $GLOBALS['strAddNewZone'] = "Neue Zone hinzufügen";
-$GLOBALS['strAddNewZone_Key'] = "<u>N</u>eue Zone hinzufügen";
 $GLOBALS['strZoneToWebsite'] = "Zur Webseite";
 $GLOBALS['strLinkedZones'] = "Verknüpfte Zonen";
 $GLOBALS['strAvailableZones'] = "Verfügbare Zonen";
@@ -676,8 +668,6 @@ $GLOBALS['strZoneAppend'] = "Immer diesen HTML-Code den Bannern aus dieser Zone 
 $GLOBALS['strAppendSettings'] = "HTML-Ergänzungen (Anhängen und Voranstellen)";
 $GLOBALS['strZonePrependHTML'] = "Immer diesen HTML-Code den Testanzeigen aus dieser Zone voranstellen ";
 $GLOBALS['strZoneAppendNoBanner'] = "Hinzufügen, auch wenn kein Banner ausgeliefert wird";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML-Code";
-$GLOBALS['strZoneAppendZoneSelection'] = "Pop-Up oder Interstitial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Die Banner dieser Zone(n) sind nicht aktiv. Die Zonen sind miteinander verkettet.<br />Die Verkettung ist (von links nach rechts):";
@@ -738,8 +728,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Auslieferungsstatistiken (Kampagne
 $GLOBALS['strDistributionHistoryBanner'] = "Auslieferungsstatistiken (Banner)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Auslieferungsstatistiken (Webseite)";
 $GLOBALS['strDistributionHistoryZone'] = "Auslieferungsstatistiken (Zone)";
-$GLOBALS['strShowGraphOfStatistics'] = "Statistiken <u>g</u>raphisch darstellen";
-$GLOBALS['strExportStatisticsToExcel'] = "Statistiken nach Excel <u>e</u>xportieren";
 $GLOBALS['strGDnotEnabled'] = "Um grafische Statistiken anzeigen zu können, muss in PHP die GD Erweiterung aktiviert sein. <br />Bitte schauen Sie bei <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> für weitere Informationen.";
 $GLOBALS['strStatsArea'] = "Bereich";
 
@@ -983,7 +971,6 @@ $GLOBALS['strGlobalAgency'] = 'Konten';
 $GLOBALS['strAgencyHistory'] = 'Statistiken Konten';
 $GLOBALS['strAgency'] = "Benutzerkonto";
 $GLOBALS['strAddAgency'] = "Benutzerkonto hinzufügen";
-$GLOBALS['strAddAgency_Key'] = "<u>N</u>eues Benutzerkonto hinzufügen";
 $GLOBALS['strTotalAgencies'] = "Gesamtzahl Benutzerkonten";
 $GLOBALS['strAgencyProperties'] = "Merkmale Benutzerkonto";
 $GLOBALS['strNoAgencies'] = "Zur Zeit sind keine Benutzerkonten angelegt.";
@@ -1001,7 +988,6 @@ $GLOBALS['strChannel'] = "Auslieferungsregel-Satz";
 $GLOBALS['strChannels'] = "Auslieferungsregel-Sätze";
 $GLOBALS['strChannelManagement'] = "Verwaltung von Auslieferungsregel-Sätzen";
 $GLOBALS['strAddNewChannel'] = "Neuen Auslieferungsregel-Satz hinzufügen";
-$GLOBALS['strAddNewChannel_Key'] = "<u>n</u>euer Auslieferungsregel-Satz";
 $GLOBALS['strChannelToWebsite'] = "Zur Webseite";
 $GLOBALS['strNoChannels'] = "Es sind momentan keine Auslieferungsregel-Sätze definiert.";
 $GLOBALS['strNoChannelsAddWebsite'] = "Es sind momentan keine Auslieferungsregel-Sätze festgelegt, weil es noch keine Webseiten gibt. Um einen Auslieferungsregel-Satz zu erstellen, müssen Sie zunächst <a href='affiliate-edit.php'>eine neue Webseite anlegen</a>.";
@@ -1253,28 +1239,3 @@ $GLOBALS['strPasswordScore'][1] = "schwach";
 $GLOBALS['strPasswordScore'][2] = "ausreichend";
 $GLOBALS['strPasswordScore'][3] = "gut";
 $GLOBALS['strPasswordScore'][4] = "ausgezeichnet";
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyHome'] = "h";
-$GLOBALS['keyUp'] = "b";
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-$GLOBALS['keyList'] = "l";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "s";
-$GLOBALS['keyCollapseAll'] = "z";
-$GLOBALS['keyExpandAll'] = "a";
-$GLOBALS['keyAddNew'] = "n";
-$GLOBALS['keyNext'] = "w";
-$GLOBALS['keyPrevious'] = "z";
-$GLOBALS['keyLinkUser'] = "b";
-$GLOBALS['keyWorkingAs'] = "w";

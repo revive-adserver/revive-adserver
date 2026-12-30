@@ -131,17 +131,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "主機不正確";
 $GLOBALS['strDeliveryFilenames'] = "全局發布文件名";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "廣告點擊";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "廣告轉化參數";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "廣告內容";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "廣告轉化";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "廣告轉化（JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "廣告框架";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "廣告圖片";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "廣告 (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "廣告層";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "廣告記錄";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "彈出廣告";
 $GLOBALS['strDeliveryFilenamesAdView'] = "廣告預覽";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "生成遠程調用XML";
 $GLOBALS['strDeliveryFilenamesLocal'] = "生成本地的";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "字體控制器";
 $GLOBALS['strDeliveryCaching'] = "全局發送緩存設置";
@@ -172,7 +168,6 @@ $GLOBALS['strConfirmationUI'] = "在用戶介面(UI)確認";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "默認調用方式";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "默認啟用第三方點擊跟蹤";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "全局發送緩存設置";

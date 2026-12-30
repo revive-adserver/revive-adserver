@@ -40,7 +40,7 @@ $GLOBALS['strInvocationcode'] = "Beillesztő programkód";
 $GLOBALS['strBasicInformation'] = "Alapinformáció";
 $GLOBALS['strAppendTrackerCode'] = "Követőkód hozzáadása";
 $GLOBALS['strOverview'] = "�?ttekintés";
-$GLOBALS['strSearch'] = "Kere<u>s</u>és";
+$GLOBALS['strSearch'] = "Keresés";
 $GLOBALS['strDetails'] = "Részletek";
 $GLOBALS['strUpdateSettings'] = "Beállítások Mentése";
 $GLOBALS['strCheckForUpdates'] = "Elérhető frissítések keresése";
@@ -79,8 +79,6 @@ $GLOBALS['strLinkedTo'] = "csatolva";
 $GLOBALS['strDaysLeft'] = "Hátralévő napok";
 $GLOBALS['strCheckAllNone'] = "Összes kijelölve/üres";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "Össz<u>e</u>s kibontása";
-$GLOBALS['strCollapseAll'] = "Összes be<u>c</u>sukása";
 $GLOBALS['strShowAll'] = "Összes megjelenítése";
 $GLOBALS['strNoAdminInterface'] = "Az adminisztrációs felület jelenleg karbantartás miatt nem elérhető. A kampányok kiszolgálását ez nem akadályozza.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'Kezdő' dátumnak kisebbnek kell lennie mint a 'Záró' dátumnak";
@@ -126,7 +124,6 @@ $GLOBALS['strComments'] = "Megjegyzések";
 $GLOBALS['strWorkingAs'] = "Munkavégzés mint";
 $GLOBALS['strSwitchTo'] = "Átváltás";
 $GLOBALS['strLinkUser'] = "Felhasználó hozzáadása";
-$GLOBALS['strLinkUser_Key'] = "Felhasználó <u>h</u>ozzáadása";
 $GLOBALS['strUsernameToLink'] = "Add meg a felhasználói nevet";
 $GLOBALS['strNewUserWillBeCreated'] = "Új felhasználó lesz létrehozva";
 $GLOBALS['strLinkUserHelpUser'] = "Felhasználónév";
@@ -252,7 +249,6 @@ $GLOBALS['strAllowClientActivateBanner'] = "A felhasználó aktiválhatja a saj�
 $GLOBALS['strCampaign'] = "Kampány";
 $GLOBALS['strCampaigns'] = "Kampány";
 $GLOBALS['strAddCampaign'] = "Új kampány";
-$GLOBALS['strAddCampaign_Key'] = "Ú<u>j</u> kampány";
 $GLOBALS['strLinkedCampaigns'] = "Hozzákapcsolt kampányok";
 $GLOBALS['strCampaignProperties'] = "Kampány tulajdonságai";
 $GLOBALS['strCampaignOverview'] = "Kampány áttekintése";
@@ -355,7 +351,6 @@ $GLOBALS['strIPAddress'] = "IP cím";
 $GLOBALS['strBanner'] = "Reklám";
 $GLOBALS['strBanners'] = "Reklámok";
 $GLOBALS['strAddBanner'] = "Új banner hozzáadása";
-$GLOBALS['strAddBanner_Key'] = "Ú<u>j</u> reklám";
 $GLOBALS['strShowBanner'] = "Reklám megnézése";
 $GLOBALS['strBannerProperties'] = "Reklám tulajdonságai";
 $GLOBALS['strNoBanners'] = "Jelenleg nincsenek reklámok";
@@ -474,7 +469,6 @@ $GLOBALS['strWebsiteZones'] = "Weboldal zónái";
 $GLOBALS['strZone'] = "Zóna";
 $GLOBALS['strZones'] = "Zónák";
 $GLOBALS['strAddNewZone'] = "Új zóna";
-$GLOBALS['strAddNewZone_Key'] = "Ú<u>j</u> zóna";
 $GLOBALS['strLinkedZones'] = "Zónák kapcsolása";
 $GLOBALS['strAvailableZones'] = "Elérhető zónák";
 $GLOBALS['strZoneProperties'] = "Zóna tulajdonságai";
@@ -502,8 +496,6 @@ $GLOBALS['strZoneOtherZone'] = "A kiválasztott zóna megjelenítése ehelyett";
 $GLOBALS['strZoneAppend'] = "A következő HTML kód mindenkori hozzáfűzése a zóna által megjelenített reklámokhoz";
 $GLOBALS['strAppendSettings'] = "Hozzáfűzés beállításai";
 $GLOBALS['strZonePrependHTML'] = "A HTML-kód hozzáfűzése a zóna által megjelenített szöveges reklám előtt";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML kód";
-$GLOBALS['strZoneAppendZoneSelection'] = "Felbukkanó vagy interstíciós ablak";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "A kiválasztott zónához kapcsolt reklámok jelenleg nem aktívak. <br>Ez az a zónalánc, ami után következik:";
@@ -547,7 +539,6 @@ $GLOBALS['strBreakdownByMonth'] = "Hónap";
 $GLOBALS['strBreakdownByDow'] = "A hét napja";
 $GLOBALS['strBreakdownByHour'] = "Óra";
 $GLOBALS['strItemsPerPage'] = "Listázás oldalanként";
-$GLOBALS['strExportStatisticsToExcel'] = "Statisztikák <u>E</u>xportálása Excel-be";
 
 // Expiration
 $GLOBALS['strNoExpiration'] = "Nincs megadva a lejárat dátuma";
@@ -730,26 +721,3 @@ $GLOBALS['strEmailChanged'] = "Az e-mail címed megváltozott";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyUp'] = "u";
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "k";
-$GLOBALS['keyCollapseAll'] = "c";
-$GLOBALS['keyExpandAll'] = "k";
-$GLOBALS['keyAddNew'] = "j";
-$GLOBALS['keyNext'] = "j";
-$GLOBALS['keyPrevious'] = "p";
-$GLOBALS['keyLinkUser'] = "u";

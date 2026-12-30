@@ -33,7 +33,6 @@ $GLOBALS['strInvocationcode'] = "Kalde Kode";
 $GLOBALS['strBasicInformation'] = "Basis information";
 $GLOBALS['strAppendTrackerCode'] = "Vedhæft Tracker Kode";
 $GLOBALS['strOverview'] = "oversigt";
-$GLOBALS['strSearch'] = "<u>S</u>øg";
 $GLOBALS['strDetails'] = "Detaljer";
 $GLOBALS['strCheckForUpdates'] = "Tjek for opdateringer";
 $GLOBALS['strCompact'] = "Kompakt";
@@ -67,8 +66,6 @@ $GLOBALS['strLinkedTo'] = "linked til";
 $GLOBALS['strDaysLeft'] = "Dage tilbage";
 $GLOBALS['strCheckAllNone'] = "Kontroller alt / intet";
 $GLOBALS['strKiloByte'] = "kb";
-$GLOBALS['strExpandAll'] = "<u>V</u>is alle";
-$GLOBALS['strCollapseAll'] = "<u>S</u>kjul alle";
 $GLOBALS['strShowAll'] = "Vis alt";
 $GLOBALS['strNoAdminInterface'] = "Administrators skærmbillede er slukket på grund af vedligeholdelse. Dette påvirker ikke leveringen af din kampagne.";
 $GLOBALS['strFieldContainsErrors'] = "Følgende felter indeholder fejl:";
@@ -109,7 +106,6 @@ $GLOBALS['strComments'] = "Kommentarer";
 // User access
 $GLOBALS['strWorkingAs'] = "Arbejder som";
 $GLOBALS['strSwitchTo'] = "Skift til";
-$GLOBALS['strLinkUser_Key'] = "Link <u>b</u>ruger";
 $GLOBALS['strNewUserWillBeCreated'] = "Ny bruger vil blive oprettet";
 $GLOBALS['strToLinkProvideEmail'] = "For at tilføje brugere, angiv brugerens email";
 $GLOBALS['strToLinkProvideUsername'] = "For at tilføje bruger, angiv brugernavn";
@@ -224,7 +220,6 @@ $GLOBALS['strAllowClientActivateBanner'] = "Tillad denne bruger at aktivere egen
 $GLOBALS['strCampaign'] = "Kampagne";
 $GLOBALS['strCampaigns'] = "Kampagne";
 $GLOBALS['strAddCampaign'] = "Tilføj ny kampagne";
-$GLOBALS['strAddCampaign_Key'] = "Tilføj <u>n/u>ew kampagne";
 $GLOBALS['strLinkedCampaigns'] = "Relaterede kampagner";
 $GLOBALS['strCampaignProperties'] = "Kampagne egenskaber";
 $GLOBALS['strCampaignOverview'] = "Kampagne oversigt";
@@ -307,7 +302,6 @@ $GLOBALS['strLinkCampaignsByDefault'] = "Link de ny oprettede kampagner som udga
 // Banners (General)
 $GLOBALS['strBanners'] = "Banner";
 $GLOBALS['strAddBanner'] = "Tilføj ny banner";
-$GLOBALS['strAddBanner_Key'] = "Tilføj <u>n</u>y banner";
 $GLOBALS['strBannerToCampaign'] = "Din kampagne";
 $GLOBALS['strShowBanner'] = "Vis banner";
 $GLOBALS['strBannerProperties'] = "Banner egenskaber";
@@ -340,7 +334,6 @@ $GLOBALS['strTypeTxtAllow'] = "Tillad tekst reklamer";
 $GLOBALS['strChooseBanner'] = "Venligst vælg den type banner";
 $GLOBALS['strUploadOrKeep'] = "Ønsker du at beholde din <br /> eksisterende billede, eller du <br /> ønsker måske at uploade en anden?";
 $GLOBALS['strNewBannerFile'] = "Vælg det billede du ønsker <br /> at bruge til denne banner <br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Vægl en backup billede du <br /> ønsker at brugei tilfælde af at browseren <br /> ikke supportere rich media <br /><br />";
 $GLOBALS['strNewBannerURL'] = "Billede URL (inkl. http://)";
 $GLOBALS['strURL'] = "Destination URL (inkl. http://)";
 $GLOBALS['strKeyword'] = "Nøgleord";
@@ -420,7 +413,6 @@ $GLOBALS['strWebsiteZones'] = "Websider og zoner";
 // Zone
 $GLOBALS['strZones'] = "Zoner";
 $GLOBALS['strAddNewZone'] = "Tilføj nye zoner";
-$GLOBALS['strAddNewZone_Key'] = "Tilføj <u>n</u>y zone";
 $GLOBALS['strZoneToWebsite'] = "Alle websider";
 $GLOBALS['strLinkedZones'] = "Sammenhængende zoner";
 $GLOBALS['strZoneProperties'] = "Zone egenskaber";
@@ -457,8 +449,6 @@ $GLOBALS['strZoneAppend'] = "Tilføj altid den følgende HTML kode til bannere s
 $GLOBALS['strAppendSettings'] = "Tilføj og forbered opsætninger";
 $GLOBALS['strZonePrependHTML'] = "Forbered altid HTML koden til tekst reklamer som er vist i denne zone";
 $GLOBALS['strZoneAppendNoBanner'] = "Vedhæft selv om der ikke er leveret bannere";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML kode";
-$GLOBALS['strZoneAppendZoneSelection'] = "Pop up eller interstitial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Alle bannere som er linket sammen to den valgte zone er i øjeblikket ikke aktive. <br />Dette er zone kæden som vil blive anvendt:";
@@ -508,8 +498,6 @@ $GLOBALS['strBreakdownByMonth'] = "Måned";
 $GLOBALS['strBreakdownByDow'] = "Ugedag";
 $GLOBALS['strBreakdownByHour'] = "Time";
 $GLOBALS['strItemsPerPage'] = "Antal pr. side";
-$GLOBALS['strShowGraphOfStatistics'] = "Vis <u>g</u>raf af statistik";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>ksport statistik til Excel";
 $GLOBALS['strGDnotEnabled'] = "Du skal have GD aktiveret i PHP for at vise grafer. <br />Venligst se<a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> for yderligere information, inklusiv hvordan du installerer GD på din server.";
 
 // Expiration
@@ -664,7 +652,6 @@ $GLOBALS['strViewPastUpdates'] = "Håndtere tidligere opdateringer og back-up's"
 $GLOBALS['strAgencyManagement'] = "Konto Administration";
 $GLOBALS['strAgency'] = "Konto";
 $GLOBALS['strAddAgency'] = "Tilføj ny konto";
-$GLOBALS['strAddAgency_Key'] = "Tilføj <u>n</u>y zone";
 $GLOBALS['strTotalAgencies'] = "Total antal kontoer";
 $GLOBALS['strNoAgencies'] = "Der er i øjeblikket ikke defineret nogle zoner";
 $GLOBALS['strConfirmDeleteAgency'] = "Vil du virkelig slette denne zone?";
@@ -749,16 +736,3 @@ $GLOBALS['strYouAreNowWorkingAsX'] = "Du arbejder nu som <b>%s</b>";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

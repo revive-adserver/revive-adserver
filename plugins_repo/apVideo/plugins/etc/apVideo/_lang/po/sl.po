@@ -14,35 +14,36 @@ msgstr ""
 "X-Crowdin-File: /apVideo/plugins/etc/apVideo/_lang/po/en.po\n"
 "X-Crowdin-File-ID: 405\n"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:24
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:35
 msgid "Inline Network Video Ad"
 msgstr "Vdelan video oglas iz zunanjega omrežja"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:29
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:40
 msgid "Inline Video Ad"
 msgstr "Vdelan video oglas"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:34
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:45
 msgid "An Inline Network Video Ad will return a video ad from a 3rd party ad network."
 msgstr "Vdelan video oglas iz zunanjega omrežja bo prikazal video oglas iz oglasnega omrežja tretje strani."
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:59
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:70
 msgid "Create an Inline Network Video Ad"
 msgstr "Ustvari vdelan video oglas iz zunanjega omrežja"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:69
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:80
 msgid "Banner Details"
 msgstr "Podrobnosti pasice"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:70
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:81
 msgid "Ad Network VAST URL"
 msgstr "VAST URL oglasne mreže"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:72
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:83
 msgid "URL is required"
 msgstr "URL  je zahtevan"
 
-#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:73
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:84
+#: plugins_repo/apVideo/plugins/bannerTypeHtml/apVideo/Network.class.php:100
 msgid "URL is not valid"
 msgstr "URL ni veljaven"
 

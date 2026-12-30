@@ -36,16 +36,6 @@ $GLOBALS['strInvocationComments'] = "Dołącz komentarze";
 $GLOBALS['strIFrameRefreshAfter'] = "Odśwież po";
 $GLOBALS['strIframeMakeTransparent'] = "Zrób przezroczystą iframe";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Typ Pop-up";
-$GLOBALS['strPopUpCreateInstance'] = "Kiedy pop-up ma być wyświetlony";
-$GLOBALS['strPopUpImmediately'] = "Natychmiast";
-$GLOBALS['strPopUpOnClose'] = "Kiedy strona jest zamykana";
-$GLOBALS['strPopUpAfterSec'] = "Po";
-$GLOBALS['strAutoCloseAfter'] = "Automatycznie zamknij po";
-$GLOBALS['strPopUpTop'] = "Początkowa pozycja (góra)";
-$GLOBALS['strPopUpLeft'] = "Początkowa pozycja (lewa)";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Wstaw kod Cache-Busting";
 

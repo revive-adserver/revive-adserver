@@ -36,7 +36,7 @@ $GLOBALS['strInvocationcode'] = "Pozivna koda";
 $GLOBALS['strBasicInformation'] = "Osnovne informacije";
 $GLOBALS['strAppendTrackerCode'] = "Pripni sledilno kodo";
 $GLOBALS['strOverview'] = "Pregled";
-$GLOBALS['strSearch'] = "<u>I</u>skanje";
+$GLOBALS['strSearch'] = "Iskanje";
 $GLOBALS['strDetails'] = "Podrobnosti";
 $GLOBALS['strUpdateSettings'] = "Posodobitvene nastavitve";
 $GLOBALS['strCheckForUpdates'] = "Preveri za posodobitve";
@@ -77,8 +77,6 @@ $GLOBALS['strLinkedTo'] = "povezan z";
 $GLOBALS['strDaysLeft'] = "Preostalo dni";
 $GLOBALS['strCheckAllNone'] = "Preveri vse / ničesar";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "<u>R</u>azširi vse";
-$GLOBALS['strCollapseAll'] = "<u>P</u>ovrni vse";
 $GLOBALS['strShowAll'] = "Prikaži vse";
 $GLOBALS['strNoAdminInterface'] = "Administratorski vmesnik je bil izklopljen zaradi vzdrževalnih del. To ne vpliva na dostavo vaših kampanj.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "\\'Od' datum mora biti zgodnješi kot 'Do' datum";
@@ -130,7 +128,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Komentarji";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>D</u>elati kot";
 $GLOBALS['strWorkingAs'] = "Deluje kot";
 $GLOBALS['strSwitchTo'] = "Preklopi na";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Uporabi iskalno polje preklopnika za iskanje več računov";
@@ -138,7 +135,6 @@ $GLOBALS['strWorkingFor'] = "%s za...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Ni najdenih računov z imenom, ki vsebuje »%s«";
 $GLOBALS['strRecentlyUsed'] = "Nedavno uporabljeno";
 $GLOBALS['strLinkUser'] = "Dodaj uporabnika";
-$GLOBALS['strLinkUser_Key'] = "Dodaj <u>u</u>porabnika";
 $GLOBALS['strUsernameToLink'] = "Uporabniško ime uporabnika za dodajanje";
 $GLOBALS['strNewUserWillBeCreated'] = "Ustvarjen bo nov uporabnik";
 $GLOBALS['strToLinkProvideEmail'] = "Za dodajanje uporabnika vpišite njegov e-poštni naslov";
@@ -285,7 +281,6 @@ $GLOBALS['strAllowDeleteItems'] = "Dovoli temu uporabniku izbris elementov";
 $GLOBALS['strCampaign'] = "Kampanja";
 $GLOBALS['strCampaigns'] = "Kampanje";
 $GLOBALS['strAddCampaign'] = "Dodaj novo kampanjo";
-$GLOBALS['strAddCampaign_Key'] = "Dodaj <u>n</u>ovo kampanjo";
 $GLOBALS['strCampaignForAdvertiser'] = "za oglaševalca";
 $GLOBALS['strLinkedCampaigns'] = "Kampanje z povezavami";
 $GLOBALS['strCampaignProperties'] = "Lastnosti kampanje";
@@ -456,7 +451,6 @@ $GLOBALS['strIPAddress'] = "IP naslov";
 $GLOBALS['strBanner'] = "Pasica";
 $GLOBALS['strBanners'] = "Pasice";
 $GLOBALS['strAddBanner'] = "Dodaj novo pasico";
-$GLOBALS['strAddBanner_Key'] = "Dodaj <u>n</u>ovo pasico";
 $GLOBALS['strBannerToCampaign'] = "v kampanjo";
 $GLOBALS['strShowBanner'] = "Prikaži pasico";
 $GLOBALS['strBannerProperties'] = "Lastnosti pasice";
@@ -500,7 +494,6 @@ $GLOBALS['strAlterHTML'] = "Spremenite HTML, da omogočite sledenje klikom za:";
 $GLOBALS['strIframeFriendly'] = "Ta pasica se lahko varno prikaže znotraj iframe-a (npr. ni razširljiv)";
 $GLOBALS['strUploadOrKeep'] = "Ali želite obdržati <br />obstoječo sliko, ali pa <br />nastaviti drugo?";
 $GLOBALS['strNewBannerFile'] = "Izberite sliko, ki jo želite <br />uporabiti za to pasico<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Izberite arhivsko sliko, ki jo želite <br />uporabiti v primeru, če brskalnik<br />ne podpira obogatenih medijskih vsebin<br /><br />";
 $GLOBALS['strNewBannerURL'] = "URL slike (vključno z http://)";
 $GLOBALS['strURL'] = "URL cilja (vključno z http://)";
 $GLOBALS['strKeyword'] = "Ključne besede";
@@ -609,7 +602,6 @@ $GLOBALS['strWebsiteZones'] = "Področja spletne strani";
 $GLOBALS['strZone'] = "Cona";
 $GLOBALS['strZones'] = "Cone";
 $GLOBALS['strAddNewZone'] = "Dodaj novo cono";
-$GLOBALS['strAddNewZone_Key'] = "Dodaj <u>n</u>ovo cono";
 $GLOBALS['strZoneToWebsite'] = "k spletni strani";
 $GLOBALS['strLinkedZones'] = "Področja z povezavami";
 $GLOBALS['strAvailableZones'] = "Razpoložljivih področij";
@@ -673,8 +665,6 @@ $GLOBALS['strZoneAppend'] = "Vedno pripni naslednjo HTML kodo v prikazane pasice
 $GLOBALS['strAppendSettings'] = "Pripni in omogoči nastavitve";
 $GLOBALS['strZonePrependHTML'] = "Vedno omogoči HTML kodo v besedilnih oglasih prikazanih s tega področja";
 $GLOBALS['strZoneAppendNoBanner'] = "Pripni, tudi če pasica ni dostavljena";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML zbirnik";
-$GLOBALS['strZoneAppendZoneSelection'] = "Prikazujoč (pop-up) ali vmesen";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Vse pasice povezujoče v izbrano področje trenutno niso aktivne. <br />Postopek v področju si bo sledil po naslednjih korakih:";
@@ -735,8 +725,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Distribucijska statistika (kampanj
 $GLOBALS['strDistributionHistoryBanner'] = "Distribucijska statistika (pasica)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Distribucijska statistika (spletna stran)";
 $GLOBALS['strDistributionHistoryZone'] = "Distribucijska statistika (področje)";
-$GLOBALS['strShowGraphOfStatistics'] = "Prikaži <u>G</u>raf statistike";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>I</u>zvozi statistiko v Excel-ovo datoteko";
 $GLOBALS['strGDnotEnabled'] = "V PHP-ju morate imeti omogočen GD za prikaz grafov. <br />Obiščite <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> za več informacij.";
 $GLOBALS['strStatsArea'] = "Površina";
 
@@ -960,7 +948,6 @@ $GLOBALS['strAgencyManagement'] = "Upravljanje z računi";
 $GLOBALS['strGlobalAgency'] = 'Računi';
 $GLOBALS['strAgency'] = "Račun";
 $GLOBALS['strAddAgency'] = "Dodaj nov račun";
-$GLOBALS['strAddAgency_Key'] = "Dodaj <u>n</u>ov račun";
 $GLOBALS['strTotalAgencies'] = "Vseh računov";
 $GLOBALS['strAgencyProperties'] = "Lastnosti računa";
 $GLOBALS['strNoAgencies'] = "Trenutno ni definiranih nobenih računov";
@@ -978,7 +965,6 @@ $GLOBALS['strChannel'] = "Nabor pravil dostave";
 $GLOBALS['strChannels'] = "Nabori pravil dostave";
 $GLOBALS['strChannelManagement'] = "Upravljanje naborov pravil dostave";
 $GLOBALS['strAddNewChannel'] = "Dodaj nov nabor pravil dostave";
-$GLOBALS['strAddNewChannel_Key'] = "Dodaj  <u>n</u>ov nabor pravil dostave";
 $GLOBALS['strChannelToWebsite'] = "k spletni strani";
 $GLOBALS['strNoChannels'] = "Trenutno ni definiranih nobenih naborov pravil za dostavo";
 $GLOBALS['strNoChannelsAddWebsite'] = "Trenutno ni definiranih nobenih naborov pravil za dostavo, ker ni spletnih strani. Za ustvaritev nabora pravil za dostavo, <a href='affiliate-edit.php'>dodajte spletno stran</a> najprej.";
@@ -1213,28 +1199,3 @@ $GLOBALS['strPasswordScore'][1] = "Slabo";
 $GLOBALS['strPasswordScore'][2] = "Solidno";
 $GLOBALS['strPasswordScore'][3] = "Dobro";
 $GLOBALS['strPasswordScore'][4] = "Odlično";
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyHome'] = "h";
-$GLOBALS['keyUp'] = "u";
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-$GLOBALS['keyList'] = "l";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "i";
-$GLOBALS['keyCollapseAll'] = "s";
-$GLOBALS['keyExpandAll'] = "r";
-$GLOBALS['keyAddNew'] = "n";
-$GLOBALS['keyNext'] = "n";
-$GLOBALS['keyPrevious'] = "p";
-$GLOBALS['keyLinkUser'] = "u";
-$GLOBALS['keyWorkingAs'] = "d";

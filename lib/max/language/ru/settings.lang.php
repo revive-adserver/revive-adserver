@@ -137,17 +137,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "Неправильное имя сервер�
 $GLOBALS['strDeliveryFilenames'] = "Имена файлов глобальной доставки";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Клик по баннеру";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Переменные действия";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Содержание баннера";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Действие баннера";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Действие баннера (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Фрейм баннера";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Изображение баннера";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Баннер (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Слой баннера";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Журнал баннера";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Pop-Up баннера";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Просмотр баннера";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Вызов XML-RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Локальный вызов";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Фронт контроллер";
 $GLOBALS['strDeliveryCaching'] = "Настройки кэширования доставки";
@@ -180,7 +176,6 @@ $GLOBALS['strDefaultCampaignWeight'] = "Вес кампании по умолч�
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Настройки вызова по умолчанию";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Разрешить сторонние трекеры по умолчанию";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Настройки доставки баннеров";

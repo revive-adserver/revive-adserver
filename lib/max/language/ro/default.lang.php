@@ -32,7 +32,6 @@ $GLOBALS['strInvocationcode'] = "Cod Reclame";
 $GLOBALS['strBasicInformation'] = "Informaţii de Bază";
 $GLOBALS['strAppendTrackerCode'] = "Alătură cod pentru contor";
 $GLOBALS['strOverview'] = "Ansamblu";
-$GLOBALS['strSearch'] = "<u>C</u>aută";
 $GLOBALS['strDetails'] = "Detalii";
 $GLOBALS['strUpdateSettings'] = "Setări Actualizare";
 $GLOBALS['strCheckForUpdates'] = "Verifică pentru Actualizări";
@@ -67,8 +66,6 @@ $GLOBALS['strLinkedTo'] = "asociat către";
 $GLOBALS['strDaysLeft'] = "Zile rămase";
 $GLOBALS['strCheckAllNone'] = "Bifează toate / nici una";
 $GLOBALS['strKiloByte'] = "KO";
-$GLOBALS['strExpandAll'] = "<u>D</u>eschide toate";
-$GLOBALS['strCollapseAll'] = "<u>Î</u>nchide toate";
 $GLOBALS['strShowAll'] = "Arată Toate";
 $GLOBALS['strNoAdminInterface'] = "Panoul administratorului a fost oprit pentru întreţinere. Acest lucru nu afectează distribuţia reclamelor tale.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "Data 'De La' trebuie să fie mai mică decât data 'La'";
@@ -115,7 +112,6 @@ $GLOBALS['strWorkingAs'] = "Lucrezi ca";
 $GLOBALS['strSwitchTo'] = "Schimbă către";
 $GLOBALS['strWorkingFor'] = "%s pentru...";
 $GLOBALS['strLinkUser'] = "Adaugă utilizator";
-$GLOBALS['strLinkUser_Key'] = "Adaugă <u>u</u>tilizator";
 $GLOBALS['strUsernameToLink'] = "Numele de utilizator de adăugat";
 $GLOBALS['strNewUserWillBeCreated'] = "Va fi creat un utilizator nou";
 $GLOBALS['strToLinkProvideEmail'] = "Pentru a adăuga utilizatorul, introdu adresa de e-mail a acestuia";
@@ -242,7 +238,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "Permite acestui utilizator să acceseze 
 $GLOBALS['strCampaign'] = "Campanie";
 $GLOBALS['strCampaigns'] = "Campanii";
 $GLOBALS['strAddCampaign'] = "Adaugă campanie nouă";
-$GLOBALS['strAddCampaign_Key'] = "Adaugă campanie <u>n</u>ouă";
 $GLOBALS['strLinkedCampaigns'] = "Campanii asociate";
 $GLOBALS['strCampaignProperties'] = "Proprietăţi campanie";
 $GLOBALS['strCampaignOverview'] = "Vizualizare Campanie";
@@ -339,7 +334,6 @@ $GLOBALS['strLinkCampaignsByDefault'] = "Asociază campaniile noi în mod implic
 $GLOBALS['strBanner'] = "Banner";
 $GLOBALS['strBanners'] = "Bannere";
 $GLOBALS['strAddBanner'] = "Adaugă banner nou";
-$GLOBALS['strAddBanner_Key'] = "Adaugă banner <u>n</u>ou";
 $GLOBALS['strBannerToCampaign'] = "Campania ta";
 $GLOBALS['strShowBanner'] = "Arată banner";
 $GLOBALS['strBannerProperties'] = "Proprietăţi banner";
@@ -374,7 +368,6 @@ $GLOBALS['strTypeTxtAllow'] = "Permite Reclame Text";
 $GLOBALS['strChooseBanner'] = "Te rugăm să alegi tipul banner-ului";
 $GLOBALS['strUploadOrKeep'] = "Doreşti să-ţi păstrezi <br />imaginea existentă, sau <br /> doreşti să încarci alta?";
 $GLOBALS['strNewBannerFile'] = "Alegea imaginea pe care doreşti <br />s-o foloseşti pentru acest banner<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Alegea o imagine de backup pe care <br />doreşti s-o foloseşti in cazul browser-elor<br />care nu suportă formate îmbogăţite<br /><br />";
 $GLOBALS['strNewBannerURL'] = "URL Imagine (incl. http://)";
 $GLOBALS['strURL'] = "URL Destinaţie (incl. http://)";
 $GLOBALS['strKeyword'] = "Cuvinte Cheie";
@@ -454,7 +447,6 @@ $GLOBALS['strWebsiteZones'] = "Website-uri & Zone";
 $GLOBALS['strZone'] = "Zonă";
 $GLOBALS['strZones'] = "Zone";
 $GLOBALS['strAddNewZone'] = "Adaugă zonă nouă";
-$GLOBALS['strAddNewZone_Key'] = "Adaugă zonă <u>n</u>ouă";
 $GLOBALS['strZoneToWebsite'] = "Nici un website";
 $GLOBALS['strLinkedZones'] = "Zone asociate";
 $GLOBALS['strZoneProperties'] = "Proprietăţi zonă";
@@ -505,8 +497,6 @@ $GLOBALS['strZoneAppend'] = "Lipeşte întotdeauna următorul cod HTML bannerelo
 $GLOBALS['strAppendSettings'] = "Setări pentru lipire şi prelipire";
 $GLOBALS['strZonePrependHTML'] = "Prelipeşte întotdeauna codul HTML reclamelor text afişate de această zonă";
 $GLOBALS['strZoneAppendNoBanner'] = "Lipeşte dacă nu este afişat nici un banner";
-$GLOBALS['strZoneAppendHTMLCode'] = "Cod HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup sau interstiţial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Toate bannerele asociate acestei zone nu sunt active momentan. <br /> Acesta este lanţul zonei ce va fi urmat:";
@@ -558,8 +548,6 @@ $GLOBALS['strBreakdownByMonth'] = "Luna";
 $GLOBALS['strBreakdownByDow'] = "Ziua din săptămână";
 $GLOBALS['strBreakdownByHour'] = "Ora";
 $GLOBALS['strItemsPerPage'] = "Înregistrări pe pagină";
-$GLOBALS['strShowGraphOfStatistics'] = "Arată <u>G</u>raficul pentru Statistici";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>xportă Statisticile în Excel";
 $GLOBALS['strGDnotEnabled'] = "Trebuie să ai GD activat în PHP pentru afişarea graficelor. <br />Te rugăm să citeşti la <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> pentru mai multe informaţii, inclusiv instrucţiuni de instalare pe serverul tău.";
 $GLOBALS['strStatsArea'] = "Suprafaţă";
 
@@ -736,7 +724,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "UPGRADE EŞUAT";
 $GLOBALS['strAgencyManagement'] = "Organizare Cont";
 $GLOBALS['strAgency'] = "Cont";
 $GLOBALS['strAddAgency'] = "Adaugă un cont nou";
-$GLOBALS['strAddAgency_Key'] = "Adaugă cont <u>n</u>ou";
 $GLOBALS['strTotalAgencies'] = "Total conturi";
 $GLOBALS['strAgencyProperties'] = "Proprietăţi cont";
 $GLOBALS['strNoAgencies'] = "Momentan nu este definit nici un cont";
@@ -838,16 +825,3 @@ $GLOBALS['strUnsavedChanges'] = "Nu ai salvat schimbările din această pagină,
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

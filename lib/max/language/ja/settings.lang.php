@@ -150,17 +150,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "FTPホストが正しくありません";
 $GLOBALS['strDeliveryFilenames'] = "配信ファイル名";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "広告クリック";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "広告コンバージョン値";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "広告内容";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "広告コンバージョン";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "広告コンバージョン(Javascript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "広告フレーム";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "広告画像";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "広告（Javascript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "広告レイヤー";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "広告ログ";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "広告ポップアップ";
 $GLOBALS['strDeliveryFilenamesAdView'] = "広告ビュー";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPCで広告を生成する";
 $GLOBALS['strDeliveryFilenamesLocal'] = "ローカルサーバより広告を生成する";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "フロントコントローラ";
 $GLOBALS['strDeliveryCaching'] = "バナーキャッシュの設定";
@@ -196,7 +192,6 @@ $GLOBALS['strConfirmationUI'] = "ユーザインターフェースの確認";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "バナー生成タイプのデフォルト";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "サードパーティー製のクリック追跡をデフォルトで有効にする";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "バナーキャッシュの設定";
