@@ -410,7 +410,6 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
   - [CVE-2025-52671](https://www.cve.org/CVERecord?id=CVE-2025-52671)
   - [CVE-2025-55123](https://www.cve.org/CVERecord?id=CVE-2025-55123)
   - [CVE-2025-55124](https://www.cve.org/CVERecord?id=CVE-2025-55124)
-  - [CVE-2025-55125](https://www.cve.org/CVERecord?id=CVE-2025-55125)
 
 ### Fixes
 
