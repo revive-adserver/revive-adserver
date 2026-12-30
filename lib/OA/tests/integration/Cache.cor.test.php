@@ -160,6 +160,27 @@ class Test_OA_Cache extends UnitTestCase
         $this->assertEqual($result, $data);
     }
 
+    /**
+     * Another process can open the file, which empties it, before it writes the data
+     */
+    public function testIncompleteFile()
+    {
+        $oCache = new OA_Cache('test', 'oxpTestCache');
+        $oCache->save('test');
+        $file = $oCache->oCache->_file;
+
+        foreach (['', 'too short'] as $content) {
+            file_put_contents($file, $content);
+            $this->assertIdentical($oCache->load(true), false);
+        }
+
+        // It can be saved again
+        $this->assertTrue($oCache->save('test'));
+        $this->assertIdentical($oCache->load(true), 'test');
+
+        $oCache->clear();
+    }
+
     public function testCacheDir()
     {
         $oCache = new OA_Cache('test', 'oxpTestCache');
