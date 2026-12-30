@@ -56,12 +56,6 @@
 	    <table class="detail-table">
 	        <tr><th>Schema Name</th><td>{if $aPlugin.schema_name} {$aPlugin.schema_name} {else} -- {/if}</td></tr>
 	        <tr><th>Schema Version</th><td>{if $aPlugin.schema_version} {$aPlugin.schema_version} {else} -- {/if}</td></tr>
-	        <!-- tr><td colspan="2" style="padding: 0px">
-	          <form name='pluginform' id='pluginform' method='post' action="plugin-index.php?checkdb={$aPlugin.name}&plugins=true&parent={$parent|escape}">
-                  <input class="checkdb" type="submit" value="Check Database" />
-                </form>
-	        </td>
-	        </tr-->
         </table>
       </div>
     </div>

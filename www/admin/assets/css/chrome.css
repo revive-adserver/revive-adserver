@@ -1956,11 +1956,6 @@ table.data td.graph .percentage {
 }
 
 
-.checkdb {
-    float: right;
-    margin-top: 12px;
- }
-
 /** warnings **/
 .form-message {
     width: 650px;
