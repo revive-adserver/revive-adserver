@@ -1083,8 +1083,9 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
 
                 $aDecompressedFiles = array_map(fn($info) => $info['filename'], array_filter($result, fn($info) => empty($info['folder'])));
 
-                foreach (array_diff($aOldFileList, $aDecompressedFiles) as $deletedFiles) {
-                    @unlink($deletedFiles);
+                foreach (array_diff($aOldFileList, $aDecompressedFiles) as $deletedFile) {
+                    @unlink($deletedFile);
+                    $this->_removeEmptyFolders(dirname($deletedFile));
                 }
 
                 return true;
@@ -1306,6 +1307,21 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
         //OA::logMem('exit _checkPackageContents');
         //return array('package'=>$aPackage, 'plugins'=>$aPlugins);
         return true;
+    }
+
+    /**
+     * Removes a folder of a plugin and its parents, as long as they are empty
+     */
+    private function _removeEmptyFolders(string $folder): void
+    {
+        $aKeep = array_map(
+            fn(string $path): string => $this->basePath . rtrim($path, '/'),
+            [$this->pathPackages, $this->pathPlugins, $this->pathPluginsAdmin],
+        );
+
+        while (str_starts_with($folder, $this->basePath . '/') && !in_array($folder, $aKeep, true) && @rmdir($folder)) {
+            $folder = dirname($folder);
+        }
     }
 
     /**

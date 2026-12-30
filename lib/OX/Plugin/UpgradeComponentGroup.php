@@ -229,7 +229,9 @@ class OX_Plugin_UpgradeComponentGroup extends OA_Upgrade
 
     public function _upgradeSettings()
     {
-        $aConf = $GLOBALS['_MAX']['CONF'][$this->aComponentGroup['name']];
+        // There is no section when the installed version has no settings
+        $aConf = $GLOBALS['_MAX']['CONF'][$this->aComponentGroup['name']] ?? [];
+        $aSettingsNew = [];
         foreach ($this->aComponentGroup['install']['conf']['settings'] as $k => $aSet) {
             $aSettingsNew[] = [
                 'key' => $aSet['key'],

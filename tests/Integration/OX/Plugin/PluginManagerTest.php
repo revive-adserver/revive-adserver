@@ -19,6 +19,7 @@ use TestEnv;
 use OA_Dal;
 use OA_DB_Table;
 use DataObjects_Testplugin_table;
+use ZipArchive;
 
 require_once LIB_PATH . '/Plugin/PluginManager.php';
 /**
@@ -257,6 +258,67 @@ class PluginManagerTest extends TestCase
         $this->assertEquals(0, count($aTables));
 
         TestEnv::restoreConfig();
+    }
+
+    public function testUpgradePackageRemovesFiles(): void
+    {
+        $setting = '#\s*<setting key=.*?</setting>#s';
+        $image = '#\s*<file path="{ADMINPATH}/images/">.*?</file>#';
+
+        // The installed version has no settings, the new one no longer has the images
+        $old = $this->createPackage('old', fn(string $xml): string => preg_replace($setting, '', $xml));
+        $new = $this->createPackage(
+            'new',
+            fn(string $xml): string => str_replace('<version>0.0.1<', '<version>0.0.2<', preg_replace($image, '', $xml)),
+            ['www/admin/plugins/testPlugin/images/testPlugin1.jpg', 'www/admin/plugins/testPlugin/images/testPlugin2.jpg'],
+        );
+
+        $path = MAX_PATH . $GLOBALS['_MAX']['CONF']['pluginPaths']['admin'] . 'testPlugin/';
+
+        try {
+            $oPkgMgr = new OX_PluginManager();
+            $this->assertTrue($oPkgMgr->installPackage(['tmp_name' => $old, 'name' => 'testPluginPackage.zip']), implode("\n", $oPkgMgr->aErrors));
+            $this->assertFileExists($path . 'images/testPlugin1.jpg');
+            $this->assertFileExists($path . 'images/testPlugin2.jpg');
+
+            $oPkgMgr = new OX_PluginManager();
+            $this->assertTrue($oPkgMgr->upgradePackage(['tmp_name' => $new, 'name' => 'testPluginPackage.zip'], 'testPluginPackage'), implode("\n", $oPkgMgr->aErrors));
+            $this->assertSame([], $oPkgMgr->aErrors);
+
+            $this->assertDirectoryDoesNotExist($path . 'images');
+            $this->assertFileExists($path . 'testPlugin-index.php');
+            $this->assertFileExists($path . 'templates/testPlugin.html');
+            $this->assertSame('setval1', $GLOBALS['_MAX']['CONF']['testPlugin']['setting1'] ?? null);
+        } finally {
+            (new OX_PluginManager())->uninstallPackage('testPluginPackage');
+            unlink($old);
+            unlink($new);
+            TestEnv::restoreConfig();
+        }
+    }
+
+    /**
+     * Creates a changed copy of the test package
+     *
+     * @param callable(string): string $change Changes the definitions
+     * @param list<string> $aDeleted The files to leave out
+     */
+    private function createPackage(string $name, callable $change, array $aDeleted = []): string
+    {
+        $file = MAX_PATH . "/var/testPluginPackage-{$name}.zip";
+        copy(MAX_PATH . $this->testpathData . 'zipInstallTest/testPluginPackage.zip', $file);
+
+        $oZip = new ZipArchive();
+        $this->assertTrue($oZip->open($file));
+        foreach (['plugins/etc/testPluginPackage.xml', 'plugins/etc/testPlugin/testPlugin.xml'] as $definition) {
+            $oZip->addFromString($definition, $change($oZip->getFromName($definition)));
+        }
+        foreach ($aDeleted as $deleted) {
+            $this->assertTrue($oZip->deleteName($deleted));
+        }
+        $oZip->close();
+
+        return $file;
     }
 
     public function test_getPackageDiagnostics(): void

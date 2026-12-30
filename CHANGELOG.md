@@ -53,6 +53,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 
 - Maintenance no longer runs a query for each operation interval back to the oldest priority data when calculating the past priority of ad/zone pairs it already knows about ([#1696](https://github.com/revive-adserver/revive-adserver/issues/1696))
 - Uninstalling a plugin now deletes its translations, which kept it from being installed again when they were newer than the ones in its package
+- Upgrading a plugin now also deletes the folders left empty by the files the new version doesn't have, and no longer fails when it adds the first settings of a plugin ([#1880](https://github.com/revive-adserver/revive-adserver/issues/1880))
 - Fixed the PHP deprecations and notices the tests reported on PHP 8.2 to 8.6
 - Zipping files, e.g. when exporting a plugin, no longer triggers float to int deprecations on PHP 8.7 ([#1854](https://github.com/revive-adserver/revive-adserver/issues/1854))
 - Changing the status of a conversion no longer recalculates the revenue of every banner with statistics in the same hour. For campaigns paid per conversion, an approved conversion adds the current price to its own banner, and a rejected one takes off the average recorded in that hour ([#1863](https://github.com/revive-adserver/revive-adserver/issues/1863))
