@@ -734,4 +734,29 @@ class CommonTest extends TestCase
 
         $_SERVER['SERVER_PROTOCOL'] = $serverProtocol;
     }
+
+    #[DataProvider('pluginScriptProvider')]
+    public function testIsPluginScriptEnabled(bool $expected, string $script): void
+    {
+        $GLOBALS['_MAX']['CONF']['plugins'] = ['onPackage' => 1, 'offPackage' => 0];
+        $GLOBALS['_MAX']['CONF']['pluginGroupComponents'] = ['on' => 1, 'off' => 0];
+
+        $this->assertSame($expected, OX_Delivery_Common_isPluginScriptEnabled($script));
+    }
+
+    public static function pluginScriptProvider(): array
+    {
+        return [
+            'enabled' => [true, 'bannerTypeHtml:on:script'],
+            'disabled' => [false, 'bannerTypeHtml:off:script'],
+            'not installed' => [false, 'bannerTypeHtml:unknown:script'],
+            'enabled, script of the plugin' => [true, 'on:script'],
+            'disabled, script of the plugin' => [false, 'off:script'],
+            'enabled, script of the package' => [true, 'onPackage:script'],
+            'disabled, script of the package' => [false, 'offPackage:script'],
+            'not named after a plugin' => [true, 'unknown:script'],
+            'slashes' => [false, 'bannerTypeHtml/off/script'],
+            'extra separators' => [false, ':.:/off::script'],
+        ];
+    }
 }

@@ -24,6 +24,8 @@ All notable changes to Revive Adserver will be documented in this file.
 - The lists, statistics and logs shown a page at a time now all have the same pager ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - Plugins are installed and exported with PHP's `ZipArchive` instead of PclZip. Packages with files outside of the plugin folders are refused, and files that can't be replaced are now reported as errors ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - The inline and overlay video zone types moved to the IAB VAST plugin ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
+- `fc.php` no longer runs the scripts of disabled plugins, so the video tags stop working when their plugin is disabled ([#1879](https://github.com/revive-adserver/revive-adserver/issues/1879))
+- The script that logs the video events is now `deliveryLog:oxLogVast:vastEvent` instead of `videoAds:vastEvent` ([#1879](https://github.com/revive-adserver/revive-adserver/issues/1879))
 - The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
 
 ### Deprecated

@@ -48,7 +48,7 @@ function Plugin_bannerTypeHtml_apVideo_Network_Delivery_adRender(&$aBanner, $zon
         }
 
         $trackingUrl = MAX_commonGetDeliveryUrl($conf['file']['frontcontroller']) .
-            "?script=videoAds:vastEvent&bannerid={$aBanner['bannerid']}&zoneid={$zoneId}";
+            "?script=deliveryLog:oxLogVast:vastEvent&bannerid={$aBanner['bannerid']}&zoneid={$zoneId}";
         if (!empty($source)) {
             $trackingUrl .= "&source=" . urlencode($source);
         }

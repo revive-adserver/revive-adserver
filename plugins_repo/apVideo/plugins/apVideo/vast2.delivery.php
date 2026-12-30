@@ -10,6 +10,11 @@
 +---------------------------------------------------------------------------+
 */
 
+// The ads come from the openXVideoAds plugin
+if (!OX_Delivery_Common_isPluginScriptEnabled('bannerTypeHtml:vastInlineBannerTypeHtml:vastInlineHtml')) {
+    exit(1);
+}
+
 require_once MAX_PATH . '/plugins/apVideo/lib/Dal/Delivery.php';
 
 $_REQUEST['format'] = $_GET['format'] = 'vast';

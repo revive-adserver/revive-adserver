@@ -211,7 +211,7 @@ function prepareTrackingParams(&$aOutputParams, $aBanner, $zoneId, $source, $loc
     $aOutputParams['impressionUrl'] = _adRenderBuildLogURL($aBanner, $zoneId, $source, $loc, $referer, '&');
     if ($aOutputParams['format'] == 'vast') {
         $trackingUrl = MAX_commonGetDeliveryUrl($conf['file']['frontcontroller']) .
-            "?script=videoAds:vastEvent&bannerid={$aBanner['bannerid']}&zoneid={$zoneId}";
+            "?script=deliveryLog:oxLogVast:vastEvent&bannerid={$aBanner['bannerid']}&zoneid={$zoneId}";
         if (!empty($source)) {
             $trackingUrl .= "&source=" . urlencode($source);
         }

@@ -768,6 +768,30 @@ function OX_Delivery_Common_getFunctionFromComponentIdentifier($identifier, $hoo
 }
 
 /**
+ * Whether the plugin of a delivery script called through fc.php is enabled.
+ *
+ * The plugin is the second part of "extension:plugin:component", else the first one, as in
+ * "plugin:script". The latter can also be a directory that isn't named after a plugin, in which
+ * case there is no way to tell, and the script is allowed.
+ *
+ * @param string $script The "script" parameter
+ */
+function OX_Delivery_Common_isPluginScriptEnabled(string $script): bool
+{
+    // The parts become a path, so slashes work too
+    $aParts = array_values(array_diff(preg_split('#[:/\\\\]#', $script), ['', '.']));
+    $aConf = $GLOBALS['_MAX']['CONF'];
+
+    if (count($aParts) > 2) {
+        return !empty($aConf['pluginGroupComponents'][$aParts[1]]);
+    }
+
+    $name = $aParts[0] ?? '';
+
+    return (bool) ($aConf['pluginGroupComponents'][$name] ?? $aConf['plugins'][$name] ?? true);
+}
+
+/**
  * @param list<int|string> $aSecrets
  */
 function OX_Delivery_Common_getSignature(array $aSecrets, string $data): string

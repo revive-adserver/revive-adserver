@@ -41,5 +41,12 @@ if (stristr($scriptFileName, '../') || stristr($scriptFileName, '..\\') || !is_r
     exit(1);
 }
 
+if (!OX_Delivery_Common_isPluginScriptEnabled($script)) {
+    if (empty($conf['debug']['production'])) {
+        echo "The plugin of the specified plugin-component-identifier is not enabled: {$script}";
+    }
+    exit(1);
+}
+
 // Include the delivery script for the specified plugin-component identifier
 include $scriptFileName;

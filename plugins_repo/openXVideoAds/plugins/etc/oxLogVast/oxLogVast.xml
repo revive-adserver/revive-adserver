@@ -21,7 +21,7 @@
         <files>
 	        <file path="{MODULEPATH}deliveryLog/oxLogVast/">logImpressionVast.class.php</file>
             <file path="{MODULEPATH}deliveryLog/oxLogVast/">logImpressionVast.delivery.php</file>
-            <file path="{MODULEPATH}deliveryLog/oxLogVast/">logImpressionVast.delivery.php</file>
+            <file path="{MODULEPATH}deliveryLog/oxLogVast/">vastEvent.delivery.php</file>
         </files>
 
         <postscript>postscript_install_oxLogVast.php</postscript>
