@@ -103,6 +103,10 @@ class DeliveryDBTest extends TestCase
             // PHP 8.1+
             $this->assertTrue($GLOBALS['_MAX']['ADMIN_DB_LINK'] instanceof Connection);
         }
+
+        // The existing connection must be reused
+        $this->assertSame($GLOBALS['_MAX']['ADMIN_DB_LINK'], OA_Dal_Delivery_connect());
+        $this->assertSame($GLOBALS['_MAX']['ADMIN_DB_LINK'], OA_Dal_Delivery_connect('rawDatabase'));
     }
 
     /**

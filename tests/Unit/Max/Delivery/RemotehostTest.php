@@ -138,6 +138,22 @@ class RemotehostTest extends TestCase
         $_SERVER['REMOTE_ADDR'] = '127.0.0.127';
         MAX_remotehostAnonymise();
         $this->assertEquals('127.0.0.0', $_SERVER['REMOTE_ADDR']);
+
+        $aAddresses = [
+            '192.0.2.123' => '192.0.2.0',
+            '2001:db8::1234' => '2001:db8::',
+            '2001:db8:1:2:3:4:5:abcd' => '2001:db8:1::',
+            '2001:0DB8:1234:5678:9abc:def0:1234:5678' => '2001:db8:1234::',
+            'fe80::abcd' => 'fe80::',
+            '::1' => '::',
+            '::ffff:192.0.2.123' => '::ffff:192.0.2.0',
+        ];
+
+        foreach ($aAddresses as $address => $expected) {
+            $_SERVER['REMOTE_ADDR'] = $address;
+            MAX_remotehostAnonymise();
+            $this->assertSame($expected, $_SERVER['REMOTE_ADDR']);
+        }
     }
 
     /**

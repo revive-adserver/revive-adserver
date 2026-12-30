@@ -89,6 +89,8 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Conversions are no longer counted more than once when their status is changed by concurrent requests ([#1767](https://github.com/revive-adserver/revive-adserver/issues/1767))
 - The website filter is no longer lost after changing the status of conversions ([#1882](https://github.com/revive-adserver/revive-adserver/issues/1882))
 - Fixed a crash in automatic maintenance when triggered by delivery, which also prevented the check for updates from running ([#1885](https://github.com/revive-adserver/revive-adserver/issues/1885))
+- The delivery engine now reuses its MySQL connection, instead of opening a new one for each logged event ([#1883](https://github.com/revive-adserver/revive-adserver/issues/1883))
+- IPv6 addresses are now properly anonymised, by zeroing their last 80 bits ([#1884](https://github.com/revive-adserver/revive-adserver/issues/1884))
 
 ## [6.1.1] - 2026-12-16
 
