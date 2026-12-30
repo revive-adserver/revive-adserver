@@ -637,6 +637,11 @@ $GLOBALS['_MAX']['CLIENT_GEO'] = OX_Delivery_Common_hook('getGeoInfo', [], $type
 function MAX_remotehostAnonymise()
 {
 if (!empty($GLOBALS['_MAX']['CONF']['privacy']['anonymiseIp'])) {
+$ip = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
+if (false !== $ip && 16 === strlen($ip) && !str_starts_with($ip, "\0\0\0\0\0\0\0\0\0\0\xff\xff")) {
+$_SERVER['REMOTE_ADDR'] = inet_ntop(substr($ip, 0, 6) . str_repeat("\0", 10));
+return;
+}
 $_SERVER['REMOTE_ADDR'] = preg_replace('/\d+$/', '0', $_SERVER['REMOTE_ADDR']);
 }
 }
