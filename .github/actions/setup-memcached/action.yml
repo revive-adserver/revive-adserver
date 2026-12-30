@@ -17,7 +17,7 @@ runs:
         # The runner image ships an INI file with "extension=memcached.so", which PIE doesn't
         # recognise: it would add a second entry, and PHP would warn that the module is already loaded
         sudo rm -f /etc/php/*/mods-available/memcached.ini
-        sudo env "PATH=$PATH" "$(command -v pie)" install --no-interaction php-memcached/php-memcached
+        sudo --preserve-env=COMPOSER_AUTH env "PATH=$PATH" "$(command -v pie)" install --no-interaction php-memcached/php-memcached
         php -r '
           $cache = new Memcached();
           $cache->addServer("127.0.0.1", (int) getenv("MEMCACHED_PORT"));
