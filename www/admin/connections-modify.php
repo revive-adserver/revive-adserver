@@ -112,13 +112,16 @@ if (!empty($aConversions)) {
 
     // Modify conversions
     foreach ($statusIds as $conversionId => $statusId) {
+        $statusId = (int) $statusId;
         if (isset($aConversions[$conversionId]) && $aConversions[$conversionId]['connection_status'] != $statusId) {
-            $modified = true;
-            // Edit conversion
+            // Edit conversion, unless a concurrent request has already changed it:
+            // the statistics must be updated only once
             $doData_intermediate_ad_connection = OA_Dal::factoryDO('data_intermediate_ad_connection');
-            $doData_intermediate_ad_connection->get($conversionId);
-            $doData_intermediate_ad_connection->connection_status = $statusId;
-            $doData_intermediate_ad_connection->update();
+            $oldStatusId = (int) $aConversions[$conversionId]['connection_status'];
+            if (!$doData_intermediate_ad_connection->changeStatus((int) $conversionId, $oldStatusId, $statusId)) {
+                continue;
+            }
+            $modified = true;
 
             if ($aConversions[$conversionId]['connection_status'] == MAX_CONNECTION_STATUS_APPROVED || $statusId == MAX_CONNECTION_STATUS_APPROVED) {
                 // Connection was changed to conversion (or conversion was changed to connection)

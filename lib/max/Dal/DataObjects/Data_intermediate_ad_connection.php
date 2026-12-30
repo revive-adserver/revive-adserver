@@ -86,4 +86,28 @@ class DataObjects_Data_intermediate_ad_connection extends DB_DataObjectCommon
 
     /* the code above is auto generated do not remove the tag below */
     ###END_AUTOCODE
+
+    /**
+     * Change the status of a connection, only if it still has the expected one.
+     *
+     * The check is part of the update query, so that when concurrent requests make
+     * the same change, only one of them succeeds and can update the statistics.
+     *
+     * @return bool True if this call changed the status
+     */
+    public function changeStatus(int $connectionId, int $oldStatus, int $newStatus): bool
+    {
+        if ($oldStatus === $newStatus) {
+            return false;
+        }
+
+        $doConnection = OA_Dal::factoryDO($this->_tableName);
+        $doConnection->connection_status = $newStatus;
+        // Not done by update() with DB_DATAOBJECT_WHEREADD_ONLY
+        $doConnection->_refreshUpdated();
+        $doConnection->whereAdd('data_intermediate_ad_connection_id = ' . $connectionId);
+        $doConnection->whereAdd('connection_status = ' . $oldStatus);
+
+        return $doConnection->update(DB_DATAOBJECT_WHEREADD_ONLY) === 1;
+    }
 }
