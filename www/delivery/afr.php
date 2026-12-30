@@ -3446,6 +3446,7 @@ $status = _adRenderBuildStatusCode($aBanner);
 $clickTag = "<a href='{clickurl_html}' target='{target}' rel='{rel}'{$status}>";
 $clickTagEnd = '</a>';
 } else {
+$status = '';
 $clickTag = '';
 $clickTagEnd = '';
 }
