@@ -38,8 +38,7 @@ class OX_Upgrade_Util_Job
     {
         if (!empty($result['name']) && !empty($result['type'])) {
             $oStorage = OX_Admin_UI_Install_InstallUtils::getSessionStorage();
-            $aJobStatuses = $oStorage->get('aJobStatuses');
-            $aJobStatuses ??= [];
+            $aJobStatuses = $oStorage->get('aJobStatuses') ?? [];
             $aJobStatuses[$result['type'] . ':' . $result['name']] = $result;
             $oStorage->set('aJobStatuses', $aJobStatuses);
         }
