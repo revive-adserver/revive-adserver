@@ -1,0 +1,112 @@
+name: Composer update
+
+on:
+  workflow_dispatch: ~
+  schedule:
+    # Symfony usually releases at the end of the month
+    - cron: '0 6 2 * *'
+
+concurrency:
+  group: composer-update
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  composer-update:
+    name: Update dependencies
+
+    if: github.repository == 'revive-adserver/revive-adserver'
+
+    env:
+      PHP_VERSION: 8.3
+      BRANCH: composer-update
+      COMPOSER_AUTH: >-
+        {"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}
+
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+          # Pushing with the default token would not trigger the CI
+          token: ${{ secrets.MATTEO_PAT }}
+
+      - name: Install PHP
+        uses: ./.github/actions/setup-php
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+
+      - name: Look for an open pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh pr list --head "$BRANCH" --base master --state open --json number,isCrossRepository --jq '.[] | select(.isCrossRepository | not) | .number')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+          if [ -z "$number" ]; then
+            exit 0
+          fi
+
+          # The branch is going to be overwritten: stop if someone else worked on it, ignoring the post commit hooks
+          commits=$(git log --format='%cn|%h %s' "origin/master..origin/$BRANCH" | { grep -vE '^github-actions\[bot\]\||^[^|]*\|[0-9a-f]+ \[PC\] ' || true; } | cut -d'|' -f2-)
+
+          if [ -n "$commits" ]; then
+            echo "::error::Pull request $number has commits that would be lost, please merge or close it first"
+            echo "$commits"
+            exit 1
+          fi
+
+      - name: Run composer update
+        id: update
+        run: |
+          composer update --no-install --no-scripts --no-plugins --no-interaction --no-ansi --no-progress 2>&1 | tee "$RUNNER_TEMP/composer.log"
+
+          if git diff --quiet -- composer.lock; then
+            echo "Nothing to update" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          {
+            echo 'Monthly composer update:'
+            echo
+            grep -E '^  - (Upgrading|Downgrading|Locking|Removing) ' "$RUNNER_TEMP/composer.log" | sed 's/^  //' || true
+          } > "$RUNNER_TEMP/body.md"
+
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Push the branch
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GIT_AUTHOR_NAME: Matteo Beccati
+          GIT_AUTHOR_EMAIL: matteo@beccati.com
+          # Used above to recognise the commits created here
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git switch -C "$BRANCH"
+          git commit -m 'composer update' -- composer.lock
+          git push --force-with-lease origin "$BRANCH"
+
+      - name: Create or update the pull request
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          if [ -n "$NUMBER" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -F "body=@$RUNNER_TEMP/body.md" --jq '.html_url'
+          else
+            gh pr create --base master --head "$BRANCH" --title 'composer update' --body-file "$RUNNER_TEMP/body.md"
+          fi
