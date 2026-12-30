@@ -169,6 +169,27 @@ class CacheTest extends TestCase
         $this->assertEquals($data, $result);
     }
 
+    /**
+     * Another process can open the file, which empties it, before it writes the data
+     */
+    public function testIncompleteFile(): void
+    {
+        $oCache = new OA_Cache('test', 'oxpTestCache');
+        $oCache->save('test');
+        $file = $oCache->oCache->_file;
+
+        foreach (['', 'too short'] as $content) {
+            file_put_contents($file, $content);
+            $this->assertFalse($oCache->load(true));
+        }
+
+        // It can be saved again
+        $this->assertTrue($oCache->save('test'));
+        $this->assertSame('test', $oCache->load(true));
+
+        $oCache->clear();
+    }
+
     public function testCacheDir(): void
     {
         $oCache = new OA_Cache('test', 'oxpTestCache');

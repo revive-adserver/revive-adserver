@@ -649,6 +649,12 @@ class Cache_Lite
             if ($this->_readControl) {
                 $hashControl = @fread($fp, 32);
                 $length = $length - 32;
+                if ($length < 0) {
+                    // Another process has opened the file, but it hasn't written it yet
+                    if ($this->_fileLocking) @flock($fp, LOCK_UN);
+                    @fclose($fp);
+                    return false;
+                }
             }
             if ($length) {
                 $data = @fread($fp, $length);
