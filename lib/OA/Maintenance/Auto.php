@@ -53,6 +53,10 @@ class OA_Maintenance_Auto
         if ($oLock->get(OA_DB_ADVISORYLOCK_MAINTENANCE)) {
             OA::debug('Running Automatic Maintenance Task', PEAR_LOG_INFO);
 
+            // The delivery scripts don't set up the DI container either, and
+            // the sync process needs the full one
+            $GLOBALS['_MAX']['DI'] ??= new \RV\Container($GLOBALS['_MAX']['CONF']);
+
             OA_Preferences::loadAdminAccountPreferences();
 
             require_once LIB_PATH . '/Maintenance.php';

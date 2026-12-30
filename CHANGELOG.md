@@ -84,6 +84,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Deleting a banner, or moving the images out of the database, no longer deletes a database image that another banner is using ([#1861](https://github.com/revive-adserver/revive-adserver/issues/1861))
 - Conversions are no longer counted more than once when their status is changed by concurrent requests ([#1767](https://github.com/revive-adserver/revive-adserver/issues/1767))
 - The website filter is no longer lost after changing the status of conversions ([#1882](https://github.com/revive-adserver/revive-adserver/issues/1882))
+- Fixed a crash in automatic maintenance when triggered by delivery, which also prevented the check for updates from running ([#1885](https://github.com/revive-adserver/revive-adserver/issues/1885))
 
 ## [6.1.1] - 2026-12-16
 
