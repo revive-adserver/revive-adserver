@@ -201,21 +201,32 @@ function MAX_checkZone($publisherId, $zoneId)
     return $allowed;
 }
 
+/**
+ * Whether a banner can stay linked to a zone: the same rules as Admin_DA::getLinkedAdParams()
+ *
+ * @param array $aZone
+ * @param array $aAd
+ * @return boolean
+ */
 function MAX_checkAdZoneValid($aZone, $aAd)
 {
-    $valid = true;
     if (!ZoneTypes::getForZone($aZone)->acceptsBanner($aAd)) {
-        $valid = false;
-    } elseif ($aZone['width'] != -1 && $aZone['width'] != $aAd['width']) {
-        $valid = false;
-    } elseif ($aZone['height'] != -1 && $aZone['height'] != $aAd['height']) {
-        $valid = false;
-    } elseif ($aAd['type'] == 'txt' && $aZone['type'] != phpAds_ZoneText) {
-        $valid = false;
-    } elseif ($aZone['type'] == phpAds_ZoneText && $aAd['type'] != 'txt') {
-        $valid = false;
+        return false;
     }
-    return $valid;
+    if ($aZone['type'] == phpAds_ZoneText || $aAd['type'] == 'txt') {
+        // Text zones have no size
+        return $aZone['type'] == phpAds_ZoneText && $aAd['type'] == 'txt';
+    }
+    if ($aZone['type'] == MAX_ZoneEmail && $aAd['type'] == 'html') {
+        return false;
+    }
+    if ($aAd['width'] == -1 && $aAd['height'] == -1) {
+        // Banners without a size fit everywhere
+        return true;
+    }
+
+    return ($aZone['width'] == -1 || $aZone['width'] == $aAd['width'])
+        && ($aZone['height'] == -1 || $aZone['height'] == $aAd['height']);
 }
 
 function MAX_checkChannel($agencyId, $channelId)
@@ -654,6 +665,8 @@ function MAX_addDefaultPlacementZones($adId, $placementId)
 function MAX_adjustAdZones($adId)
 {
     $aAdZones = Admin_DA::getAdZones(['ad_id' => $adId], true, 'zone_id');
+    // Direct selection isn't a zone
+    unset($aAdZones[0]);
     if (!empty($aAdZones)) {
         $aAd = Admin_DA::getAd($adId);
         $aZones = Admin_DA::getZones(['zone_id' => implode(',', array_keys($aAdZones))], true);
@@ -675,10 +688,47 @@ function MAX_adjustZoneAds($zoneId)
     $aAdZones = Admin_DA::getAdZones(['zone_id' => $zoneId], true, 'ad_id');
     if (!empty($aAdZones)) {
         $aZone = Admin_DA::getZone($zoneId);
-        $aAds = Admin_DA::getAds(['ad_id' => implode(',', array_keys($aAdZones))]);
+        $aAds = Admin_DA::getAds(['ad_id' => implode(',', array_keys($aAdZones))], true);
         foreach ($aAds as $adId => $aAd) {
             if (!MAX_checkAdZoneValid($aZone, $aAd)) {
                 Admin_DA::deleteAdZones(['zone_id' => $zoneId, 'ad_id' => $adId]);
+            }
+        }
+    }
+}
+
+/**
+ * Updates the links of a zone whose size or type may have changed: the banners that no longer fit
+ * are unlinked, those of the linked campaigns that now fit are linked
+ *
+ * @param int $zoneId
+ * @param array $aOldZone The zone before the change, as returned by Admin_DA::getZone()
+ */
+function MAX_updateZoneLinks($zoneId, array $aOldZone): void
+{
+    $aZone = Admin_DA::getZone($zoneId);
+    $oZoneType = ZoneTypes::getForZone($aZone);
+    if ($oZoneType->isMissing()) {
+        // The links are kept until the plugin is back, or another type is set
+        return;
+    }
+
+    $typeChanged = $oZoneType->getTypeId() !== ZoneTypes::getForZone($aOldZone)->getTypeId();
+    $sizeChanged = $aZone['width'] != $aOldZone['width'] || $aZone['height'] != $aOldZone['height'];
+
+    if ($typeChanged && $aZone['type'] == MAX_ZoneEmail) {
+        // Email zones can only have a banner at a time, so start from scratch
+        foreach (array_keys(Admin_DA::getPlacementZones(['zone_id' => $zoneId], true, 'placement_id')) as $placementId) {
+            Admin_DA::deletePlacementZones(['zone_id' => $zoneId, 'placement_id' => $placementId]);
+        }
+        Admin_DA::deleteAdZones(['zone_id' => $zoneId]);
+    } elseif ($typeChanged || $sizeChanged) {
+        MAX_adjustZoneAds($zoneId);
+
+        foreach (array_keys(Admin_DA::getPlacementZones(['zone_id' => $zoneId], true, 'placement_id')) as $placementId) {
+            foreach (array_keys(Admin_DA::getAds(['placement_id' => $placementId])) as $adId) {
+                // Only links the banners that fit
+                Admin_DA::addAdZone(['zone_id' => $zoneId, 'ad_id' => $adId]);
             }
         }
     }

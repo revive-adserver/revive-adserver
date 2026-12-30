@@ -65,6 +65,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Zipping files, e.g. when exporting a plugin, no longer triggers float to int deprecations on PHP 8.7 ([#1854](https://github.com/revive-adserver/revive-adserver/issues/1854))
 - Changing the status of a conversion no longer recalculates the revenue of every banner with statistics in the same hour. For campaigns paid per conversion, an approved conversion adds the current price to its own banner, and a rejected one takes off the average recorded in that hour ([#1863](https://github.com/revive-adserver/revive-adserver/issues/1863))
 - Editing an HTML or text banner through the API no longer resets its type to the generic one, when it was added by another plugin ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
+- Changing the size or type of zones and banners through the API now updates their links, as the user interface does ([#926](https://github.com/revive-adserver/revive-adserver/issues/926))
 
 ## [6.1.2]
 

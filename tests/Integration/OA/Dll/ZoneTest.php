@@ -527,6 +527,78 @@ class ZoneTest extends DllTestCase
         $this->assertFalse((bool) $dllZonePartialMock->unlinkBanner($zoneId, $bannerId2));
     }
 
+    /**
+     * Changing the size or type of a zone updates its links, as the user interface does
+     */
+    public function testModifyUpdatesLinks(): void
+    {
+        $dllZone = $this->createPartialMock(OA_Dll_Zone::class, ['checkPermissions']);
+        $dllZone->method('checkPermissions')->willReturn(true);
+
+        [$zoneId] = $this->_createZone($this->agencyId);
+        $campaignId = $this->_createCampaignWithBanner($this->agencyId);
+        $aBannerIds = ['468x60' => OA_Dal::staticGetDO('banners', 'campaignid', $campaignId)->bannerid];
+        $aBanners = ['120x600' => ['web', 120, 600], 'nosize' => ['html', -1, -1], 'text' => ['txt', 0, 0]];
+        foreach ($aBanners as $name => [$storageType, $width, $height]) {
+            $doBanners = OA_Dal::factoryDO('banners');
+            $doBanners->campaignid = $campaignId;
+            $doBanners->storagetype = $storageType;
+            $doBanners->width = $width;
+            $doBanners->height = $height;
+            $aBannerIds[$name] = DataGenerator::generateOne($doBanners);
+        }
+
+        // Linked on its own, without its campaign
+        $directId = OA_Dal::staticGetDO('banners', 'campaignid', $this->_createCampaignWithBanner($this->agencyId))->bannerid;
+        $aBannerIds['direct 468x60'] = $directId;
+
+        // Another zone, which must not change
+        [$otherZoneId] = $this->_createZone($this->agencyId);
+        foreach ([$zoneId, $otherZoneId] as $id) {
+            $this->assertTrue((bool) $dllZone->linkCampaign($id, $campaignId));
+            $this->assertTrue((bool) $dllZone->linkBanner($id, $directId));
+        }
+
+        $aLinked = static function (int $zoneId) use ($aBannerIds): array {
+            $aNames = array_keys(array_intersect($aBannerIds, array_keys(Admin_DA::getAdZones(['zone_id' => $zoneId], false, 'ad_id'))));
+            sort($aNames);
+            return $aNames;
+        };
+        $modify = function (array $aFields) use ($dllZone, $zoneId): void {
+            $oZone = new OA_Dll_ZoneInfo();
+            $oZone->zoneId = (int) $zoneId;
+            foreach ($aFields as $field => $value) {
+                $oZone->$field = $value;
+            }
+            $this->assertTrue((bool) $dllZone->modify($oZone), (string) $dllZone->getLastError());
+        };
+
+        $aOriginal = ['468x60', 'direct 468x60', 'nosize'];
+        $this->assertSame($aOriginal, $aLinked($zoneId));
+
+        // The size stays the same
+        $modify(['zoneName' => 'renamed']);
+        $this->assertSame($aOriginal, $aLinked($zoneId));
+
+        $modify(['width' => 120, 'height' => 600]);
+        $this->assertSame(['120x600', 'nosize'], $aLinked($zoneId));
+
+        // Any size
+        $modify(['width' => -1, 'height' => -1]);
+        $this->assertSame(['120x600', '468x60', 'nosize'], $aLinked($zoneId));
+
+        // Only the type changes
+        $modify(['type' => phpAds_ZoneText]);
+        $this->assertSame(['text'], $aLinked($zoneId));
+
+        // Email zones start from scratch
+        $modify(['type' => MAX_ZoneEmail]);
+        $this->assertSame([], $aLinked($zoneId));
+        $this->assertSame([], Admin_DA::getPlacementZones(['zone_id' => $zoneId]));
+
+        $this->assertSame($aOriginal, $aLinked($otherZoneId));
+    }
+
     public function testLinkUnlinkCampaign(): void
     {
         $dllZonePartialMock = $this->createPartialMock(OA_Dll_Zone::class, ['checkPermissions']);

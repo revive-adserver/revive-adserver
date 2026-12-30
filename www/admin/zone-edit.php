@@ -329,14 +329,7 @@ function processForm($form, array $zone)
 
     // Edit
     if (!empty($aFields['zoneid'])) {
-        // before we commit any changes to db, store whether the size has changed
         $aZone = Admin_DA::getZone($aFields['zoneid']);
-        $size_changed = $aFields['width'] != $aZone['width'] || $aFields['height'] != $aZone['height'];
-        $oOldZoneType = ZoneTypes::getForZone($aZone);
-        $type_changed = $oZoneType->getTypeId() !== $oOldZoneType->getTypeId();
-        // The types of plugins can refuse banners which have the right size
-        $plugin_type_changed = $type_changed
-            && (null !== $oZoneType->getExtZoneType() || null !== $oOldZoneType->getExtZoneType());
 
         $doZones = OA_Dal::factoryDO('zones');
         $doZones->zonename = $aFields['zonename'];
@@ -357,50 +350,8 @@ function processForm($form, array $zone)
         $doZones->zoneid = $aFields['zoneid'];
         $doZones->update();
 
-        if ($type_changed && $aFields['delivery'] == MAX_ZoneEmail) {
-            // Unlink all campaigns/banners linked to this zone
-            $aPlacementZones = Admin_DA::getPlacementZones(['zone_id' => $aFields['zoneid']], true, 'placement_id');
-            if (!empty($aPlacementZones)) {
-                foreach ($aPlacementZones as $placementId => $aPlacementZone) {
-                    Admin_DA::deletePlacementZones(['zone_id' => $aFields['zoneid'], 'placement_id' => $placementId]);
-                }
-            }
-            $aAdZones = Admin_DA::getAdZones(['zone_id' => $aFields['zoneid']], false, 'ad_id');
-            if (!empty($aAdZones)) {
-                foreach ($aAdZones as $adId => $aAdZone) {
-                    Admin_DA::deleteAdZones(['zone_id' => $aFields['zoneid'], 'ad_id' => $adId]);
-                }
-            }
-        } elseif ($size_changed || $plugin_type_changed) {
-            $aZone = Admin_DA::getZone($aFields['zoneid']);
+        MAX_updateZoneLinks($aFields['zoneid'], $aZone);
 
-            // Loop through all appended banners and make sure that they still fit...
-            $aAds = Admin_DA::getAdZones(['zone_id' => $aFields['zoneid']], false, 'ad_id');
-            if (!empty($aAds)) {
-                foreach ($aAds as $adId => $aAd) {
-                    $aAd = Admin_DA::getAd($adId);
-                    if (!$oZoneType->acceptsBanner($aAd)
-                    || (($aZone['type'] == phpAds_ZoneText) && ($aAd['type'] != 'txt'))
-                    || (($aAd['width'] != $aZone['width']) && ($aZone['width'] != -1))
-                    || (($aAd['height'] != $aZone['height']) && ($aZone['height'] != -1))) {
-                        Admin_DA::deleteAdZones(['zone_id' => $aFields['zoneid'], 'ad_id' => $adId]);
-                    }
-                }
-            }
-
-            // Check if any campaigns linked to this zone have ads that now fit.
-            // If so, link them to the zone.
-            $aPlacementZones = Admin_DA::getPlacementZones(['zone_id' => $aFields['zoneid']], true);
-            if (!empty($aPlacementZones)) {
-                foreach ($aPlacementZones as $aPlacementZone) {
-                    // get ads in this campaign
-                    $aAds = Admin_DA::getAds(['placement_id' => $aPlacementZone['placement_id']], true);
-                    foreach ($aAds as $adId => $aAd) {
-                        Admin_DA::addAdZone(['zone_id' => $aFields['zoneid'], 'ad_id' => $adId]);
-                    }
-                }
-            }
-        }
         if (method_exists($oZoneType, 'processZoneForm')) {
             $oZoneType->processZoneForm($aFields);
         }

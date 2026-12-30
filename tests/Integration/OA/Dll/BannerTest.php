@@ -23,6 +23,7 @@ use OA_Dll_AdvertiserInfo;
 use OA_Dll_CampaignInfo;
 use Date;
 use OA_Permission_User;
+use Admin_DA;
 
 require_once MAX_PATH . '/lib/OA/Dll/Advertiser.php';
 require_once MAX_PATH . '/lib/OA/Dll/AdvertiserInfo.php';
@@ -300,6 +301,57 @@ class BannerTest extends DllTestCase
                            $dllBannerPartialMock->getLastError() == $this->unknownIdError),
             $this->_getMethodShouldReturnError($this->unknownIdError),
         );
+    }
+
+    /**
+     * Changing the size of a banner updates its links, as the user interface does
+     */
+    public function testModifySizeUpdatesLinks(): void
+    {
+        $doCampaigns = OA_Dal::factoryDO('campaigns');
+        $campaignId = DataGenerator::generateOne($doCampaigns, true);
+        $doBanners = OA_Dal::factoryDO('banners');
+        $doBanners->campaignid = $campaignId;
+        $doBanners->storagetype = 'html';
+        $doBanners->width = 468;
+        $doBanners->height = 60;
+        $bannerId = DataGenerator::generateOne($doBanners);
+        Admin_DA::addAdZone(['zone_id' => 0, 'ad_id' => $bannerId]);
+
+        $agencyId = OA_Dal::staticGetDO('clients', OA_Dal::staticGetDO('campaigns', $campaignId)->clientid)->agencyid;
+        $aZoneIds = [];
+        foreach (['468x60' => [468, 60], '120x600' => [120, 600], 'any' => [-1, -1], 'unlinked' => [120, 600]] as $name => [$width, $height]) {
+            $doAffiliates = OA_Dal::factoryDO('affiliates');
+            $doAffiliates->agencyid = $agencyId;
+            $doZones = OA_Dal::factoryDO('zones');
+            $doZones->affiliateid = DataGenerator::generateOne($doAffiliates);
+            $doZones->width = $width;
+            $doZones->height = $height;
+            $aZoneIds[$name] = DataGenerator::generateOne($doZones);
+            if ('unlinked' !== $name) {
+                Admin_DA::addPlacementZone(['zone_id' => $aZoneIds[$name], 'placement_id' => $campaignId]);
+                MAX_addLinkedAdsToZone($aZoneIds[$name], $campaignId);
+            }
+        }
+        $aLinked = static fn(): array => array_keys(array_intersect(
+            ['direct' => 0] + $aZoneIds,
+            array_keys(Admin_DA::getAdZones(['ad_id' => $bannerId], false, 'zone_id')),
+        ));
+        $this->assertSame(['direct', '468x60', 'any'], $aLinked());
+
+        $dllBanner = $this->createPartialMock(OA_Dll_Banner::class, ['checkPermissions']);
+        $dllBanner->method('checkPermissions')->willReturn(true);
+
+        $oBanner = new OA_Dll_BannerInfo();
+        $oBanner->bannerId = (int) $bannerId;
+        $oBanner->bannerName = 'renamed';
+        $this->assertTrue((bool) $dllBanner->modify($oBanner), (string) $dllBanner->getLastError());
+        $this->assertSame(['direct', '468x60', 'any'], $aLinked());
+
+        $oBanner->width = 120;
+        $oBanner->height = 600;
+        $this->assertTrue((bool) $dllBanner->modify($oBanner), (string) $dllBanner->getLastError());
+        $this->assertSame(['direct', '120x600', 'any'], $aLinked());
     }
 
     public function testGetLinkedBannersByZone(): void

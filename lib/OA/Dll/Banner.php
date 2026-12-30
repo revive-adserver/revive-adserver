@@ -461,9 +461,19 @@ class OA_Dll_Banner extends OA_Dll
                     $doBanner->setFrom($bannerData);
                     $oBanner->bannerId = $doBanner->insert();
                 } else {
+                    $aOldAd = Admin_DA::getAd($bannerData['bannerId']);
                     $doBanner->get($bannerData['bannerId']);
                     $doBanner->setFrom($bannerData);
                     $doBanner->update();
+
+                    $aAd = Admin_DA::getAd($bannerData['bannerId']);
+                    if ($aAd['width'] != $aOldAd['width']
+                        || $aAd['height'] != $aOldAd['height']
+                        || $aAd['ext_bannertype'] !== $aOldAd['ext_bannertype']
+                    ) {
+                        MAX_adjustAdZones($bannerData['bannerId']);
+                        MAX_addDefaultPlacementZones($bannerData['bannerId'], $aAd['placement_id']);
+                    }
                 }
 
                 $oExtFields?->save((int) $oBanner->bannerId);

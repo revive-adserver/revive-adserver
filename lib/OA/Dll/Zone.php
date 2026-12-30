@@ -404,9 +404,11 @@ class OA_Dll_Zone extends OA_Dll
                     $doZone->setFrom($zoneData);
                     $oZone->zoneId = $doZone->insert();
                 } else {
+                    $aOldZone = Admin_DA::getZone($zoneData['zoneId']);
                     $doZone->get($zoneData['zoneId']);
                     $doZone->setFrom($zoneData);
                     $doZone->update();
+                    MAX_updateZoneLinks($zoneData['zoneId'], $aOldZone);
                 }
 
                 $oExtFields?->save((int) $oZone->zoneId);
