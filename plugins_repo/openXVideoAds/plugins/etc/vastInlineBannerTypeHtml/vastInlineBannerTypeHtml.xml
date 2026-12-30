@@ -4,13 +4,13 @@
 <plugin>
     <name>vastInlineBannerTypeHtml</name>
     <displayName>IAB VAST Inline Banner Type Plugin</displayName>
-    <creationDate>2026-12-17</creationDate>
+    <creationDate>2026-12-30</creationDate>
     <author>Revive Adserver</author>
     <authorEmail>revive@revive-adserver.com</authorEmail>
     <authorUrl>http://www.revive-adserver.com</authorUrl>
     <license>LICENSE.txt</license>
     <description>Plugin that provides IAB VAST video ad support.</description>
-    <version>1.16.0</version>
+    <version>1.16.1</version>
     <oxversion>7.0.0-dev</oxversion>
     <extends>bannerTypeHtml</extends>
 
