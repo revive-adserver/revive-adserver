@@ -9,27 +9,43 @@ on:
 concurrency:
   group: composer-update
 
-permissions:
-  contents: read
-  pull-requests: write
+env:
+  BRANCH: composer-update
 
 jobs:
+  # The updated packages are executed here, so this job must not have access to the PAT
   composer-update:
     name: Update dependencies
 
     if: github.repository == 'revive-adserver/revive-adserver'
 
+    permissions:
+      contents: read
+      pull-requests: read
+
     env:
       PHP_VERSION: 8.3
-      BRANCH: composer-update
       COMPOSER_AUTH: >-
         {"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}
+      GIT_AUTHOR_NAME: Matteo Beccati
+      GIT_AUTHOR_EMAIL: matteo@beccati.com
+      # Used below to recognise the commits created here
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
 
     runs-on: ubuntu-24.04
+
+    timeout-minutes: 30
 
     defaults:
       run:
         shell: bash
+
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+      base: ${{ steps.pr.outputs.base }}
+      head: ${{ steps.pr.outputs.head }}
+      changed: ${{ steps.update.outputs.changed }}
 
     steps:
       - name: Checkout
@@ -37,8 +53,7 @@ jobs:
         with:
           ref: master
           fetch-depth: 0
-          # Pushing with the default token would not trigger the CI
-          token: ${{ secrets.MATTEO_PAT }}
+          persist-credentials: false
 
       - name: Install PHP
         uses: ./.github/actions/setup-php
@@ -52,7 +67,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           number=$(gh pr list --head "$BRANCH" --base master --state open --json number,isCrossRepository --jq '.[] | select(.isCrossRepository | not) | .number')
-          echo "number=$number" >> "$GITHUB_OUTPUT"
+          {
+            echo "number=$number"
+            echo "base=$(git rev-parse HEAD)"
+            echo "head=$(git rev-parse --quiet --verify "refs/remotes/origin/$BRANCH" || true)"
+          } >> "$GITHUB_OUTPUT"
 
           if [ -z "$number" ]; then
             exit 0
@@ -77,33 +96,97 @@ jobs:
             exit 0
           fi
 
+          mkdir "$RUNNER_TEMP/composer-update"
+
           {
             echo 'Monthly composer update:'
             echo
             grep -E '^  - (Upgrading|Downgrading|Locking|Removing) ' "$RUNNER_TEMP/composer.log" | sed 's/^  //' || true
-          } > "$RUNNER_TEMP/body.md"
+          } > "$RUNNER_TEMP/composer-update/body.md"
 
-          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/composer-update/body.md" >> "$GITHUB_STEP_SUMMARY"
+          git commit -m 'composer update' -- composer.lock
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Push the branch
+      - name: Install dependencies with Composer
+        if: steps.update.outputs.changed == 'true'
+        run: composer install --no-interaction --no-ansi --no-progress
+
+      # Anything that can't be fixed automatically is reported by the CI
+      - name: Apply the Rector fixes
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          mkdir -p var/cache/tools/rector
+          lib/vendor/bin/rector --no-progress-bar --no-ansi || echo "::warning::Rector failed"
+          git diff --quiet || git commit -a -m 'Applied Rector fixes'
+
+      - name: Apply the ECS fixes
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          lib/vendor/bin/ecs --fix --no-progress-bar --no-ansi --no-interaction || echo "::warning::ECS failed"
+          git diff --quiet || git commit -a -m 'Applied ECS fixes'
+
+      - name: Bundle the new commits
         if: steps.update.outputs.changed == 'true'
         env:
-          GIT_AUTHOR_NAME: Matteo Beccati
-          GIT_AUTHOR_EMAIL: matteo@beccati.com
-          # Used above to recognise the commits created here
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          BASE: ${{ steps.pr.outputs.base }}
+        run: git bundle create "$RUNNER_TEMP/composer-update/commits.bundle" "$BASE..HEAD"
+
+      - name: Upload the new commits
+        if: steps.update.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: composer-update
+          path: ${{ runner.temp }}/composer-update
+          if-no-files-found: error
+          retention-days: 1
+
+  pull-request:
+    name: Create or update the pull request
+
+    if: needs.composer-update.outputs.changed == 'true'
+
+    needs:
+      - composer-update
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.composer-update.outputs.base }}
+          # Pushing with the default token would not trigger the CI
+          token: ${{ secrets.MATTEO_PAT }}
+
+      - name: Download the new commits
+        uses: actions/download-artifact@v8
+        with:
+          name: composer-update
+          path: ${{ runner.temp }}
+
+      - name: Push the branch
+        env:
+          HEAD: ${{ needs.composer-update.outputs.head }}
         run: |
-          git switch -C "$BRANCH"
-          git commit -m 'composer update' -- composer.lock
-          git push --force-with-lease origin "$BRANCH"
+          git fetch "$RUNNER_TEMP/commits.bundle" HEAD
+
+          if ! git diff --quiet HEAD FETCH_HEAD -- .github; then
+            echo "::error::Unexpected changes to the workflows"
+            exit 1
+          fi
+
+          # Fails if the branch was updated in the meantime
+          git push --force-with-lease="$BRANCH:$HEAD" origin "FETCH_HEAD:refs/heads/$BRANCH"
 
       - name: Create or update the pull request
-        if: steps.update.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ steps.pr.outputs.number }}
+          NUMBER: ${{ needs.composer-update.outputs.number }}
         run: |
           if [ -n "$NUMBER" ]; then
             gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -F "body=@$RUNNER_TEMP/body.md" --jq '.html_url'
