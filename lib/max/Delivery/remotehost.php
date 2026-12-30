@@ -180,11 +180,21 @@ function MAX_remotehostSetGeoInfo()
 }
 
 /**
- * A function to anonymise the IP address if required, by zeroing its last byte.
+ * A function to anonymise the IP address if required, by zeroing the last byte
+ * of IPv4 addresses, or the last 80 bits of IPv6 ones.
  */
 function MAX_remotehostAnonymise()
 {
     if (!empty($GLOBALS['_MAX']['CONF']['privacy']['anonymiseIp'])) {
+        $ip = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
+
+        // IPv4-mapped addresses (::ffff:a.b.c.d) are dealt with as IPv4
+        if (false !== $ip && 16 === strlen($ip) && !str_starts_with($ip, "\0\0\0\0\0\0\0\0\0\0\xff\xff")) {
+            $_SERVER['REMOTE_ADDR'] = inet_ntop(substr($ip, 0, 6) . str_repeat("\0", 10));
+
+            return;
+        }
+
         $_SERVER['REMOTE_ADDR'] = preg_replace('/\d+$/', '0', $_SERVER['REMOTE_ADDR']);
     }
 }
