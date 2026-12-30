@@ -377,6 +377,8 @@ function MAX_getBannerName($description, $alt)
  *
  * @param string | boolean $anonymous
  * @return boolean
+ *
+ * @deprecated 7.0.0 Anonymous campaigns will be removed in a future version
  */
 function MAX_isAnonymous($anonymous)
 {

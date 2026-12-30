@@ -30,6 +30,8 @@ All notable changes to Revive Adserver will be documented in this file.
 
 ### Deprecated
 
+- Anonymous campaigns: it is no longer possible to create new ones or to make existing campaigns anonymous. The ones that already are continue to work as expected, until the functionality is removed in a future version ([#1705](https://github.com/revive-adserver/revive-adserver/issues/1705))
+
 The following bundled libraries will be removed in 7.1. Third-party plugins should stop using them ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874)):
 
 - Smarty (`lib/smarty`), with the `OA_Admin_Template` and `OA_Plugin_Template` classes: use Twig templates and `RV\Admin\Template` instead. The admin interface no longer renders any page with Smarty

@@ -188,7 +188,7 @@ if ($campaignid != "") {
     $campaign["expire_time"] = '';
     $campaign["activate_time"] = '';
     $campaign["priority"] = 0;
-    $campaign["anonymous"] = ($pref ['gui_campaign_anonymous'] == 't') ? 't' : '';
+    $campaign["anonymous"] = 'f';
     $campaign['revenue'] = '';
     $campaign['revenue_type'] = null;
     $campaign['target_value'] = '-';
@@ -598,9 +598,12 @@ function buildMiscFormSection(&$form, $campaign, $newCampaign)
     //section decorator to allow hiding of the section
     $form->addDecorator('h_misc', 'tag', ['attributes' => ['id' => 'sect_misc', 'class' => $newCampaign ? 'hide' : '' ] ]);
 
-    //priority misc
-    $miscA['anonymous'] = $form->createElement('advcheckbox', 'anonymous', null, $GLOBALS['strAnonymous'], null, ["f", "t" ]);
-    $form->addGroup($miscA, 'misc_a', null, "<br />");
+    // Deprecated: only the campaigns that already are anonymous have the option, to turn it off
+    if (MAX_isAnonymous($campaign['anonymous'])) {
+        $miscA['anonymous'] = $form->createElement('advcheckbox', 'anonymous', null, $GLOBALS['strAnonymous'], null, ["f", "t" ]);
+        $miscA['info'] = $form->createElement('custom', 'anonymous-note');
+        $form->addGroup($miscA, 'misc_a', null, "<br />");
+    }
 
     $miscG['companion'] = $form->createElement('checkbox', 'companion', null, $GLOBALS['strCompanionPositioning']);
     $miscG['info'] = $form->createElement('custom', 'companion-positioning');
@@ -776,7 +779,14 @@ function processCampaignForm($form)
             $aFields['weight'] = 0;
         }
 
-        if ($aFields['anonymous'] != 't') {
+        $new_campaign = $aFields['campaignid'] == 'null';
+
+        // Deprecated: a campaign can stay anonymous, but no longer become so
+        if (
+            $new_campaign
+            || ($aFields['anonymous'] ?? 'f') != 't'
+            || !MAX_isAnonymous(OA_Dal::staticGetDO('campaigns', $aFields['campaignid'])->anonymous)
+        ) {
             $aFields['anonymous'] = 'f';
         }
         if ($aFields['companion'] != 1) {
@@ -785,7 +795,6 @@ function processCampaignForm($form)
         if ($aFields['show_capped_no_cookie'] != 1) {
             $aFields['show_capped_no_cookie'] = 0;
         }
-        $new_campaign = $aFields['campaignid'] == 'null';
 
         if (empty($aFields['revenue']) || ($aFields['revenue'] <= 0)) {
             // No revenue information, set to null

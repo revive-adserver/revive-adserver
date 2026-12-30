@@ -387,6 +387,7 @@ $GLOBALS['strClicksBooked'] = "Clicks Booked";
 $GLOBALS['strConversionsBooked'] = "Conversions Booked";
 $GLOBALS['strCampaignWeight'] = "Set the campaign weight";
 $GLOBALS['strAnonymous'] = "Hide the advertiser and websites of this campaign.";
+$GLOBALS['strAnonymousDeprecated'] = "Anonymous campaigns are deprecated and will be removed in a future version. Once turned off, this option can't be turned on again.";
 $GLOBALS['strTargetPerDay'] = "per day.";
 $GLOBALS['strCampaignWarningRemnantNoWeight'] = "The type of this campaign has been set to Remnant,
 but the weight is set to zero or it has not been
