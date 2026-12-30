@@ -145,17 +145,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "L'hôte FTP est incorrect";
 $GLOBALS['strDeliveryFilenames'] = "Noms des fichiers de distribution";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Clic publicitaire";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Variables de conversion publicitaire";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Contenu publicitaire";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Conversion publicitaire";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Conversion publicitaire (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Cadre publicitaire";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Image publicitaire";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Publicité (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Calque publicitaire";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Évènement publicitaire";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Popup publicitaire";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Affichage publicitaire";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Invocation XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Invocation locale";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Contrôleur frontal";
 $GLOBALS['strDeliveryCaching'] = "Paramètres du cache de distribution des bannières";
@@ -192,7 +188,6 @@ $GLOBALS['strConfirmationUI'] = "Confirmation dans l'interface utilisateur";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Paramètres par défaut de l'invocation";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Activer le suivi des clics par les tiers par défaut";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Paramètres de distribution des bannières";

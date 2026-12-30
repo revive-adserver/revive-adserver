@@ -14,15 +14,15 @@ msgstr ""
 "X-Crowdin-File: /openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/_lang/po/en.po\n"
 "X-Crowdin-File-ID: 480\n"
 
-#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:26
+#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:28
 msgid "Allow overlay video banners to be defined as text"
 msgstr "Erlaube die Definition von Overlay-Video-Banner als Text"
 
-#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:28
+#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:30
 msgid "Allow overlay video banners to be defined as an Image"
 msgstr "Erlaube die Definition von Overlay-Video-Banner als Bild"
 
-#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:30
+#: plugins_repo/openXVideoAds/plugins/etc/vastOverlayBannerTypeHtml/vastOverlayBannerTypeHtml.xml:32
 msgid "Allow overlay video banners to be defined as html"
 msgstr "Erlaube die Definition von Overlay-Video-Banner als html"
 

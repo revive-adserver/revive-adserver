@@ -34,9 +34,6 @@ $GLOBALS['strInvocationComments'] = "Include comentarii";
 $GLOBALS['strIFrameRefreshAfter'] = "Reîmprospătează după";
 $GLOBALS['strIframeMakeTransparent'] = "Iframe transparent";
 
-// PopUp
-$GLOBALS['strShowStatus'] = "Stare";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Inserează cod Cache-Busting";
 

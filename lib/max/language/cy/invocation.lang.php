@@ -22,9 +22,6 @@ $GLOBALS['strInvocationSource'] = "Ffynhonnell";
 
 // Iframe
 
-// PopUp
-$GLOBALS['strShowStatus'] = "Statws";
-
 // Support for cachebusting code
 
 // IMG invocation selected for tracker with appended code

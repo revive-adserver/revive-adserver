@@ -37,7 +37,6 @@ $GLOBALS['strInvocationcode'] = "호출코드";
 $GLOBALS['strBasicInformation'] = "기본 정보";
 $GLOBALS['strAppendTrackerCode'] = "추적 코드 추가";
 $GLOBALS['strOverview'] = "목�?보기";
-$GLOBALS['strSearch'] = "검색(<u>S</u>)";
 $GLOBALS['strDetails'] = "�?세히";
 $GLOBALS['strUpdateSettings'] = "업데이트 설정";
 $GLOBALS['strCheckForUpdates'] = "업�?��?�트 검색";
@@ -78,8 +77,6 @@ $GLOBALS['strLinkedTo'] = "연결할 링크";
 $GLOBALS['strDaysLeft'] = "남은 기간";
 $GLOBALS['strCheckAllNone'] = "모두 선택 / 해제";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "모�? 보기(<u>E</u>)";
-$GLOBALS['strCollapseAll'] = "모�? 숨기기(<u>C</u>)";
 $GLOBALS['strShowAll'] = "모�? 보기";
 $GLOBALS['strNoAdminInterface'] = "서비스를 �?�용할 수 없습니다.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "시작일은 종료일보다 이전이어야 합니다.";
@@ -129,13 +126,11 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "댓글";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "다음 권한으로 관리중 :";
 $GLOBALS['strWorkingAs'] = "다음 권한으로 관리중입니다 :";
 $GLOBALS['strSwitchTo'] = "로 전환";
 $GLOBALS['strNoAccountWithXInNameFound'] = "이름이 \"%s\"인 계정이 없습니다.";
 $GLOBALS['strRecentlyUsed'] = "최근 사용";
 $GLOBALS['strLinkUser'] = "사용자 추가";
-$GLOBALS['strLinkUser_Key'] = "사용자 추가";
 $GLOBALS['strUsernameToLink'] = "추가할 사용자의 계정 아이디";
 $GLOBALS['strNewUserWillBeCreated'] = "새로운 사용자가 생성됩니다";
 $GLOBALS['strLinkUserHelpUser'] = "사용자 이름";
@@ -246,7 +241,6 @@ $GLOBALS['strAllowClientActivateBanner'] = "사용자가 배너를 활성화 하
 $GLOBALS['strCampaign'] = "캠페인";
 $GLOBALS['strCampaigns'] = "캠페인";
 $GLOBALS['strAddCampaign'] = "새 캠페인 추가";
-$GLOBALS['strAddCampaign_Key'] = "새 캠페인 추가 (<u>n</u>)";
 $GLOBALS['strCampaignProperties'] = "캠페인 정보";
 $GLOBALS['strCampaignOverview'] = "캠페인 요약";
 
@@ -292,7 +286,6 @@ $GLOBALS['strManual'] = "사용방법";
 $GLOBALS['strBanner'] = "배너";
 $GLOBALS['strBanners'] = "배너";
 $GLOBALS['strAddBanner'] = "새 배너 추가";
-$GLOBALS['strAddBanner_Key'] = "새 배너 추가(<u>n</u>)";
 $GLOBALS['strShowBanner'] = "배너 보기";
 $GLOBALS['strBannerProperties'] = "배너 속성";
 $GLOBALS['strNoBanners'] = "이 캠페인에 등록된 배너가 없습니다.";
@@ -383,7 +376,6 @@ $GLOBALS['strWebsiteZones'] = "광고게시 웹사이트 영역";
 $GLOBALS['strZone'] = "광고영역";
 $GLOBALS['strZones'] = "영역";
 $GLOBALS['strAddNewZone'] = "새 광고영역 추가";
-$GLOBALS['strAddNewZone_Key'] = "새 광고영역 추가 (<u>n</u>)";
 $GLOBALS['strLinkedZones'] = "연결된 광고영역";
 $GLOBALS['strZoneProperties'] = "광고영역 속성";
 $GLOBALS['strZoneHistory'] = "광고영역 내역";
@@ -523,7 +515,6 @@ $GLOBALS['strProductUpdates'] = "제품 업데이트";
 // Agency
 $GLOBALS['strAgency'] = "계정";
 $GLOBALS['strAddAgency'] = "새 계정 추가";
-$GLOBALS['strAddAgency_Key'] = "새 �?역 추가(<u>n</u>)";
 $GLOBALS['strTotalAgencies'] = "전체 계정";
 $GLOBALS['strNoAgencies'] = "현재 등�?�?� �?역�?� 없습니다.";
 $GLOBALS['strConfirmDeleteAgency'] = "�?� �?역�?� 삭제합니까?";
@@ -585,18 +576,3 @@ $GLOBALS['strCampaignsHaveBeenDeleted'] = "선택 된 모든 캠페인이 삭제
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

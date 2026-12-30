@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "Додати коментарі";
 $GLOBALS['strIFrameRefreshAfter'] = "Оновити через";
 $GLOBALS['strIframeMakeTransparent'] = "Зробіть iframe прозорим";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Тип спливаючого вікна";
-$GLOBALS['strPopUpCreateInstance'] = "Екземпляр, коли створюється спливаюче вікно";
-$GLOBALS['strPopUpImmediately'] = "Негайно";
-$GLOBALS['strPopUpOnClose'] = "При закритті сторінки";
-$GLOBALS['strPopUpAfterSec'] = "Після";
-$GLOBALS['strAutoCloseAfter'] = "Автоматично закривати після";
-$GLOBALS['strPopUpTop'] = "Початкове положення (верх)";
-$GLOBALS['strPopUpLeft'] = "Початкове положення (ліворуч)";
-$GLOBALS['strWindowOptions'] = "Параметри вікна";
-$GLOBALS['strShowToolbars'] = "Панелі інструментів";
-$GLOBALS['strShowLocation'] = "Місцезнаходження";
-$GLOBALS['strShowMenubar'] = "Панель меню";
-$GLOBALS['strShowStatus'] = "Статус";
-$GLOBALS['strWindowResizable'] = "Змінний розмір";
-$GLOBALS['strShowScrollbars'] = "Смуги прокрутки";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Вставити код очищення кешу";
 

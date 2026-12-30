@@ -37,7 +37,7 @@ $GLOBALS['strInvocationcode'] = "Invokasi Kode";
 $GLOBALS['strBasicInformation'] = "Informasi Dasar";
 $GLOBALS['strAppendTrackerCode'] = "Tempelkan kode pelacak";
 $GLOBALS['strOverview'] = "Pandangan Menyeluruh";
-$GLOBALS['strSearch'] = "<u>C</u>ari";
+$GLOBALS['strSearch'] = "Pencarian";
 $GLOBALS['strDetails'] = "Perincian";
 $GLOBALS['strUpdateSettings'] = "Perbarui Setelan";
 $GLOBALS['strCheckForUpdates'] = "Periksa adanya Update";
@@ -78,8 +78,6 @@ $GLOBALS['strLinkedTo'] = "dihubungkan pada";
 $GLOBALS['strDaysLeft'] = "Hari yang tersisa";
 $GLOBALS['strCheckAllNone'] = "Pilih semua / tdk satupun";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "<u>M</u>eluaskan semua";
-$GLOBALS['strCollapseAll'] = "<u>M</u>elipatkan semua";
 $GLOBALS['strShowAll'] = "Tampilkan semua";
 $GLOBALS['strNoAdminInterface'] = "Pelayanan tidak dapat dicapai...";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'Dari' tanggal pasti lebih awal dari tanggal 'To'";
@@ -131,7 +129,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Komentar";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>W</u>bekerja sebagai";
 $GLOBALS['strWorkingAs'] = "Bekerja sebagai";
 $GLOBALS['strSwitchTo'] = "Beralih ke";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Gunakan kotak telusur pengalih untuk menemukan lebih banyak akun";
@@ -139,7 +136,6 @@ $GLOBALS['strWorkingFor'] = "%s untuk...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Tidak ada akun dengan nama \" %s \" yang ditemukan";
 $GLOBALS['strRecentlyUsed'] = "Baru - baru ini digunakan";
 $GLOBALS['strLinkUser'] = "Tambahkan pengguna";
-$GLOBALS['strLinkUser_Key'] = "Tambahkan <u>u</u> ser";
 $GLOBALS['strUsernameToLink'] = "Username pengguna untuk ditambahkan";
 $GLOBALS['strNewUserWillBeCreated'] = "Pengguna baru akan dibuat";
 $GLOBALS['strToLinkProvideEmail'] = "Untuk menambahkan pengguna, berikan email pengguna";
@@ -280,7 +276,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "Izinkan pengguna mengakses jejak audit";
 $GLOBALS['strCampaign'] = "Kampanye";
 $GLOBALS['strCampaigns'] = "Kampanye";
 $GLOBALS['strAddCampaign'] = "Tambah kampanye baru";
-$GLOBALS['strAddCampaign_Key'] = "Tambah kampanye <u>b</u>aru";
 $GLOBALS['strCampaignForAdvertiser'] = "untuk pengiklan";
 $GLOBALS['strLinkedCampaigns'] = "Kampanye yang diikat";
 $GLOBALS['strCampaignProperties'] = "Properties dari Kampanye";
@@ -454,7 +449,6 @@ $GLOBALS['strIPAddress'] = "Alamat IP";
 $GLOBALS['strBanner'] = "Spanduk";
 $GLOBALS['strBanners'] = "Banner";
 $GLOBALS['strAddBanner'] = "Tambah banner baru";
-$GLOBALS['strAddBanner_Key'] = "Tambah banner <u>b</u>aru";
 $GLOBALS['strBannerToCampaign'] = "Kampanye Anda";
 $GLOBALS['strShowBanner'] = "Tampilkan banner";
 $GLOBALS['strBannerProperties'] = "Properties dari Banner";
@@ -498,7 +492,6 @@ $GLOBALS['strAlterHTML'] = "Alter HTML untuk mengaktifkan pelacakan klik untuk:"
 $GLOBALS['strIframeFriendly'] = "Spanduk ini dapat ditampilkan dengan aman di dalam iframe (mis. Tidak dapat diperluas)";
 $GLOBALS['strUploadOrKeep'] = "Apakah Anda ingin mempertahankan <br />gambar yang lama atau <br />Anda inging upload gambar baru?";
 $GLOBALS['strNewBannerFile'] = "Silakan pilih gambar untuk <br />dipakai pada banner ini<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Silakan pilih Backup Image <br />yang ingin digunakan <br />bila Browser pengguna tidak mendukung Rich Media <br /><br />";
 $GLOBALS['strNewBannerURL'] = "URL gambar (termasuk http://)";
 $GLOBALS['strURL'] = "URL tujuan (termasuk http://)";
 $GLOBALS['strKeyword'] = "Kata Kunci";
@@ -604,7 +597,6 @@ $GLOBALS['strWebsiteZones'] = "Halaman web & Zona";
 $GLOBALS['strZone'] = "Zona";
 $GLOBALS['strZones'] = "Zona";
 $GLOBALS['strAddNewZone'] = "Tambah zona baru";
-$GLOBALS['strAddNewZone_Key'] = "Tambah zona <u>b</u>aru";
 $GLOBALS['strZoneToWebsite'] = "Semua penerbit";
 $GLOBALS['strLinkedZones'] = "Zona yang dihubungkan";
 $GLOBALS['strAvailableZones'] = "Zona yang tersedia";
@@ -668,8 +660,6 @@ $GLOBALS['strZoneAppend'] = "Selalu menambahkan kode HTML berikut kepada banner 
 $GLOBALS['strAppendSettings'] = "Menambahkan dan mensisipkan didepan pada penyetelan";
 $GLOBALS['strZonePrependHTML'] = "Selalu sisipkan kode HTML didepan text ads yang ditampilkan oleh zona ini";
 $GLOBALS['strZoneAppendNoBanner'] = "Tetap tempelkan meskipun banner tidak terlayani";
-$GLOBALS['strZoneAppendHTMLCode'] = "Kode HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup atau intersitial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Tidak ada banner aktif yang di-link kepada zona yang dipilih. <br />Ini adalah rantai zona yang akan diikuti:";
@@ -730,8 +720,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Statistik Distribusi (Kampanye)";
 $GLOBALS['strDistributionHistoryBanner'] = "Statistik Distribusi (Spanduk)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Statistik Distribusi (SitusWeb)";
 $GLOBALS['strDistributionHistoryZone'] = "Statistik Distribusi (Zona)";
-$GLOBALS['strShowGraphOfStatistics'] = "Tampilkan <u>G</u>rafik Statistik";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>kspor Statistik ke Excel";
 $GLOBALS['strGDnotEnabled'] = "Anda harus mengaktifkan GD di PHP untuk menampilkan grafik. <br /> Silakan lihat <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> untuk informasi lebih lanjut, termasuk bagaimana untuk menginstal GD di server Anda.";
 $GLOBALS['strStatsArea'] = "Daerah";
 
@@ -962,7 +950,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "UPGRADE GAGAL";
 $GLOBALS['strAgencyManagement'] = "Agency Management";
 $GLOBALS['strAgency'] = "Agency";
 $GLOBALS['strAddAgency'] = "Add new agency";
-$GLOBALS['strAddAgency_Key'] = "Tambah zona <u>b</u>aru";
 $GLOBALS['strTotalAgencies'] = "Total agencies";
 $GLOBALS['strAgencyProperties'] = "Agency properties";
 $GLOBALS['strNoAgencies'] = "Tidak ada zona yang ditentukan";
@@ -977,7 +964,6 @@ $GLOBALS['strChannel'] = "Set Aturan Pengiriman";
 $GLOBALS['strChannels'] = "Delivery Rule Sets";
 $GLOBALS['strChannelManagement'] = "Manajemen Pengaturan Aturan Pengiriman";
 $GLOBALS['strAddNewChannel'] = "Tambahkan Set Aturan Pengiriman baru";
-$GLOBALS['strAddNewChannel_Key'] = "Tambahkan <u>n</u>ew Aturan Pengiriman";
 $GLOBALS['strChannelToWebsite'] = "Semua penerbit";
 $GLOBALS['strNoChannels'] = "Saat ini tidak ada aturan pengiriman ditetapkan";
 $GLOBALS['strNoChannelsAddWebsite'] = "Saat ini tidak ada aturan pengiriman ditetapkan, karena tidak ada situs web. Untuk membuat aturan pengiriman, <a href='affiliate-edit.php'>menambahkan situs web baru</a> terlebih dahulu.";
@@ -1147,26 +1133,3 @@ $GLOBALS['strReportErrorUnknownCode'] = "Kode kesalahan tidak diketahui #";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyUp'] = "u";
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "s";
-$GLOBALS['keyCollapseAll'] = "c";
-$GLOBALS['keyExpandAll'] = "e";
-$GLOBALS['keyAddNew'] = "n";
-$GLOBALS['keyNext'] = "n";
-$GLOBALS['keyPrevious'] = "p";
-$GLOBALS['keyLinkUser'] = "u";

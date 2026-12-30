@@ -142,17 +142,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "Adresa gazdă FTP nu este corectă";
 $GLOBALS['strDeliveryFilenames'] = "Nume Fişiere de Livrare";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Click Reclamă";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Variabile Conversii Reclamă";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Conţinut Reclamă";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Conversie Reclamă";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Conversie Reclamă (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Frame Reclamă";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Imagine Reclamă";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Reclamă (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Layer Reclamă";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Jurnal Reclamă";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Popup Reclamă";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Vizualizare Reclamă";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Invocare XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Invocare Locală";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Controler Faţă";
 $GLOBALS['strDeliveryCaching'] = "Setări Cache Distribuţie Banner";
@@ -186,7 +182,6 @@ $GLOBALS['strConfirmationUI'] = "Confirmare în Interfaţa Utilizatorului";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Codul pentru reclame implicit";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Activează Implicit Urmărirea Click-urilor pentru a 3-a parte";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Setări Livrare Banner";

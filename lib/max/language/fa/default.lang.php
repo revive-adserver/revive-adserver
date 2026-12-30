@@ -43,7 +43,8 @@ $GLOBALS['strBasicInformation'] = "
 $GLOBALS['strAppendTrackerCode'] = "اضافه کد ردیاب";
 $GLOBALS['strOverview'] = "
 بررسی اجمالی";
-$GLOBALS['strSearch'] = "<u>جستجو</u>";
+$GLOBALS['strSearch'] = "
+جستجو کردن";
 $GLOBALS['strDetails'] = "جزییات";
 $GLOBALS['strUpdateSettings'] = "تنظیمات به روز رسانی ";
 $GLOBALS['strCheckForUpdates'] = "بررسی به روز رسانی ها";
@@ -91,9 +92,6 @@ $GLOBALS['strLinkedTo'] = "وصل است به";
 $GLOBALS['strDaysLeft'] = "روزهای باقی مانده";
 $GLOBALS['strCheckAllNone'] = "همه رو بررسی کن / هیچی";
 $GLOBALS['strKiloByte'] = "کیلوبایت";
-$GLOBALS['strExpandAll'] = "<u>
-باز کردن همه</u>";
-$GLOBALS['strCollapseAll'] = "<u>جمع شدن همه</u>";
 $GLOBALS['strShowAll'] = "همه را نشان بده";
 $GLOBALS['strNoAdminInterface'] = "صفحه نمایش مدیریت خاموش شده است برای تعمیر و نگهداری.  این بر روی تحویل مبارزات شما تاثیر نخواهد گذاشت.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'از 'تاریخ باید قبل از تاریخ' به 'شود";
@@ -150,8 +148,6 @@ $GLOBALS['strID'] = "شناسه";
 $GLOBALS['strComments'] = "توضیحات";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>
-کار به عنوان</u>";
 $GLOBALS['strWorkingAs'] = "
 کار به عنوان";
 $GLOBALS['strSwitchTo'] = "
@@ -161,7 +157,6 @@ $GLOBALS['strWorkingFor'] = "%s برای...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "حساب کاربری با اسم  \"%s\" پیدا نشد";
 $GLOBALS['strRecentlyUsed'] = "اخیرا مورد استفاده قرار گرفته";
 $GLOBALS['strLinkUser'] = "اضافه کردن کاربر ";
-$GLOBALS['strLinkUser_Key'] = "اضافه کردن <u>کاربر</u>";
 $GLOBALS['strUsernameToLink'] = "نام کاربری کاربر برای اضافه کردن";
 $GLOBALS['strNewUserWillBeCreated'] = "
 کاربر جدید ایجاد خواهد شد";
@@ -305,7 +300,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "به این کاربر اجازه دست
 $GLOBALS['strCampaign'] = "کمپین";
 $GLOBALS['strCampaigns'] = "کمپین ها";
 $GLOBALS['strAddCampaign'] = "کمپین جدید ایجاد کنید";
-$GLOBALS['strAddCampaign_Key'] = " <u>جدید</u> ایجاد کمپین";
 $GLOBALS['strCampaignForAdvertiser'] = "برای تبلیغ کنندگان";
 $GLOBALS['strLinkedCampaigns'] = "کمپین مرتبط";
 $GLOBALS['strCampaignProperties'] = "
@@ -533,7 +527,6 @@ $GLOBALS['strBanner'] = "
 تبلیغات";
 $GLOBALS['strBanners'] = "تبلیغات";
 $GLOBALS['strAddBanner'] = "اضافه کردن تبلیغات جدید";
-$GLOBALS['strAddBanner_Key'] = "<u>جدید</u> اضافه کردن تبلیغات";
 $GLOBALS['strBannerToCampaign'] = "به کمپین";
 $GLOBALS['strShowBanner'] = "تبلیغ را نشان بده";
 $GLOBALS['strBannerProperties'] = "خواص تبلیغات";
@@ -592,7 +585,6 @@ $GLOBALS['strIframeFriendly'] = "
 $GLOBALS['strUploadOrKeep'] = "آیا مایلید که  <br />که تصویر موجود را نگهداری کنید؟ , یا آیا شما <br />می خواهید عکس دیگری را بارگذاری کنید؟";
 $GLOBALS['strNewBannerFile'] = "تصویری که می خواهید انتخاب کنید <br />
 برای استفاده برای این بنر<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "یک تصویری به عنوان نسخه ی پشتیبانی انتخاب کنید <br /> که می خواهید به استفاده در مرورگرهای مورد <br /> در رسانه های غنی <br /> <br /> او را پشتیبانی نمی کند";
 $GLOBALS['strNewBannerURL'] = "تصویر URL (incl. http://)";
 $GLOBALS['strURL'] = "مقصد URL (incl. http://)";
 $GLOBALS['strKeyword'] = "کلمات کلیدی";
@@ -694,7 +686,6 @@ $GLOBALS['strWebsiteZones'] = "مناطق وب سایت";
 $GLOBALS['strZone'] = "منطقه";
 $GLOBALS['strZones'] = "مناطق";
 $GLOBALS['strAddNewZone'] = "اضافه کردن منطقه جدید";
-$GLOBALS['strAddNewZone_Key'] = " <u>اضافه کردن منطقه جدید</u>";
 $GLOBALS['strZoneToWebsite'] = "به وب سایت";
 $GLOBALS['strLinkedZones'] = "مناطق مرتبط";
 $GLOBALS['strAvailableZones'] = "مناطق در دسترس";
@@ -754,8 +745,6 @@ $GLOBALS['strZoneAppend'] = "همیشه این کد HTML را در بنرهای 
 $GLOBALS['strAppendSettings'] = "الحاق و prepend تنظیمات";
 $GLOBALS['strZonePrependHTML'] = "همیشه این کد HTML را به بنرهای این منطقه prepend کن .";
 $GLOBALS['strZoneAppendNoBanner'] = "Prepend/Append حتی اگر هیچ بنری تحویل داده نشده";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML کد";
-$GLOBALS['strZoneAppendZoneSelection'] = "پنجره و یا بینابینی";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "کلیه بنرهایی که به این منطقه انتخاب شده لینک شده اند ، فعال نیستند. <br />این رشته منطقه است که فالو میشود::";
@@ -814,8 +803,6 @@ $GLOBALS['strBreakdownByMonth'] = "ماه";
 $GLOBALS['strBreakdownByDow'] = "روز هفته";
 $GLOBALS['strBreakdownByHour'] = "ساعت";
 $GLOBALS['strItemsPerPage'] = "آیتم ها در هر صفحه";
-$GLOBALS['strShowGraphOfStatistics'] = "نمایش گراف آمار";
-$GLOBALS['strExportStatisticsToExcel'] = "خروجی آمار به صورت اکسل";
 $GLOBALS['strStatsArea'] = "ناحیه";
 
 // Expiration
@@ -990,7 +977,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "ارتقا رسانی شکست �
 $GLOBALS['strAgencyManagement'] = "مدیریت حساب کاربری";
 $GLOBALS['strAgency'] = "حساب کاربری";
 $GLOBALS['strAddAgency'] = "اضافه کردن حساب کاربری جدید";
-$GLOBALS['strAddAgency_Key'] = "اضافه کردن حساب کاربری جدید";
 $GLOBALS['strTotalAgencies'] = "همه ی حساب های کاربری";
 $GLOBALS['strAgencyProperties'] = "اطلاعات حساب کاربری";
 $GLOBALS['strNoAgencies'] = "در حال حاضر هیچ حساب کاربری تعریف نشده است";
@@ -1147,18 +1133,3 @@ $GLOBALS['strReportErrorUnknownCode'] = "ارور ناممشخص کد #";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

@@ -147,17 +147,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "Nazwa hosta serwera FTP nie jest poprawna";
 $GLOBALS['strDeliveryFilenames'] = "Nazwy plików przychodzących";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Kliknięcie";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Zmienne konwersji";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Zawartość reklamy";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Konwersja";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Konwersja (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Ramka (frame) reklamy";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Obraz reklamy";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Reklama (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Warstwa reklamy";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Log reklamy";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Reklama typu Popup";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Wyświetlenie reklamy";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Kod wywołujący XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Lokalny kod wywołujący";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Sterownik główny";
 $GLOBALS['strDeliveryCaching'] = "Ustawienia cache banerów";
@@ -191,7 +187,6 @@ $GLOBALS['strConfirmationUI'] = "Potwierdzenie w interfejsie użytkownika";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Domyślne ustawienia kodu wywołującego";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Niezależne śledzenie kliknięć jako ustawienie domyślne";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Ustawienia dostarczania banerów";

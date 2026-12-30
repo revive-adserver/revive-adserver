@@ -179,17 +179,13 @@ $GLOBALS['strDeliveryFilenames'] = "أسماء ملفات التوصيل";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "رابط الضغط على الإعلان";
 $GLOBALS['strDeliveryFilenamesSignedAdClick'] = "ضغطة إعلان موقّعة";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "متغيرات تحويل الإعلان";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "محتوى الإعلان";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "تحويل الإعلان";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "تحويل الإعلان (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "إطار الإعلان";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "صورة الاعلان";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "الإعلان (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "طبقة الإعلان";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "سجل الإعلان";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "النافذة المنبثقة للإعلان";
 $GLOBALS['strDeliveryFilenamesAdView'] = "عرض الإعلان";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "التركيب عبر XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "التركيب المحلي";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "المتحكم الأمامي (Front Controller)";
 $GLOBALS['strDeliveryFilenamesSinglePageCall'] = "الاستدعاء الموحد للصفحة (Single Page Call)";
@@ -250,7 +246,6 @@ $GLOBALS['strConfirmationUI'] = "التأكيد في واجهة المستخدم
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "الإعدادات الافتراضية لكود التركيب";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "تفعيل تتبع الضغطات عبر جهات خارجية افتراضيًا";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "إعدادات توصيل البنرات";

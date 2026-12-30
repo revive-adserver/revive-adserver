@@ -36,7 +36,7 @@ $GLOBALS['strInvocationcode'] = "Codi d'invocació";
 $GLOBALS['strBasicInformation'] = "Informació bàsica";
 $GLOBALS['strAppendTrackerCode'] = "Afegeix codi de seguiment";
 $GLOBALS['strOverview'] = "Visió general";
-$GLOBALS['strSearch'] = "<u>C</u>erca";
+$GLOBALS['strSearch'] = "Cerca";
 $GLOBALS['strDetails'] = "Detalls";
 $GLOBALS['strUpdateSettings'] = "Actualitza la configuració";
 $GLOBALS['strCheckForUpdates'] = "Cerca actualitzacions";
@@ -77,8 +77,6 @@ $GLOBALS['strLinkedTo'] = "enllaçat a ";
 $GLOBALS['strDaysLeft'] = "Dies restants";
 $GLOBALS['strCheckAllNone'] = "Comprova tots / cap";
 $GLOBALS['strKiloByte'] = "kB";
-$GLOBALS['strExpandAll'] = "<u>E</u>xpandir-ho tot";
-$GLOBALS['strCollapseAll'] = "<u>T</u>anca-ho tot";
 $GLOBALS['strShowAll'] = "Mostra-ho tot";
 $GLOBALS['strNoAdminInterface'] = "La pantalla d'administració s'ha desactivat per manteniment. Això no afecta la publicació de les vostres campanyes.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "La data d’inici ha de ser anterior a la data de finalització";
@@ -127,14 +125,12 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Comentaris";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>T</u>reballant com";
 $GLOBALS['strWorkingAs'] = "Treballant com";
 $GLOBALS['strSwitchTo'] = "Canvia a";
 $GLOBALS['strWorkingFor'] = "%s per...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "No s'han trobat comptes amb \"%s\" al nom";
 $GLOBALS['strRecentlyUsed'] = "Usats recentment";
 $GLOBALS['strLinkUser'] = "Afegeix usuari/a";
-$GLOBALS['strLinkUser_Key'] = "Afegeix <u>u</u>suari";
 $GLOBALS['strUsernameToLink'] = "Nom de l'usuari a afegir";
 $GLOBALS['strNewUserWillBeCreated'] = "Es crearà un nou usuari/a";
 $GLOBALS['strToLinkProvideEmail'] = "Per afegir un usuari, indica el correu electrònic de l'usuari";
@@ -251,7 +247,6 @@ $GLOBALS['strEMail'] = "Correu electrònic";
 $GLOBALS['strCampaign'] = "Campanya";
 $GLOBALS['strCampaigns'] = "Campanyes";
 $GLOBALS['strAddCampaign'] = "Afegir una nova campanya";
-$GLOBALS['strAddCampaign_Key'] = "Afegir una <u>n</u>ova campanya";
 $GLOBALS['strCampaignForAdvertiser'] = "per anunciant";
 $GLOBALS['strLinkedCampaigns'] = "Campanyes vinculades";
 $GLOBALS['strCampaignProperties'] = "Propietats de la campanya";
@@ -361,7 +356,6 @@ $GLOBALS['strIPAddress'] = "Adreça IP";
 $GLOBALS['strBanner'] = "Bàner";
 $GLOBALS['strBanners'] = "Bàners";
 $GLOBALS['strAddBanner'] = "Afegeix nou bàner";
-$GLOBALS['strAddBanner_Key'] = "Afegeix <u>n</u>ou bàner";
 $GLOBALS['strBannerToCampaign'] = "a la campanya";
 $GLOBALS['strShowBanner'] = "Mostra el bàner";
 $GLOBALS['strBannerProperties'] = "Propietats del bàner";
@@ -471,7 +465,6 @@ $GLOBALS['strWebsiteZones'] = "Zones del lloc web";
 $GLOBALS['strZone'] = "Zona";
 $GLOBALS['strZones'] = "Zones";
 $GLOBALS['strAddNewZone'] = "Afegeix nova zona";
-$GLOBALS['strAddNewZone_Key'] = "Afegeix <u>n</u>ova zona";
 $GLOBALS['strZoneToWebsite'] = "al lloc web";
 $GLOBALS['strLinkedZones'] = "Zones vinculades";
 $GLOBALS['strAvailableZones'] = "Zones disponibles";
@@ -486,7 +479,6 @@ $GLOBALS['strZonesOfWebsite'] = 'de la'; //this is added between page name and w
 
 // Advanced zone settings
 $GLOBALS['strAdvanced'] = "Avançat";
-$GLOBALS['strZoneAppendHTMLCode'] = "Codi HTML";
 
 // Zone probability
 
@@ -519,7 +511,6 @@ $GLOBALS['strBreakdownByWeek'] = "Setmana";
 $GLOBALS['strBreakdownByMonth'] = "Mes";
 $GLOBALS['strBreakdownByDow'] = "Dia de la setmana";
 $GLOBALS['strBreakdownByHour'] = "Hora";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>xporta estadístiques a Excel";
 
 // Expiration
 
@@ -602,7 +593,6 @@ $GLOBALS['strToVersion'] = "a la versió";
 // Agency
 $GLOBALS['strAgency'] = "Compte";
 $GLOBALS['strAddAgency'] = "Afegeix un compte nou";
-$GLOBALS['strAddAgency_Key'] = "Afegeix un <u>n</u>ou compte";
 $GLOBALS['strTotalAgencies'] = "Comptes totals";
 $GLOBALS['strAgencyProperties'] = "Propietats del compte";
 $GLOBALS['strConfirmDeleteAgency'] = "Realment voleu esborrar aquest compte?";
@@ -676,18 +666,3 @@ $GLOBALS['strWebsitesHaveBeenDeleted'] = "Tots els llocs webs seleccionats han e
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

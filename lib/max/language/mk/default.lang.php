@@ -201,18 +201,3 @@ if (!isset($GLOBALS['strCappingZone'])) {
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

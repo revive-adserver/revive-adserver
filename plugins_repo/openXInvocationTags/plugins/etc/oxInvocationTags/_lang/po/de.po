@@ -14,23 +14,23 @@ msgstr ""
 "X-Crowdin-File: /openXInvocationTags/plugins/etc/oxInvocationTags/_lang/po/en.po\n"
 "X-Crowdin-File-ID: 250\n"
 
-#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:48
+#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:37
 msgid "Allow Asynchronous JS Invocation Tag"
 msgstr "Asynchrones JS-Invokations-Tag erlauben"
 
-#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:49
+#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:38
 msgid "Allow Javascript Invocation Tag"
 msgstr "Javascript Invokation-Tag erlauben"
 
-#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:50
+#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:39
 msgid "Allow iFrame Invocation Tag"
 msgstr "iFrame Invokations-Tag erlauben"
 
-#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:51
+#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:40
 msgid "Allow Image Invocation Tag"
 msgstr "Bild Invokations-Tag erlauben"
 
-#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:52
+#: plugins_repo/openXInvocationTags/plugins/etc/oxInvocationTags/oxInvocationTags.xml:41
 msgid "Allow No Cookie Image Invocation Tag"
 msgstr "Invokations-Tag ohne Cookie erlauben"
 
@@ -42,14 +42,6 @@ msgstr "iFrame Tag"
 msgid "Javascript Tag"
 msgstr "JavaScript-Tag"
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/adlayer.class.php:44
-msgid "Interstitial or Floating DHTML Tag"
-msgstr "Interstitial oder Floating DHTML Tag"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/adlayer.class.php:224
-msgid "Style"
-msgstr "Stil"
-
 #: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/adview.class.php:35
 msgid "Image Tag"
 msgstr "Bilder Tag"
@@ -58,166 +50,47 @@ msgstr "Bilder Tag"
 msgid "No Cookie Image Tag"
 msgstr "Bild-Tag ohne Cookie"
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:48
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:50
 msgid "Asynchronous JS Tag"
 msgstr "Asynchroner JS Tag"
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:210
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:212
 msgid "New window"
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:211
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:213
 msgid "Same window"
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:247
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:249
 msgid "Tags"
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:259
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:261
 msgid "This page contains all the information you need to show banners on your website. Please follow the instructions carefully and ensure that you copy the scripts exactly as shown below."
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:260
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:262
 msgid "The following settings were used to generate this page"
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:261
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:263
 msgid "Copy the following script and place it in the site where you want the ad to display:"
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:262
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:264
 msgid "Example:"
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:263
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:265
 msgid "Example (actual size may vary):"
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:264
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:266
 msgid "Done: banners should now appear on your website."
 msgstr ""
 
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:265
+#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/async.class.php:267
 msgid "Close this window"
 msgstr ""
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:51
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:72
-msgid "Speed"
-msgstr "Geschwindigkeit"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:53
-msgid "Delay before banner is hidden"
-msgstr "Verzögerung bis zum Verbergen des Banners"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:54
-msgid "Transparancy of the hidden banner"
-msgstr "Transparenz des verborgenen Banners"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:59
-msgid "Smooth movement"
-msgstr "Ruhige Bewegung"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:62
-msgid "Hide the banner when the cursor is not moving"
-msgstr "Verberge Banner, wenn Cursor nicht bewegt wird"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:66
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:67
-msgid "Horizontal shift"
-msgstr "Horizontal verschieben"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/cursor/invocation.inc.php:67
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:74
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:68
-msgid "Vertical shift"
-msgstr "Vertikal verschieben"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:57
-msgid "Always active"
-msgstr "Immer aktiv"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:62
-msgid "Left margin"
-msgstr "Linker Rand"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:63
-msgid "Right margin"
-msgstr "Rechter Rand"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:65
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:54
-msgid "Background color"
-msgstr "Hintergrundfarbe"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:70
-msgid "Direction"
-msgstr "Richtung"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:71
-msgid "Looping"
-msgstr "Schleifen"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:73
-msgid "Pause"
-msgstr "Pausieren"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:76
-msgid "Limited"
-msgstr "Limitiert"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/floater/invocation.inc.php:80
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:71
-msgid "Transparent background"
-msgstr "Transparenter Hintergrund"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/geocities/invocation.inc.php:41
-msgid "[Close]"
-msgstr "[Schließen]"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/geocities/invocation.inc.php:45
-msgid "Alignment"
-msgstr "Ausrichtung"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/geocities/invocation.inc.php:46
-msgid "Close text"
-msgstr "Schließtext"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/geocities/invocation.inc.php:47
-msgid "Automatically collapse after"
-msgstr "Automatisch einklappen nach"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/geocities/invocation.inc.php:48
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:66
-msgid "Banner padding"
-msgstr "Banner ausfüllen"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:56
-msgid "Border color"
-msgstr "Farbe des Randes"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:61
-msgid "Horizontal alignment"
-msgstr "Horizontale Ausrichtung"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:62
-msgid "Vertical alignment"
-msgstr "Vertikale Ausrichtung"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:63
-msgid "Show close button"
-msgstr "Anzeigen Ende-Button"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:64
-msgid "Automatically close after"
-msgstr "Schließt automatisch nach"
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/layerstyles/simple/invocation.inc.php:73
-msgid "No border"
-msgstr ""
-
-#: plugins_repo/openXInvocationTags/plugins/invocationTags/oxInvocationTags/popup.class.php:41
-msgid "Popup Tag"
-msgstr "Popup Tag"
 

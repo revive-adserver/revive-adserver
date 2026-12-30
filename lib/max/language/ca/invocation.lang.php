@@ -33,21 +33,6 @@ $GLOBALS['strInvocationComments'] = "Inclou els comentaris";
 $GLOBALS['strIFrameRefreshAfter'] = "Refresca cada";
 $GLOBALS['strIframeMakeTransparent'] = "Fes l'iframe transparent";
 
-// PopUp
-$GLOBALS['strPopUpImmediately'] = "Immediatament";
-$GLOBALS['strPopUpOnClose'] = "Quan es tanqui la pàgina";
-$GLOBALS['strPopUpAfterSec'] = "Després de";
-$GLOBALS['strAutoCloseAfter'] = "Tancar automàticament després de";
-$GLOBALS['strPopUpTop'] = "Posició inicial (dalt)";
-$GLOBALS['strPopUpLeft'] = "Posició inicial (esquerra)";
-$GLOBALS['strWindowOptions'] = "Opcions de finestra";
-$GLOBALS['strShowToolbars'] = "Barres d'eines";
-$GLOBALS['strShowLocation'] = "Ubicació";
-$GLOBALS['strShowMenubar'] = "Barra de menú";
-$GLOBALS['strShowStatus'] = "Estat";
-$GLOBALS['strWindowResizable'] = "Redimensionable";
-$GLOBALS['strShowScrollbars'] = "Barres de desplaçament";
-
 // Support for cachebusting code
 
 // IMG invocation selected for tracker with appended code

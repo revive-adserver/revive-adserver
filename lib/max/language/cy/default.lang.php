@@ -32,7 +32,6 @@ $GLOBALS['strInvocationcode'] = "Cod Actifadu";
 $GLOBALS['strBasicInformation'] = "Gwybodaeth Sylfaenol";
 $GLOBALS['strAppendTrackerCode'] = "Atodi Cod Traciwr";
 $GLOBALS['strOverview'] = "Trosolwg";
-$GLOBALS['strSearch'] = "Chwilio";
 $GLOBALS['strDetails'] = "Manylion";
 $GLOBALS['strCheckForUpdates'] = "Gwirio am Ddiweddariadau";
 $GLOBALS['strCompact'] = "Cywasgu";
@@ -65,8 +64,6 @@ $GLOBALS['strTo'] = "i";
 $GLOBALS['strLinkedTo'] = "wedi cysylltu â";
 $GLOBALS['strDaysLeft'] = "Dyddiau ar ôl";
 $GLOBALS['strCheckAllNone'] = "Gwirio popeth / dim";
-$GLOBALS['strExpandAll'] = "<u>E</u>hangu popeth";
-$GLOBALS['strCollapseAll'] = "<u>C</u>ywasgu popeth";
 $GLOBALS['strShowAll'] = "Dangos popeth";
 $GLOBALS['strNoAdminInterface'] = "Mae'r sgrin gweinyddu wedi cael ei ddiffodd ar gyfer gwaith cynnal a chadw.  Ni fydd hyn yn effeithio ar eich ymgyrchoedd.";
 $GLOBALS['strFieldContainsErrors'] = "Mae'r meysydd canlynol yn cynnwys gwallau:";
@@ -200,7 +197,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "Caniatáu i'r defnyddiwr gyrchu y trywyd
 $GLOBALS['strCampaign'] = "Ymgyrch";
 $GLOBALS['strCampaigns'] = "Ymgyrch";
 $GLOBALS['strAddCampaign'] = "Ychwanegu ymgyrch newydd";
-$GLOBALS['strAddCampaign_Key'] = "Ychwanegu ymgyrch <u>n</u>ewydd";
 $GLOBALS['strLinkedCampaigns'] = "Ymgyrchoedd Cysylltiedig";
 $GLOBALS['strCampaignProperties'] = "Priodoleddau Ymgyrch";
 $GLOBALS['strCampaignOverview'] = "Trosolwg ymgyrch";
@@ -287,7 +283,6 @@ $GLOBALS['strLinkCampaignsByDefault'] = "Cysylltwch ymgyrchoedd newydd yn ddiofy
 $GLOBALS['strBanner'] = "Baner";
 $GLOBALS['strBanners'] = "Baneri";
 $GLOBALS['strAddBanner'] = "Ychwanegu baner newydd";
-$GLOBALS['strAddBanner_Key'] = "Ychwanegu baner <u>n</u>ewydd";
 $GLOBALS['strBannerToCampaign'] = "Eich ymgyrch";
 $GLOBALS['strShowBanner'] = "Dangos baner";
 $GLOBALS['strBannerProperties'] = "Priodweddau Baner";
@@ -314,7 +309,6 @@ $GLOBALS['strTypeTxtAllow'] = "Caniatáu Hysbysebion Testun";
 $GLOBALS['strChooseBanner'] = "Dewiswch math y baner";
 $GLOBALS['strUploadOrKeep'] = "Ydych chi am gadw eich <br />llun presennol, neu ydych chi am <br />lanlwytho un arall?";
 $GLOBALS['strNewBannerFile'] = "Dewiswch y llun yr ydych <br />am ei ddefnyddio ar gyfer y faner<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Dewiswch y llun wrth gefn yr ydych <br />am ei ddefnyddio rhag ofn <br />nad yw'r porwr yn cefnogi cyfryngau cyfoethog<br />";
 $GLOBALS['strNewBannerURL'] = "URL Llun (cynnwys. http://)";
 $GLOBALS['strURL'] = "URL Gwefan (cynnwys. http://)";
 $GLOBALS['strKeyword'] = "Allweddeiriau";
@@ -397,7 +391,6 @@ $GLOBALS['strWebsiteZones'] = "Gwefannau ac Ardaloedd";
 $GLOBALS['strZone'] = "Ardal";
 $GLOBALS['strZones'] = "Ardaloedd";
 $GLOBALS['strAddNewZone'] = "Ychwanegu ardal newydd";
-$GLOBALS['strAddNewZone_Key'] = "Ychwanegu ardal <u>n</u>ewydd";
 $GLOBALS['strZoneToWebsite'] = "Pob gwefan";
 $GLOBALS['strLinkedZones'] = "Ardaloedd cysylltiedig";
 $GLOBALS['strZoneProperties'] = "Priodweddau Ardal";
@@ -434,8 +427,6 @@ $GLOBALS['strZoneAppend'] = "Atodi y cod HTML canlynol i faneri sy'n cael eu har
 $GLOBALS['strAppendSettings'] = "Gosodiadau Atodi a Rhagddodi";
 $GLOBALS['strZonePrependHTML'] = "Rhagddodi y cod HTML i hysbysebion testun sy'n cael eu harddangos gan yr ardal hon bob tro";
 $GLOBALS['strZoneAppendNoBanner'] = "Atodi hyd yn oed os na drosglwyddir baner";
-$GLOBALS['strZoneAppendHTMLCode'] = "Cod HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "Naidlen neu interstitaidd";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Mae'r holl faneri sydd wedi'u cysylltu i'r ardal dewisedig yn anweithredol ar hyn o bryd. <br />Dyma'r gadwyn ardal a fydd yn cael ei ddilyn:";
@@ -484,8 +475,6 @@ $GLOBALS['strBreakdownByMonth'] = "Mis";
 $GLOBALS['strBreakdownByDow'] = "Diwrnod yr wythnos";
 $GLOBALS['strBreakdownByHour'] = "Awr";
 $GLOBALS['strItemsPerPage'] = "Eitem y tudalen";
-$GLOBALS['strShowGraphOfStatistics'] = "Dangos yr Ystadegau fel <u>G</u>raff";
-$GLOBALS['strExportStatisticsToExcel'] = "Allforio'r Ystadegau i Excel";
 
 // Expiration
 $GLOBALS['strNoExpiration'] = "Dyddiad dod i ben heb ei osod";
@@ -603,7 +592,6 @@ $GLOBALS['strMainSettings'] = "Prif Osodiadau";
 $GLOBALS['strProductUpdates'] = "Diweddariadau Cynnyrch";
 
 // Agency
-$GLOBALS['strAddAgency_Key'] = "Ychwanegu ardal <u>n</u>ewydd";
 $GLOBALS['strNoAgencies'] = "Nid oes unrhyw gyfrifon wedi eu diffinio eto";
 $GLOBALS['strConfirmDeleteAgency'] = "Ydych chi wir am ddileu y cyfrif yma?";
 $GLOBALS['strInactiveAgenciesHidden'] = "cyfrif(on) anweithredol wedi cuddio";
@@ -664,16 +652,3 @@ $GLOBALS['strCampaignAuditTrailSetup'] = "Ysgogi Trywydd Archwilio er mwyn cychw
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

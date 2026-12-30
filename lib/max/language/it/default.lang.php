@@ -49,7 +49,7 @@ $GLOBALS['strInvocationcode'] = "Codice di invocazione";
 $GLOBALS['strBasicInformation'] = "Informazioni di base";
 $GLOBALS['strAppendTrackerCode'] = "Aggiungi codice tracker";
 $GLOBALS['strOverview'] = "Descrizione";
-$GLOBALS['strSearch'] = "<u>C</u>erca";
+$GLOBALS['strSearch'] = "Cerca";
 $GLOBALS['strDetails'] = "Dettagli";
 $GLOBALS['strUpdateSettings'] = "Impostazioni aggiornamenti";
 $GLOBALS['strCheckForUpdates'] = "Controlla aggiornamenti";
@@ -90,8 +90,6 @@ $GLOBALS['strLinkedTo'] = "collegato a";
 $GLOBALS['strDaysLeft'] = "Giorni mancanti";
 $GLOBALS['strCheckAllNone'] = "Seleziona tutti / nessuno";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "<u>E</u>spandi tutti";
-$GLOBALS['strCollapseAll'] = "<u>C</u>hiudi tutti";
 $GLOBALS['strShowAll'] = "Mostra tutto";
 $GLOBALS['strNoAdminInterface'] = "L'interfaccia di amministrazione non è accessibile per manutenzione. La consegna delle tue campagne avverrà normalmente.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "La data di inizio deve essere antecedente alla data di fine";
@@ -143,7 +141,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Commenti";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>L</u>avorando come";
 $GLOBALS['strWorkingAs'] = "Lavora come";
 $GLOBALS['strSwitchTo'] = "Passa a";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Usa la ricerca del selettore per trovare più account";
@@ -151,7 +148,6 @@ $GLOBALS['strWorkingFor'] = "%s per...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Nessun account con \"%s\" nel nome trovato";
 $GLOBALS['strRecentlyUsed'] = "Utilizzati di recente";
 $GLOBALS['strLinkUser'] = "Aggiungi utente";
-$GLOBALS['strLinkUser_Key'] = "Aggiungi <u>u</u>tente";
 $GLOBALS['strUsernameToLink'] = "Nome dell’utente da aggiungere";
 $GLOBALS['strNewUserWillBeCreated'] = "Il nuovo utente verrà creato";
 $GLOBALS['strToLinkProvideEmail'] = "Per aggiungere l’utente si deve fornire la sua e-mail";
@@ -305,7 +301,6 @@ $GLOBALS['strAllowDeleteItems'] = "Consenti a questo utente di eliminare gli ele
 $GLOBALS['strCampaign'] = "Campagna";
 $GLOBALS['strCampaigns'] = "Campagne";
 $GLOBALS['strAddCampaign'] = "Aggiungi nuova campagna";
-$GLOBALS['strAddCampaign_Key'] = "Aggiungi <u>n</u>uova campagna";
 $GLOBALS['strCampaignForAdvertiser'] = "per inserzionista";
 $GLOBALS['strLinkedCampaigns'] = "Campagne collegate";
 $GLOBALS['strCampaignProperties'] = "Impostazioni campagna";
@@ -495,7 +490,6 @@ $GLOBALS['strIPAddress'] = "Indirizzo IP";
 $GLOBALS['strBanner'] = "Banner";
 $GLOBALS['strBanners'] = "Banner";
 $GLOBALS['strAddBanner'] = "Aggiungi nuovo banner";
-$GLOBALS['strAddBanner_Key'] = "Aggiungi <u>n</u>uovo banner";
 $GLOBALS['strBannerToCampaign'] = "Tue campagne";
 $GLOBALS['strShowBanner'] = "Mostra banner";
 $GLOBALS['strBannerProperties'] = "Impostazioni banner";
@@ -539,7 +533,6 @@ $GLOBALS['strAlterHTML'] = "Modifica HTML per abilitare il tracciamento dei clic
 $GLOBALS['strIframeFriendly'] = "Questo banner può essere visualizzato in modo sicuro all'interno di un iframe (ad esempio non è espandibile)";
 $GLOBALS['strUploadOrKeep'] = "Preferisci mantenere la<br />immagine esistente, o preferisci<br />caricarne un altra?";
 $GLOBALS['strNewBannerFile'] = "Scegli <br />la immagine che vuoi <br />utilizzare per questo banner<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Seleziona l'immagine che vuoi utilizzare nel caso il browser non supporti il file multimediale";
 $GLOBALS['strNewBannerURL'] = "URL immagini (http://...)";
 $GLOBALS['strURL'] = "URL di destinazione (http://...)";
 $GLOBALS['strKeyword'] = "Parole chiave";
@@ -648,7 +641,6 @@ $GLOBALS['strWebsiteZones'] = "Editori e Zone";
 $GLOBALS['strZone'] = "Zona";
 $GLOBALS['strZones'] = "Zone";
 $GLOBALS['strAddNewZone'] = "Aggiungi una nuova zona";
-$GLOBALS['strAddNewZone_Key'] = "Aggiungi una <u>n</u>uova zona";
 $GLOBALS['strZoneToWebsite'] = "Nessun sito";
 $GLOBALS['strLinkedZones'] = "Zone collegate";
 $GLOBALS['strAvailableZones'] = "Zone Disponibili";
@@ -773,8 +765,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Statistiche Di Distribuzione (Camp
 $GLOBALS['strDistributionHistoryBanner'] = "Statistiche Di Distribuzione (Banner)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Statistiche Di Distribuzione (Sito Web)";
 $GLOBALS['strDistributionHistoryZone'] = "Statistiche Di Distribuzione (Zone)";
-$GLOBALS['strShowGraphOfStatistics'] = "Mostra <u>G</u>rafico delle Statistiche";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>sporta Statistiche in Excel";
 $GLOBALS['strGDnotEnabled'] = "E' necessario avere GD abilitato in PHP per mostrare i grafici. Per maggiori informazioni su coma abilitare GD sul tuo sistema consulta <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a>.";
 $GLOBALS['strStatsArea'] = "Area";
 
@@ -1033,7 +1023,6 @@ $GLOBALS['strGlobalAgency'] = 'Account';
 $GLOBALS['strAgencyHistory'] = 'Statistiche Account';
 $GLOBALS['strAgency'] = "Account";
 $GLOBALS['strAddAgency'] = "Aggiungi un nuovo account";
-$GLOBALS['strAddAgency_Key'] = "Aggiungi un <u>n</u>uovo account";
 $GLOBALS['strTotalAgencies'] = "Account totali";
 $GLOBALS['strAgencyProperties'] = "Proprietà dell'account";
 $GLOBALS['strNoAgencies'] = "Non è stato definito alcun account";
@@ -1053,7 +1042,6 @@ $GLOBALS['strChannel'] = "Set Regole Di Consegna";
 $GLOBALS['strChannels'] = "Set Regole Di Consegna";
 $GLOBALS['strChannelManagement'] = "Gestione Set Regole Di Consegna";
 $GLOBALS['strAddNewChannel'] = "Aggiungi nuovo Set Regole di Consegna";
-$GLOBALS['strAddNewChannel_Key'] = "Aggiungi <u>n</u>Nuovo Set Regole di Consegna";
 $GLOBALS['strChannelToWebsite'] = "Nessun sito";
 $GLOBALS['strNoChannels'] = "Al momento non ci sono set di regole di consegna definiti";
 $GLOBALS['strNoChannelsAddWebsite'] = "Al momento non ci sono set di regole di consegna definiti, perché non ci sono siti web. Per creare un set di regole di consegna, <a href='affiliate-edit.php'>aggiungi prima un nuovo sito</a>.";
@@ -1317,28 +1305,3 @@ $GLOBALS['strPasswordScore'][1] = "Povero";
 $GLOBALS['strPasswordScore'][2] = "Sufficiente";
 $GLOBALS['strPasswordScore'][3] = "Buono";
 $GLOBALS['strPasswordScore'][4] = "Eccellente";
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyHome'] = "h";
-$GLOBALS['keyUp'] = "u";
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = ".";
-$GLOBALS['keyList'] = "l";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "c";
-$GLOBALS['keyCollapseAll'] = "h";
-$GLOBALS['keyExpandAll'] = "e";
-$GLOBALS['keyAddNew'] = "n";
-$GLOBALS['keyNext'] = "n";
-$GLOBALS['keyPrevious'] = "p";
-$GLOBALS['keyLinkUser'] = "u";
-$GLOBALS['keyWorkingAs'] = "l";

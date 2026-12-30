@@ -189,7 +189,6 @@ $GLOBALS['strDeliveryFilenamesAdImage'] = "Immagine Inserzione";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Inserzione (Javascript)";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Log Inserzione";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Vista Inserzione";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Invocazione XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Invocazione Locale";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Controllo Front";
 $GLOBALS['strDeliveryFilenamesSinglePageCall'] = "Single Page Call";
@@ -251,7 +250,6 @@ $GLOBALS['strConfirmationUI'] = "Conferma nell`interfaccia utente";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Impostazioni predefinite per l'invocazione";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Abilita in modo predefinito il tracciamento dei click di terze parti";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Impostazioni per la consegna dei Banner";

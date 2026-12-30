@@ -37,7 +37,7 @@ $GLOBALS['strInvocationcode'] = "Publiceringskod";
 $GLOBALS['strBasicInformation'] = "Grundläggande Information";
 $GLOBALS['strAppendTrackerCode'] = "Hämta spårningskod";
 $GLOBALS['strOverview'] = "Översikt";
-$GLOBALS['strSearch'] = "<u>S</u>ök";
+$GLOBALS['strSearch'] = "Sök";
 $GLOBALS['strDetails'] = "Detaljer";
 $GLOBALS['strUpdateSettings'] = "Uppdatera inställningar";
 $GLOBALS['strCheckForUpdates'] = "Sök efter uppdateringar";
@@ -78,8 +78,6 @@ $GLOBALS['strLinkedTo'] = "länkad till";
 $GLOBALS['strDaysLeft'] = "Dagar kvar";
 $GLOBALS['strCheckAllNone'] = "Markera alla / avmarkera alla";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "<u>E</u>xpandera alla";
-$GLOBALS['strCollapseAll'] = "<u>K</u>ollapsa alla";
 $GLOBALS['strShowAll'] = "Visa alla";
 $GLOBALS['strNoAdminInterface'] = "Administrationen har stängts av pga underhåll. Detta påverkar inte leveranser av era kampanjer.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'Från'-datum måste vara tidigare än 'till'-datum";
@@ -131,14 +129,12 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Kommentarer";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>A</u>rbetar som";
 $GLOBALS['strWorkingAs'] = "Arbetar som";
 $GLOBALS['strSwitchTo'] = "Byt till";
 $GLOBALS['strWorkingFor'] = "%s för...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Inga konton med ”%s” i namnet hittas";
 $GLOBALS['strRecentlyUsed'] = "Senast använda";
 $GLOBALS['strLinkUser'] = "Lägg till användare";
-$GLOBALS['strLinkUser_Key'] = "Lägg till <u>a</u>nvändare";
 $GLOBALS['strUsernameToLink'] = "Användarnamnet för användaren att lägga till";
 $GLOBALS['strNewUserWillBeCreated'] = "Ny användare kommer att skapas";
 $GLOBALS['strToLinkProvideEmail'] = "För att lägga till användare, ange användares e-post";
@@ -270,7 +266,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "Låt den här användaren få åtkomst t
 $GLOBALS['strCampaign'] = "Kampanj";
 $GLOBALS['strCampaigns'] = "Kampanj";
 $GLOBALS['strAddCampaign'] = "Lägg till ny kampanj";
-$GLOBALS['strAddCampaign_Key'] = "Lägg till <u>n</u>y kampanj";
 $GLOBALS['strCampaignForAdvertiser'] = "för annonsören";
 $GLOBALS['strLinkedCampaigns'] = "Länkade kampanjer";
 $GLOBALS['strCampaignProperties'] = "Kampanjegenskaper";
@@ -395,7 +390,6 @@ $GLOBALS['strIPAddress'] = "IP Adress";
 $GLOBALS['strBanner'] = "Annons";
 $GLOBALS['strBanners'] = "Banners";
 $GLOBALS['strAddBanner'] = "Lägg till ny annons";
-$GLOBALS['strAddBanner_Key'] = "Lägg till <u>n</u>y annons";
 $GLOBALS['strBannerToCampaign'] = "Din kampanj";
 $GLOBALS['strShowBanner'] = "Visa annonser";
 $GLOBALS['strBannerProperties'] = "Annonsegenskaper";
@@ -424,7 +418,6 @@ $GLOBALS['strHTMLBanner'] = "Skapa en HTML annons";
 $GLOBALS['strTextBanner'] = "Skapa en textannons";
 $GLOBALS['strUploadOrKeep'] = "Vill du behålla <br />befintlig bild, eller vill du<br />ladda upp ny bild?";
 $GLOBALS['strNewBannerFile'] = "Välj vilken bild du vill <br />använda för den här annonsen<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Välj den säkerhets bild du <br />vill använda i fall vissa webbläsare <br />inte stödjer rich media<br /><br />";
 $GLOBALS['strNewBannerURL'] = "Bild URL (inkl. http://)";
 $GLOBALS['strURL'] = "Destinations URL (inkl. http://)";
 $GLOBALS['strKeyword'] = "Nyckelord";
@@ -518,7 +511,6 @@ $GLOBALS['strWebsiteZones'] = "Webbsajter & zoner";
 $GLOBALS['strZone'] = "Zon";
 $GLOBALS['strZones'] = "Zoner";
 $GLOBALS['strAddNewZone'] = "Lägg till ny zon";
-$GLOBALS['strAddNewZone_Key'] = "Lägg till <u>n</u>y zon";
 $GLOBALS['strZoneToWebsite'] = "INga webbsajter";
 $GLOBALS['strLinkedZones'] = "Länkade zoner";
 $GLOBALS['strAvailableZones'] = "Tillgängliga Zoner";
@@ -561,8 +553,6 @@ $GLOBALS['strZoneOtherZone'] = "Visa den valda zonen istället";
 $GLOBALS['strZoneAppend'] = "Lägg alltid till följande HTML-kod till annonser som visas på den här zonen";
 $GLOBALS['strZonePrependHTML'] = "Lägg alltid till följande HTML-kod till texannonser som visas på den här zonen";
 $GLOBALS['strZoneAppendNoBanner'] = "Bifoga även om ingen banner levereras";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML-kod";
-$GLOBALS['strZoneAppendZoneSelection'] = "Pop-upp eller inledande";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Alla banners länkade till den här zonen är f.n. inaktiva. <br /> Den här zonkedjan kommer att följas:";
@@ -617,8 +607,6 @@ $GLOBALS['strBreakdownByMonth'] = "Månad";
 $GLOBALS['strBreakdownByDow'] = "Dag i veckan";
 $GLOBALS['strBreakdownByHour'] = "Timme";
 $GLOBALS['strItemsPerPage'] = "Objekt per sida";
-$GLOBALS['strShowGraphOfStatistics'] = "Visa <u>G</u>raf för statistiken";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>xportera statistik till Excel";
 $GLOBALS['strGDnotEnabled'] = "Du måste ha GD aktiverat i PHP för att visa grafer. <br />Vänligen besök <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> för mer information, inklusive hur man installerar GD på servern.";
 $GLOBALS['strStatsArea'] = "Område";
 
@@ -758,7 +746,6 @@ $GLOBALS['strViewPastUpdates'] = "Handhåll gångna uppdateringar och backups";
 $GLOBALS['strAgencyManagement'] = "Kontohantering";
 $GLOBALS['strAgency'] = "Konto";
 $GLOBALS['strAddAgency'] = "Lägg till ett nytt konto";
-$GLOBALS['strAddAgency_Key'] = "Lägg till <u>n</u>ytt konto";
 $GLOBALS['strTotalAgencies'] = "Alla konton";
 $GLOBALS['strAgencyProperties'] = "Kontots egenskaper";
 $GLOBALS['strNoAgencies'] = "Det finns inga konton definierade";
@@ -857,18 +844,3 @@ $GLOBALS['strChannelsHaveBeenDeleted'] = "Alla valda leveransregeluppsättningar
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

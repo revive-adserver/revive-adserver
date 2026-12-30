@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "コメントを含める";
 $GLOBALS['strIFrameRefreshAfter'] = "リフレッシュ時間";
 $GLOBALS['strIframeMakeTransparent'] = "iframeを透過にする";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "ポップアップスタイル";
-$GLOBALS['strPopUpCreateInstance'] = "ポップアップ作成時のインスタンス";
-$GLOBALS['strPopUpImmediately'] = "直後";
-$GLOBALS['strPopUpOnClose'] = "ページクローズ時";
-$GLOBALS['strPopUpAfterSec'] = "秒後";
-$GLOBALS['strAutoCloseAfter'] = "自動クローズ秒数";
-$GLOBALS['strPopUpTop'] = "初期ポジション（トップ）";
-$GLOBALS['strPopUpLeft'] = "初期ポジション（レフト）";
-$GLOBALS['strWindowOptions'] = "ウィンドウオプション";
-$GLOBALS['strShowToolbars'] = "ツールバー";
-$GLOBALS['strShowLocation'] = "表示位置";
-$GLOBALS['strShowMenubar'] = "メニューバー";
-$GLOBALS['strShowStatus'] = "ステータス";
-$GLOBALS['strWindowResizable'] = "サイズ可変";
-$GLOBALS['strShowScrollbars'] = "スクロールバー";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "キャッシュ破棄コードを挿入する";
 

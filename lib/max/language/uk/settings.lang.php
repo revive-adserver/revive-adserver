@@ -158,17 +158,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "FTP-хост неправильний";
 $GLOBALS['strDeliveryFilenames'] = "Імена файлів доставки";
 $GLOBALS['strDeliveryFilenamesSignedAdClick'] = "Підписанний Ad Click";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Змінні конверсії оголошення";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Вміст реклами";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Конверсія реклами";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Конверсія реклами (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Фрейм рекламы";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Зображення рекламы";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Реклама (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Рекламний шар";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Журнал реклами";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Спливаюче вікно реклами";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Перегляд реклами";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Виклик XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Локальний виклик";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Фронт контролер";
 $GLOBALS['strDeliveryFilenamesSinglePageCall'] = "Односторінковий виклик";
@@ -224,7 +220,6 @@ $GLOBALS['strConfirmationUI'] = "Підтвердження в інтерфей�
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Стандартні параметри виклику";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Увімкнути стороннє відстеження кліків за замовчуванням";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Налаштування доставки банерів";

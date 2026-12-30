@@ -22,13 +22,6 @@ $GLOBALS['strInvocationSource'] = "Kilde";
 
 // Iframe
 
-// PopUp
-$GLOBALS['strPopUpAfterSec'] = "Etter";
-$GLOBALS['strWindowOptions'] = "Vindusvalg";
-$GLOBALS['strShowToolbars'] = "Verktøylinjer";
-$GLOBALS['strShowLocation'] = "Posisjon";
-$GLOBALS['strShowMenubar'] = "Menybar";
-
 // Support for cachebusting code
 
 // IMG invocation selected for tracker with appended code

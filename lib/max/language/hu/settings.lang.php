@@ -130,17 +130,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "Az FTP kiszolgáló nem megfelelő";
 $GLOBALS['strDeliveryFilenames'] = "Kézbesítendő fájl nevek";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Hirdetés kattintás";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Hirdetés változó behelyettesítés";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Hirdetés tartalom";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Hirdetés behelyettesítés";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Hirdetés behelyettesítés (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Hirdetési keret";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Hirdetési kép";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Hirdetés (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Hirdetési réteg";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Hirdetési napló";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Hirdetés popup";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Hirdetés megtekintés";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPC kérés";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Helyi kérés";
 $GLOBALS['strDeliveryCaching'] = "Banner kézbesítési gyorsítótár beállításai";
 $GLOBALS['strDeliveryCacheLimit'] = "A banner gyorsítótár frissítései közti idő (másodpercekben)";
@@ -171,7 +167,6 @@ $GLOBALS['strDefaultCampaignWeight'] = "Alapértelmezett  kampány súly";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Követelések alapértelmezett beállításai";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Harmadik fél által készített kattintáskövetés alapértelmezettként";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Banner kézbesítési gyorsítótár beállításai";

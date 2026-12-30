@@ -35,9 +35,6 @@ $GLOBALS['strInvocationComments'] = "包括注釋";
 $GLOBALS['strIFrameRefreshAfter'] = "於此之後刷新";
 $GLOBALS['strIframeMakeTransparent'] = "iframe透明";
 
-// PopUp
-$GLOBALS['strShowStatus'] = "狀態";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "插入Cache-Busting代碼";
 

@@ -34,8 +34,6 @@ $GLOBALS['strInvocationComments'] = "Inklusiv kommentar";
 $GLOBALS['strIFrameRefreshAfter'] = "Opdater efter";
 $GLOBALS['strIframeMakeTransparent'] = "Gør iframen transperant";
 
-// PopUp
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Insæt Cache-Busting kode";
 

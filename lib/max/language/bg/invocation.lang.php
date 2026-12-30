@@ -19,9 +19,6 @@ $GLOBALS['strInvocationCampaignID'] = "Кампания";
 
 // Iframe
 
-// PopUp
-$GLOBALS['strShowStatus'] = "Статус";
-
 // Support for cachebusting code
 
 // IMG invocation selected for tracker with appended code

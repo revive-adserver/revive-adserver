@@ -166,17 +166,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "Hosti FTP yang dipilih salah";
 $GLOBALS['strDeliveryFilenames'] = "Nama-nama file dari Penyampaian Global";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Klik iklan";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Variabel Konversi Iklan";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Konten Iklan";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Konversi Iklan";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Konversi Iklan (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Bingkai Iklan";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Gambar iklan";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "Iklan (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Lapisan iklan";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Log Iklan";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "Iklan Popup";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Tampilan iklan";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "Perintah XML RPC";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Invokasi lokal";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Kontrol depan";
 $GLOBALS['strDeliveryFilenamesSinglePageCall'] = "Panggilan Halaman Tunggal";
@@ -221,7 +217,6 @@ $GLOBALS['strConfirmationUI'] = "Konfirmasi di antarmuka Pengguna";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Default panggilan";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Aktifkan Pelacak Klik (Clicktracking) dari pihak ketiga secara anggapan";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Pengaturan Pengiriman Banner";

@@ -136,15 +136,12 @@ $GLOBALS['strTypeFTPErrorHost'] = "FTP hostingas neteisingas";
 $GLOBALS['strDeliveryFilenames'] = "Pristatymo failų vardai";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "Ad paspaudimas";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "Ad konvertavimo kintamuosius";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "Ad turinys";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "Ad konvertacija";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "Ad konvertacija (JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "Ad rėmeliai";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "Ad paveikslėlis";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "Ad lygmuo";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "Ad registras";
 $GLOBALS['strDeliveryFilenamesAdView'] = "Ad rodymas";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPC kreipimasis";
 $GLOBALS['strDeliveryFilenamesLocal'] = "Vietinis kreipimasis";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "Priekinis tikrintojas";
 $GLOBALS['strDeliveryCaching'] = "Banerio pristatymo kelio nustatymai";
@@ -173,7 +170,6 @@ $GLOBALS['strConfirmationUI'] = "Vartotojo sąsajos patvirtinimas";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "Pasveikinimų pagrindinės frazės";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "Įgalinti trečiosios šalies paspaudimų sekimą per pagrindinius nustatymus";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "Banerio pristatymo kelio nustatymai";

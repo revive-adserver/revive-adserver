@@ -41,7 +41,7 @@ $GLOBALS['strInvocationcode'] = "Zobrazovací kód";
 $GLOBALS['strBasicInformation'] = "Základní údaje";
 $GLOBALS['strAppendTrackerCode'] = "Přidat Tracker kód";
 $GLOBALS['strOverview'] = "Přehled";
-$GLOBALS['strSearch'] = "<u>V</u>yhledávání";
+$GLOBALS['strSearch'] = "Hledání";
 $GLOBALS['strDetails'] = "Detaily";
 $GLOBALS['strUpdateSettings'] = "Aktualizace nastavení";
 $GLOBALS['strCheckForUpdates'] = "Kontrolovat aktualizace";
@@ -82,8 +82,6 @@ $GLOBALS['strLinkedTo'] = "připojení k";
 $GLOBALS['strDaysLeft'] = "Zbývá dnů";
 $GLOBALS['strCheckAllNone'] = "Označit vše / nic";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "<u>R</u>ozšířit vše";
-$GLOBALS['strCollapseAll'] = "<u>S</u>loučit vše";
 $GLOBALS['strShowAll'] = "Ukázat vše";
 $GLOBALS['strNoAdminInterface'] = "Služba není dostupná...";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'Z' data musí být dříve, než 'Do' data";
@@ -135,7 +133,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Komentáře";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>P</u>racovat jako";
 $GLOBALS['strWorkingAs'] = "Pracovat jako";
 $GLOBALS['strSwitchTo'] = "Přepnout do";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Pomocí přepínače pole pro vyhledávání najdete více účtů";
@@ -143,7 +140,6 @@ $GLOBALS['strWorkingFor'] = "%s pro...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "Žádné účty s \"%s\" ve jménu nalezen";
 $GLOBALS['strRecentlyUsed'] = "Naposledy použitých";
 $GLOBALS['strLinkUser'] = "Přidat uživatele";
-$GLOBALS['strLinkUser_Key'] = "Přidat <u>u</u>živatele";
 $GLOBALS['strUsernameToLink'] = "Přidat uživatelské jméno uživatele";
 $GLOBALS['strNewUserWillBeCreated'] = "Bude vytvořen nový uživatel";
 $GLOBALS['strToLinkProvideEmail'] = "Chcete-li přidat uživatele, zadejte jeho e-mail";
@@ -290,7 +286,6 @@ $GLOBALS['strAllowDeleteItems'] = "Povolit tomuto uživateli mazat existující 
 $GLOBALS['strCampaign'] = "Kampaň";
 $GLOBALS['strCampaigns'] = "Kampaně";
 $GLOBALS['strAddCampaign'] = "Přidat kampaň";
-$GLOBALS['strAddCampaign_Key'] = "Přidat <u>k</u>ampaň";
 $GLOBALS['strCampaignForAdvertiser'] = "pro inzerenta";
 $GLOBALS['strLinkedCampaigns'] = "Připojené kampaně";
 $GLOBALS['strCampaignProperties'] = "Nastavení kampaně";
@@ -411,7 +406,6 @@ $GLOBALS['strIPAddress'] = "IP adresa";
 $GLOBALS['strBanner'] = "Banner";
 $GLOBALS['strBanners'] = "Bannery";
 $GLOBALS['strAddBanner'] = "Přidat banner";
-$GLOBALS['strAddBanner_Key'] = "Přidat <u>b</u>anner";
 $GLOBALS['strBannerToCampaign'] = "na kampaň";
 $GLOBALS['strShowBanner'] = "Zobrazit banner";
 $GLOBALS['strBannerProperties'] = "Nastavení banneru";
@@ -450,7 +444,6 @@ $GLOBALS['strHTMLBanner'] = "HTML banner";
 $GLOBALS['strTextBanner'] = "Textová reklama";
 $GLOBALS['strUploadOrKeep'] = "Přejete se zachovat <br>současný obrázek, nebo <br>chcete nahrát jiný?";
 $GLOBALS['strNewBannerFile'] = "Zvolte obrázek, který <br>chcete použít pro tento banner<br><br>";
-$GLOBALS['strNewBannerFileAlt'] = "Vyberte alternativní obrázek, který <br>chcete použít pro prohlížeče,<br>které nepodporují rich-media<br><br>";
 $GLOBALS['strNewBannerURL'] = "URL obrázku (včetně http://)";
 $GLOBALS['strURL'] = "Cílová URL (incl. http://)";
 $GLOBALS['strKeyword'] = "Klíčová slova";
@@ -540,7 +533,6 @@ $GLOBALS['strWebsiteZones'] = "Vydavatelé & Zóny";
 $GLOBALS['strZone'] = "Zóna";
 $GLOBALS['strZones'] = "Zóny";
 $GLOBALS['strAddNewZone'] = "Přidat zónu";
-$GLOBALS['strAddNewZone_Key'] = "Přidat <u>z</u>ónu";
 $GLOBALS['strZoneToWebsite'] = "na webové stránky";
 $GLOBALS['strLinkedZones'] = "Připojené zóny";
 $GLOBALS['strAvailableZones'] = "Dostupné zóny";
@@ -593,8 +585,6 @@ $GLOBALS['strZoneOtherZone'] = "Zobraz místo toho jinou zónu";
 $GLOBALS['strZoneAppend'] = "Vždy přidej následující HTML kód k bannerům v této zóně";
 $GLOBALS['strAppendSettings'] = "Nastavení přiložení a předložení";
 $GLOBALS['strZonePrependHTML'] = "Vždy předlož HTML kód k textové inzerci v této zóně";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML kód";
-$GLOBALS['strZoneAppendZoneSelection'] = "Popup nebo interstitial";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "Žádný z bannerů připojených k této zóně není aktivní. <br>Toto je vazba zóny která bude následována:";
@@ -643,7 +633,6 @@ $GLOBALS['strBreakdownByMonth'] = "Měsíců";
 $GLOBALS['strBreakdownByDow'] = "Den v týdnu";
 $GLOBALS['strBreakdownByHour'] = "Hodina";
 $GLOBALS['strItemsPerPage'] = "Položek na stránku";
-$GLOBALS['strShowGraphOfStatistics'] = "Zobrazit <u>G</u>raf statistiky";
 $GLOBALS['strStatsArea'] = "Oblast";
 
 // Expiration
@@ -773,7 +762,6 @@ $GLOBALS['strShowBackupDetails'] = "Zobrazit podrobnosti zálohování dat.";
 $GLOBALS['strAgencyManagement'] = "Správa partnerů";
 $GLOBALS['strAgency'] = "Partner";
 $GLOBALS['strAddAgency'] = "Přidat partnera";
-$GLOBALS['strAddAgency_Key'] = "Přidat <u>z</u>ónu";
 $GLOBALS['strTotalAgencies'] = "Celkem partnerů";
 $GLOBALS['strAgencyProperties'] = "Vlastnosti partnera";
 $GLOBALS['strNoAgencies'] = "Zatím nejsou definované žádné zóny";
@@ -844,18 +832,3 @@ $GLOBALS['strCampaignGoTo'] = "Přejděte na stránku kampaně";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ",";
-$GLOBALS['keyPreviousItem'] = " ";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

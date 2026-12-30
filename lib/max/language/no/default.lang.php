@@ -33,7 +33,7 @@ $GLOBALS['strProbability'] = "Sannsynlighet";
 $GLOBALS['strInvocationcode'] = "Aktiveringskode";
 $GLOBALS['strBasicInformation'] = "Grunnleggende informasjon";
 $GLOBALS['strOverview'] = "Oversikt";
-$GLOBALS['strSearch'] = "<u>S</u>&oslash;k";
+$GLOBALS['strSearch'] = "Søk";
 $GLOBALS['strDetails'] = "Detaljer";
 $GLOBALS['strUpdateSettings'] = "Oppdater innstillinger";
 $GLOBALS['strCheckForUpdates'] = "Se etter oppdateringer";
@@ -71,7 +71,6 @@ $GLOBALS['strTo'] = "til";
 $GLOBALS['strAdd'] = "Legg til";
 $GLOBALS['strDaysLeft'] = "Dager igjen";
 $GLOBALS['strCheckAllNone'] = "Merk alle / ingen";
-$GLOBALS['strExpandAll'] = "<u>U</u>tvid alle";
 $GLOBALS['strShowAll'] = "Vis alle";
 $GLOBALS['strMiscellaneous'] = "Forskjellig";
 $GLOBALS['strCollectedAllStats'] = "All statistikk";
@@ -197,7 +196,6 @@ $GLOBALS['strContact'] = "Kontakt";
 $GLOBALS['strCampaign'] = "Kampanje";
 $GLOBALS['strCampaigns'] = "Kampanjer";
 $GLOBALS['strAddCampaign'] = "Start ny kampanje";
-$GLOBALS['strAddCampaign_Key'] = "Start <u>n</u>y kampanje";
 
 // Home (dashboard.php)
 $GLOBALS['strDashboardLast7Days'] = "Siste 7 dager";
@@ -249,7 +247,6 @@ $GLOBALS['strCampaignBanners'] = "Kampanjens bannere";
 $GLOBALS['strBanner'] = "Banner";
 $GLOBALS['strBanners'] = "Bannere";
 $GLOBALS['strAddBanner'] = "Legg til ny banner";
-$GLOBALS['strAddBanner_Key'] = "Add <u>n</u>y banner";
 $GLOBALS['strShowBanner'] = "Vis banner";
 $GLOBALS['strBannerProperties'] = "Banner valg";
 $GLOBALS['strBannerHistory'] = "Banner statistikk";
@@ -410,16 +407,3 @@ $GLOBALS['strCampaignSetUp'] = "Sett opp en kampanje i dag";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

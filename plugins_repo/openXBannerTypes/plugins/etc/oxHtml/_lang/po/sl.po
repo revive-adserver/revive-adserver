@@ -18,11 +18,11 @@ msgstr ""
 msgid "Generic HTML Banner"
 msgstr "Generična HTML pasica"
 
-#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:39
+#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:54
 msgid "HTML5 Banner (ZIP package)"
 msgstr "HTML5 pasica (ZIP paket)"
 
-#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:55
+#: plugins_repo/openXBannerTypes/plugins/bannerTypeHtml/oxHtml/html5.class.php:70
 msgid "Upload an HTML5 banner"
 msgstr "Naloži HTML5 pasico"
 

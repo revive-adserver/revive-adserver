@@ -38,7 +38,6 @@ $GLOBALS['strInvocationcode'] = "広告表示コードの生成";
 $GLOBALS['strBasicInformation'] = "基本情報";
 $GLOBALS['strAppendTrackerCode'] = "トラッカーコード追加";
 $GLOBALS['strOverview'] = "概要";
-$GLOBALS['strSearch'] = "検索(<u>S</u>)";
 $GLOBALS['strDetails'] = "詳細";
 $GLOBALS['strCheckForUpdates'] = "更新のチェック";
 $GLOBALS['strCompact'] = "コンパクト形式";
@@ -75,8 +74,6 @@ $GLOBALS['strAdd'] = "追加";
 $GLOBALS['strLinkedTo'] = "リンク先";
 $GLOBALS['strDaysLeft'] = "残日数";
 $GLOBALS['strCheckAllNone'] = "すべてチェックする/しない";
-$GLOBALS['strExpandAll'] = "すべて展開 (<u>E</u>)";
-$GLOBALS['strCollapseAll'] = "すべて閉じる(<u>C</u>)";
 $GLOBALS['strShowAll'] = "すべて表示";
 $GLOBALS['strNoAdminInterface'] = "メンテナンスのため、管理画面機能が無効になっています。広告の配信には何ら影響はありません。";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "\\'開始日'は、'終了日'以前の日付である必要があります";
@@ -125,7 +122,6 @@ $GLOBALS['strWorkingAs'] = "以下の通り動作します";
 $GLOBALS['strSwitchTo'] = "動作モード変更";
 $GLOBALS['strWorkingFor'] = "%s とは...";
 $GLOBALS['strLinkUser'] = "ユーザを追加";
-$GLOBALS['strLinkUser_Key'] = "ユーザを追加する(<u>u</u>)";
 $GLOBALS['strUsernameToLink'] = "追加するユーザの氏名";
 $GLOBALS['strNewUserWillBeCreated'] = "新しいユーザを作成します";
 $GLOBALS['strToLinkProvideEmail'] = "ユーザを追加するには、メールアドレスを入力してください。";
@@ -256,7 +252,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "このユーザに監査証跡の閲覧�
 $GLOBALS['strCampaign'] = "キャンペーン";
 $GLOBALS['strCampaigns'] = "キャンペーン";
 $GLOBALS['strAddCampaign'] = "キャンペーンの追加";
-$GLOBALS['strAddCampaign_Key'] = "キャンペーンの追加 (<u>n</u>)";
 $GLOBALS['strLinkedCampaigns'] = "リンク済キャンペーン";
 $GLOBALS['strCampaignProperties'] = "キャンペーン詳細";
 $GLOBALS['strCampaignOverview'] = "キャンペーン概要";
@@ -355,7 +350,6 @@ $GLOBALS['strLinkCampaignsByDefault'] = "デフォルトで新規キャンペー
 $GLOBALS['strBanner'] = "バナー";
 $GLOBALS['strBanners'] = "バナー";
 $GLOBALS['strAddBanner'] = "バナーの追加";
-$GLOBALS['strAddBanner_Key'] = "バナーの追加 (<u>n</u>)";
 $GLOBALS['strBannerToCampaign'] = "対象キャンペーン";
 $GLOBALS['strShowBanner'] = "バナーの表示";
 $GLOBALS['strBannerProperties'] = "バナーの詳細";
@@ -395,7 +389,6 @@ $GLOBALS['strHTMLBanner'] = "HTMLバナー";
 $GLOBALS['strTextBanner'] = "テキスト広告";
 $GLOBALS['strUploadOrKeep'] = "既存の画像を活用しますか？<br />別な画像をアップロードしますか？";
 $GLOBALS['strNewBannerFile'] = "このバナーに割り当てたい<br />画像を選択してください。<br />リッチメディア画像は選択できませｎ。<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "このバナーに割り当てたい<br />画像を選択してください。<br />リッチメディア画像は選択できませｎ。<br /><br />";
 $GLOBALS['strNewBannerURL'] = "画像URL (http://を含む)";
 $GLOBALS['strURL'] = "ターゲットURL (http://を含む)";
 $GLOBALS['strKeyword'] = "キーワード";
@@ -483,7 +476,6 @@ $GLOBALS['strWebsiteZones'] = "Webサイト＆ゾーン";
 $GLOBALS['strZone'] = "ゾーン";
 $GLOBALS['strZones'] = "ゾーン";
 $GLOBALS['strAddNewZone'] = "ゾーンの追加";
-$GLOBALS['strAddNewZone_Key'] = "ゾーンの追加 (<u>n</u>)";
 $GLOBALS['strZoneToWebsite'] = "すべてのWebサイト";
 $GLOBALS['strLinkedZones'] = "リンク済ゾーン";
 $GLOBALS['strZoneProperties'] = "ゾーンの詳細";
@@ -524,8 +516,6 @@ $GLOBALS['strZoneAppend'] = "HTMLバナーを追加する";
 $GLOBALS['strAppendSettings'] = "プリペンド設定／追加設定";
 $GLOBALS['strZonePrependHTML'] = "テキスト広告に次のHTMLコードを挿入する";
 $GLOBALS['strZoneAppendNoBanner'] = "バナー非配信中でも追加する";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTMLコード";
-$GLOBALS['strZoneAppendZoneSelection'] = "ポップアップ広告／インタスティシャル広告";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "対象ゾーンにリンク済のアクティブなバナーがありません。<br>代わりに配信するバナーは次のとおりです:";
@@ -577,8 +567,6 @@ $GLOBALS['strBreakdownByMonth'] = "月";
 $GLOBALS['strBreakdownByDow'] = "曜日";
 $GLOBALS['strBreakdownByHour'] = "時";
 $GLOBALS['strItemsPerPage'] = "１ページあたりのアイテム数";
-$GLOBALS['strShowGraphOfStatistics'] = "グラフ表示(<u>G</u>)";
-$GLOBALS['strExportStatisticsToExcel'] = "Excel出力(<u>E</u>)";
 $GLOBALS['strGDnotEnabled'] = "グラフ表示を行うにはPHPでGDを利用可能にしてください。<br />詳細は、<a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a>を確認してください。サーバへのGDのインストール方法が掲載されています。";
 $GLOBALS['strStatsArea'] = "エリア";
 
@@ -757,7 +745,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "アップグレードが失敗�
 $GLOBALS['strAgencyManagement'] = "アカウント管理";
 $GLOBALS['strAgency'] = "アカウント";
 $GLOBALS['strAddAgency'] = "アカウントを追加";
-$GLOBALS['strAddAgency_Key'] = "ゾーンの追加 (<u>n</u>)";
 $GLOBALS['strTotalAgencies'] = "すべてのアカウント";
 $GLOBALS['strAgencyProperties'] = "アカウント設定";
 $GLOBALS['strNoAgencies'] = "アカウントが存在しません。";
@@ -860,16 +847,3 @@ $GLOBALS['strUnsavedChanges'] = "変更が保存されていません。\"保存
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

@@ -35,16 +35,6 @@ $GLOBALS['strInvocationComments'] = "Включить комментарии";
 $GLOBALS['strIFrameRefreshAfter'] = "Обновить через";
 $GLOBALS['strIframeMakeTransparent'] = "Сделать iframe прозрачным";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Тип Pop-up";
-$GLOBALS['strPopUpImmediately'] = "Немедленно";
-$GLOBALS['strPopUpOnClose'] = "Когда страница закрывается";
-$GLOBALS['strPopUpAfterSec'] = "Через";
-$GLOBALS['strAutoCloseAfter'] = "Автоматически закрыть через";
-$GLOBALS['strPopUpTop'] = "Начальная позиция (верх)";
-$GLOBALS['strPopUpLeft'] = "Начальная позиция (левый край)";
-$GLOBALS['strShowStatus'] = "Статус";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Вставить код, запрещающий кэширование";
 

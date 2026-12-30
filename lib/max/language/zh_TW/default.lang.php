@@ -31,7 +31,6 @@ $GLOBALS['strMaintenance'] = "維護";
 $GLOBALS['strInvocationcode'] = "調用代碼";
 $GLOBALS['strBasicInformation'] = "基本信息";
 $GLOBALS['strAppendTrackerCode'] = "附加跟蹤碼";
-$GLOBALS['strSearch'] = "<u>搜索</u>";
 $GLOBALS['strDetails'] = "詳細";
 $GLOBALS['strCheckForUpdates'] = "查找更新";
 $GLOBALS['strCompact'] = "壓縮";
@@ -65,8 +64,6 @@ $GLOBALS['strTo'] = "到";
 $GLOBALS['strLinkedTo'] = "連接到";
 $GLOBALS['strDaysLeft'] = "剩餘天數";
 $GLOBALS['strCheckAllNone'] = "全選/取消全選";
-$GLOBALS['strExpandAll'] = "<u>全部展開</u>";
-$GLOBALS['strCollapseAll'] = "<u>全部收起</u>";
 $GLOBALS['strShowAll'] = "顯示全部";
 $GLOBALS['strNoAdminInterface'] = "管理界面將會在維護之後關閉，但不會影響你正在投放的項目。";
 $GLOBALS['strFieldFixBeforeContinue1'] = "在繼續之前，您需要";
@@ -221,7 +218,6 @@ $GLOBALS['strAllowClientActivateBanner'] = "允許用戶修改自己版面";
 $GLOBALS['strCampaign'] = "項目";
 $GLOBALS['strCampaigns'] = "項目";
 $GLOBALS['strAddCampaign'] = "新增一個項目";
-$GLOBALS['strAddCampaign_Key'] = "新增<u>n</u>ew 項目";
 $GLOBALS['strCampaignProperties'] = "項目屬性";
 $GLOBALS['strCampaignOverview'] = "項目概要";
 
@@ -298,7 +294,6 @@ $GLOBALS['strConversionType'] = "轉化類型";
 $GLOBALS['strBanner'] = "廣告";
 $GLOBALS['strBanners'] = "廣告";
 $GLOBALS['strAddBanner'] = "新增一個廣告";
-$GLOBALS['strAddBanner_Key'] = "<u>新增</u>一個廣告";
 $GLOBALS['strBannerToCampaign'] = "您的項目";
 $GLOBALS['strShowBanner'] = "顯示廣告";
 $GLOBALS['strBannerProperties'] = "廣告屬性";
@@ -332,7 +327,6 @@ $GLOBALS['strTypeTxtAllow'] = "可使用文字廣告";
 $GLOBALS['strChooseBanner'] = "請選擇廣告形式";
 $GLOBALS['strUploadOrKeep'] = "你是否希望保留已有的圖片，還是上傳其它文件？";
 $GLOBALS['strNewBannerFile'] = "選擇該廣告使用的圖片";
-$GLOBALS['strNewBannerFileAlt'] = "請在瀏覽狂中選擇希望使用的備份圖片（但不支持富媒體格式）";
 $GLOBALS['strNewBannerURL'] = "廣告圖形 URL (包含 http://) ";
 $GLOBALS['strKeyword'] = "關鍵詞";
 $GLOBALS['strTextBelow'] = "圖注";
@@ -413,7 +407,6 @@ $GLOBALS['strWebsiteZones'] = "網站和版位";
 $GLOBALS['strZone'] = "版位";
 $GLOBALS['strZones'] = "版位";
 $GLOBALS['strAddNewZone'] = "新增一個版位";
-$GLOBALS['strAddNewZone_Key'] = "新增<u>n</u>ew版位";
 $GLOBALS['strZoneToWebsite'] = "沒有網站";
 $GLOBALS['strZoneProperties'] = "版位屬性";
 $GLOBALS['strZoneHistory'] = "版位歷史";
@@ -443,8 +436,6 @@ $GLOBALS['strZoneAppend'] = "該版位可以附加彈出或浮動效果";
 $GLOBALS['strAppendSettings'] = "附加和預先設定";
 $GLOBALS['strZonePrependHTML'] = "該版位允許為文字廣告預先設定HTML代碼";
 $GLOBALS['strZoneAppendNoBanner'] = "如果沒有廣告投放則附加";
-$GLOBALS['strZoneAppendHTMLCode'] = "HTML代碼";
-$GLOBALS['strZoneAppendZoneSelection'] = "彈出或浮動";
 
 // Zone probability
 
@@ -483,8 +474,6 @@ $GLOBALS['strBreakdownByMonth'] = "月";
 $GLOBALS['strBreakdownByDow'] = "周一至周七";
 $GLOBALS['strBreakdownByHour'] = "小時";
 $GLOBALS['strItemsPerPage'] = "每頁顯示條數";
-$GLOBALS['strShowGraphOfStatistics'] = "顯示<u>統計</u>圖形";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>導出</u>數據成EXCEL文件";
 $GLOBALS['strGDnotEnabled'] = "為了顯示圖表，您必須在PHP中啟用GD。<br /> 請參閱 <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> 。";
 
 // Expiration
@@ -624,7 +613,6 @@ $GLOBALS['strViewPastUpdates'] = "更新與備份管理";
 $GLOBALS['strAgencyManagement'] = "帳戶管理";
 $GLOBALS['strAgency'] = "賬號";
 $GLOBALS['strAddAgency'] = "新增一個賬戶";
-$GLOBALS['strAddAgency_Key'] = "新增版位";
 $GLOBALS['strTotalAgencies'] = "賬戶統計";
 $GLOBALS['strNoAgencies'] = "沒有相關的賬戶";
 $GLOBALS['strConfirmDeleteAgency'] = "您真的希望刪除該賬戶？";
@@ -709,16 +697,3 @@ $GLOBALS['strAuditTrail'] = "審計跟踪";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

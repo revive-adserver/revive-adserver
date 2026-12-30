@@ -30,19 +30,6 @@ $GLOBALS['strInvocationTemplate'] = "배너를 템플릿에서 사용할 수 있
 $GLOBALS['strIFrameRefreshAfter'] = "새로고침 간격";
 $GLOBALS['strIframeMakeTransparent'] = "iframe을 투명하게 설정";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "팝업 형식";
-$GLOBALS['strPopUpCreateInstance'] = "팝업이 생성되는 경우";
-$GLOBALS['strPopUpImmediately'] = "바로 띄우기";
-$GLOBALS['strPopUpOnClose'] = "페이지를 닫을 때";
-$GLOBALS['strPopUpAfterSec'] = "후에 ";
-$GLOBALS['strAutoCloseAfter'] = "후에 자동으로 닫음";
-$GLOBALS['strPopUpTop'] = "격자 배너 위치(top)";
-$GLOBALS['strPopUpLeft'] = "격자 배너 위치(left)";
-$GLOBALS['strWindowOptions'] = "창 옵션";
-$GLOBALS['strShowLocation'] = "위치";
-$GLOBALS['strShowStatus'] = "상태";
-
 // Support for cachebusting code
 
 // IMG invocation selected for tracker with appended code

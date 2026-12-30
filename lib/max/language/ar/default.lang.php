@@ -38,7 +38,7 @@ $GLOBALS['strInvocationcode'] = "كود التركيب";
 $GLOBALS['strBasicInformation'] = "معلومات أساسية";
 $GLOBALS['strAppendTrackerCode'] = "إلحاق كود المتتبع";
 $GLOBALS['strOverview'] = "نظرة عامة";
-$GLOBALS['strSearch'] = "البحث";
+$GLOBALS['strSearch'] = "بحث";
 $GLOBALS['strDetails'] = "التفاصيل";
 $GLOBALS['strUpdateSettings'] = "تحديث الإعدادات";
 $GLOBALS['strCheckForUpdates'] = "فحص التحديثات";
@@ -79,8 +79,6 @@ $GLOBALS['strLinkedTo'] = "رابط إلى";
 $GLOBALS['strDaysLeft'] = "أيام باقية";
 $GLOBALS['strCheckAllNone'] = "تحديد الكل/ إزالة التحديد";
 $GLOBALS['strKiloByte'] = "كيلو بايت";
-$GLOBALS['strExpandAll'] = "<u>فـ</u>ـتح الكل";
-$GLOBALS['strCollapseAll'] = "<u>غـ</u>ـلق الكل";
 $GLOBALS['strShowAll'] = "عرض الكل";
 $GLOBALS['strNoAdminInterface'] = "تم إيقاف لوحة تحكم المدراء بسبب الصيانة. هذا الإيقاف لن يؤثر على عملية عرض الإعلانات في حملتك الإعلانية.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "يجب أن يكون تاريخ «من» قبل تاريخ «إلى»";
@@ -132,7 +130,6 @@ $GLOBALS['strID'] = "الرقم";
 $GLOBALS['strComments'] = "التعليقات";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "العمل بحساب";
 $GLOBALS['strWorkingAs'] = "العمل بحساب";
 $GLOBALS['strSwitchTo'] = "قم بالتبديل إلى";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "استخدم مربع البحث في قائمة تبديل الحسابات للعثور على حسابات أخرى";
@@ -140,7 +137,6 @@ $GLOBALS['strWorkingFor'] = "بصفة %s لدى...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "لا توجد حسابات يحتوي اسمها على «%s»";
 $GLOBALS['strRecentlyUsed'] = "المستخدمة مؤخرا";
 $GLOBALS['strLinkUser'] = "إضافة مستخدم";
-$GLOBALS['strLinkUser_Key'] = "إضافة مستخدم";
 $GLOBALS['strUsernameToLink'] = "اسم المستخدم للاضافة";
 $GLOBALS['strNewUserWillBeCreated'] = "سيتم خلق مستخدم جديد";
 $GLOBALS['strToLinkProvideEmail'] = "لإضافة مستخدم، زود البريد الإلكتروني للمستخدم";
@@ -289,7 +285,6 @@ $GLOBALS['strAllowDeleteItems'] = "السماح لهذا المستخدم بحذ
 $GLOBALS['strCampaign'] = "الحملة الإعلانية";
 $GLOBALS['strCampaigns'] = "الحملات الإعلانية";
 $GLOBALS['strAddCampaign'] = "إضافة حملة إعلانية";
-$GLOBALS['strAddCampaign_Key'] = "إضافة حملة إعلانية";
 $GLOBALS['strCampaignForAdvertiser'] = "للمعلن";
 $GLOBALS['strLinkedCampaigns'] = "الحملات الاعلانية المرتبطة";
 $GLOBALS['strCampaignProperties'] = "خواص الحملة الإعلانية";
@@ -464,7 +459,6 @@ $GLOBALS['strIPAddress'] = "عنوان IP";
 $GLOBALS['strBanner'] = "بنر";
 $GLOBALS['strBanners'] = "بنرات";
 $GLOBALS['strAddBanner'] = "إضافة بنر جديد";
-$GLOBALS['strAddBanner_Key'] = "إضافة بنر جديد";
 $GLOBALS['strBannerToCampaign'] = "إلى الحملة";
 $GLOBALS['strShowBanner'] = "عرض البنر";
 $GLOBALS['strBannerProperties'] = "خواص البنر";
@@ -508,7 +502,6 @@ $GLOBALS['strAlterHTML'] = "تعديل HTML لتفعيل تتبع الضغطات
 $GLOBALS['strIframeFriendly'] = "يمكن عرض هذا البنر بأمان داخل iframe (لأنه لا يتمدد مثلًا)";
 $GLOBALS['strUploadOrKeep'] = "هل تريد حفظ <br />الصورة الحالية ، أو<br />رفع صورة أخرى ؟";
 $GLOBALS['strNewBannerFile'] = "الرجاء اختيار الصورة التي تريد<br />استخدامها لهذا البنر<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "إختيار صورة إحتياطية <br /> تريد إستخدامها في حال لم يتمكن المستعرض <br /> من عرض الوسائط المتعددة<br /><br />";
 $GLOBALS['strNewBannerURL'] = "رابط الصورة (مع http://)";
 $GLOBALS['strURL'] = "رابط الوجهة (مع http://)";
 $GLOBALS['strKeyword'] = "كلمات مفتاحية";
@@ -617,7 +610,6 @@ $GLOBALS['strWebsiteZones'] = "مناطق عرض الموقع";
 $GLOBALS['strZone'] = "المنطقة";
 $GLOBALS['strZones'] = "مناطق العرض";
 $GLOBALS['strAddNewZone'] = "إضافة منطقة عرض جديدة";
-$GLOBALS['strAddNewZone_Key'] = "إضافة منطقة عرض جديدة";
 $GLOBALS['strZoneToWebsite'] = "إلى الموقع";
 $GLOBALS['strLinkedZones'] = "مناطق العرض المرتبطة";
 $GLOBALS['strAvailableZones'] = "مناطق العرض المتاحة";
@@ -681,8 +673,6 @@ $GLOBALS['strZoneAppend'] = "إلحاق كود HTML التالي دائمًا ب
 $GLOBALS['strAppendSettings'] = "إعدادات الإدراج والإلحاق";
 $GLOBALS['strZonePrependHTML'] = "إدراج كود HTML التالي دائمًا قبل البنرات التي تعرضها منطقة العرض هذه";
 $GLOBALS['strZoneAppendNoBanner'] = "الإدراج والإلحاق حتى عند عدم توصيل أي بنر";
-$GLOBALS['strZoneAppendHTMLCode'] = "كود HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "نافذة منبثقة أو ضمن النص";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "كل البنرات المرتبطة بمنطقة العرض المحددة غير نشطة حاليًا. <br />وهذه سلسلة مناطق العرض التي سيتبعها النظام:";
@@ -743,8 +733,6 @@ $GLOBALS['strDistributionHistoryCampaign'] = "إحصائيات التوزيع (�
 $GLOBALS['strDistributionHistoryBanner'] = "إحصائيات التوزيع (البنر)";
 $GLOBALS['strDistributionHistoryWebsite'] = "إحصائيات التوزيع (الموقع)";
 $GLOBALS['strDistributionHistoryZone'] = "إحصائيات التوزيع (منطقة العرض)";
-$GLOBALS['strShowGraphOfStatistics'] = "عرض مخطط بياني للاحصائيات";
-$GLOBALS['strExportStatisticsToExcel'] = "تصدير الاحصائيات الى Excel";
 $GLOBALS['strGDnotEnabled'] = "يجب تفعيل GD في PHP لعرض الرسوم البيانية. <br />راجع <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> لمزيد من المعلومات، ومنها طريقة تثبيت GD على خادمك.";
 $GLOBALS['strStatsArea'] = "المنطقة";
 
@@ -987,7 +975,6 @@ $GLOBALS['strGlobalAgency'] = 'الحسابات';
 $GLOBALS['strAgencyHistory'] = 'إحصائيات الحساب';
 $GLOBALS['strAgency'] = "الحساب";
 $GLOBALS['strAddAgency'] = "إضافة حساب جديد";
-$GLOBALS['strAddAgency_Key'] = "إضافة حساب جديد";
 $GLOBALS['strTotalAgencies'] = "إجمالي الحسابات";
 $GLOBALS['strAgencyProperties'] = "خواص الحساب";
 $GLOBALS['strNoAgencies'] = "لا توجد حسابات حاليًا";
@@ -1005,7 +992,6 @@ $GLOBALS['strChannel'] = "مجموعة قواعد التوصيل";
 $GLOBALS['strChannels'] = "مجموعات قواعد التوصيل";
 $GLOBALS['strChannelManagement'] = "إدارة مجموعات قواعد التوصيل";
 $GLOBALS['strAddNewChannel'] = "إضافة مجموعة قواعد توصيل جديدة";
-$GLOBALS['strAddNewChannel_Key'] = "إضافة مجموعة قواعد توصيل جديدة";
 $GLOBALS['strChannelToWebsite'] = "إلى الموقع";
 $GLOBALS['strNoChannels'] = "لا توجد مجموعات قواعد توصيل معرّفة حتى الآن";
 $GLOBALS['strNoChannelsAddWebsite'] = "لا توجد مجموعات قواعد توصيل معرّفة حتى الآن لعدم وجود مواقع. لإنشاء مجموعة قواعد توصيل، <a href='affiliate-edit.php'>أضف موقعا جديدا</a> أولا.";
@@ -1261,16 +1247,3 @@ $GLOBALS['strPasswordScore'][1] = "ضعيفة";
 $GLOBALS['strPasswordScore'][2] = "مقبولة";
 $GLOBALS['strPasswordScore'][3] = "جيدة";
 $GLOBALS['strPasswordScore'][4] = "ممتازة";
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyNextItem'] = ".";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php

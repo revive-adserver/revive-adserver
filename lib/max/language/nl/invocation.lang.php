@@ -36,23 +36,6 @@ $GLOBALS['strInvocationComments'] = "Commentaar opnemen";
 $GLOBALS['strIFrameRefreshAfter'] = "Ververs na";
 $GLOBALS['strIframeMakeTransparent'] = "Maak de iframe transparant";
 
-// PopUp
-$GLOBALS['strPopUpStyle'] = "Pop-up type";
-$GLOBALS['strPopUpCreateInstance'] = "Moment waarop de pop-up getoond wordt";
-$GLOBALS['strPopUpImmediately'] = "Onmiddellijk";
-$GLOBALS['strPopUpOnClose'] = "Na het sluiten van de pagina";
-$GLOBALS['strPopUpAfterSec'] = "Na";
-$GLOBALS['strAutoCloseAfter'] = "Automatisch sluiten na";
-$GLOBALS['strPopUpTop'] = "Begin positie (boven)";
-$GLOBALS['strPopUpLeft'] = "Begin positie (links)";
-$GLOBALS['strWindowOptions'] = "Vensteropties";
-$GLOBALS['strShowToolbars'] = "Werkbalken";
-$GLOBALS['strShowLocation'] = "Locatie";
-$GLOBALS['strShowMenubar'] = "Menubalk";
-$GLOBALS['strShowStatus'] = "Status";
-$GLOBALS['strWindowResizable'] = "Grootte aanpasbaar";
-$GLOBALS['strShowScrollbars'] = "Schuifbalken";
-
 // Support for cachebusting code
 $GLOBALS['strCacheBuster'] = "Cache-Busting code invoegen";
 

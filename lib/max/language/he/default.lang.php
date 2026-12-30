@@ -44,7 +44,7 @@ $GLOBALS['strInvocationcode'] = "קוד תצוגה";
 $GLOBALS['strBasicInformation'] = "מידע בסיסי";
 $GLOBALS['strAppendTrackerCode'] = "הוסף קוד מעקב";
 $GLOBALS['strOverview'] = "סקירה כללית";
-$GLOBALS['strSearch'] = "חפ<u>ש</u>";
+$GLOBALS['strSearch'] = "חיפוש";
 $GLOBALS['strDetails'] = "פרטים";
 $GLOBALS['strUpdateSettings'] = "עדכן אפשרויות";
 $GLOBALS['strCheckForUpdates'] = "בדוק עדכונים";
@@ -85,8 +85,6 @@ $GLOBALS['strLinkedTo'] = "מקושר ל";
 $GLOBALS['strDaysLeft'] = "ימים נותרו";
 $GLOBALS['strCheckAllNone'] = "בחר הכל";
 $GLOBALS['strKiloByte'] = "ק\"ב";
-$GLOBALS['strExpandAll'] = "פתח הכל";
-$GLOBALS['strCollapseAll'] = "סגור הכל";
 $GLOBALS['strShowAll'] = "הצג הכל";
 $GLOBALS['strNoAdminInterface'] = "המסך  הניהול כובה לצורכי תחזוקה.  הגדרה זו אינה משפיעה על המשלוח של הקמפיינים שלך.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'מ' צריך להיות לפני 'עד'.";
@@ -138,7 +136,6 @@ $GLOBALS['strID'] = "מזהה";
 $GLOBALS['strComments'] = "הערות";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>ע</u>ובד כ";
 $GLOBALS['strWorkingAs'] = "עובד כ";
 $GLOBALS['strSwitchTo'] = "עבור ל";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "השתמש בתיבת החיפוש כדי לחפש חשבונות";
@@ -146,7 +143,6 @@ $GLOBALS['strWorkingFor'] = "%s עבור...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "לא נמצאו חשבונות בשם \"%s\".";
 $GLOBALS['strRecentlyUsed'] = "בשימוש לאחרונה";
 $GLOBALS['strLinkUser'] = "הוסף משתמש";
-$GLOBALS['strLinkUser_Key'] = "הוסף <u>מ</u>שתמש";
 $GLOBALS['strUsernameToLink'] = "שם משתמש למשתמש החדש";
 $GLOBALS['strNewUserWillBeCreated'] = "משתמש חדש יווצר";
 $GLOBALS['strToLinkProvideEmail'] = "כדי להוסיף משתמש, הקש כתובת דוא''ל";
@@ -287,7 +283,6 @@ $GLOBALS['strAllowAuditTrailAccess'] = "אפשר למשתמש זה לגשת לד
 $GLOBALS['strCampaign'] = "קמפיין";
 $GLOBALS['strCampaigns'] = "קמפיינים";
 $GLOBALS['strAddCampaign'] = "הוסף קמפיין";
-$GLOBALS['strAddCampaign_Key'] = "הוסף קמפיין <u>ח</u>דש";
 $GLOBALS['strCampaignForAdvertiser'] = "עבור המפרסם";
 $GLOBALS['strLinkedCampaigns'] = "קמפיינים מקושרים";
 $GLOBALS['strCampaignProperties'] = "מאפייני קמפיין";
@@ -460,7 +455,6 @@ $GLOBALS['strBackToTrackers'] = "Back to trackers";
 $GLOBALS['strBanner'] = "באנר";
 $GLOBALS['strBanners'] = "באנרים";
 $GLOBALS['strAddBanner'] = "הוסף באנר חדש";
-$GLOBALS['strAddBanner_Key'] = "הוסף באנר <u>ח</u>דש";
 $GLOBALS['strBannerToCampaign'] = "לקמפיין";
 $GLOBALS['strShowBanner'] = "הצג באנר";
 $GLOBALS['strBannerProperties'] = "מאפייני באנר";
@@ -503,7 +497,6 @@ $GLOBALS['strAlterHTML'] = "שנה את ה-HTML כדי להפעיל מעקב ל�
 $GLOBALS['strIframeFriendly'] = "באנר כזה יכול להיות מוצג בבטחה בתוך iframe (נ.ב. הוא לא ניתן להרחבה)";
 $GLOBALS['strUploadOrKeep'] = "האם אתה רוצה להשאיר<br>את הגרפיקה הקיימת או<br>להעלות חדשה";
 $GLOBALS['strNewBannerFile'] = "בחר את הגרפיקה שברצונך<br>להשתמש בבאנר זה<br><br>";
-$GLOBALS['strNewBannerFileAlt'] = "בחר תמונת רקע <br /> שתרצה להציגבמידה והדפדפן <br /> לא תומך המדיה עשירה <br /><br />";
 $GLOBALS['strNewBannerURL'] = "כתובת (URL) הגרפיקה (כולל http://)";
 $GLOBALS['strURL'] = "כתובת (URL) הפניית הקלקה (כולל http://)";
 $GLOBALS['strKeyword'] = "מילות מפתח";
@@ -604,7 +597,6 @@ $GLOBALS['strWebsiteZones'] = "אזורים באתר";
 $GLOBALS['strZone'] = "איזור";
 $GLOBALS['strZones'] = "איזורים";
 $GLOBALS['strAddNewZone'] = "הוסף איזור";
-$GLOBALS['strAddNewZone_Key'] = "הוסף איזור <u>ח</u>דש";
 $GLOBALS['strZoneToWebsite'] = "לאתר";
 $GLOBALS['strLinkedZones'] = "איזורי הפעלה";
 $GLOBALS['strAvailableZones'] = "איזורים זמינים";
@@ -670,8 +662,6 @@ $GLOBALS['strZoneAppend'] = "תמיד צרף לקוד הבאנר מהסוג הק
 $GLOBALS['strAppendSettings'] = "צרף ומזג קביעות";
 $GLOBALS['strZonePrependHTML'] = "הקדא תמיד  קוד HTML לפרסום טקסטואלי המוצג באזור זה";
 $GLOBALS['strZoneAppendNoBanner'] = "Prepend/Append גם אם אין באנר באזור";
-$GLOBALS['strZoneAppendHTMLCode'] = "קוד HTML";
-$GLOBALS['strZoneAppendZoneSelection'] = "קופץ או צף";
 
 // Zone probability
 $GLOBALS['strZoneProbListChain'] = "כל הבאנרים המקושרים לאיזור הנבחר אינא פעילים כעת.<br>זו שרשרת האיזור שתעקוב:";
@@ -723,8 +713,6 @@ $GLOBALS['strBreakdownByMonth'] = "חודש";
 $GLOBALS['strBreakdownByDow'] = "יו םבשבוע";
 $GLOBALS['strBreakdownByHour'] = "שעה";
 $GLOBALS['strItemsPerPage'] = "פריטים לעמוד";
-$GLOBALS['strShowGraphOfStatistics'] = "Show <u>G</u>raph of Statistics";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>xport Statistics to Excel";
 $GLOBALS['strGDnotEnabled'] = "You must have GD enabled in PHP to display graphs. <br />Please see <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> for more information, including how to install GD on your server.";
 $GLOBALS['strStatsArea'] = "Area";
 
@@ -939,7 +927,6 @@ $GLOBALS['aProductStatus']['UPGRADE_FAILED'] = "UPGRADE FAILED";
 $GLOBALS['strAgencyManagement'] = "Account Management";
 $GLOBALS['strAgency'] = "Account";
 $GLOBALS['strAddAgency'] = "Add new account";
-$GLOBALS['strAddAgency_Key'] = "Add <u>n</u>ew account";
 $GLOBALS['strTotalAgencies'] = "Total accounts";
 $GLOBALS['strAgencyProperties'] = "Account Properties";
 $GLOBALS['strNoAgencies'] = "There are currently no accounts defined";
@@ -1096,26 +1083,3 @@ $GLOBALS['strReportErrorUnknownCode'] = "Unknown error code #";
 if (!isset($GLOBALS['strPasswordScore'])) {
     $GLOBALS['strPasswordScore'] = [];
 }
-
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyUp'] = "u";
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "ח";
-$GLOBALS['keyCollapseAll'] = "מ";
-$GLOBALS['keyExpandAll'] = "פ";
-$GLOBALS['keyAddNew'] = "ח";
-$GLOBALS['keyNext'] = "ח";
-$GLOBALS['keyPrevious'] = "ק";
-$GLOBALS['keyLinkUser'] = "u";

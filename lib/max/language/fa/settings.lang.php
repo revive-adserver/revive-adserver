@@ -164,17 +164,13 @@ $GLOBALS['strTypeFTPErrorHost'] = "میزبان ftp درست نمی باشد";
 $GLOBALS['strDeliveryFilenames'] = "تحویل نام فایلها";
 $GLOBALS['strDeliveryFilenamesAdClick'] = "کلیک تبلغ";
 $GLOBALS['strDeliveryFilenamesAdConversionVars'] = "تغییر متغییرات تبلیغ";
-$GLOBALS['strDeliveryFilenamesAdContent'] = "محتوی تبلیغ";
 $GLOBALS['strDeliveryFilenamesAdConversion'] = "تغییر تبلیغ";
 $GLOBALS['strDeliveryFilenamesAdConversionJS'] = "تغییر تبلیغ(JavaScript)";
 $GLOBALS['strDeliveryFilenamesAdFrame'] = "چارچوب تبلیغ";
 $GLOBALS['strDeliveryFilenamesAdImage'] = "عکس تبلیغ";
 $GLOBALS['strDeliveryFilenamesAdJS'] = "تبلیغ (JavaScript)";
-$GLOBALS['strDeliveryFilenamesAdLayer'] = "لایه تبلیغ";
 $GLOBALS['strDeliveryFilenamesAdLog'] = "ثبت تبلیغ";
-$GLOBALS['strDeliveryFilenamesAdPopup'] = "پنجره تبلیغ";
 $GLOBALS['strDeliveryFilenamesAdView'] = "نمایش تبلیغ";
-$GLOBALS['strDeliveryFilenamesXMLRPC'] = "XML RPC فراخوانی";
 $GLOBALS['strDeliveryFilenamesLocal'] = "فراخوانی محلی";
 $GLOBALS['strDeliveryFilenamesFrontController'] = "کنترل کننده ی جلویی";
 $GLOBALS['strDeliveryFilenamesSinglePageCall'] = "فراخوانی یک صفحه";
@@ -215,7 +211,6 @@ $GLOBALS['strConfirmationUI'] = "تایید رابط کاربری";
 
 // Invocation Settings
 $GLOBALS['strInvocationDefaults'] = "پیش فرضیات فراخوانی";
-$GLOBALS['strEnable3rdPartyTrackingByDefault'] = "فعال سازی پیگیری کیلک بخش سوم به شکل پیش فرض";
 
 // Banner Delivery Settings
 $GLOBALS['strBannerDelivery'] = "تنظیمات تحویل بنر";
