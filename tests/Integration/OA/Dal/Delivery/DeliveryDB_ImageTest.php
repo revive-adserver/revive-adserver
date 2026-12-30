@@ -20,7 +20,7 @@ use OA_Dal;
 require_once MAX_PATH . '/lib/max/Delivery/image.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 /**
- * A class for testing the flash.php functions.
+ * A class for testing the image.php functions.
  *
  * @package    MaxDelivery
  * @subpackage TestSuite
@@ -65,7 +65,7 @@ class DeliveryDB_ImageTest extends TestCase
         $this->assertEquals('image/gif', MAX_imageGetContentType('banner.gif'));
         $this->assertEquals('image/webp', MAX_imageGetContentType('banner.webp'));
         $this->assertEquals('image/avif', MAX_imageGetContentType('banner.avif'));
-        $this->assertEquals('video/quicktime', MAX_imageGetContentType('banner.mov'));
+        $this->assertEquals('application/octet-stream', MAX_imageGetContentType('banner.mov'));
         $this->assertEquals('application/octet-stream', MAX_imageGetContentType('banner.svg'));
         $this->assertEquals('application/octet-stream', MAX_imageGetContentType('banner.html'));
         $this->assertEquals('application/octet-stream', MAX_imageGetContentType('banner'));

@@ -16,7 +16,6 @@ use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
 use OA_Creative_File;
 use PEAR_Error;
-use OA_Creative_File_RichMedia;
 
 require_once MAX_PATH . '/lib/OA/Creative/File.php';
 /**
@@ -165,15 +164,12 @@ class FileTest extends TestCase
         $this->assertEquals('jpeg', $file->getContentTypeByExtension());
     }
 
-    public function testRichMedia(): void
+    public function testUnsupportedExtensions(): void
     {
-        // Allow supported richmedia by extension, no matter what the content is
-        $oCreative = OA_Creative_File::factoryString('foo.dcr', 'xxx');
-        $this->assertInstanceOf(OA_Creative_File_RichMedia::class, $oCreative);
-        $oCreative = OA_Creative_File::factoryString('foo.mov', 'xxx');
-        $this->assertInstanceOf(OA_Creative_File_RichMedia::class, $oCreative);
-        $oCreative = OA_Creative_File::factoryString('foo.rpm', 'xxx');
-        $this->assertInstanceOf(OA_Creative_File_RichMedia::class, $oCreative);
+        foreach (['dcr', 'mov', 'rpm', 'svg', 'swf', 'tif', 'php', 'png.php'] as $extension) {
+            $oCreative = OA_Creative_File::factoryString("foo.{$extension}", $this->imgPng);
+            $this->assertInstanceOf(PEAR_Error::class, $oCreative, $extension);
+        }
     }
 
     public function writeTempFile($content)

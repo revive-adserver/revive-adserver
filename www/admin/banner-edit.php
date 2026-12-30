@@ -741,8 +741,6 @@ function _getContentTypeIconImageName($contentType)
         'avif' => 'icon-filetype-jpg.gif',
         'gif' => 'icon-filetype-gif.gif',
         'png' => 'icon-filetype-png.gif',
-        'rpm' => 'icon-filetype-rpm.gif',
-        'mov' => 'icon-filetype-mov.gif',
         default => 'icon-banner-stored.gif',
     };
 

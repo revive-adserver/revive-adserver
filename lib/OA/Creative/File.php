@@ -107,17 +107,14 @@ class OA_Creative_File extends OA_Creative
         $this->fileName = phpAds_ImageStore($type, $this->fileName, $this->content);
     }
 
-    public function getContentTypeByExtension($alt = false)
+    public function getContentTypeByExtension()
     {
-        return OA_Creative_File::staticGetContentTypeByExtension(
-            $this->fileName,
-            $alt,
-        );
+        return self::staticGetContentTypeByExtension($this->fileName);
     }
 
-    public static function staticGetContentTypeByExtension($fileName, $alt = false)
+    public static function staticGetContentTypeByExtension($fileName)
     {
-        return MAX_imageGetContentTypeByExtension($fileName, $alt);
+        return MAX_imageGetContentTypeByExtension($fileName);
     }
 
     /**
@@ -137,21 +134,14 @@ class OA_Creative_File extends OA_Creative
             $fileName = basename($filePath);
         }
 
-        $validImageExtensions = 'png|svg|gif|jpg|jpeg|jpe|tif|tiff|ppm|bmp|rle|dib|tga|pcz|wbmp|wbm|webp|avif';
-        if (preg_match('/\.(?:dcr|rpm|mov)$/i', $fileName)) {
-            $type = 'RichMedia';
-        } elseif (preg_match('/\.(' . $validImageExtensions . ')$/i', $fileName)) {
-            $type = 'Image';
-        } else {
+        if (!preg_match('/\.(?:png|gif|jpg|jpeg|jpe|webp|avif)$/i', $fileName)) {
             return new PEAR_Error('The uploaded file does not have a valid extension.
-            The file must be an image file (JPG, PNG, GIF, etc.).');
+            The file must be an image file (JPG, PNG, GIF, WebP or AVIF).');
         }
 
-        require_once(MAX_PATH . '/lib/OA/Creative/File/' . $type . '.php');
-        $className = 'OA_Creative_File_' . $type;
+        require_once MAX_PATH . '/lib/OA/Creative/File/Image.php';
 
-        /** @var OA_Creative_File $oCreative */
-        $oCreative = new $className($fileName);
+        $oCreative = new OA_Creative_File_Image($fileName);
 
         $result = $oCreative->loadFile($filePath);
         if (PEAR::isError($result)) {

@@ -57,10 +57,6 @@ function MAX_imageGetContentType($filename)
         'gif' => 'image/gif',
         'webp' => 'image/webp',
         'avif' => 'image/avif',
-        'swf' => 'application/x-shockwave-flash',
-        'dcr' => 'application/x-director',
-        'rpm' => 'audio/x-pn-realaudio-plugin',
-        'mov' => 'video/quicktime',
         default => 'application/octet-stream',
     };
 }
@@ -69,10 +65,9 @@ function MAX_imageGetContentType($filename)
  * Returns the banner content type for a file name, based on its extension
  *
  * @param string $filename
- * @param bool $alt True to only allow content types suitable for alt images
  * @return string The content type, or an empty string if not supported
  */
-function MAX_imageGetContentTypeByExtension($filename, $alt = false)
+function MAX_imageGetContentTypeByExtension($filename)
 {
     return match (strtolower(substr((string) strrchr($filename, '.'), 1))) {
         'jpeg', 'jpg' => 'jpeg',
@@ -80,10 +75,6 @@ function MAX_imageGetContentTypeByExtension($filename, $alt = false)
         'gif' => 'gif',
         'webp' => 'webp',
         'avif' => 'avif',
-        'swf' => $alt ? '' : 'swf',
-        'dcr' => $alt ? '' : 'dcr',
-        'rpm' => $alt ? '' : 'rpm',
-        'mov' => $alt ? '' : 'mov',
         default => '',
     };
 }
