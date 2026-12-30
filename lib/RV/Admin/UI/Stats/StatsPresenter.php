@@ -277,8 +277,6 @@ final class StatsPresenter
             'levels' => $levels,
             'expand_all_url' => $uri . 'expand=all',
             'collapse_all_url' => $uri . 'expand=none',
-            'expand_all_key' => $GLOBALS['keyExpandAll'] ?? 'e',
-            'collapse_all_key' => $GLOBALS['keyCollapseAll'] ?? 'c',
         ];
     }
 

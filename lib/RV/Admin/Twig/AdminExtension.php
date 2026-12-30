@@ -30,7 +30,7 @@ final class AdminExtension extends AbstractExtension
             // Plain-text translation: the result is auto-escaped like any other value
             new TwigFunction('t', $this->translate(...)),
             // Translation that keeps the markup contained in the language string itself
-            // (e.g. "<u>E</u>xport"); substituted values are always escaped.
+            // (e.g. a link); substituted values are always escaped.
             new TwigFunction('t_html', $this->translateHtml(...), ['is_safe' => ['html']]),
             new TwigFunction('asset', $this->asset(...)),
             new TwigFunction('admin_url', $this->adminUrl(...)),

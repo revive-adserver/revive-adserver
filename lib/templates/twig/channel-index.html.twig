@@ -15,7 +15,6 @@ Same data, links, row action and delete URL as admin/channel-index-list.html:
   entityId    query string of the owner, e.g. "affiliateid=1" or "agencyid=1"
   affiliateId the website, -1 when there are no websites (website lists only)
   aChannels   the rule sets, by id
-  keyAddNew   optional access key for "Add new"
 #}
 {% import 'layout/_icons.html.twig' as icons %}
 {% import 'macros/list.html.twig' as list %}
@@ -28,7 +27,7 @@ Same data, links, row action and delete URL as admin/channel-index-list.html:
 {% embed 'partials/page_head.html.twig' with {count: aChannels|length} %}
   {% block actions %}
     {% import 'layout/_icons.html.twig' as icons %}
-    <a class="btn btn-primary{{ noWebsite ? ' btn-disabled' }}" href="channel-edit.php?{{ entityId }}"{% if noWebsite %} aria-disabled="true" tabindex="-1"{% elseif keyAddNew|default %} accesskey="{{ keyAddNew }}"{% endif %}>{{ icons.svg('plus') }} {{ t('AddNewChannel') }}</a>
+    <a class="btn btn-primary{{ noWebsite ? ' btn-disabled' }}" href="channel-edit.php?{{ entityId }}"{% if noWebsite %} aria-disabled="true" tabindex="-1"{% endif %}>{{ icons.svg('plus') }} {{ t('AddNewChannel') }}</a>
   {% endblock %}
 {% endembed %}
 

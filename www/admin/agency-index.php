@@ -102,7 +102,6 @@ $oTpl->assign('aCount', $aCount);
 $oTpl->assign('hideinactive', $hideinactive);
 $oTpl->assign('listorder', $listorder);
 $oTpl->assign('orderdirection', $orderdirection);
-$oTpl->assign('keyAddNew', $GLOBALS['keyAddNew']);
 
 /*-------------------------------------------------------*/
 /* Store preferences                                     */

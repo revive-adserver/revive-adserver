@@ -17,7 +17,7 @@
       <li class="passive {if $smarty.section.n.first} first{else}{if $smarty.section.n.last} last{/if}{/if}{if $aMainTabNav[$smarty.section.n.index_prev].selected} after-active{/if}">
 {/if}
         <div class="left"><div class="right">
-          <a href="{$adminBaseURL}{$aMainTabNav[n].filename|escape}" accesskey="{t key=Home}">{$aMainTabNav[n].title|escape}</a>
+          <a href="{$adminBaseURL}{$aMainTabNav[n].filename|escape}">{$aMainTabNav[n].title|escape}</a>
         </div></div>
       </li>
 {/section}

@@ -20,7 +20,7 @@
         <li class="passive {if $smarty.section.n.first} first{else}{if $smarty.section.n.last} last{/if}{/if}{if $aSectionNav[$smarty.section.n.index_prev].selected} after-active{/if}">
       {/if}
           <div class="left"><div class="right">
-            <a href="{$adminBaseURL}{$aSectionNav[n].filename|escape}" accesskey="{t key=Home}">{$aSectionNav[n].title|escape}</a>
+            <a href="{$adminBaseURL}{$aSectionNav[n].filename|escape}">{$aSectionNav[n].title|escape}</a>
           </div></div>
         </li>
     {/section}

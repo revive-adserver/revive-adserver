@@ -616,8 +616,7 @@ class OA_Admin_UI
 
                 // Account switcher
                 OA_Admin_UI_AccountSwitch::assignModel($this->oTpl);
-                $this->oTpl->assign('strWorkingAs', $GLOBALS['strWorkingAs_Key']);
-                $this->oTpl->assign('keyWorkingAs', $GLOBALS['keyWorkingAs']);
+                $this->oTpl->assign('strWorkingAs', $GLOBALS['strWorkingAs']);
                 $this->oTpl->assign('accountId', OA_Permission::getAccountId());
                 $this->oTpl->assign('accountName', OA_Permission::getAccountName());
                 $this->oTpl->assign('accountSearchUrl', MAX::constructURL(MAX_URL_ADMIN, 'account-switch-search.php'));
@@ -858,6 +857,9 @@ class OA_Admin_UI
 
 
 
+    /**
+     * @param string|null $accesskey No longer used
+     */
     public function addPageLinkTool($title, $url, $iconClass, $accesskey = null, $extraAttributes = null)
     {
         $this->aTools[] = [
@@ -865,7 +867,6 @@ class OA_Admin_UI
             'title' => $title,
             'url' => $url,
             'iconClass' => $iconClass,
-            'accesskey' => $accesskey,
             'extraAttr' => $extraAttributes,
         ];
     }

@@ -19,7 +19,7 @@ No bulk delete: agency-delete.php deletes a single agencyid.
 {% embed 'partials/page_head.html.twig' with {count: aCount.agencies} %}
   {% block actions %}
     {% import 'layout/_icons.html.twig' as icons %}
-    <a class="btn btn-primary" href="agency-edit.php"{% if keyAddNew %} accesskey="{{ keyAddNew }}"{% endif %}>{{ icons.svg('plus') }} {{ t('AddAgency') }}</a>
+    <a class="btn btn-primary" href="agency-edit.php">{{ icons.svg('plus') }} {{ t('AddAgency') }}</a>
   {% endblock %}
 {% endembed %}
 

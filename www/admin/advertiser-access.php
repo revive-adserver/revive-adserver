@@ -67,7 +67,6 @@ $oTpl->assign('entity_id', $clientid);
 $oTpl->assign('editPage', 'advertiser-user.php');
 $oTpl->assign('unlinkPage', 'advertiser-user-unlink.php');
 $oTpl->assign('linkUrl', "advertiser-user-start.php?clientid={$clientid}");
-$oTpl->assign('keyLinkUser', $GLOBALS['keyLinkUser']);
 
 // Dates are converted to the user's timezone and format by the template
 $doUsers = OA_Dal::factoryDO('users');

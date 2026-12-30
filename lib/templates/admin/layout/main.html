@@ -117,7 +117,7 @@
 {if $displaySearch}
     <div id="oaSearch">
         <form name="search" action="{$adminWebPath}admin-search.php" target="SearchWindow" onsubmit="search_window(document.search.keyword.value,'{$searchUrl|escape:js}'); return false;">
-            <input type="text" name="keyword" class="search" accesskey="{t key=Search}"><input class="submit" type="submit" value="&nbsp" >
+            <input type="text" name="keyword" class="search"><input class="submit" type="submit" value="&nbsp" >
         </form>
     </div>
 {/if}
@@ -132,7 +132,7 @@
 {if $buttonLogout}
     <ul id="oaNavigationExtra">
         <li class="accountSwitcher">
-            <div class="triggerContainer"><div class="switchTrigger">{$accountName|escape}</div> <a href="#" accesskey="{$keyWorkingAs}">{$strWorkingAs}</a> </div>
+            <div class="triggerContainer"><div class="switchTrigger">{$accountName|escape}</div> <a href="#">{$strWorkingAs}</a> </div>
             <div class="accountsPanel">
               <div class="switchTop">&nbsp;</div>
               <div class="switchMiddle">

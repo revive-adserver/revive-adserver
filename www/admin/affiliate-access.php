@@ -68,7 +68,6 @@ $oTpl->assign('editPage', 'affiliate-user.php');
 $oTpl->assign('unlinkPage', 'affiliate-user-unlink.php');
 if (!empty($affiliateid)) {
     $oTpl->assign('linkUrl', "affiliate-user-start.php?affiliateid={$affiliateid}");
-    $oTpl->assign('keyLinkUser', $GLOBALS['keyLinkUser']);
 }
 
 $doUsers = OA_Dal::factoryDO('users');

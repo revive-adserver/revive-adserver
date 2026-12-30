@@ -96,7 +96,7 @@ overriding the "actions" block:
             </form>
           </li>
           {% else %}
-          <li><a href="{{ tool.url }}" role="menuitem"{% if tool.danger %} class="text-error"{% endif %}{% if tool.accesskey %} accesskey="{{ tool.accesskey }}"{% endif %} {{ tool.extraAttr|raw }}>{{ icons.svg(tool.icon, 'size-4 shrink-0 opacity-60') }}<span>{{ tool.title|raw }}</span></a></li>
+          <li><a href="{{ tool.url }}" role="menuitem"{% if tool.danger %} class="text-error"{% endif %} {{ tool.extraAttr|raw }}>{{ icons.svg(tool.icon, 'size-4 shrink-0 opacity-60') }}<span>{{ tool.title|raw }}</span></a></li>
           {% endif %}
         {% endfor %}
         </ul>

@@ -61,7 +61,6 @@ $oTpl->assign('editPage', 'agency-user.php');
 $oTpl->assign('unlinkPage', 'agency-user-unlink.php');
 if ($agencyid != '') {
     $oTpl->assign('linkUrl', "agency-user-start.php?agencyid={$agencyid}");
-    $oTpl->assign('keyLinkUser', $GLOBALS['keyLinkUser']);
 }
 
 $doUsers = OA_Dal::factoryDO('users');

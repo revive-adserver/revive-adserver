@@ -46,7 +46,6 @@ $oTpl->assign('infomessage', OA_Session::getMessage());
 $oTpl->assign('editPage', 'admin-user.php');
 $oTpl->assign('unlinkPage', 'admin-user-unlink.php');
 $oTpl->assign('linkUrl', 'admin-user-start.php');
-$oTpl->assign('keyLinkUser', $GLOBALS['keyLinkUser']);
 
 $doUsers = OA_Dal::factoryDO('users');
 $oTpl->assign('users', ['aUsers' => $doUsers->getAdminUsers()]);

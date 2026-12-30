@@ -68,7 +68,7 @@ function registerStylesheetFile($filePath)
  * @param string $title action title - translated
  * @param string $url link url for the action
  * @param string $iconClass icon class for action (if any)
- * @param string $accesskey access key for action (if any)
+ * @param string $accesskey no longer used
  * @param string $extraAttributes extra html attributes for action link (if any)
  */
 function addPageLinkTool($title, $url, $iconClass = null, $accesskey = null, $extraAttributes = null)
@@ -121,9 +121,8 @@ function setCurrentLeftMenuSubItem($itemId)
  * @param string $title action title - translated
  * @param string $url link url for the action
  * @param string $iconClass icon class for action; see icons.css for examples of icon classes
- * @param string $accesskey access key for action (if any)
  */
-function addPageShortcut($title, $url, $iconClass, $accesskey = null)
+function addPageShortcut($title, $url, $iconClass)
 {
     $oUI = OA_Admin_UI::getInstance();
     $oUI->addPageShortcut($title, $url, $iconClass);
@@ -233,7 +232,7 @@ function phpAds_ShowSections($sections, $params = false, $openNewTable = true, $
             echo "<div class='right'><div class='left'>";
             if (!empty($sectionUrl)) {
                 echo "<a href='" . $sectionUrl . ($params ? showParams($params) : '') . "'";
-                echo " accesskey='".($i+1)."'>{$sectionStr}</a>";
+                echo ">{$sectionStr}</a>";
             } else {
                 echo "<span>{$sectionStr}</span>";
             }
@@ -244,7 +243,7 @@ function phpAds_ShowSections($sections, $params = false, $openNewTable = true, $
             echo "<div class='right'><div class='left'>";
             if (!empty($sectionUrl)) {
                 echo "<a href='" . $sectionUrl . ($params ? showParams($params) : '') . "'";
-                echo " accesskey='".($i+1)."'>{$sectionStr}</a>";
+                echo ">{$sectionStr}</a>";
             } else {
                 echo "<span>{$sectionStr}</span>";
             }

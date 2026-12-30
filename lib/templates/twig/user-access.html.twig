@@ -29,7 +29,7 @@ Variables:
   {% block actions %}
     {% import 'layout/_icons.html.twig' as icons %}
     {% if linkUrl %}
-    <a class="btn btn-primary" href="{{ linkUrl }}"{% if keyLinkUser %} accesskey="{{ keyLinkUser }}"{% endif %}>{{ icons.svg('plus') }} {{ t('LinkUser') }}</a>
+    <a class="btn btn-primary" href="{{ linkUrl }}">{{ icons.svg('plus') }} {{ t('LinkUser') }}</a>
     {% endif %}
   {% endblock %}
 {% endembed %}

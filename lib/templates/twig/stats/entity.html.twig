@@ -53,8 +53,8 @@ of its parent (of the total, for the top rows).
     </label>
     {% endfor %}
     <div class="ms-auto flex gap-1">
-      <a class="btn btn-ghost btn-xs" href="{{ stats.expand_all_url }}" accesskey="{{ stats.expand_all_key }}">{{ t('ExpandAll')|striptags }}</a>
-      <a class="btn btn-ghost btn-xs" href="{{ stats.collapse_all_url }}" accesskey="{{ stats.collapse_all_key }}">{{ t('CollapseAll')|striptags }}</a>
+      <a class="btn btn-ghost btn-xs" href="{{ stats.expand_all_url }}">{{ t('ExpandAll')|striptags }}</a>
+      <a class="btn btn-ghost btn-xs" href="{{ stats.collapse_all_url }}">{{ t('CollapseAll')|striptags }}</a>
     </div>
   </div>
 

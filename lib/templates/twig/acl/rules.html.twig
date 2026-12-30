@@ -41,7 +41,7 @@ every button posts back, MAX_AclAdjust() applies it.
     <h2 class="me-auto text-[15px] font-semibold" id="h_rules">{{ t('DeliveryLimitations') }}{% if acl.rules %} <span class="font-medium text-base-content/50">({{ acl.rules|length }})</span>{% endif %}</h2>
     <div class="flex w-full items-center gap-2 sm:w-auto">
       <label class="hidden whitespace-nowrap text-xs text-base-content/60 sm:block" for="acl_type">{{ t('ACLAdd') }}</label>
-      <select class="select select-sm flex-1 sm:w-64 sm:flex-none" id="acl_type" name="type" aria-label="{{ t('ACLAdd') }}" accesskey="{{ t('keyAddNew') }}">
+      <select class="select select-sm flex-1 sm:w-64 sm:flex-none" id="acl_type" name="type" aria-label="{{ t('ACLAdd') }}">
         {% for group in acl.types %}
         <optgroup label="{{ group.label }}">
           {% for option in group.options %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}

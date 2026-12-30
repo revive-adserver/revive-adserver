@@ -45,7 +45,6 @@ $oTpl = new \RV\Admin\Template('channel-index.html.twig');
 $oTpl->assign('aChannels', Admin_DA::getChannels(['agency_id' => $agencyId], true));
 $oTpl->assign('entityUrl', 'channel-index.php');
 $oTpl->assign('entityId', 'agencyid=' . $agencyId);
-$oTpl->assign('keyAddNew', $GLOBALS['keyAddNew']);
 $oTpl->display();
 
 \RV\Admin\UI\Layout::showFooter();

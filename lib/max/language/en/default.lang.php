@@ -49,7 +49,7 @@ $GLOBALS['strInvocationcode'] = "Invocation Code";
 $GLOBALS['strBasicInformation'] = "Basic information";
 $GLOBALS['strAppendTrackerCode'] = "Append Tracker Code";
 $GLOBALS['strOverview'] = "Overview";
-$GLOBALS['strSearch'] = "<u>S</u>earch";
+$GLOBALS['strSearch'] = "Search";
 $GLOBALS['strDetails'] = "Details";
 $GLOBALS['strUpdateSettings'] = "Update Settings";
 $GLOBALS['strCheckForUpdates'] = "Check for updates";
@@ -90,8 +90,8 @@ $GLOBALS['strLinkedTo'] = "linked to";
 $GLOBALS['strDaysLeft'] = "Days left";
 $GLOBALS['strCheckAllNone'] = "Check all / none";
 $GLOBALS['strKiloByte'] = "KB";
-$GLOBALS['strExpandAll'] = "<u>E</u>xpand all";
-$GLOBALS['strCollapseAll'] = "<u>C</u>ollapse all";
+$GLOBALS['strExpandAll'] = "Expand all";
+$GLOBALS['strCollapseAll'] = "Collapse all";
 $GLOBALS['strShowAll'] = "Show All";
 $GLOBALS['strNoAdminInterface'] = "The admin screen has been turned off for maintenance.  This does not affect the delivery of your campaigns.";
 $GLOBALS['strFieldStartDateBeforeEnd'] = "'From' date must be earlier then 'To' date";
@@ -143,7 +143,6 @@ $GLOBALS['strID'] = "ID";
 $GLOBALS['strComments'] = "Comments";
 
 // User access
-$GLOBALS['strWorkingAs_Key'] = "<u>W</u>orking as";
 $GLOBALS['strWorkingAs'] = "Working as";
 $GLOBALS['strSwitchTo'] = "Switch to";
 $GLOBALS['strUseSearchBoxToFindMoreAccounts'] = "Use the switcher's search box to find more accounts";
@@ -151,7 +150,6 @@ $GLOBALS['strWorkingFor'] = "%s for...";
 $GLOBALS['strNoAccountWithXInNameFound'] = "No accounts with \"%s\" in name found";
 $GLOBALS['strRecentlyUsed'] = "Recently used";
 $GLOBALS['strLinkUser'] = "Add user";
-$GLOBALS['strLinkUser_Key'] = "Add <u>u</u>ser";
 $GLOBALS['strUsernameToLink'] = "Username of user to add";
 $GLOBALS['strNewUserWillBeCreated'] = "New user will be created";
 $GLOBALS['strToLinkProvideEmail'] = "To add user, provide user's email";
@@ -305,7 +303,6 @@ $GLOBALS['strAllowDeleteItems'] = "Allow this user to delete items";
 $GLOBALS['strCampaign'] = "Campaign";
 $GLOBALS['strCampaigns'] = "Campaigns";
 $GLOBALS['strAddCampaign'] = "Add new campaign";
-$GLOBALS['strAddCampaign_Key'] = "Add <u>n</u>ew campaign";
 $GLOBALS['strCampaignForAdvertiser'] = "for advertiser";
 $GLOBALS['strLinkedCampaigns'] = "Linked Campaigns";
 $GLOBALS['strCampaignProperties'] = "Campaign Properties";
@@ -493,7 +490,6 @@ $GLOBALS['strIPAddress'] = "IP Address";
 $GLOBALS['strBanner'] = "Banner";
 $GLOBALS['strBanners'] = "Banners";
 $GLOBALS['strAddBanner'] = "Add new banner";
-$GLOBALS['strAddBanner_Key'] = "Add <u>n</u>ew banner";
 $GLOBALS['strBannerToCampaign'] = "to campaign";
 $GLOBALS['strShowBanner'] = "Show banner";
 $GLOBALS['strBannerProperties'] = "Banner Properties";
@@ -646,7 +642,6 @@ $GLOBALS['strWebsiteZones'] = "Website's zones";
 $GLOBALS['strZone'] = "Zone";
 $GLOBALS['strZones'] = "Zones";
 $GLOBALS['strAddNewZone'] = "Add new zone";
-$GLOBALS['strAddNewZone_Key'] = "Add <u>n</u>ew zone";
 $GLOBALS['strZoneToWebsite'] = "to website";
 $GLOBALS['strLinkedZones'] = "Linked Zones";
 $GLOBALS['strAvailableZones'] = "Available Zones";
@@ -782,8 +777,8 @@ $GLOBALS['strDistributionHistoryCampaign'] = "Distribution Statistics (Campaign)
 $GLOBALS['strDistributionHistoryBanner'] = "Distribution Statistics (Banner)";
 $GLOBALS['strDistributionHistoryWebsite'] = "Distribution Statistics (Website)";
 $GLOBALS['strDistributionHistoryZone'] = "Distribution Statistics (Zone)";
-$GLOBALS['strShowGraphOfStatistics'] = "Show <u>G</u>raph of Statistics";
-$GLOBALS['strExportStatisticsToExcel'] = "<u>E</u>xport Statistics to Excel";
+$GLOBALS['strShowGraphOfStatistics'] = "Show Graph of Statistics";
+$GLOBALS['strExportStatisticsToExcel'] = "Export Statistics to Excel";
 $GLOBALS['strGDnotEnabled'] = "You must have GD enabled in PHP to display graphs. <br />Please see <a href='http://www.php.net/gd' target='_blank'>http://www.php.net/gd</a> for more information, including how to install GD on your server.";
 $GLOBALS['strStatsArea'] = "Area";
 
@@ -1053,7 +1048,6 @@ $GLOBALS['strGlobalAgency'] = 'Accounts';
 $GLOBALS['strAgencyHistory'] = 'Account Statistics';
 $GLOBALS['strAgency'] = "Account";
 $GLOBALS['strAddAgency'] = "Add new account";
-$GLOBALS['strAddAgency_Key'] = "Add <u>n</u>ew account";
 $GLOBALS['strTotalAgencies'] = "Total accounts";
 $GLOBALS['strAgencyProperties'] = "Account Properties";
 $GLOBALS['strNoAgencies'] = "There are currently no accounts defined";
@@ -1073,7 +1067,6 @@ $GLOBALS['strChannel'] = "Delivery Rule Set";
 $GLOBALS['strChannels'] = "Delivery Rule Sets";
 $GLOBALS['strChannelManagement'] = "Delivery Rule Set Management";
 $GLOBALS['strAddNewChannel'] = "Add new Delivery Rule Set";
-$GLOBALS['strAddNewChannel_Key'] = "Add <u>n</u>ew Delivery Rule Set";
 $GLOBALS['strChannelToWebsite'] = "to website";
 $GLOBALS['strNoChannels'] = "There are currently no delivery rule sets defined";
 $GLOBALS['strNoChannelsAddWebsite'] = "There are currently no delivery rule sets defined, because there are no websites. To create a delivery rule set, <a href='affiliate-edit.php'>add a new website</a> first.";
@@ -1341,28 +1334,3 @@ $GLOBALS['strPasswordScore'][1] = "Poor";
 $GLOBALS['strPasswordScore'][2] = "Fair";
 $GLOBALS['strPasswordScore'][3] = "Good";
 $GLOBALS['strPasswordScore'][4] = "Excellent";
-
-
-/* ------------------------------------------------------- */
-/* Keyboard shortcut assignments                           */
-/* ------------------------------------------------------- */
-
-// Reserved keys
-// Do not change these unless absolutely needed
-$GLOBALS['keyHome'] = "h";
-$GLOBALS['keyUp'] = "u";
-$GLOBALS['keyNextItem'] = ".";
-$GLOBALS['keyPreviousItem'] = ",";
-$GLOBALS['keyList'] = "l";
-
-// Other keys
-// Please make sure you underline the key you
-// used in the string in default.lang.php
-$GLOBALS['keySearch'] = "s";
-$GLOBALS['keyCollapseAll'] = "c";
-$GLOBALS['keyExpandAll'] = "e";
-$GLOBALS['keyAddNew'] = "n";
-$GLOBALS['keyNext'] = "n";
-$GLOBALS['keyPrevious'] = "p";
-$GLOBALS['keyLinkUser'] = "u";
-$GLOBALS['keyWorkingAs'] = "w";

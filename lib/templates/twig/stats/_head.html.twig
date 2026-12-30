@@ -16,7 +16,7 @@ and the time zone warning.
   {% block actions %}
     {% import 'layout/_icons.html.twig' as icons %}
     {% if stats.export_url %}
-    <a class="btn btn-sm" href="{{ stats.export_url }}" accesskey="e" download>{{ icons.svg('download') }} {{ t('ExportStatisticsToExcel')|striptags }}</a>
+    <a class="btn btn-sm" href="{{ stats.export_url }}" download>{{ icons.svg('download') }} {{ t('ExportStatisticsToExcel')|striptags }}</a>
     {% else %}
     <button type="button" class="btn btn-sm" disabled>{{ icons.svg('download') }} {{ t('ExportStatisticsToExcel')|striptags }}</button>
     {% endif %}
