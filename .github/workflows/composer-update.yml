@@ -105,7 +105,6 @@ jobs:
           } > "$RUNNER_TEMP/composer-update/body.md"
 
           cat "$RUNNER_TEMP/composer-update/body.md" >> "$GITHUB_STEP_SUMMARY"
-          git commit -m 'composer update' -- composer.lock
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies with Composer
@@ -118,21 +117,21 @@ jobs:
         run: |
           mkdir -p var/cache/tools/rector
           lib/vendor/bin/rector --no-progress-bar --no-ansi || echo "::warning::Rector failed"
-          git diff --quiet || git commit -a -m 'Applied Rector fixes'
 
       - name: Apply the ECS fixes
         if: steps.update.outputs.changed == 'true'
-        run: |
-          lib/vendor/bin/ecs --fix --no-progress-bar --no-ansi --no-interaction || echo "::warning::ECS failed"
-          git diff --quiet || git commit -a -m 'Applied ECS fixes'
+        run: lib/vendor/bin/ecs --fix --no-progress-bar --no-ansi --no-interaction || echo "::warning::ECS failed"
 
-      - name: Bundle the new commits
+      # A single commit, as the CI runs are named after the last one
+      - name: Commit and bundle the changes
         if: steps.update.outputs.changed == 'true'
         env:
           BASE: ${{ steps.pr.outputs.base }}
-        run: git bundle create "$RUNNER_TEMP/composer-update/commits.bundle" "$BASE..HEAD"
+        run: |
+          git commit -a -m 'composer update'
+          git bundle create "$RUNNER_TEMP/composer-update/commit.bundle" "$BASE..HEAD"
 
-      - name: Upload the new commits
+      - name: Upload the new commit
         if: steps.update.outputs.changed == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -163,7 +162,7 @@ jobs:
           # Pushing with the default token would not trigger the CI
           token: ${{ secrets.MATTEO_PAT }}
 
-      - name: Download the new commits
+      - name: Download the new commit
         uses: actions/download-artifact@v8
         with:
           name: composer-update
@@ -173,7 +172,7 @@ jobs:
         env:
           HEAD: ${{ needs.composer-update.outputs.head }}
         run: |
-          git fetch "$RUNNER_TEMP/commits.bundle" HEAD
+          git fetch "$RUNNER_TEMP/commit.bundle" HEAD
 
           if ! git diff --quiet HEAD FETCH_HEAD -- .github; then
             echo "::error::Unexpected changes to the workflows"
