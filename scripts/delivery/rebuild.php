@@ -36,8 +36,6 @@ $ignored_files = [
     'template.php',
 ];
 
-// Not needed anymore, but I'm leaving it here for reference
-// 'axmlrpc.php' => 'axmlrpc.txt',
 $renamed_files = [];
 
 $blacklist = [

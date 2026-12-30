@@ -1,35 +1,42 @@
-<style type="text/css">
-    body { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 12px;}
-    pre  { background-color: lightgray; }
-    .fail         { padding-left: 50px; color: red;}
-    .missingTest  { padding-left: 50px; color: #AAAAAA;}
-    .pass         { padding-left: 50px; color: green; }
-    .header       { font-size: 20px;
-                              font-weight: bold;
-                              color: #333333;
-                              width:100%;
-                              border-top: 1px solid #CCCCCC;}
-    .class       { font-size: 14px;
-                              font-weight: bold;
-                              color: #333333;
-                              padding-left: 25px;
-                            }
-                            
-    .method    { font-size: 13px;
-                              font-weight: normal;
-                              color: #333333;
-                              padding-left: 50px;
-                }
-    
-    .exception {
-                 font-size: 13px;
-                font-weight: bold;
-                color: #000000;
-                }
-      
-    .message { }
+body {
+    margin: 12px;
+    color: #333;
+    font: 13px/1.5 system-ui, sans-serif;
+}
 
-     a { color :#333333; text-decoration:none; }
-     
-     a:hover { text-decoration: underline}
-</style>
+h1 {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+summary {
+    padding: 2px 0;
+    cursor: pointer;
+}
+
+/* Lined up with the sections that have a marker */
+p {
+    margin: 0;
+    padding: 2px 0 2px 16px;
+}
+
+ul {
+    margin: 0 0 4px 6px;
+    padding: 0 0 0 12px;
+    border-left: 1px solid #ccc;
+    list-style: none;
+}
+
+li {
+    padding: 1px 0;
+    overflow-wrap: anywhere;
+}

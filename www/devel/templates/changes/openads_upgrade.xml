@@ -2,13 +2,13 @@
 <?xml-stylesheet type="text/xsl" href="xsl/ox_upgrade_package.xsl"?>
 
 <upgrade>
-    <name>OpenX</name>
+    <name>Revive Adserver</name>
     <creationDate>{DATE}</creationDate>
-    <author>OpenX Devs</author>
-    <authorEmail>support@openads.org</authorEmail>
-    <authorUrl>http://www.openx.org</authorUrl>
+    <author>Revive Adserver</author>
+    <authorEmail>revive@revive-adserver.com</authorEmail>
+    <authorUrl>https://www.revive-adserver.com</authorUrl>
     <license>LICENSE.txt</license>
-    <description>OpenX Upgrade {VERSION}</description>
+    <description>Revive Adserver Upgrade {VERSION}</description>
     <versionFrom></versionFrom>
     <versionTo>{VERSION}</versionTo>
 

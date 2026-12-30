@@ -12,35 +12,14 @@
 
 require_once './init.php';
 
-require_once 'HTML/TreeMenu.php';
-
 /**
- * A class for managing the construction of groups of tests, and for
- * presenting them in an HTML menu.
- *
- * @package     Max
- * @subpackage  SimulationSuite
+ * The menu of the developer toolbox: collapsible sections of links, which open
+ * in the right frame.
  */
 class Menu
 {
-    /**
-     * A method to return the HTML code needed to display a tree-based
-     * menu of all the simulations.
-     *
-     * @return string A string containing the HTML code needed to display
-     *                the tests in a tree-based menu.
-     */
-    public static function buildTree()
+    public static function build(): string
     {
-        $menu = new HTML_TreeMenu();
-        $rootNode = new HTML_TreeNode(
-            [
-                'text' => 'OpenX Developer Toolbox',
-                'icon' => '',
-                'link' => 'action.php?action=index',
-                'linkTarget' => 'right',
-            ],
-        );
         $aItems[] = [
             'title' => 'Plugins',
             'action' => 'about&item=plugins',
@@ -89,7 +68,7 @@ class Menu
         ];
         // Generate DataObjects
         $aDataObjects[] = [
-            'title' => 'OpenX Core',
+            'title' => 'Revive Adserver Core',
             'action' => 'generate_dataobjects',
         ];
         $plugins = $GLOBALS['_MAX']['CONF']['pluginPaths']['packages'];
@@ -128,7 +107,7 @@ class Menu
 
         // Upgrade Packages Array
         $aUpgrades[] = [
-            'title' => 'OpenX Core',
+            'title' => 'Revive Adserver Core',
             'action' => 'upgrade_array&read=/etc/changes&write=/etc/changes/openads_upgrade_array.txt',
         ];
         foreach ($GLOBALS['_MAX']['CONF']['pluginGroupComponents'] as $name => $enabled) {
@@ -143,43 +122,58 @@ class Menu
             'children' => $aUpgrades,
 
         ];
+
+        $sections = '';
         foreach ($aItems as $aItem) {
-            $newNode = $rootNode->addItem(
-                new HTML_TreeNode(
-                    [
-                        'text' => $aItem['title'],
-                        'icon' => 'package.png',
-                        'link' => 'action.php?action=' . $aItem['action'],
-                        'linkTarget' => 'right',
-                    ],
-                ),
-            );
-            if (isset($aItem['children'])) {
-                foreach ($aItem['children'] as $aChild) {
-                    $newNode->addItem(
-                        new HTML_TreeNode(
-                            [
-                                'text' => $aChild['title'],
-                                'icon' => 'Method.png',
-                                'link' => 'action.php?action=' . $aChild['action'],
-                                'linkTarget' => 'right',
-                            ],
-                        ),
-                    );
-                }
-            }
+            $sections .= self::section($aItem);
+        }
+        $title = self::link('Revive Adserver Developer Toolbox', 'index');
+
+        return <<<HTML
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="utf-8">
+                <title>Revive Adserver Developer Toolbox</title>
+                <link rel="stylesheet" href="assets/css/menu.css">
+            </head>
+            <body>
+                <nav>
+                    <h1>{$title}</h1>
+                    {$sections}
+                </nav>
+            </body>
+            </html>
+
+            HTML;
+    }
+
+    /**
+     * @param array{title: string, action: string, children?: list<array{title: string, action: string}>} $aItem
+     */
+    private static function section(array $aItem): string
+    {
+        $link = self::link($aItem['title'], $aItem['action']);
+        if (empty($aItem['children'])) {
+            return "<p>{$link}</p>";
         }
 
-        $menu->addItem($rootNode);
-        $options = ['images' => 'assets/images'];
-        $tree = new HTML_TreeMenu_DHTML($menu, $options);
-        $code = file_get_contents(PATH_ASSETS . '/css/menu.css');
-        $code .= "\n<script>\n";
-        $code .= file_get_contents(PATH_ASSETS . '/js/TreeMenu.js');
-        $code .= "\n</script>";
-        $code .= $tree->toHTML();
-        return $code;
+        $children = '';
+        foreach ($aItem['children'] as $aChild) {
+            $children .= '<li>' . self::link($aChild['title'], $aChild['action']) . '</li>';
+        }
+
+        return "<details><summary>{$link}</summary><ul>{$children}</ul></details>";
+    }
+
+    private static function link(string $title, string $action): string
+    {
+        return sprintf(
+            '<a href="%s" target="right">%s</a>',
+            htmlspecialchars("action.php?action={$action}"),
+            htmlspecialchars($title),
+        );
     }
 }
 
-echo Menu::buildTree();
+echo Menu::build();

@@ -64,7 +64,6 @@ class OA_Admin_Template extends Smarty
 
         $this->register_function('tabindex', OA_Admin_Template::_function_tabindex(...));
 
-        $this->register_function('oa_icon', OA_Admin_Template::_function_oa_icon(...));
         $this->register_function('oa_title_sort', OA_Admin_Template::_function_oa_title_sort(...));
 
         $this->register_function('ox_column_title', OA_Admin_Template::_function_ox_column_title(...));
@@ -300,42 +299,6 @@ class OA_Admin_Template extends Smarty
     public static function _function_tabindex($aParams, &$smarty)
     {
         return ' tabindex="' . ++$smarty->_tabIndex . '"';
-    }
-
-    public static function _function_oa_icon($aParams, &$smarty)
-    {
-        if (!empty($aParams['banner']) && is_array($aParams['banner'])) {
-            $type = 'banner';
-            $banner = $aParams['banner'];
-
-            $campaign_active = isset($aParams['campaign']['status']) ? $aParams['campaign']['status'] == OA_ENTITY_STATUS_RUNNING : true;
-            $active = $banner['status'] == OA_ENTITY_STATUS_RUNNING && $campaign_active;
-
-            $flavour = match ($banner['type']) {
-                'html' => '-html',
-                'txt' => '-text',
-                'url' => '-url',
-                default => '-stored',
-            };
-        } elseif (!empty($aParams['campaign']) && is_array($aParams['campaign'])) {
-            $type = 'campaign';
-            $campaign = $aParams['campaign'];
-
-            $active = $campaign['status'] == OA_ENTITY_STATUS_RUNNING;
-            $flavour = '';
-        } elseif (!empty($aParams['advertiser']) && is_array($aParams['advertiser'])) {
-            $type = 'advertiser';
-            $campaign = $aParams['advertiser'];
-
-            $active = true;
-            $flavour = '';
-        }
-
-        if (!empty($type)) {
-            return OX::assetPath('images/icon-' . $type . $flavour . ($active ? '' : '-d') . '.gif');
-        }
-
-        $smarty->trigger_error("t: missing parameter(s)");
     }
 
     public static function _function_oa_title_sort($aParams, &$smarty)

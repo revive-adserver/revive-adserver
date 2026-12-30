@@ -237,10 +237,8 @@ function MAX_cookieGetCookielessViewerID()
  */
 function MAX_Delivery_cookie_cappingOnRequest()
 {
-    // view and xmlrpc invocation types must set capping-on-request for technical reasons
-    if (isset($GLOBALS['_OA']['invocationType']) &&
-        ($GLOBALS['_OA']['invocationType'] == 'xmlrpc' || $GLOBALS['_OA']['invocationType'] == 'view')
-    ) {
+    // The view invocation type must set capping-on-request for technical reasons
+    if (isset($GLOBALS['_OA']['invocationType']) && $GLOBALS['_OA']['invocationType'] == 'view') {
         return true;
     }
 
@@ -324,21 +322,16 @@ function MAX_cookieClientCookieSet($name, $value, $expires, $path = '/', $domain
     ###START_STRIP_DELIVERY
     if (empty($GLOBALS['is_simulation']) && !defined('TEST_ENVIRONMENT_RUNNING')) {
         ###END_STRIP_DELIVERY
-        if (isset($GLOBALS['_OA']['invocationType']) && $GLOBALS['_OA']['invocationType'] == 'xmlrpc') {
-            $GLOBALS['_OA']['COOKIE']['XMLRPC_CACHE'] ??= [];
-            $GLOBALS['_OA']['COOKIE']['XMLRPC_CACHE'][$name] = [$value, $expires];
-        } else {
-            $secure ??= !empty($GLOBALS['_MAX']['SSL_REQUEST']);
+        $secure ??= !empty($GLOBALS['_MAX']['SSL_REQUEST']);
 
-            @setcookie($name, $value, [
-                'expires' => $expires,
-                'path' => $path,
-                'domain' => $domain,
-                'secure' => $secure,
-                'httponly' => $httpOnly,
-                'samesite' => $sameSite,
-            ]);
-        }
+        @setcookie($name, $value, [
+            'expires' => $expires,
+            'path' => $path,
+            'domain' => $domain,
+            'secure' => $secure,
+            'httponly' => $httpOnly,
+            'samesite' => $sameSite,
+        ]);
         ###START_STRIP_DELIVERY
     } else {
         $_COOKIE[$name] = $value;

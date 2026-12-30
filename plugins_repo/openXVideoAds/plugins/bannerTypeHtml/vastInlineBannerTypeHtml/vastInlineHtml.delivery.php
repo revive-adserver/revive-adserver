@@ -72,7 +72,6 @@ function Plugin_bannerTypeHtml_vastInlineBannerTypeHtml_vastInlineHtml_Delivery_
 if (!empty($format) && $format == 'vast') {
     // ----------------- MARK start of cut-and-paste from spc.php ---------------
     require_once MAX_PATH . '/lib/max/Delivery/adSelect.php';
-    require_once MAX_PATH . '/lib/max/Delivery/flash.php';
     require_once MAX_PATH . '/lib/max/Delivery/javascript.php';
     ###START_STRIP_DELIVERY
     OX_Delivery_logMessage('starting delivery script ' . __FILE__, 7);

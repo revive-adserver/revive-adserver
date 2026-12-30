@@ -533,7 +533,6 @@ $GLOBALS['strAlterHTML'] = "Alter HTML to enable click tracking for:";
 $GLOBALS['strIframeFriendly'] = "This banner can be safely displayed inside an iframe (e.g. is not expandable)";
 $GLOBALS['strUploadOrKeep'] = "Do you wish to keep your <br />existing image, or do you <br />want to upload another?";
 $GLOBALS['strNewBannerFile'] = "Select the image you want <br />to use for this banner<br /><br />";
-$GLOBALS['strNewBannerFileAlt'] = "Select a backup image you <br />want to use in case browsers<br />don't support rich media<br /><br />";
 $GLOBALS['strNewBannerURL'] = "Image URL (incl. http://)";
 $GLOBALS['strURL'] = "Destination URL (incl. http://)";
 $GLOBALS['strKeyword'] = "Keywords";

@@ -11,7 +11,7 @@
 */
 
 /**
- * OpenX Schema Management Utility
+ * Revive Adserver Schema Management Utility
  */
 
 require_once './init.php';

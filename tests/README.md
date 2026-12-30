@@ -7,8 +7,7 @@ The test suite has been migrated from SimpleTest to PHPUnit:
   `tests/`). See [the three suites](#the-three-suites).
 - **SimpleTest** stays until the next release, for third-party plugins whose
   tests still use it. The core has no SimpleTest tests left, but the runner
-  (`tests/run.php`, `tests/cli_test_runner.php` and the web runner in
-  `tests/index.html`) still finds and runs
+  (`tests/run.php` and `tests/cli_test_runner.php`) still finds and runs
   `<path>/tests/unit/<Name>.<layer>.test.php` and
   `<path>/tests/integration/<Name>.<layer>.test.php` files under the
   directories `tests/config.php` lists, `plugins_repo` and `plugins`
@@ -575,8 +574,8 @@ by hand, as the tools couldn't:
 | `lib/tests`, `lib/util` | `move.php`, with the paths to their data fixed. |
 
 SimpleTest itself goes in the next release, with `tests/run.php`,
-`tests/cli_test_runner.php`, the web runner, `DbTestCase`,
-`DalUnitTestCase` and the SimpleTest step in `tests.xsl`.
+`tests/cli_test_runner.php`, `DbTestCase`, `DalUnitTestCase` and the
+SimpleTest step in `tests.xsl`.
 
 ### Commit pattern
 

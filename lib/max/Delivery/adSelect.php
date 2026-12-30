@@ -128,8 +128,8 @@ function MAX_adSelect($what, $campaignid = '', $target = '', $source = '', $with
 {
     $conf = $GLOBALS['_MAX']['CONF'];
 
-    // For local mode and XML-RPC calls the some parameters are not set in the global scope
-    // So we need to override the empty globals with the values passed into this function.
+    // Some parameters might not be set in the global scope, so we need to override
+    // the empty globals with the values passed into this function.
     if (empty($GLOBALS['source'])) {
         $GLOBALS['source'] = $source;
     }

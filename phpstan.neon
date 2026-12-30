@@ -39,8 +39,6 @@ parameters:
             - tests/configuretest.php
             - tests/create-config-file.php
             - tests/init.php
-            - tests/initial.php
-            - tests/menu.php
             - tests/pcov.php
             - tests/run.php
             - tests/xmlreporter.php

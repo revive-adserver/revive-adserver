@@ -143,7 +143,7 @@ class OA_Dll_BannerInfo extends OA_Info
     public $adserver;
 
     /**
-     * This field provides transparency information for SWF banners
+     * No longer used: it was for Flash banners
      *
      * @var boolean
      */
@@ -176,7 +176,7 @@ class OA_Dll_BannerInfo extends OA_Info
      *
      * Array
      * (
-     *      [filename] => banner.swf
+     *      [filename] => banner.png
      *      [content]  => {binarydata}
      * )
      *

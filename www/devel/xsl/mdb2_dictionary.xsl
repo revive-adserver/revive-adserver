@@ -1,7 +1,7 @@
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 <xsl:template match="/">
     <!--  -->
-    <html><head><title>OpenX Data Dictionary</title>
+    <html><head><title>Revive Adserver Data Dictionary</title>
 
     <link rel="stylesheet" type="text/css" href="assets/css/mdb2_xsl.css"/>
 
@@ -11,7 +11,7 @@
     <!-- -->
     <TABLE class="tablemain">
     <tr>
-    <th class="tableheader" colspan="7">OpenX Data Dictionary</th>
+    <th class="tableheader" colspan="7">Revive Adserver Data Dictionary</th>
     </tr>
     <tr>
     <th class="tableheader">name</th>

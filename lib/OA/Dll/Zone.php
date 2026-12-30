@@ -913,8 +913,6 @@ class OA_Dll_Zone extends OA_Dll
             'adjs' => 'invocationTags:oxInvocationTags:adjs',
             'adview' => 'invocationTags:oxInvocationTags:adview',
             'adviewnocookies' => 'invocationTags:oxInvocationTags:adviewnocookies',
-            'local' => 'invocationTags:oxInvocationTags:local',
-            'xmlrpc' => 'invocationTags:oxInvocationTags:xmlrpc',
         ];
         // Translate old code type to new Component Identifier
         if (array_key_exists($codeType, $aBackwardsCompatibityTypes)) {

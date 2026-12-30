@@ -17,7 +17,6 @@ require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/Admin/Help.php';
 require_once MAX_PATH . '/lib/OA/Admin/UI.php';
 require_once MAX_PATH . '/lib/Max.php';
-require_once MAX_PATH . '/lib/max/Delivery/flash.php';
 require_once MAX_PATH . '/lib/OA/Permission.php';
 require_once MAX_PATH . '/lib/OA/Auth.php';
 

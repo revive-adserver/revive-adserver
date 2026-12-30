@@ -34,9 +34,9 @@ class TestRunner
     /**
      * @var string The reporter format for displaying results.
      *
-     * One of 'auto', 'xml', 'text', or 'html'
+     * Either 'text' or 'xml'
      */
-    public $output_format_name = 'auto';
+    public $output_format_name = 'text';
 
     /**
      * @var string The type of tests being run.
@@ -270,8 +270,6 @@ class TestRunner
      * @return void This method does not return a value.
      *
      * @todo Consider renaming this method to better express its intent.
-     * @todo Deprecate the $_GET compatibility, moving $_GET parameter handling
-     * to a subclass.
      */
     public function findDefaults()
     {
@@ -308,7 +306,7 @@ class TestRunner
                     $this->host = $value;
                     break;
             }
-            // For compatibility with legacy Web runner, pretend that commandline arguments came in through GET
+            // run.php reads the options from here
             $_GET[$name] ??= $value;
         }
     }
@@ -322,23 +320,10 @@ class TestRunner
         switch ($format) {
             case 'xml': return new XmlReporter();
             case 'text': return new TextReporter();
-            case 'html': return new HtmlReporter();
-            case 'auto': return $this->_createDefaultReporter();
         }
-        $error = new PEAR_Error("Only specific output formats are valid (xml, text and html).");
+        $error = new PEAR_Error("Only specific output formats are valid (xml and text).");
         PEAR::raiseError($error);
         die(254);
-    }
-
-    /**
-     * @return SimpleReporter
-     */
-    public function _createDefaultReporter()
-    {
-        if (SimpleReporter::inCli()) {
-            return new TextReporter();
-        }
-        return new HtmlReporter();
     }
 
     /**

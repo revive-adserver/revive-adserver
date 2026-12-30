@@ -11,7 +11,7 @@
 */
 
 /**
- * OpenX Schema Management Utility
+ * Revive Adserver Schema Management Utility
  */
 
 function testAjax($form)

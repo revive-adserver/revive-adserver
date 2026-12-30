@@ -11,7 +11,7 @@
 */
 
 /**
- * OpenX Developer Toolbox
+ * Revive Adserver Developer Toolbox
  */
 
 

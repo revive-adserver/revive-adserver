@@ -37,17 +37,19 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - PEAR Pager (`lib/pear/Pager`) and the `OX_buildPager()` function, no longer used: use `RV\Admin\UI\Pager` instead
 - PclZip (`lib/pclzip`), no longer used: use PHP's `ZipArchive` instead, as the `zip` extension is already required
 - Services_JSON (`lib/JSON`), no longer used: use `json_encode()` and `json_decode()` instead
-- The PEAR packages that Revive Adserver no longer uses: HTML_Template_Flexy, HTML_TreeMenu, HTTP_Request, Image_Canvas, Image_Color, Image_Graph, Net_Socket and Net_URL
+- The PEAR packages that Revive Adserver no longer uses: HTML_Template_Flexy, HTTP_Request, Image_Canvas, Image_Color, Image_Graph, Net_Socket and Net_URL
 
 ### Removed
 
 - Pop-ups and interstitials, deprecated in 6.0: their invocation tags, zone types and `popup`, `layer` and `content` delivery files (`apu.php`, `al.php` and `ac.php`). The tags still on websites get an empty script and no longer display anything, and the existing zones are shown as no longer supported: they keep their settings, statistics and linked banners, and can be deleted or changed to another type. The API no longer accepts the zone types 1 and 2, or the `popup` and `adlayer` tags ([#1558](https://github.com/revive-adserver/revive-adserver/issues/1558))
 - Uploading Shockwave, RealMedia and QuickTime files as banners ([#1680](https://github.com/revive-adserver/revive-adserver/issues/1680))
+- The leftovers of Flash support (`lib/max/Delivery/flash.php`), of the XML-RPC tag, of local mode and of third-party click tracking
+- The `displayNameLength` configuration directive: long names are now shortened to fit the page
 - The keyboard shortcuts, which no longer worked ([#540](https://github.com/revive-adserver/revive-adserver/issues/540))
-- The legacy stylesheets, images, scripts and Smarty templates no longer used, and the old dashboard widgets
+- The legacy stylesheets, images, scripts, Smarty templates and helper functions no longer used, and the old dashboard widgets
 - Direct upgrades from versions earlier than Revive Adserver 3.0: phpAdsNew/phpPgAds, Max Media Manager and Openads/OpenX installations must first upgrade to Revive Adserver 6.1.x ([#1815](https://github.com/revive-adserver/revive-adserver/issues/1815))
 - The warning shown in statistics and reports for data logged before the upgrade to UTC timezone support, and the installer option to hide it
-- The PEAR installer from `lib/pear/PEAR` and the unused PEAR packages: Archive_Tar, Date_Human, HTML_Template_IT, Net_IPv4, Numbers_Roman, Numbers_Words, Services_ExchangeRates, Structures_Graph, Text_Password, XML_RSS and XML_Tree ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
+- The PEAR installer from `lib/pear/PEAR` and the unused PEAR packages: Archive_Tar, Date_Human, HTML_Template_IT, HTML_TreeMenu, Net_IPv4, Numbers_Roman, Numbers_Words, Services_ExchangeRates, Structures_Graph, Text_Password, XML_RSS and XML_Tree ([#1874](https://github.com/revive-adserver/revive-adserver/issues/1874))
 - The xajax library from `lib/xajax`, which the admin interface no longer uses; the Developer Toolbox's Schema Editor bundles its own copy
 - The leftovers of an old arrivals plugin: the "arrival" conversion type in statistics and reports, and the updates of its `data_summary_ad_arrival_hourly` table ([#1871](https://github.com/revive-adserver/revive-adserver/issues/1871))
 

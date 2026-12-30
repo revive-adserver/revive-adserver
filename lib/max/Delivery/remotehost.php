@@ -27,20 +27,15 @@ $GLOBALS['_MAX']['FILES'][$file] = true;
  */
 
 /**
- * Wrapper function to set all remotehost information, by default this will execute if the invocationType is
- * not set to "xml-rpc" (xml-rpc calls this after re-populating the $_SERVER array)
- *
- * @param boolean $run Ignore invocationType checking?
+ * Wrapper function to set all remotehost information
  */
-function MAX_remotehostSetInfo($run = false)
+function MAX_remotehostSetInfo()
 {
-    if (empty($GLOBALS['_OA']['invocationType']) || $run || ($GLOBALS['_OA']['invocationType'] != 'xmlrpc')) {
-        MAX_remotehostProxyLookup();
-        MAX_remotehostAnonymise();
-        MAX_remotehostReverseLookup();
-        //MAX_remotehostSetClientInfo();  // now moved into plugin
-        MAX_remotehostSetGeoInfo();
-    }
+    MAX_remotehostProxyLookup();
+    MAX_remotehostAnonymise();
+    MAX_remotehostReverseLookup();
+    //MAX_remotehostSetClientInfo();  // now moved into plugin
+    MAX_remotehostSetGeoInfo();
 }
 
 /**

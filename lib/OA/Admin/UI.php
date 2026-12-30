@@ -364,11 +364,8 @@ class OA_Admin_UI
 
     public function _assignInstalling()
     {
-        global $phpAds_installing, $installing;
-        if (!defined('phpAds_installing')) {
-            // Include the flashObject resource file
-            $this->oTpl->assign('jsFlash', MAX_flashGetFlashObjectExternal());
-        }
+        global $installing;
+
         $this->oTpl->assign('installing', $installing);
     }
 

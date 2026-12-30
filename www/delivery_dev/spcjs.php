@@ -16,7 +16,6 @@ require_once '../../init-delivery.php';
 // Required files
 require_once MAX_PATH . '/lib/max/Delivery/cache.php';
 require_once MAX_PATH . '/lib/max/Delivery/javascript.php';
-require_once MAX_PATH . '/lib/max/Delivery/flash.php';
 
 // Get the affiliateid from the querystring if present
 MAX_commonRegisterGlobalsArray(['id']);
@@ -96,9 +95,6 @@ function OA_SPCGetJavaScript($affiliateid)
     function {$varprefix}showpop(name) {
     }
 ";
-
-    // Add the FlashObject include to the SPC output
-    $script .= MAX_javascriptToHTML(MAX_flashGetFlashObjectExternal(), $varprefix . 'fo');
 
     return $script;
 }

@@ -3,7 +3,7 @@
     <!--  -->
 <html>
 <head>
-    <title>OpenX Schema</title>
+    <title>Revive Adserver Schema</title>
 
     <link rel="stylesheet" type="text/css" href="assets/css/mdb2_xsl.css"/>
 

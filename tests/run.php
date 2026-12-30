@@ -11,14 +11,10 @@
 */
 
 /**
- * A script to call the TestRunner class, based on the $_GET parameters
- * passed via the web client, as well as perform timing of the tests,
- * etc.
+ * A script to call the TestRunner class, based on the command line options.
  *
  * @package    OpenX
  * @subpackage TestSuite
- *
- * @todo Only show HTML when run from Web.
  */
 
 require_once 'init.php';
@@ -34,20 +30,10 @@ require_once __DIR__ . '/pcov.php';
 
 $oErrorCatcher = new SimpletestErrorCatcher($runner);
 
-/* TODO: Extract this to the paintHeader() method of a reporter */
-if ($runner->output_format_name == 'html') {
-    echo "<style type=\"text/css\">\n";
-    echo file_get_contents(MAX_PATH . '/tests/testClasses/tests.css');
-    echo "</style>\n";
-}
-
-/* TODO: Consider a non-Web environment */
 if (defined('TEST_ENVIRONMENT_NO_CONFIG')) {
-    echo "<h1>Cannot Run Tests</h1>\n";
-    echo "<p>You have not copied the the test.conf.php file in the\n";
-    echo "/etc directory into the /var directory, and edited the file,\n";
-    echo "so that it contains your database server details.</p>\n";
-    exit();
+    echo "Cannot run tests: copy etc/test.conf.php to var/ and edit it,\n";
+    echo "so that it contains your database server details.\n";
+    exit(1);
 }
 
 if (!empty($runner->host)) {
@@ -57,19 +43,13 @@ if (!empty($runner->host)) {
 
 // Ensure emails are not sent due to activation/deactivation effect
 define('DISABLE_ALL_EMAILS', 1);
-global $start;
-
-$start = microtime();
 
 // Store the type of test being run globally, to save passing
 // about as a parameter all the time
 $GLOBALS['_MAX']['TEST']['test_type'] = $_GET['type'];
 
 // Set longer time out
-if (!ini_get('safe_mode')) {
-    $conf = $GLOBALS['_MAX']['CONF'];
-    @set_time_limit($conf['maintenance']['timeLimitScripts']);
-}
+@set_time_limit($GLOBALS['_MAX']['CONF']['maintenance']['timeLimitScripts']);
 
 $level = $_GET['level'];
 if ($level == 'all') {
@@ -87,20 +67,6 @@ if ($level == 'all') {
     $file = $_GET['file'];
     $runner->runFile($layer, $folder, $file);
 }
-
-/* now in the paintFooter() method of a html reporter
-// Display execution time
-list ($endUsec, $endSec) = explode(" ", microtime());
-$endTime = ((float) $endUsec + (float) $endSec);
-list ($startUsec, $startSec) = explode(" ", $start);
-$startTime = ((float) $startUsec + (float) $startSec);
-
-if ($runner->output_format_name == 'html') {
-    echo '<div align="right"><br/>Test Suite Execution Time ~ <b>';
-    echo substr(($endTime - $startTime), 0, 6);
-    echo '</b> seconds.</div>';
-}
-*/
 
 $oErrorCatcher->deactivate();
 
