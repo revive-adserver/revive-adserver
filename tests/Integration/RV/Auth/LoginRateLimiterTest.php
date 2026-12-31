@@ -281,6 +281,36 @@ class LoginRateLimiterTest extends TestCase
         $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $this->now->modify('+1440 minutes')));
     }
 
+    /**
+     * Concurrent attempts might block a user twice: those from a known address
+     * must not be available again when only one of the blocks ends
+     */
+    public function testKnownAddressDuringOverlappingBlocks(): void
+    {
+        $limiter = $this->getLimiter();
+        $limiter->succeed($limiter->begin('jnovak', '9.9.9.9', $this->now), $this->now);
+        $this->exhaust($limiter, 'jnovak', $this->now);
+
+        // The first block wasn't there yet when this attempt looked for it
+        $dal = new class extends MAX_Dal_Admin_LoginAttempts {
+            public function isBlocked(string $type, string $subject, DateTimeInterface $now): bool
+            {
+                return false;
+            }
+        };
+        $this->assertTrue($this->isRefused(new LoginRateLimiter(['security' => []], $dal, 1), 'jnovak', '5.5.5.12', $this->now->modify('+1 second')));
+        $this->assertSame(2, $this->countRows('login_blocks'));
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $this->now->modify('+1 minute')), "attempt {$i}");
+        }
+
+        $firstEnd = $this->now->modify('+15 minutes');
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '2.2.2.2', $firstEnd));
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '9.9.9.9', $firstEnd));
+        $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $firstEnd->modify('+1 second')));
+    }
+
     public function testWindow(): void
     {
         $limiter = $this->getLimiter();

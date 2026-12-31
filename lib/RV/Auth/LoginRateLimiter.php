@@ -403,7 +403,8 @@ class LoginRateLimiter
      *
      * While the user is blocked, the failures that mattered when the block
      * started still do: if it's longer than the window, they would otherwise
-     * be forgotten, and the address could go on guessing.
+     * be forgotten, and the address could go on guessing. The same goes for
+     * concurrent attempts that blocked the user twice, when one block ends.
      *
      * @return array{int, int} See countAttempts()
      */
@@ -422,7 +423,7 @@ class LoginRateLimiter
 
     /**
      * @param string|null $ip Only count the attempts from this IP address
-     * @param \DateTimeImmutable|null $windowEnd If it isn't now, attempts after then count too
+     * @param \DateTimeImmutable|null $windowEnd If it isn't now, attempts after then count too, whether or not a block ended since
      *
      * @return array{int, int} How many failed, and how many are in progress
      */
@@ -434,7 +435,7 @@ class LoginRateLimiter
             $ip,
             ($windowEnd ?? $now)->modify("-{$this->getSetting($type, 'Window')} minutes"),
             // Failures before the end of the last block are already paid for
-            $this->dal->getLastBlockEnd($type, $subject, $now),
+            $this->dal->getLastBlockEnd($type, $subject, $windowEnd ?? $now),
             // It only takes a moment: something went wrong with older ones
             $now->modify('-1 minute'),
         );
