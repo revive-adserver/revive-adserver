@@ -46,27 +46,34 @@ function OA_Dal_Delivery_connect($database = 'database')
 
     mysqli_report(MYSQLI_REPORT_OFF);
 
-    if ($dbConf['protocol'] == 'unix' && !empty($dbConf['socket'])) {
-        $dbLink = @mysqli_connect($dbPersistent . 'localhost', $dbUser, $dbPassword, $dbName, $dbPort, $dbConf['socket']);
-    } elseif ($dbConf['ssl']) {
-        $init = mysqli_init();
-        mysqli_ssl_set(
-            $init,
-            null,
-            null,
-            empty($dbConf['ca']) ? null : $dbConf['ca'],
-            empty($dbConf['capath']) ? null : $dbConf['capath'],
-            null,
-        );
-        if ($dbLink = @mysqli_real_connect($init, $dbPersistent . $dbHost, $dbUser, $dbPassword, $dbName, $dbPort)) {
-            // Connection successful (else: $dbLink == false)
-            $dbLink = $init;
-        }
-    } else {
-        $dbLink = @mysqli_connect($dbPersistent . $dbHost, $dbUser, $dbPassword, $dbName, $dbPort);
+    $dbLink = mysqli_init();
+
+    // PHP doesn't know utf8mb3, the name recent servers use for utf8
+    $charset = empty($conf['databaseCharset']['checkComplete']) ? '' : ($conf['databaseCharset']['clientCharset'] ?? '');
+    $charset = 'utf8mb3' === $charset ? 'utf8' : $charset;
+
+    if ($charset) {
+        // Set the charset while connecting, without an extra query
+        @mysqli_options($dbLink, MYSQLI_SET_CHARSET_NAME, $charset);
     }
 
-    if (!$dbLink) {
+    if ($dbConf['protocol'] == 'unix' && !empty($dbConf['socket'])) {
+        $connected = @mysqli_real_connect($dbLink, $dbPersistent . 'localhost', $dbUser, $dbPassword, $dbName, $dbPort, $dbConf['socket']);
+    } else {
+        if ($dbConf['ssl']) {
+            mysqli_ssl_set(
+                $dbLink,
+                null,
+                null,
+                empty($dbConf['ca']) ? null : $dbConf['ca'],
+                empty($dbConf['capath']) ? null : $dbConf['capath'],
+                null,
+            );
+        }
+        $connected = @mysqli_real_connect($dbLink, $dbPersistent . $dbHost, $dbUser, $dbPassword, $dbName, $dbPort);
+    }
+
+    if (!$connected) {
         OX_Delivery_logMessage('DB connection error: ' . mysqli_connect_error(), 4);
 
         return false;
@@ -74,8 +81,9 @@ function OA_Dal_Delivery_connect($database = 'database')
 
     @mysqli_query($dbLink, "SET SESSION sql_mode=''");
 
-    if (!empty($conf['databaseCharset']['checkComplete']) && !empty($conf['databaseCharset']['clientCharset'])) {
-        @mysqli_query($dbLink, "SET NAMES '{$conf['databaseCharset']['clientCharset']}'");
+    // Persistent connections ignore the option when reused, and could be using another charset
+    if ($charset && $charset !== mysqli_character_set_name($dbLink) && !@mysqli_set_charset($dbLink, $charset)) {
+        OX_Delivery_logMessage('DB charset error: unable to use ' . $charset, 4);
     }
 
     if ('database' === $database) {

@@ -7,67 +7,40 @@
 | License: GPLv2 or later, see the LICENSE.txt file.                        |
 +---------------------------------------------------------------------------+
 
-Conversion of the data stored in another encoding to UTF-8
-(maintenance-encoding.php): the encoding to convert from, a test showing
-what would change, and the conversion of the changes chosen. Besides the
+Check of the encoding of the database (maintenance-encoding.php). Besides the
 variables of maintenance/page.html.twig:
 
-  encodings  map of encoding code to name
-  selected   the encoding to convert from
-  changes    null before a test, else the list of {name, value, from, to}:
-             the checkbox of each change and the text before and after
-  token      the session token
+  tables         null, or the {charset, collation} of the core tables
+  configuration  the clientCharset setting, empty if not set
+  connection     the charset of the current connection
+  samples        list of names containing non-ASCII characters, starting with the
+                 ones not displayed properly, or null if the database is unable to
+                 convert them to the charset of the connection
 #}
 {% extends 'maintenance/page.html.twig' %}
-{% import 'layout/_icons.html.twig' as icons %}
 
 {% block results %}
-<form method="post" action="maintenance-encoding.php">
-  <section class="card mb-4 border border-base-300 bg-base-100">
-    <div class="flex flex-wrap items-center gap-3 px-5 py-4">
-      <label class="text-sm font-medium" for="encFrom">{{ t('EncodingConvertFrom') }}</label>
-      <select class="select select-sm w-auto" name="encFrom" id="encFrom">
-        {% for code, name in encodings %}
-        <option value="{{ code }}"{% if code == selected %} selected{% endif %}>{{ name }}</option>
-        {% endfor %}
-      </select>
-      <button class="btn btn-sm" type="submit" name="encTest" value="1">{{ t('EncodingConvertTest') }}</button>
-    </div>
-  </section>
+<section class="card mb-4 border border-base-300 bg-base-100">
+  <dl class="grid gap-x-6 gap-y-2 px-5 py-4 text-sm sm:grid-cols-[max-content_1fr]">
+    <dt class="font-medium">{{ t('EncodingTables') }}</dt>
+    <dd>{{ tables ? tables.charset : '-' }}{% if tables and tables.collation %} ({{ tables.collation }}){% endif %}</dd>
+    <dt class="font-medium">{{ t('EncodingConfiguration') }}</dt>
+    <dd>{{ configuration ?: t('EncodingNotSet') }}</dd>
+    <dt class="font-medium">{{ t('EncodingConnection') }}</dt>
+    <dd>{{ connection }}</dd>
+  </dl>
+</section>
 
-  {% if changes is not null %}
-  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="enc-changes">
-    {% if changes is empty %}
-    <p class="flex items-start gap-2 px-5 py-4 text-sm" id="enc-changes">{{ icons.svg('check', 'size-5 shrink-0 text-success') }}<span>{{ t('EncodingNothingToConvert') }}</span></p>
-    {% else %}
-    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="enc-changes">{{ t('ConvertThese') }}</h2>
-    <div class="overflow-x-auto">
-      <table class="table table-sm">
-        <thead>
-          <tr>
-            <th class="w-10"><span class="sr-only">{{ t('Convert') }}</span></th>
-            <th>{{ t('From') }}</th>
-            <th>{{ t('To')|capitalize }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for change in changes %}
-          <tr>
-            <td><input class="checkbox checkbox-sm" type="checkbox" name="{{ change.name }}" value="{{ change.value }}" checked aria-label="{{ t('Convert') }}: {{ change.from }}"></td>
-            <td class="whitespace-pre-wrap break-all">{{ change.from }}</td>
-            <td class="whitespace-pre-wrap break-all">{{ change.to }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <div class="flex flex-wrap gap-2 border-t border-base-200 px-5 py-3">
-      <input type="hidden" name="token" value="{{ token }}">
-      <button class="btn btn-sm btn-primary" type="submit" name="encConfirm" value="1">{{ t('Convert') }}</button>
-      <a class="btn btn-sm btn-ghost" href="maintenance-encoding.php">{{ t('Cancel') }}</a>
-    </div>
-    {% endif %}
-  </section>
+{% if samples is not null %}
+<section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="enc-samples">
+  <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="enc-samples">{{ t('EncodingSamples') }}</h2>
+  {% if samples is empty %}
+  <p class="px-5 py-4 text-sm">{{ t('EncodingNoSamples') }}</p>
+  {% else %}
+  <ul class="space-y-1 px-5 py-4 text-sm">
+    {% for sample in samples %}<li class="break-all">{{ sample }}</li>{% endfor %}
+  </ul>
   {% endif %}
-</form>
+</section>
+{% endif %}
 {% endblock %}

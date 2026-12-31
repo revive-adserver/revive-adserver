@@ -202,6 +202,8 @@ class OA_DB_Table
             $aOptions['temporary'] = true;
         }
         $aOptions['type'] = $aConf['table']['type'];
+        // Never rely on the default charset of the database
+        $aOptions += OA_DB_Charset::factory($this->oDbh)->getTableOptions();
         // Merge any primary keys into the options array
         if (isset($this->aDefinition['tables'][$table]['indexes']) && is_array($this->aDefinition['tables'][$table]['indexes'])) {
             foreach ($this->aDefinition['tables'][$table]['indexes'] as $key => $aIndex) {

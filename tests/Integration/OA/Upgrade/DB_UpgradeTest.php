@@ -336,8 +336,6 @@ class DB_UpgradeTest extends TestCase
 
     public function test_checkSchemaIntegrity(): void
     {
-        TestEnv::recreateDatabaseAsLatin1OnMysql();
-
         $this->path = MAX_PATH . '/lib/OA/Upgrade/tests/data/';
 
         $oDB_Upgrade = $this->_newDBUpgradeObject();

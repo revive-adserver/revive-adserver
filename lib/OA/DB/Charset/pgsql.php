@@ -49,6 +49,49 @@ class OA_DB_Charset_pgsql extends OA_DB_Charset
     }
 
     /**
+     * There is no charset per table on PostgreSQL
+     */
+    public function getTablesCharset(): ?array
+    {
+        $charset = $this->getDatabaseCharset();
+
+        return $charset && !PEAR::isError($charset) ? ['charset' => $charset, 'collation' => null] : null;
+    }
+
+    public function getTableOptions(): array
+    {
+        return [];
+    }
+
+    /**
+     * PostgreSQL converts the text to the charset of the client, which is then always
+     * expected to be the one of the database
+     */
+    public function getConfigurationValue($force = true)
+    {
+        if (!$force && !empty($GLOBALS['_MAX']['CONF']['databaseCharset']['clientCharset'])) {
+            return $GLOBALS['_MAX']['CONF']['databaseCharset']['clientCharset'];
+        }
+
+        return $this->getDatabaseCharset();
+    }
+
+    protected function getCandidateCharsets(): array
+    {
+        return array_unique([$this->getDatabaseCharset() ?: 'UTF8', 'UTF8', 'LATIN1']);
+    }
+
+    protected function getHexExpression(string $column, string $charset): string
+    {
+        return "encode(convert_to({$column}, '{$charset}'), 'hex')";
+    }
+
+    protected function getNonAsciiCondition(string $column): string
+    {
+        return "{$column} ~ '[^\\x01-\\x7F]'";
+    }
+
+    /**
      * A method to set the client charset
      *
      * @param string $charset

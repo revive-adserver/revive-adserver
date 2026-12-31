@@ -62,6 +62,10 @@ $GLOBALS['strDbSetupIntro'] = "Provide the details to connect to your {$PRODUCT_
 $GLOBALS['strDbUpgradeTitle'] = "Your database has been detected";
 $GLOBALS['strDbUpgradeIntro'] = "The following database has been detected for your installation of {$PRODUCT_NAME}.
                                                    Please verify that this is correct then click \"Continue\" to proceed.";
+$GLOBALS['strDbCharsetWarning'] = "Some of your data is not displayed properly";
+$GLOBALS['strDbCharsetWrong'] = "It was stored using a different encoding from the one in the configuration file. When you click \"Continue\", <code>clientCharset</code> is going to be set to <code>%s</code> to fix it.";
+$GLOBALS['strDbCharsetMixed'] = "There is no encoding that would fix all of it, as it was probably stored using different ones. You can continue, but the upgrade is not going to repair it.";
+$GLOBALS['strDbCharsetInstructions'] = "After the upgrade, run <code>scripts/console convert-charset</code> for instructions. The command is experimental.";
 $GLOBALS['strDbProgressMessageInstall'] = 'Installing database...';
 $GLOBALS['strDbProgressMessageUpgrade'] = 'Upgrading database...';
 $GLOBALS['strDbSeeMoreFields'] = 'See more database fields...';

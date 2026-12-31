@@ -87,13 +87,18 @@ $GLOBALS['strSecurityReadMore'] = "Click here to find more information on how to
 
 // Encoding
 $GLOBALS['strEncoding'] = "Encoding";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} now stores all data in the database in UTF-8 format.<br />
-    Where possible, your data will have been automatically converted to this encoding.<br />
-    If after upgrading you find corrupt characters, and you know the encoding used, you may use this tool to convert the data from that format to UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Convert from this encoding:";
-$GLOBALS['strEncodingConvertTest'] = "Test conversion";
-$GLOBALS['strEncodingNothingToConvert'] = "No data would change: there is nothing to convert from this encoding.";
-$GLOBALS['strConvertThese'] = "The following data will be changed if you continue";
+$GLOBALS['strEncodingCheckExplanation'] = "The encoding used to connect to the database is set in the configuration file, as <code>clientCharset</code> in the <code>[databaseCharset]</code> section. It has to be the one your data was stored with, otherwise accented letters and other special characters are not displayed properly.";
+$GLOBALS['strEncodingDataOK'] = "Your data is displayed properly with the current configuration.";
+$GLOBALS['strEncodingDataWrong'] = "Your data is not displayed properly. It looks like it was stored using <code>%s</code>: that is what <code>clientCharset</code> should be set to.";
+$GLOBALS['strEncodingDataMixed'] = "Some of your data is not displayed properly, and there is no encoding that would fix all of it. It was probably stored using different encodings.";
+$GLOBALS['strEncodingMatch'] = "There is no text to check yet, but the configuration matches the encoding of the tables.";
+$GLOBALS['strEncodingMismatch'] = "There is no text to check yet, but the configuration does not match the encoding of the tables.";
+$GLOBALS['strEncodingTables'] = "Tables";
+$GLOBALS['strEncodingConfiguration'] = "Configuration";
+$GLOBALS['strEncodingConnection'] = "Current connection";
+$GLOBALS['strEncodingNotSet'] = "Not set";
+$GLOBALS['strEncodingSamples'] = "Some of your names containing special characters";
+$GLOBALS['strEncodingNoSamples'] = "There are no names containing special characters.";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Looking for updates. Please wait...";

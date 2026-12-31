@@ -873,26 +873,4 @@ class TestEnv
         MAX::raiseError('loadDataSQL error: unable to open ' . $source);
         return;
     }
-
-    public static function recreateDatabase(string $charset)
-    {
-        TestEnv::teardownDB();
-
-        $oldCharset = OA_DB::$DEFAULT_CHARSET;
-        OA_DB::$DEFAULT_CHARSET = $charset;
-
-        TestEnv::setupDB();
-
-        OA_DB::$DEFAULT_CHARSET = $oldCharset;
-    }
-
-
-    public static function recreateDatabaseAsLatin1OnMysql()
-    {
-        if ('pgsql' === $GLOBALS['_MAX']['CONF']['database']['type']) {
-            return;
-        }
-
-        self::recreateDatabase('latin1');
-    }
 }

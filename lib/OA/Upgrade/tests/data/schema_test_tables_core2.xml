@@ -2152,7 +2152,7 @@
    <field>
     <name>domain_name</name>
     <type>openads_varchar</type>
-    <length>255</length>
+    <length>245</length>
     <notnull>true</notnull>
     <default></default>
    </field>
@@ -3195,7 +3195,7 @@
    <field>
     <name>preference</name>
     <type>openads_varchar</type>
-    <length>255</length>
+    <length>245</length>
     <notnull>true</notnull>
     <default></default>
    </field>
@@ -3241,7 +3241,7 @@
    <field>
     <name>preference</name>
     <type>openads_varchar</type>
-    <length>255</length>
+    <length>245</length>
     <notnull>true</notnull>
     <default></default>
    </field>

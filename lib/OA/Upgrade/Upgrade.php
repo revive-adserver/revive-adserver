@@ -209,15 +209,94 @@ class OA_Upgrade
      */
     public function initDatabaseParameters($aConfig)
     {
-        // Set charset information
+        // Set charset information, which must never be empty: the default charset of the
+        // connections could change when the database server is upgraded
         $oDbc = OA_DB_Charset::factory($this->oDbh);
-        $charset = $oDbc->getConfigurationValue(false);
+        $charset = $this->fixedCharset ?? $oDbc->getConfigurationValue(false);
         $aConfig['databaseCharset'] = [
             'checkComplete' => true,
             'clientCharset' => $charset ?: '',
         ];
 
+        // Use it for the current connection too
+        $result = $oDbc->setClientCharset($charset);
+        if (PEAR::isError($result)) {
+            $this->oLogger->logWarning($result->getMessage());
+        }
+
         return $aConfig;
+    }
+
+    /** The client charset required by the existing data, when the configured one is wrong */
+    private ?string $fixedCharset = null;
+
+    /**
+     * Check if the existing data is going to be displayed properly, using the client charset of
+     * the upgraded installation. When there is a suggestion, upgrading is going to use it
+     *
+     * @return array{status: string, suggestion: ?string, samples: string[]}|null Null if there's nothing wrong
+     */
+    public function checkDataCharset(): ?array
+    {
+        if (!$this->oDbh && !$this->initDatabaseConnection()) {
+            return null;
+        }
+
+        $oCharset = OA_DB_Charset::factory($this->oDbh);
+
+        $charset = $oCharset->getConfigurationValue(false);
+        if ($charset && PEAR::isError($oCharset->setClientCharset($charset))) {
+            return null;
+        }
+
+        $aCheck = $oCharset->checkData();
+
+        if (!in_array($aCheck['status'], [OA_DB_Charset::DATA_WRONG, OA_DB_Charset::DATA_MIXED], true)) {
+            return null;
+        }
+
+        // Only the names that aren't displayed properly
+        $aCheck['samples'] = array_values(array_filter($aCheck['samples'], static fn(string $name): bool => !OA_DB_Charset::isReadable($name)));
+
+        return $aCheck;
+    }
+
+    /**
+     * Find out which client charset is required if it's not in the configuration yet,
+     * otherwise just check that it looks right. The data is never converted.
+     */
+    protected function upgradeCharset(): void
+    {
+        $isDetected = empty($GLOBALS['_MAX']['CONF']['databaseCharset']['clientCharset']);
+
+        // Existing names that are only readable using another charset
+        $this->fixedCharset = $this->checkDataCharset()['suggestion'] ?? null;
+
+        // The configuration in memory must not be changed here: _upgradeConfig() gets the same
+        // value and saves it, but only what differs from memory is written to the file
+        $clientCharset = $this->initDatabaseParameters([])['databaseCharset']['clientCharset'];
+        if (null !== $this->fixedCharset) {
+            $this->oLogger->logOnly("Client charset changed to '{$clientCharset}': the existing data was not displayed properly");
+
+            return;
+        }
+
+        if ($isDetected) {
+            $this->oLogger->logOnly("Client charset set to '{$clientCharset}'");
+        }
+
+        $aTables = OA_DB_Charset::factory($this->oDbh)->getTablesCharset();
+        if (null === $aTables) {
+            return;
+        }
+
+        if ($this->oDbh->dbsyntax === 'pgsql' && 'UTF8' !== $aTables['charset']) {
+            $this->oLogger->logWarning("The encoding of the PostgreSQL database should be UTF8, not {$aTables['charset']}");
+        }
+
+        if (!OA_DB_Charset::isMatching($clientCharset, $aTables['charset'])) {
+            $this->oLogger->logWarning("The client charset is '{$clientCharset}', but the tables are using '{$aTables['charset']}'");
+        }
     }
 
     /**
@@ -751,6 +830,15 @@ class OA_Upgrade
             return false;
         }
 
+        if ($this->oDbh->dbsyntax === 'pgsql') {
+            $encoding = OA_DB_Charset::factory($this->oDbh)->getDatabaseCharset();
+            if ('UTF8' !== $encoding) {
+                $this->oLogger->logError("The encoding of the PostgreSQL database must be UTF8, not {$encoding}");
+                $this->_dropDatabase();
+                return false;
+            }
+        }
+
         $aConfig = $this->initDatabaseParameters($aConfig);
 
         if (!$this->createCoreTables()) {
@@ -1001,6 +1089,8 @@ class OA_Upgrade
             $this->oLogger->logError('Insufficient database permissions or incorrect database settings');
             return false;
         }
+        // The charset has to be known before any table is created
+        $this->upgradeCharset();
         // first deal with each of the packages in the list
         // that was compiled during detection
         if (count($this->aPackageList) > 0) {

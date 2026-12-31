@@ -6,6 +6,7 @@ use RV\Admin\Install\RedirectException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Exception\RuntimeException;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -61,6 +62,8 @@ class UpgradeCommand extends AbstractInstallerCommand
             $this->oController->getPreviousVersion(),
         ));
 
+        $this->showCharsetWarning();
+
         $question = "Continue with the upgrade?";
 
         if (!$this->askQuestion($input, $output, $question)) {
@@ -78,6 +81,31 @@ class UpgradeCommand extends AbstractInstallerCommand
         $this->showAdminUrl();
 
         return Command::SUCCESS;
+    }
+
+    private function showCharsetWarning(): void
+    {
+        $aCheck = $this->oController->checkDataCharset();
+
+        if (null === $aCheck) {
+            return;
+        }
+
+        $this->output->writeln('<error>Some of the existing data is not displayed properly:</error>');
+        foreach ($aCheck['samples'] as $sample) {
+            $this->output->writeln(' * ' . OutputFormatter::escape(mb_scrub($sample, 'UTF-8')));
+        }
+
+        if (null !== $aCheck['suggestion']) {
+            $this->output->writeln("The upgrade is going to fix it, by setting <info>clientCharset</info> to <info>{$aCheck['suggestion']}</info> in the configuration file");
+
+            return;
+        }
+
+        $this->output->writeln([
+            'It was probably stored using different encodings: the upgrade is not going to repair it',
+            'After the upgrade, run <info>scripts/console convert-charset</info> for instructions. The command is experimental',
+        ]);
     }
 
     private function runLogin(string $username, string $password): void

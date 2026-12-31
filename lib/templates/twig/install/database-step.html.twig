@@ -11,14 +11,33 @@ Installer: the database settings, or the database being upgraded
 (InstallController::databaseAction()). rv-admin-install.js shows the
 advanced settings and keeps the socket and port fields in step with the
 database type (data-rv-install-db).
+
+  charsetCheck  null, or what's wrong with the encoding of the existing data
+                (OA_Upgrade::checkDataCharset())
 #}
 {% extends 'install/_step.html.twig' %}
+{% import 'layout/_icons.html.twig' as icons %}
 
 {% block title %}{{ t(isUpgrade ? 'DbUpgradeTitle' : 'DbSetupTitle') }}{% endblock %}
 
 {% block intro %}<p class="mt-2 text-base-content/80">{{ t_html(isUpgrade ? 'DbUpgradeIntro' : 'DbSetupIntro') }}</p>{% endblock %}
 
 {% block content %}
+{% if charsetCheck|default(null) %}
+<div class="alert alert-warning alert-soft mb-6 items-start" role="alert">
+  {{ icons.svg('warning', 'size-5 shrink-0') }}
+  <div class="flex min-w-0 flex-col gap-1">
+    <p class="font-semibold">{{ t('DbCharsetWarning') }}</p>
+    <p>{{ charsetCheck.suggestion ? t_html('DbCharsetWrong', [charsetCheck.suggestion]) : t_html('DbCharsetMixed') }}</p>
+    {% if not charsetCheck.suggestion %}<p>{{ t_html('DbCharsetInstructions') }}</p>{% endif %}
+    {% if charsetCheck.samples %}
+    <ul class="list-disc ps-5">
+      {% for sample in charsetCheck.samples %}<li class="break-all">{{ sample }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
 <div data-rv-install-db{% if form.frozen or isUpgrade %} data-rv-install-frozen{% endif %}>
 {% include 'form/form.html.twig' with {form: form} only %}
 </div>

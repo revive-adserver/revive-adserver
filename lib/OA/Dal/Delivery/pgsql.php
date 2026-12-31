@@ -49,6 +49,11 @@ function OA_Dal_Delivery_connect($database = 'database')
     $dbParams[] = empty($dbConf['username']) ? '' : 'user=' . $dbConf['username'];
     $dbParams[] = empty($dbConf['password']) ? '' : 'password=' . $dbConf['password'];
     $dbParams[] = empty($dbConf['name']) ? '' : 'dbname=' . $dbConf['name'];
+    if (!empty($conf['databaseCharset']['checkComplete']) && !empty($conf['databaseCharset']['clientCharset'])) {
+        // Set the charset while connecting, without an extra query
+        $dbParams[] = "client_encoding='" . addcslashes($conf['databaseCharset']['clientCharset'], "'\\") . "'";
+    }
+
     $dbLink = $dbConf['persistent'] ? @pg_pconnect(implode(' ', $dbParams)) : @pg_connect(implode(' ', $dbParams));
 
     if (!$dbLink) {
@@ -60,10 +65,6 @@ function OA_Dal_Delivery_connect($database = 'database')
 
     if (!empty($conf['databasePgsql']['schema'])) {
         @pg_query($dbLink, "SET search_path='{$conf['databasePgsql']['schema']}'");
-    }
-
-    if (!empty($conf['databaseCharset']['checkComplete']) && !empty($conf['databaseCharset']['clientCharset'])) {
-        @pg_client_encoding($dbLink);
     }
 
     if ('database' === $database) {

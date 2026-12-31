@@ -110,6 +110,49 @@ class DeliveryDBTest extends TestCase
     }
 
     /**
+     * The configured charset must be used, by both the server and the client library
+     */
+    public function test_OA_Dal_Delivery_connect_charset(): void
+    {
+        $aCharsetConf = $GLOBALS['_MAX']['CONF']['databaseCharset'];
+        $persistent = $GLOBALS['_MAX']['CONF']['database']['persistent'];
+        $aLinks = [
+            'ADMIN_DB_LINK' => $GLOBALS['_MAX']['ADMIN_DB_LINK'] ?? null,
+            'RAW_DB_LINK' => $GLOBALS['_MAX']['RAW_DB_LINK'] ?? null,
+        ];
+
+        $isPgsql = $this->oDbh->dbsyntax === 'pgsql';
+        $aCharsets = $isPgsql
+            ? ['UTF8' => 'UTF8', 'LATIN1' => 'LATIN1']
+            : ['latin1' => 'latin1', 'utf8mb4' => 'utf8mb4', 'utf8mb3' => 'utf8'];
+
+        try {
+            // Persistent connections keep the charset they were last using. They can't be closed
+            // though, and PostgreSQL doesn't allow cloning databases that are in use
+            foreach ($isPgsql ? [false] : [false, true] as $isPersistent) {
+                $GLOBALS['_MAX']['CONF']['database']['persistent'] = $isPersistent;
+                foreach ($aCharsets as $charset => $expected) {
+                    unset($GLOBALS['_MAX']['ADMIN_DB_LINK']);
+                    $GLOBALS['_MAX']['CONF']['databaseCharset'] = ['checkComplete' => true, 'clientCharset' => $charset];
+
+                    $dbLink = OA_Dal_Delivery_connect();
+                    $res = OA_Dal_Delivery_query($isPgsql ? 'SHOW client_encoding' : 'SELECT @@character_set_client');
+                    $server = current(OA_Dal_Delivery_fetchAssoc($res));
+
+                    $this->assertEquals($expected, $isPgsql ? pg_client_encoding($dbLink) : mysqli_character_set_name($dbLink));
+                    $this->assertEquals($expected, 'utf8mb3' === $server ? 'utf8' : $server);
+                }
+            }
+        } finally {
+            $GLOBALS['_MAX']['CONF']['databaseCharset'] = $aCharsetConf;
+            $GLOBALS['_MAX']['CONF']['database']['persistent'] = $persistent;
+            foreach ($aLinks as $name => $link) {
+                $GLOBALS['_MAX'][$name] = $link;
+            }
+        }
+    }
+
+    /**
      * executes a sql query
      *
      */

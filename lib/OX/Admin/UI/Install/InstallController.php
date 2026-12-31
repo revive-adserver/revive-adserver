@@ -369,6 +369,11 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
             }
         }
 
+        //let the user know if the text is garbled, before anything is changed
+        if ($isUpgrade && !$oForm->isSubmitted()) {
+            $this->setModelProperty('charsetCheck', $oUpgrader->checkDataCharset());
+        }
+
         $loaderMessage = $isUpgrade
             ? $GLOBALS['strDbProgressMessageUpgrade']
             : $GLOBALS['strDbProgressMessageInstall'];

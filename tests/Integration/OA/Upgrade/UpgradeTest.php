@@ -23,8 +23,11 @@ use OA_UpgradePackageParser;
 use OA_Version_Controller;
 use OA_DB_Upgrade;
 use OA_Dal_ApplicationVariables;
+use OA_DB_Charset;
 use stdClass;
+use OA_DB;
 use OA_Dal;
+use ReflectionMethod;
 use RV\Manager\PasswordManager;
 use OA_Preferences;
 use DataGenerator;
@@ -715,6 +718,92 @@ class UpgradeTest extends TestCase
     public function test_upgradeExecute(): void
     {
         $this->markTestIncomplete('Not implemented');
+    }
+
+    public function test_upgradeCharset(): void
+    {
+        $aCharsetConf = $GLOBALS['_MAX']['CONF']['databaseCharset'];
+
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->initDatabaseConnection();
+
+        $oLogger = $this->createMock(OA_UpgradeLogger::class);
+        $oLogger->expects($this->once())->method('logWarning')->with($this->stringContains('LATIN1'));
+        $oUpgrade->oLogger = $oLogger;
+
+        $upgradeCharset = new ReflectionMethod($oUpgrade, 'upgradeCharset');
+
+        try {
+            // Not set: detected, and never left empty
+            $GLOBALS['_MAX']['CONF']['databaseCharset'] = ['checkComplete' => true, 'clientCharset' => ''];
+            $upgradeCharset->invoke($oUpgrade);
+            $aCharset = $oUpgrade->initDatabaseParameters([])['databaseCharset'];
+            $this->assertTrue($aCharset['checkComplete']);
+            $this->assertStringStartsWith('utf8', strtolower($aCharset['clientCharset']));
+            // Or it would never be written to the configuration file
+            $this->assertSame('', $GLOBALS['_MAX']['CONF']['databaseCharset']['clientCharset']);
+
+            // Set to something else: kept, with a warning
+            $GLOBALS['_MAX']['CONF']['databaseCharset']['clientCharset'] = 'LATIN1';
+            $upgradeCharset->invoke($oUpgrade);
+            $this->assertEquals('LATIN1', $GLOBALS['_MAX']['CONF']['databaseCharset']['clientCharset']);
+        } finally {
+            $GLOBALS['_MAX']['CONF']['databaseCharset'] = $aCharsetConf;
+            OA_DB::setCharset($oUpgrade->oDbh);
+        }
+    }
+
+    public function test_checkDataCharset(): void
+    {
+        $aCharsetConf = $GLOBALS['_MAX']['CONF']['databaseCharset'];
+
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->initDatabaseConnection();
+        $prefix = $GLOBALS['_MAX']['CONF']['table']['prefix'];
+        $addClient = static function (string $name) use ($oUpgrade, $prefix): void {
+            $doClients = OA_Dal::factoryDO('clients');
+            $doClients->clientname = $name;
+            DataGenerator::generateOne($doClients);
+        };
+
+        try {
+            $GLOBALS['_MAX']['CONF']['databaseCharset'] = ['checkComplete' => true, 'clientCharset' => 'utf8'];
+
+            $this->assertNull($oUpgrade->checkDataCharset());
+
+            $addClient('Perché');
+            $this->assertNull($oUpgrade->checkDataCharset());
+
+            // Everything encoded twice
+            $oUpgrade->oDbh->exec("UPDATE {$prefix}clients SET clientname = 'PerchÃ©'");
+            $aCheck = $oUpgrade->checkDataCharset();
+            $this->assertSame(OA_DB_Charset::DATA_WRONG, $aCheck['status']);
+            $this->assertSame('latin1', strtolower($aCheck['suggestion']));
+            $this->assertSame(['PerchÃ©'], $aCheck['samples']);
+
+            // Fixed when upgrading. The configuration in memory is changed only when saving it
+            $upgradeCharset = new ReflectionMethod($oUpgrade, 'upgradeCharset');
+            $upgradeCharset->invoke($oUpgrade);
+            $this->assertSame('latin1', strtolower($oUpgrade->initDatabaseParameters([])['databaseCharset']['clientCharset']));
+            $this->assertSame('utf8', $GLOBALS['_MAX']['CONF']['databaseCharset']['clientCharset']);
+            $this->assertSame('Perché', $oUpgrade->oDbh->queryOne("SELECT clientname FROM {$prefix}clients"));
+
+            // Just some of it
+            OA_DB::setCharset($oUpgrade->oDbh);
+            $addClient('Müller');
+            $aCheck = $oUpgrade->checkDataCharset();
+            $this->assertSame(OA_DB_Charset::DATA_MIXED, $aCheck['status']);
+            $this->assertNull($aCheck['suggestion']);
+            $this->assertSame(['PerchÃ©'], $aCheck['samples']);
+
+            // Nothing to fix it with
+            $upgradeCharset->invoke($oUpgrade);
+            $this->assertSame('utf8', $oUpgrade->initDatabaseParameters([])['databaseCharset']['clientCharset']);
+        } finally {
+            $GLOBALS['_MAX']['CONF']['databaseCharset'] = $aCharsetConf;
+            OA_DB::setCharset($oUpgrade->oDbh);
+            DataGenerator::cleanUp(['clients']);
+        }
     }
 
     public function test_upgradeClearsUpdateCacheAfterSuccess(): void

@@ -13,6 +13,8 @@ All notable changes to Revive Adserver will be documented in this file.
 - API v2 can read and set the types added by plugins, with the new `extZoneType` field of zones and `extBannerType` field of banners ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
 - Plugins can tell API v2 which fields their zone and banner types need, with `RV\Extension\Api\ApiFieldsInterface` and a class whose properties have the constraints of `symfony/validator`. They are read and set with the new `extFields` field, and `ox.getZoneTypes` and `ox.getBannerTypes` list them. Video ads (inline, overlay and network) and HTML5 banners can now be created through the API. Types that don't implement the interface can't be set ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878), [#899](https://github.com/revive-adserver/revive-adserver/issues/899))
 - Support for -alphaN, -betaN and -rcN pre-release versions
+- An experimental `convert-charset` console command, to convert existing MySQL and MariaDB databases to utf8mb4. Banners are delivered during the conversion, and the original tables are kept as a backup. The `--repair` option can also fix text that was stored using different charsets, on PostgreSQL too ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
+- Upgrades warn if the existing names are not displayed properly. When a different `clientCharset` is enough to fix them, it is set automatically ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
 
 ### Changed
 
@@ -28,6 +30,8 @@ All notable changes to Revive Adserver will be documented in this file.
 - The script that logs the video events is now `deliveryLog:oxLogVast:vastEvent` instead of `videoAds:vastEvent`. The old name still works, for the video tags already loaded or cached ([#1879](https://github.com/revive-adserver/revive-adserver/issues/1879))
 - The tests moved from SimpleTest to PHPUnit, and run in parallel in CI. SimpleTest stays until 7.1 for the tests of third-party plugins ([#1851](https://github.com/revive-adserver/revive-adserver/issues/1851))
 - The contact, email and URL of a website are now optional ([#776](https://github.com/revive-adserver/revive-adserver/issues/776), [#777](https://github.com/revive-adserver/revive-adserver/issues/777))
+- New installations always use utf8mb4 on MySQL and MariaDB, whatever the default charset of the database is, and require a UTF8 database on PostgreSQL ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
+- The Encoding maintenance page no longer converts data: it now checks if the existing names are displayed properly and, if not, suggests the encoding to use ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
 
 ### Deprecated
 
@@ -66,6 +70,9 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Changing the status of a conversion no longer recalculates the revenue of every banner with statistics in the same hour. For campaigns paid per conversion, an approved conversion adds the current price to its own banner, and a rejected one takes off the average recorded in that hour ([#1863](https://github.com/revive-adserver/revive-adserver/issues/1863))
 - Editing an HTML or text banner through the API no longer resets its type to the generic one, when it was added by another plugin ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
 - Changing the size or type of zones and banners through the API now updates their links, as the user interface does ([#926](https://github.com/revive-adserver/revive-adserver/issues/926))
+- The charset of the database connection is now found by looking at the tables and saved when upgrading, instead of depending on the defaults of the server: moving an old latin1 installation to MySQL 8 no longer garbles its text. Existing data is not converted ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
+- Tables added by upgrades and plugins use the same charset and collation as the existing ones ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
+- The delivery engine now applies the configured charset on PostgreSQL ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
 
 ## [6.1.2]
 

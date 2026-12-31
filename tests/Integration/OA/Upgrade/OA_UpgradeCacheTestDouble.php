@@ -34,6 +34,8 @@ class OA_UpgradeCacheTestDouble extends OA_Upgrade
         return false;
     }
 
+    protected function upgradeCharset(): void {}
+
     protected function upgradeVersionStamp($timing)
     {
         return true;

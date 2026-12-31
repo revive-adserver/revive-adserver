@@ -57,6 +57,17 @@ class CliInstallController extends \OX_Admin_UI_Install_InstallController
         return $oUpgrade->getProductApplicationVersion();
     }
 
+    /**
+     * @return array{status: string, suggestion: ?string, samples: string[]}|null Null if there's nothing wrong
+     */
+    public function checkDataCharset(): ?array
+    {
+        $oUpgrade = new OA_Upgrade();
+        $oUpgrade->canUpgradeOrInstall();
+
+        return $oUpgrade->checkDataCharset();
+    }
+
     public function process($request)
     {
         OA_Upgrade::clearCanUpgradeOrInstall();
