@@ -98,3 +98,19 @@ $GLOBALS['strAndPlain'] = "a";
 
 
 // Users
+
+// Login blocks
+$GLOBALS['strLoginBlocks'] = "Blokovaná přihlášení";
+$GLOBALS['strLoginBlocksExplanation'] = "Uživatelé a IP adresy dočasně zablokované kvůli příliš mnoha neúspěšným přihlášením. Limity lze změnit v nastavení zabezpečení.
+Odblokování zároveň vynuluje počet neúspěšných přihlášení.";
+$GLOBALS['strLoginBlocksUsers'] = "Blokovaní uživatelé";
+$GLOBALS['strLoginBlocksIps'] = "Blokované IP adresy";
+$GLOBALS['strLoginBlocksNone'] = "Žádné";
+$GLOBALS['strLoginBlocksIp'] = "IP adresa";
+$GLOBALS['strLoginBlocksUnknownUser'] = "(neexistující jméno)";
+$GLOBALS['strLoginBlocksFrom'] = "Blokováno od";
+$GLOBALS['strLoginBlocksTo'] = "Do";
+$GLOBALS['strLoginBlocksRejected'] = "Odmítnuto pokusů";
+$GLOBALS['strLoginBlocksRelease'] = "Odblokovat";
+$GLOBALS['strLoginBlocksReleased'] = "Blokace byla zrušena.";
+$GLOBALS['strLoginBlocksNotFound'] = "Blokace už předtím skončila.";

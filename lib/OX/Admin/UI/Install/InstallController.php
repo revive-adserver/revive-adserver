@@ -314,7 +314,7 @@ class OX_Admin_UI_Install_InstallController extends OX_Admin_UI_Controller_BaseC
             if (!OA_Upgrade_Login::checkLogin()) {
                 $this->setModelProperty(
                     'aMessages',
-                    ['error' => [$GLOBALS['strUsernameOrPasswordWrong']]],
+                    ['error' => [OA_Upgrade_Login::getFailureMessage()]],
                 );
             } else {
                 $oWizard->markStepAsCompleted();

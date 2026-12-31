@@ -68,6 +68,7 @@ function maintenance_goto_section()
             echo "<option value='menus'" . ($subSection == 'menus' ? ' selected' : '') . ">" . $GLOBALS['strMenus'] . "</option>";
             echo "<option value='plugins'" . ($subSection == 'plugins' ? ' selected' : '') . ">" . $GLOBALS['strPlugins'] . "</option>";
             echo "<option value='security'" . ($subSection == 'security' ? ' selected' : '') . ">" . $GLOBALS['strSecurity'] . "</option>";
+            echo "<option value='login-blocks'" . ($subSection == 'login-blocks' ? ' selected' : '') . ">" . $GLOBALS['strLoginBlocks'] . "</option>";
             echo "<option value='user-passwords'" . ($subSection == 'user-passwords' ? ' selected' : '') . ">" . $GLOBALS['strUserPasswords'] . "</option>";
         }
     }

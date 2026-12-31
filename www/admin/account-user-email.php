@@ -53,7 +53,7 @@ if (isset($_POST['submitok']) && $_POST['submitok'] == 'true') {
 
     // Check password
     if (!isset($pw) || !$oPlugin->checkPassword(OA_Permission::getUsername(), $pw)) {
-        $aErrormessage[0][] = $GLOBALS['strPasswordWrong'];
+        $aErrormessage[0][] = $oPlugin->getFailureMessage($GLOBALS['strPasswordWrong']);
     }
     if (isset($pw) && strlen($pw)) {
         if (!strlen($pw) || strstr("\\", (string) $pw)) {

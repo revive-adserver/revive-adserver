@@ -47,7 +47,7 @@ if (isset($_POST['submitok']) && $_POST['submitok'] == 'true') {
 
     // Check password
     if (!isset($pwold) || !$oPlugin->checkPassword(OA_Permission::getUsername(), $pwold)) {
-        $aErrormessage[0][] = $GLOBALS['strPasswordWrong'];
+        $aErrormessage[0][] = $oPlugin->getFailureMessage($GLOBALS['strPasswordWrong']);
     }
 
     $auth = new Plugins_Authentication();

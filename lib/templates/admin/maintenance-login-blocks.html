@@ -1,0 +1,47 @@
+{*<!--
+
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+-->*}
+<br />
+{foreach from=$intro item=paragraph}
+<p>{$paragraph|escape}</p>
+{/foreach}
+<form method="post" action="maintenance-login-blocks.php">
+  <input type="hidden" name="token" value="{$token|escape}" />
+  {foreach from=$groups item=group}
+  <h3>{$group.title|escape}</h3>
+  <div class="tableWrapper">
+    <table cellspacing="0" summary="">
+      <thead>
+        <tr>
+          <th class="first">{$group.label|escape}</th>
+          <th>{t str=LoginBlocksFrom}</th>
+          <th>{t str=LoginBlocksTo}</th>
+          <th>{t str=LoginBlocksRejected}</th>
+          <th class="last">&nbsp;</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$group.blocks item=block}
+        <tr class="{cycle values='dark,light'}">
+          <td>{if $group.type == 'ip'}{$block.subject|escape}{elseif $block.username !== null}{$block.username|escape}{else}{t str=LoginBlocksUnknownUser}{/if}</td>
+          <td>{$block.created|utc_to_local}</td>
+          <td>{$block.expires|utc_to_local}</td>
+          <td>{$block.rejected|escape}</td>
+          <td class="last"><button type="submit" name="release" value="{$block.login_block_id|escape}">{t str=LoginBlocksRelease}</button></td>
+        </tr>
+        {foreachelse}
+        <tr class="dark"><td colspan="5">{t str=LoginBlocksNone}</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+  {/foreach}
+</form>

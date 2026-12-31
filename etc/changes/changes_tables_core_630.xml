@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<?xml-stylesheet type="text/xsl" href="xsl/mdb2_changeset.xsl"?>
+<instructionset>
+  <name>openads</name>
+  <version>630</version>
+  <comments>Add the login attempts and the login blocks</comments>
+  <constructive>
+    <changeset>
+      <name>openads</name>
+      <version>630</version>
+      <add>
+        <table>
+          <name>login_attempts</name>
+          <was>login_attempts</was>
+        </table>
+        <table>
+          <name>login_blocks</name>
+          <was>login_blocks</was>
+        </table>
+      </add>
+    </changeset>
+  </constructive>
+  <destructive>
+    <changeset>
+      <name>openads</name>
+      <version>630</version>
+    </changeset>
+  </destructive>
+</instructionset>

@@ -182,6 +182,7 @@ $GLOBALS['strPassword'] = "Heslo";
 $GLOBALS['strPasswordRepeat'] = "Zopakujte heslo";
 $GLOBALS['strAccessDenied'] = "Přístup odepřen";
 $GLOBALS['strUsernameOrPasswordWrong'] = "Uživatelské jméno nebo heslo nejsou správné. Opakujte akci.";
+$GLOBALS['strTooManyLoginAttempts'] = "Příliš mnoho neúspěšných pokusů o přihlášení. Zkuste to později.";
 $GLOBALS['strPasswordWrong'] = "Toto není správné heslo";
 $GLOBALS['strDuplicateClientName'] = "Zadané uživatelské jméno již existuje. Prosím zadejte jiné jméno.";
 $GLOBALS['strInvalidPassword'] = "Zadané heslo je špatné. Prosím zadejte jiné heslo.";

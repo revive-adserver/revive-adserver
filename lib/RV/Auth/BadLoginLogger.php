@@ -28,12 +28,17 @@ class BadLoginLogger
             return;
         }
 
+        // The address set here comes from headers that anyone can send, don't
+        // leave it to the code that needs one it can trust (ClientIpResolver)
+        $aServer = $_SERVER;
         MAX_remotehostSetRealIpAddress();
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $_SERVER = $aServer;
 
-        if (empty($_SERVER['REMOTE_ADDR'])) {
+        if (empty($ip)) {
             return;
         }
 
-        @file_put_contents($this->logPath, gmdate('U') . ": " . $_SERVER['REMOTE_ADDR'] . "\n", FILE_APPEND);
+        @file_put_contents($this->logPath, gmdate('U') . ": " . $ip . "\n", FILE_APPEND);
     }
 }

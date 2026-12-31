@@ -42,6 +42,14 @@ if ($oSettings->isFormSubmitted()) {
     $aElements += [
         'security_passwordMinLength' => ['security' => 'passwordMinLength'],
         'security_badLoginLogPath' => ['security' => 'badLoginLogPath'],
+        'security_loginUserMaxFailures' => ['security' => 'loginUserMaxFailures'],
+        'security_loginUserWindow' => ['security' => 'loginUserWindow'],
+        'security_loginUserBlockTime' => ['security' => 'loginUserBlockTime'],
+        'security_loginIpMaxFailures' => ['security' => 'loginIpMaxFailures'],
+        'security_loginIpWindow' => ['security' => 'loginIpWindow'],
+        'security_loginIpBlockTime' => ['security' => 'loginIpBlockTime'],
+        'security_loginKnownIpDays' => ['security' => 'loginKnownIpDays'],
+        'security_trustedProxies' => ['security' => 'trustedProxies'],
         'security_allowLinkingExistingUsers' => [
             'security' => 'allowLinkingExistingUsers',
             'bool' => true,
@@ -83,8 +91,24 @@ if ($oSettings->isFormSubmitted()) {
         'log_paramsUsername' => ['log' => 'paramsUsername'],
         'log_paramsPassword' => ['log' => 'paramsPassword'],
     ];
+    // Check the login limits: an invalid value would silently be replaced by the default one
+    $aInvalid = [];
+    foreach (array_keys(\RV\Auth\LoginRateLimiter::SETTINGS) as $setting) {
+        $value = $_POST["security_{$setting}"] ?? null;
+        if (null !== $value && !\RV\Auth\LoginRateLimiter::isValidSetting($setting, $value)) {
+            $aInvalid[] = $GLOBALS['strSecurityL' . substr($setting, 1)];
+        }
+    }
+    foreach (\RV\Auth\ClientIpResolver::parseProxies((string) ($_POST['security_trustedProxies'] ?? '')) as $proxy) {
+        if (!\RV\Auth\ClientIpResolver::isValidProxy($proxy)) {
+            $aInvalid[] = $proxy;
+        }
+    }
+    foreach ($aInvalid as $invalid) {
+        $aErrormessage[0][] = sprintf($GLOBALS['strSecurityInvalidSetting'], htmlspecialchars($invalid));
+    }
     // Save the settings!
-    $result = $oSettings->processSettingsFromForm($aElements);
+    $result = $aInvalid === [] && $oSettings->processSettingsFromForm($aElements);
     if ($result) {
         // Queue confirmation message
         $setPref = $oOptions->getSettingsPreferences($prefSection);
@@ -100,7 +124,9 @@ if ($oSettings->isFormSubmitted()) {
     }
     // Could not write the settings configuration file, store this
     // error message and continue
-    $aErrormessage[0][] = $strUnableToWriteConfig;
+    if ($aInvalid === []) {
+        $aErrormessage[0][] = $strUnableToWriteConfig;
+    }
 }
 
 // Set the correct section of the settings pages and display the drop-down menu
@@ -133,6 +159,85 @@ $aSettings = [
                 'type' => 'text',
                 'name' => 'security_badLoginLogPath',
                 'text' => $strSecurityBadLoginPath,
+                'size' => 35,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_loginUserMaxFailures',
+                'text' => $strSecurityLoginUserMaxFailures,
+                'check' => 'wholeNumber',
+                'size' => 10,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_loginUserWindow',
+                'text' => $strSecurityLoginUserWindow,
+                'check' => 'wholeNumber',
+                'size' => 10,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_loginUserBlockTime',
+                'text' => $strSecurityLoginUserBlockTime,
+                'check' => 'wholeNumber',
+                'size' => 10,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_loginIpMaxFailures',
+                'text' => $strSecurityLoginIpMaxFailures,
+                'check' => 'wholeNumber',
+                'size' => 10,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_loginIpWindow',
+                'text' => $strSecurityLoginIpWindow,
+                'check' => 'wholeNumber',
+                'size' => 10,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_loginIpBlockTime',
+                'text' => $strSecurityLoginIpBlockTime,
+                'check' => 'wholeNumber',
+                'size' => 10,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_loginKnownIpDays',
+                'text' => $strSecurityLoginKnownIpDays,
+                'check' => 'wholeNumber',
+                'size' => 10,
+            ],
+            [
+                'type' => 'break',
+            ],
+            [
+                'type' => 'text',
+                'name' => 'security_trustedProxies',
+                'text' => $strSecurityTrustedProxies,
                 'size' => 35,
             ],
             [

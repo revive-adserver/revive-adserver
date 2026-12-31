@@ -120,6 +120,15 @@ $GLOBALS['strSecuritySettings'] = "Security Settings";
 $GLOBALS['strSecurityPasswordMinLength'] = "Password minimum length";
 $GLOBALS['strSecurityBadLoginPath'] = "Log file for bad logins";
 $GLOBALS['strSecurityAllowLinkingExistingUsers'] = "Allow managers to link existing users (not safe on shared instances)";
+$GLOBALS['strSecurityLoginUserMaxFailures'] = "Failed logins before a user is blocked, from any IP address (0 = no limit)";
+$GLOBALS['strSecurityLoginUserWindow'] = "Period in which the failed logins of a user are counted (minutes)";
+$GLOBALS['strSecurityLoginUserBlockTime'] = "How long a user is blocked (minutes)";
+$GLOBALS['strSecurityLoginIpMaxFailures'] = "Failed logins before an IP address is blocked, for any user (0 = no limit)";
+$GLOBALS['strSecurityLoginIpWindow'] = "Period in which the failed logins from an IP address are counted (minutes)";
+$GLOBALS['strSecurityLoginIpBlockTime'] = "How long an IP address is blocked (minutes)";
+$GLOBALS['strSecurityLoginKnownIpDays'] = "Days in which a blocked user can still log in from an IP address they logged in from (0 = never)";
+$GLOBALS['strSecurityTrustedProxies'] = "IP addresses or CIDR ranges of the reverse proxies in front of the admin interface, comma separated";
+$GLOBALS['strSecurityInvalidSetting'] = "Invalid value: %s";
 
 // Audit Trail Settings
 $GLOBALS['strAuditTrailSettings'] = "Audit Trail Settings";

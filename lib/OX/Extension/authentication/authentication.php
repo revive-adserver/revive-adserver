@@ -36,6 +36,8 @@ class Plugins_Authentication extends OX_Component
 
     public $aValidationErrors = [];
 
+    private bool $isRateLimited = false;
+
     /**
      * Checks if credentials are passed and whether the plugin should carry on the authentication
      *
@@ -112,6 +114,23 @@ class Plugins_Authentication extends OX_Component
         // Username check is case-insensitive
         $username = strtolower($username);
 
+        $oRateLimiter = new \RV\Auth\LoginRateLimiter();
+        $loginAttempt = $oRateLimiter->begin($username, (new \RV\Auth\ClientIpResolver())->resolveSubject());
+        $this->isRateLimited = $loginAttempt->refused;
+
+        // Clean up old attempts, 1 out of 100 times, roughly
+        if (mt_rand(1, 100) == 42) {
+            $oRateLimiter->prune();
+        }
+
+        if ($this->isRateLimited) {
+            // Neither check the password nor wait: it would only keep the
+            // server busy
+            (new \RV\Auth\BadLoginLogger())->log();
+
+            return false;
+        }
+
         // Try to acquire an excusive advisory lock for the username
         $lock = $oLock->get('auth.' . md5($username));
 
@@ -137,6 +156,7 @@ class Plugins_Authentication extends OX_Component
             $doUser->fetch();
 
             if ($this->performPasswordCheck($doUser, $password, $allowMd5)) {
+                $oRateLimiter->succeed($loginAttempt);
                 $oLock->release();
 
                 return $doUser;
@@ -156,6 +176,25 @@ class Plugins_Authentication extends OX_Component
         $oLock->release();
 
         return false;
+    }
+
+    /**
+     * Whether the last checkPassword() call failed because of too many failed
+     * attempts, without checking the password
+     */
+    public function isRateLimited(): bool
+    {
+        return $this->isRateLimited;
+    }
+
+    /**
+     * The message explaining why the last checkPassword() call failed
+     *
+     * @param string $wrongPasswordMessage The message for a wrong password
+     */
+    public function getFailureMessage(string $wrongPasswordMessage): string
+    {
+        return $this->isRateLimited ? $GLOBALS['strTooManyLoginAttempts'] : $wrongPasswordMessage;
     }
 
     /**
