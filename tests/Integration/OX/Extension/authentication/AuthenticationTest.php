@@ -183,6 +183,45 @@ class AuthenticationTest extends TestCase
         }
     }
 
+    /**
+     * The command line upgrade has no IP address that a blocked administrator
+     * could be recognised by
+     */
+    public function testNoRateLimitOnTheCommandLine(): void
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $aServer = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 1;
+
+        foreach (['cli-user', 'cli-blocked-user'] as $username) {
+            $doUsers = OA_Dal::factoryDO('users');
+            $doUsers->username = $username;
+            $doUsers->password = PasswordManager::getPasswordHash('right');
+            DataGenerator::generateOne($doUsers);
+        }
+
+        try {
+            $this->assertFalse($this->oPlugin->checkPassword('cli-blocked-user', 'wrong'));
+            $this->assertFalse($this->oPlugin->checkPassword('cli-blocked-user', 'right'));
+            $this->assertTrue($this->oPlugin->isRateLimited());
+
+            unset($_SERVER['REMOTE_ADDR']);
+            $this->assertInstanceOf(DataObjects_Users::class, $this->oPlugin->checkPassword('cli-blocked-user', 'right'));
+            $this->assertFalse($this->oPlugin->isRateLimited());
+
+            // What happens there doesn't change the limits of the others
+            $this->assertFalse($this->oPlugin->checkPassword('cli-user', 'wrong'));
+            $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+            $this->assertInstanceOf(DataObjects_Users::class, $this->oPlugin->checkPassword('cli-user', 'right'));
+            $this->assertFalse($this->oPlugin->checkPassword('cli-blocked-user', 'right'));
+            $this->assertTrue($this->oPlugin->isRateLimited());
+        } finally {
+            $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+        }
+    }
+
     public function testdllValidation(): void
     {
         $dllUserMock = $this->createPartialMock(OA_Dll_User::class, ['raiseError']);
