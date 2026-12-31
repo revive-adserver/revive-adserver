@@ -11,8 +11,9 @@ The usernames and IP addresses blocked because of too many failed logins
 (maintenance-login-blocks.php), each with a button to unblock it. Besides the
 variables of maintenance/page.html.twig:
 
-  groups  list of {type: user or ip, title, label, blocks}: blocks is a list
-          of {login_block_id, subject, username, created, expires, rejected}
+  groups  list of {type: user or ip, title, label, blocks, total}: blocks is a
+          list of {login_block_id, subject, username, created, expires,
+          rejected}, total how many there are, as they might not all be listed
   token   the session token
 #}
 {% extends 'maintenance/page.html.twig' %}
@@ -42,6 +43,9 @@ variables of maintenance/page.html.twig:
         </tbody>
       </table>
     </div>
+    {% if group.total > group.blocks|length %}
+    <p class="border-t border-base-200 px-5 py-3 text-sm text-base-content/60">{{ t('LoginBlocksMore')|format(group.blocks|length, group.total) }}</p>
+    {% endif %}
   </section>
   {% endfor %}
 </form>

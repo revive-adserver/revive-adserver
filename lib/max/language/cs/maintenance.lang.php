@@ -119,3 +119,5 @@ $GLOBALS['strLoginBlocksRejected'] = "Odmítnuto pokusů";
 $GLOBALS['strLoginBlocksRelease'] = "Odblokovat";
 $GLOBALS['strLoginBlocksReleased'] = "Blokace byla zrušena.";
 $GLOBALS['strLoginBlocksNotFound'] = "Blokace už předtím skončila.";
+$GLOBALS['strLoginBlocksMore'] = "Zobrazeno jen %1\$s z celkem %2\$s.";
+$GLOBALS['strLoginBlocksError'] = "Blokace nelze načíst z databáze, takže se neúspěšná přihlášení nejspíš ani neomezují. Podrobnosti jsou v ladicím logu.";

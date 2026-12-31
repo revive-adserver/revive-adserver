@@ -74,6 +74,14 @@ class ClientIpResolverTest extends TestCase
         }
     }
 
+    public function testIsVerified(): void
+    {
+        $this->assertTrue(ClientIpResolver::isVerified('2.2.2.2'));
+        $this->assertTrue(ClientIpResolver::isVerified('2001:db8:1:2::/64'));
+        $this->assertFalse(ClientIpResolver::isVerified('?2.2.2.2'));
+        $this->assertFalse(ClientIpResolver::isVerified(''));
+    }
+
     /**
      * The users of a proxy that isn't set must not share the limit of its IP address
      */
@@ -84,7 +92,12 @@ class ClientIpResolverTest extends TestCase
         $public = ['REMOTE_ADDR' => '1.1.1.1', 'HTTP_X_FORWARDED_FOR' => '2.2.2.2'];
 
         $resolver = new ClientIpResolver([]);
-        $this->assertSame('', $resolver->resolveSubject($private));
+        $this->assertSame('?2.2.2.2', $resolver->resolveSubject($private));
+        $this->assertSame('?3.3.3.3', $resolver->resolveSubject(['HTTP_X_FORWARDED_FOR' => '2.2.2.2, 3.3.3.3'] + $private));
+        $this->assertSame('?3.3.3.3', $resolver->resolveSubject(['HTTP_X_FORWARDED_FOR' => '2.2.2.2, 3.3.3.3, 10.0.0.5'] + $private));
+        $this->assertSame('?10.0.0.5', $resolver->resolveSubject(['HTTP_X_FORWARDED_FOR' => '10.0.0.7, 10.0.0.5'] + $private));
+        $this->assertSame('?2001:db8:1:2::/64', $resolver->resolveSubject(['HTTP_X_FORWARDED_FOR' => '2001:db8:1:2:3::4'] + $private));
+        $this->assertSame('', $resolver->resolveSubject(['HTTP_X_FORWARDED_FOR' => 'unknown'] + $private));
         $this->assertSame('10.0.0.1', $resolver->getUntrustedProxy($private));
         $this->assertSame('1.1.1.1', $resolver->resolveSubject($public));
         $this->assertSame('1.1.1.1', $resolver->getUntrustedProxy($public));
