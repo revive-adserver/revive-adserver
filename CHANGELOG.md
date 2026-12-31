@@ -71,7 +71,11 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 
 ### Added
 
-- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise all the users share the limit of the proxy's IP address
+- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise its users are not limited by IP address, or all share the limit of the proxy if it has a public one
+
+### Changed
+
+- The log file for bad logins (`badLoginLogPath`) no longer has the IP address found in the headers of the request, which anyone can forge, unless they come from one of the `trustedProxies`. **If you use it with e.g. fail2ban behind a reverse proxy, set them before upgrading**, or the proxy might be blocked. Until they are set, the headers are still used if the request comes from a private IP address
 
 ## [6.1.2]
 

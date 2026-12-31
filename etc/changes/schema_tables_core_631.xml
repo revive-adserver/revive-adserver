@@ -4739,8 +4739,8 @@
     <name>success</name>
     <type>openads_smallint</type>
     <length>1</length>
-    <notnull>true</notnull>
-    <default>0</default>
+    <notnull>false</notnull>
+    <default></default>
    </field>
 
    <field>

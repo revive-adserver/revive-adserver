@@ -184,6 +184,31 @@ class OA_Auth
     }
 
     /**
+     * Tell administrators, once logged in, that they might be using a reverse
+     * proxy which has to be set to limit the failed logins by IP address
+     */
+    public static function checkAndQueueUntrustedProxyWarning()
+    {
+        if (OA_Permission::isUserLinkedToAdmin() && null !== ($warning = self::getUntrustedProxyWarning())) {
+            OA_Admin_UI::queueMessage($warning, 'global', 'warning', 0);
+        }
+    }
+
+    /**
+     * @return string|null HTML, null if there's nothing to warn about
+     */
+    public static function getUntrustedProxyWarning(): ?string
+    {
+        $proxy = (new \RV\Auth\ClientIpResolver())->getUntrustedProxy();
+
+        if (null === $proxy || !(new \RV\Auth\LoginRateLimiter())->hasLimits()) {
+            return null;
+        }
+
+        return sprintf($GLOBALS['strUntrustedProxyWarning'], $proxy, MAX::constructURL(MAX_URL_ADMIN, 'account-settings-debug.php'));
+    }
+
+    /**
      * A method to authenticate user
      *
      * @static

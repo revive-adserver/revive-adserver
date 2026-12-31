@@ -35,11 +35,13 @@ if ('POST' === $_SERVER['REQUEST_METHOD']) {
 }
 
 $aBlocks = $oRateLimiter->getActiveBlocks();
+$proxyWarning = OA_Auth::getUntrustedProxyWarning();
 
 phpAds_MaintenanceHeader('login-blocks');
 
 (new \RV\Admin\Template('maintenance/login-blocks.html.twig'))
     ->assign([
+        'notice' => null === $proxyWarning ? null : ['type' => 'warning', 'html' => $proxyWarning],
         'intro' => explode("\n", trim($GLOBALS['strLoginBlocksExplanation'])),
         'groups' => [
             [

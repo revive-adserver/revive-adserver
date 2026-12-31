@@ -10,7 +10,8 @@ require_once MAX_PATH . '/lib/max/Dal/Admin/LoginAttempts.php';
  * addresses, the latter guessing those of many users from the same one.
  *
  * Anyone could keep a user out by failing to log in as them, so a blocked user
- * can still log in from the IP addresses they recently logged in from.
+ * can still log in from the IP addresses they recently logged in from. What
+ * fails there is counted on its own, with the same limit.
  *
  * If the database can't be used, e.g. because it hasn't been upgraded yet,
  * logins are allowed.
@@ -20,26 +21,31 @@ class LoginRateLimiter
     public const TYPE_USER = 'user';
     public const TYPE_IP = 'ip';
 
-    /** Default values and minimums of the settings */
+    /**
+     * Default values and limits of the settings: periods can be up to ten
+     * years, to keep the dates within what the databases support
+     */
     public const SETTINGS = [
-        'loginUserMaxFailures' => ['default' => 10, 'min' => 0],
-        'loginUserWindow' => ['default' => 15, 'min' => 1],
-        'loginUserBlockTime' => ['default' => 15, 'min' => 1],
-        'loginIpMaxFailures' => ['default' => 20, 'min' => 0],
-        'loginIpWindow' => ['default' => 15, 'min' => 1],
-        'loginIpBlockTime' => ['default' => 15, 'min' => 1],
-        'loginKnownIpDays' => ['default' => 30, 'min' => 0],
+        'loginUserMaxFailures' => ['default' => 10, 'min' => 0, 'max' => 1_000_000],
+        'loginUserWindow' => ['default' => 15, 'min' => 1, 'max' => 5_256_000],
+        'loginUserBlockTime' => ['default' => 15, 'min' => 1, 'max' => 5_256_000],
+        'loginIpMaxFailures' => ['default' => 20, 'min' => 0, 'max' => 1_000_000],
+        'loginIpWindow' => ['default' => 15, 'min' => 1, 'max' => 5_256_000],
+        'loginIpBlockTime' => ['default' => 15, 'min' => 1, 'max' => 5_256_000],
+        'loginKnownIpDays' => ['default' => 30, 'min' => 0, 'max' => 3650],
     ];
-
-    /** Ten years in minutes, to keep the dates within what databases support */
-    private const MAX_VALUE = 5_256_000;
 
     /** @var array<string, int> */
     private readonly array $aSettings;
 
+    private readonly string $secret;
+
     private readonly \MAX_Dal_Admin_LoginAttempts $dal;
 
-    public function __construct(?array $aConf = null, ?\MAX_Dal_Admin_LoginAttempts $dal = null)
+    /**
+     * @param int $maxTries How many times to try, about 4 times a second, while too many attempts are in progress
+     */
+    public function __construct(?array $aConf = null, ?\MAX_Dal_Admin_LoginAttempts $dal = null, private readonly int $maxTries = 20)
     {
         $aConf ??= $GLOBALS['_MAX']['CONF'];
 
@@ -50,6 +56,7 @@ class LoginRateLimiter
         }
 
         $this->aSettings = $aSettings;
+        $this->secret = (string) ($aConf['delivery']['secret'] ?? '');
         $this->dal = $dal ?? new \MAX_Dal_Admin_LoginAttempts();
     }
 
@@ -57,25 +64,75 @@ class LoginRateLimiter
     {
         return false !== filter_var($value, FILTER_VALIDATE_INT, ['options' => [
             'min_range' => self::SETTINGS[$name]['min'],
-            'max_range' => self::MAX_VALUE,
+            'max_range' => self::SETTINGS[$name]['max'],
         ]]);
     }
 
     /**
-     * To call before checking the password, which must not be done if the
-     * attempt is refused.
+     * Is there any limit, by username or by IP address?
+     */
+    public function hasLimits(): bool
+    {
+        return $this->isEnabled(self::TYPE_USER) || $this->isEnabled(self::TYPE_IP);
+    }
+
+    /**
+     * To call before making someone wait: is there already a block because of
+     * which begin() would refuse the attempt?
+     *
+     * @param string $ip The IP address, see ClientIpResolver::resolveSubject()
+     */
+    public function isBlocked(string $username, string $ip, ?\DateTimeImmutable $now = null): bool
+    {
+        $now ??= self::now();
+
+        try {
+            $usernameHash = $this->getUsernameHash($username);
+            $aSubjects = $this->getSubjects($usernameHash, $ip);
+            $aBlocked = $this->getBlocked($aSubjects, $now);
+
+            if (!$this->isRefused($aBlocked, $this->isKnownIp($usernameHash, $ip, $now))) {
+                return false;
+            }
+
+            $this->countRejected($aBlocked, $aSubjects, $now);
+
+            return true;
+        } catch (\RuntimeException $e) {
+            return $this->allowOnError($e)->refused;
+        }
+    }
+
+    /**
+     * To call right before checking the password, which must not be done if the
+     * attempt is refused. Otherwise, succeed() or fail() have to be called
+     * right after.
+     *
+     * Attempts in progress might fail, so they can't be more than the failures
+     * left before a block. They might be fine too, e.g. if an application logs
+     * in many times at once, so they don't cause one: the attempt has to wait.
      *
      * @param string $ip The IP address, see ClientIpResolver::resolveSubject()
      */
     public function begin(string $username, string $ip, ?\DateTimeImmutable $now = null): LoginAttempt
     {
-        $now ??= self::now();
+        for ($try = 1; $try <= $this->maxTries; $try++) {
+            if ($try > 1) {
+                usleep(mt_rand(100_000, 400_000));
+            }
 
-        try {
-            return $this->doBegin($username, $ip, $now);
-        } catch (\RuntimeException $e) {
-            return $this->allowOnError($e);
+            try {
+                $attempt = $this->tryToBegin($username, $ip, $now ?? self::now());
+            } catch (\RuntimeException $e) {
+                return $this->allowOnError($e);
+            }
+
+            if ($attempt instanceof LoginAttempt) {
+                return $attempt;
+            }
         }
+
+        return new LoginAttempt(true);
     }
 
     /**
@@ -98,6 +155,22 @@ class LoginRateLimiter
     }
 
     /**
+     * To call when the username or the password were wrong
+     */
+    public function fail(LoginAttempt $attempt): void
+    {
+        if (null === $attempt->id) {
+            return;
+        }
+
+        try {
+            $this->dal->markFailed($attempt->id);
+        } catch (\RuntimeException $e) {
+            $this->allowOnError($e);
+        }
+    }
+
+    /**
      * The blocks in force, by type
      *
      * @return array{user: list<array>, ip: list<array>}
@@ -113,7 +186,7 @@ class LoginRateLimiter
             }
         }
 
-        return array_map('array_values', $aBlocks);
+        return array_map(array_values(...), $aBlocks);
     }
 
     /**
@@ -135,92 +208,82 @@ class LoginRateLimiter
         $window = max($this->aSettings['loginUserWindow'], $this->aSettings['loginIpWindow']);
 
         try {
-            $this->dal->prune(
-                $now->modify("-{$window} minutes"),
-                $now->modify("-{$this->aSettings['loginKnownIpDays']} days"),
-            );
+            $this->dal->prune($now->modify("-{$window} minutes"), $this->getKnownIpsSince($now));
         } catch (\RuntimeException $e) {
             $this->allowOnError($e);
         }
     }
 
-    private function doBegin(string $username, string $ip, \DateTimeImmutable $now): LoginAttempt
+    /**
+     * @return LoginAttempt|null Null if too many attempts are in progress
+     */
+    private function tryToBegin(string $username, string $ip, \DateTimeImmutable $now): ?LoginAttempt
     {
-        $aSubjects = [];
-
-        if ($this->isEnabled(self::TYPE_IP) && '' !== $ip) {
-            $aSubjects[self::TYPE_IP] = $ip;
-        }
-
-        // The database might consider different usernames as equal, e.g. with
-        // or without accents: they need to be counted as the one of the user
-        $existingUsername = $this->dal->findUsername($username);
-        $usernameHash = hash('sha256', $existingUsername ?? mb_strtolower(trim($username), 'UTF-8'));
-
-        if ($this->isEnabled(self::TYPE_USER)) {
-            $aSubjects[self::TYPE_USER] = $usernameHash;
-        }
+        $usernameHash = $this->getUsernameHash($username);
+        $aSubjects = $this->getSubjects($usernameHash, $ip);
 
         if ([] === $aSubjects) {
             return new LoginAttempt(false);
         }
 
-        $isKnownIp = '' !== $ip
-            && $this->aSettings['loginKnownIpDays'] > 0
-            && $this->dal->isKnownIp($usernameHash, $ip, $now->modify("-{$this->aSettings['loginKnownIpDays']} days"));
-
-        $aBlocked = [];
-        foreach ($aSubjects as $type => $subject) {
-            $aBlocked[$type] = $this->dal->isBlocked($type, $subject, $now);
-        }
+        $isKnownIp = $this->isKnownIp($usernameHash, $ip, $now);
+        $aBlocked = $this->getBlocked($aSubjects, $now);
 
         if ($this->isRefused($aBlocked, $isKnownIp)) {
-            foreach (array_keys(array_filter($aBlocked)) as $type) {
-                $this->dal->countRejected($type, $aSubjects[$type], $now);
-            }
+            $this->countRejected($aBlocked, $aSubjects, $now);
 
             return new LoginAttempt(true);
         }
 
-        // Stored as failed before counting, and before checking the password:
-        // this way concurrent attempts see each other and can't get past the
-        // limit together
+        // Stored before counting: this way concurrent attempts see each other
+        // and can't get past the limit together
         $attemptId = $this->dal->addAttempt($usernameHash, $ip, $now);
 
-        $aExceeded = [];
-        foreach ($aSubjects as $type => $subject) {
-            if (!$aBlocked[$type] && $this->isLimitExceeded($type, $subject, $now)) {
-                $aBlocked[$type] = $aExceeded[$type] = true;
-            }
+        $aNewlyBlocked = [];
+        $aTooMany = [];
+        foreach (array_diff_key($aSubjects, array_filter($aBlocked)) as $type => $subject) {
+            [$failed, $inProgress] = $this->countAttempts($type, $subject, $now);
+            $aNewlyBlocked[$type] = $failed >= $this->getSetting($type, 'MaxFailures');
+            $aTooMany[$type] = $failed + $inProgress > $this->getSetting($type, 'MaxFailures');
         }
 
-        $isRefused = $this->isRefused($aBlocked, $isKnownIp);
+        if ($isKnownIp && isset($aSubjects[self::TYPE_USER])) {
+            [$failed, $inProgress] = $this->countAttempts(self::TYPE_USER, $usernameHash, $now, $ip);
+            $isKnownIp = $failed < $this->getSetting(self::TYPE_USER, 'MaxFailures');
+            $aTooMany[self::TYPE_USER] = $failed + $inProgress > $this->getSetting(self::TYPE_USER, 'MaxFailures');
+        }
 
-        foreach (array_keys($aExceeded) as $type) {
+        $isRefused = $this->isRefused(array_filter($aNewlyBlocked) + $aBlocked, $isKnownIp);
+
+        if ($isRefused) {
+            $this->countRejected($aBlocked, $aSubjects, $now);
+        }
+
+        foreach (array_keys(array_filter($aNewlyBlocked)) as $type) {
             $this->dal->addBlock(
                 $type,
                 $aSubjects[$type],
-                self::TYPE_USER === $type ? $existingUsername : null,
+                self::TYPE_USER === $type ? $this->dal->findUsername($username) : null,
                 $now,
                 $now->modify("+{$this->getSetting($type, 'BlockTime')} minutes"),
                 $isRefused ? 1 : 0,
             );
         }
 
-        if ($isRefused) {
-            $this->dal->deleteAttempt($attemptId);
-
-            return new LoginAttempt(true);
+        if (!$isRefused && !in_array(true, $aTooMany, true)) {
+            return new LoginAttempt(false, $attemptId, $usernameHash, $ip);
         }
 
-        return new LoginAttempt(false, $attemptId, $usernameHash, $ip);
+        $this->dal->deleteAttempt($attemptId);
+
+        return $isRefused ? new LoginAttempt(true) : null;
     }
 
     /**
      * The rule deciding which attempts are refused
      *
      * @param array<string, bool> $aBlocked Whether each type is blocked
-     * @param bool $isKnownIp Whether the user recently logged in from the IP address
+     * @param bool $isKnownIp Whether the user recently logged in from the IP address, and hasn't failed too many times there
      */
     private function isRefused(array $aBlocked, bool $isKnownIp): bool
     {
@@ -231,14 +294,90 @@ class LoginRateLimiter
         return ($aBlocked[self::TYPE_USER] ?? false) && !$isKnownIp;
     }
 
-    private function isLimitExceeded(string $type, string $subject, \DateTimeImmutable $now): bool
+    /**
+     * What identifies a username in the database. People might type something
+     * else there, even their password, so it must not be possible to get it
+     * back by hashing the likely ones.
+     */
+    private function getUsernameHash(string $username): string
     {
-        $since = $now->modify("-{$this->getSetting($type, 'Window')} minutes");
+        return hash_hmac('sha256', $this->dal->getUsernameKey($username), $this->secret);
+    }
 
-        // Failures before the end of the last block are already paid for
-        $failures = $this->dal->countFailures($type, $subject, $since, $this->dal->getLastBlockEnd($type, $subject, $now));
+    /**
+     * What the attempt is limited by
+     *
+     * @return array<string, string>
+     */
+    private function getSubjects(string $usernameHash, string $ip): array
+    {
+        $aSubjects = [];
 
-        return $failures > $this->getSetting($type, 'MaxFailures');
+        if ($this->isEnabled(self::TYPE_IP) && '' !== $ip) {
+            $aSubjects[self::TYPE_IP] = $ip;
+        }
+        if ($this->isEnabled(self::TYPE_USER)) {
+            $aSubjects[self::TYPE_USER] = $usernameHash;
+        }
+
+        return $aSubjects;
+    }
+
+    /**
+     * @param array<string, string> $aSubjects
+     *
+     * @return array<string, bool>
+     */
+    private function getBlocked(array $aSubjects, \DateTimeImmutable $now): array
+    {
+        $aBlocked = [];
+        foreach ($aSubjects as $type => $subject) {
+            $aBlocked[$type] = $this->dal->isBlocked($type, $subject, $now);
+        }
+
+        return $aBlocked;
+    }
+
+    /**
+     * @param array<string, bool> $aBlocked
+     * @param array<string, string> $aSubjects
+     */
+    private function countRejected(array $aBlocked, array $aSubjects, \DateTimeImmutable $now): void
+    {
+        foreach (array_keys(array_filter($aBlocked)) as $type) {
+            $this->dal->countRejected($type, $aSubjects[$type], $now);
+        }
+    }
+
+    private function isKnownIp(string $usernameHash, string $ip, \DateTimeImmutable $now): bool
+    {
+        return '' !== $ip
+            && $this->aSettings['loginKnownIpDays'] > 0
+            && $this->dal->isKnownIp($usernameHash, $ip, $this->getKnownIpsSince($now));
+    }
+
+    private function getKnownIpsSince(\DateTimeImmutable $now): \DateTimeImmutable
+    {
+        return $now->modify("-{$this->aSettings['loginKnownIpDays']} days");
+    }
+
+    /**
+     * @param string|null $ip Only count the attempts from this IP address
+     *
+     * @return array{int, int} How many failed, and how many are in progress
+     */
+    private function countAttempts(string $type, string $subject, \DateTimeImmutable $now, ?string $ip = null): array
+    {
+        return $this->dal->countAttempts(
+            $type,
+            $subject,
+            $ip,
+            $now->modify("-{$this->getSetting($type, 'Window')} minutes"),
+            // Failures before the end of the last block are already paid for
+            $this->dal->getLastBlockEnd($type, $subject, $now),
+            // It only takes a moment: something went wrong with older ones
+            $now->modify('-1 minute'),
+        );
     }
 
     private function isEnabled(string $type): bool

@@ -17,11 +17,13 @@ use RV\Tests\TestCase;
 use OA_Auth;
 use Plugins_Authentication;
 use DataObjects_Users;
+use Language_Loader;
 use OA_Permission_User;
 use OA_Permission_SystemUser;
 use RV\Auth\AuthContext;
 
 require_once MAX_PATH . '/lib/OA/Auth.php';
+require_once MAX_PATH . '/lib/max/language/Loader.php';
 require_once MAX_PATH . '/lib/max/Dal/DataObjects/Users.php';
 /**
  * A class for testing the OA_Auth class
@@ -74,5 +76,30 @@ class AuthTest extends TestCase
         $session['user'] = new OA_Permission_SystemUser('maintenance');
         $this->assertTrue((bool) OA_Auth::isLoggedIn());
         $this->assertFalse((bool) OA_Auth::isLoggedIn(AuthContext::API));
+    }
+
+    public function testGetUntrustedProxyWarning(): void
+    {
+        $aServer = $_SERVER;
+        $aSecurity = $GLOBALS['_MAX']['CONF']['security'];
+        Language_Loader::load('default', 'en');
+
+        unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+        $this->assertNull(OA_Auth::getUntrustedProxyWarning());
+
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '2.2.2.2';
+        $this->assertMatchesRegularExpression('/10\.0\.0\.1.*account-settings-debug\.php/', OA_Auth::getUntrustedProxyWarning());
+
+        // Nothing depends on the IP address if there are no limits
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 0;
+        $GLOBALS['_MAX']['CONF']['security']['loginIpMaxFailures'] = 0;
+        $this->assertNull(OA_Auth::getUntrustedProxyWarning());
+
+        $GLOBALS['_MAX']['CONF']['security'] = ['trustedProxies' => '10.0.0.0/8'] + $aSecurity;
+        $this->assertNull(OA_Auth::getUntrustedProxyWarning());
+
+        $_SERVER = $aServer;
+        $GLOBALS['_MAX']['CONF']['security'] = $aSecurity;
     }
 }

@@ -14,14 +14,18 @@ namespace RV\Tests\Integration\RV\Auth;
 
 use DataGenerator;
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
+use MAX_Dal_Admin_LoginAttempts;
 use OA_DB;
 use OA_Dal;
 use PHPUnit\Framework\Attributes\Group;
+use RV\Auth\LoginAttempt;
 use RV\Auth\LoginRateLimiter;
 use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
+require_once MAX_PATH . '/lib/max/Dal/Admin/LoginAttempts.php';
 
 #[Group('dal')]
 class LoginRateLimiterTest extends TestCase
@@ -49,15 +53,15 @@ class LoginRateLimiterTest extends TestCase
         $limiter->succeed($limiter->begin('jnovak', '9.9.9.9', $this->now), $this->now);
 
         for ($i = 1; $i <= 10; $i++) {
-            $this->assertFalse($limiter->begin('jnovak', "1.1.1.{$i}", $this->now)->refused, "attempt {$i}");
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', "1.1.1.{$i}", $this->now), "attempt {$i}");
         }
 
-        $this->assertTrue($limiter->begin('jnovak', '1.1.1.11', $this->now)->refused);
-        $this->assertTrue($limiter->begin(' JNovak ', '1.1.1.12', $this->now)->refused);
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '1.1.1.11', $this->now));
+        $this->assertTrue($this->isRefused($limiter, ' JNovak ', '1.1.1.12', $this->now));
 
         // Others can log in, and the user from the known address too
-        $this->assertFalse($limiter->begin('other', '1.1.1.1', $this->now)->refused);
-        $this->assertFalse($limiter->begin('jnovak', '9.9.9.9', $this->now)->refused);
+        $this->assertFalse($this->isRefused($limiter, 'other', '1.1.1.1', $this->now));
+        $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $this->now));
 
         $aBlocks = $limiter->getActiveBlocks($this->now);
         $this->assertSame([], $aBlocks['ip']);
@@ -73,13 +77,13 @@ class LoginRateLimiterTest extends TestCase
         $limiter->succeed($limiter->begin('jnovak', '1.1.1.1', $this->now), $this->now);
 
         for ($i = 1; $i <= 20; $i++) {
-            $this->assertFalse($limiter->begin("user{$i}", '1.1.1.1', $this->now)->refused, "attempt {$i}");
+            $this->assertFalse($this->isRefused($limiter, "user{$i}", '1.1.1.1', $this->now), "attempt {$i}");
         }
 
         // Blocked for everyone, even those known to use the address
-        $this->assertTrue($limiter->begin('user21', '1.1.1.1', $this->now)->refused);
-        $this->assertTrue($limiter->begin('jnovak', '1.1.1.1', $this->now)->refused);
-        $this->assertFalse($limiter->begin('user1', '1.1.1.2', $this->now)->refused);
+        $this->assertTrue($this->isRefused($limiter, 'user21', '1.1.1.1', $this->now));
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '1.1.1.1', $this->now));
+        $this->assertFalse($this->isRefused($limiter, 'user1', '1.1.1.2', $this->now));
 
         $aBlocks = $limiter->getActiveBlocks($this->now);
         $this->assertSame([], $aBlocks['user']);
@@ -88,15 +92,132 @@ class LoginRateLimiterTest extends TestCase
 
     public function testKnownAddressIsStillLimited(): void
     {
-        $limiter = $this->getLimiter(['loginIpMaxFailures' => 12]);
-        $limiter->succeed($limiter->begin('jnovak', '1.1.1.1', $this->now), $this->now);
+        // By its own limit, by that of the user if it's lower or the only one
+        foreach ([5 => 5, 20 => 10, 0 => 10] as $ipLimit => $expected) {
+            $this->setUp();
+            $limiter = $this->getLimiter(['loginIpMaxFailures' => $ipLimit]);
+            $limiter->succeed($limiter->begin('jnovak', '1.1.1.1', $this->now), $this->now);
 
-        $allowed = 0;
-        while ($allowed < 50 && !$limiter->begin('jnovak', '1.1.1.1', $this->now)->refused) {
-            $allowed++;
+            $allowed = 0;
+            while ($allowed < 50 && !$this->isRefused($limiter, 'jnovak', '1.1.1.1', $this->now)) {
+                $allowed++;
+            }
+
+            $this->assertSame($expected, $allowed);
+        }
+    }
+
+    /**
+     * Those who attack a user must not use up the attempts of the known addresses
+     */
+    public function testKnownAddressHasItsOwnCount(): void
+    {
+        $limiter = $this->getLimiter();
+        $limiter->succeed($limiter->begin('jnovak', '9.9.9.9', $this->now), $this->now);
+        $this->exhaust($limiter, 'jnovak', $this->now);
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertFalse($limiter->isBlocked('jnovak', '9.9.9.9', $this->now));
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $this->now), "attempt {$i}");
+        }
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '9.9.9.9', $this->now));
+
+        $this->assertEquals(2, $limiter->getActiveBlocks($this->now)['user'][0]['rejected']);
+
+        // Unblocking the user is enough
+        $later = $this->now->modify('+1 minute');
+        $limiter->release((int) $limiter->getActiveBlocks($later)['user'][0]['login_block_id'], $later);
+        $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $later->modify('+1 second')));
+    }
+
+    /**
+     * Attempts in progress might fail: no more than the limit can be, but a
+     * lasting block needs actual failures
+     */
+    public function testAttemptsInProgress(): void
+    {
+        foreach (['unknown', 'known'] as $address) {
+            $this->setUp();
+            $limiter = $this->getLimiter();
+
+            if ('known' === $address) {
+                $limiter->succeed($limiter->begin('jnovak', '1.1.1.1', $this->now), $this->now);
+            }
+
+            $aAttempts = [];
+            for ($i = 0; $i < 10; $i++) {
+                $aAttempts[] = $attempt = $limiter->begin('jnovak', '1.1.1.1', $this->now);
+                $this->assertFalse($attempt->refused, "{$address}, attempt {$i}");
+            }
+
+            $this->assertTrue($limiter->begin('jnovak', '1.1.1.1', $this->now)->refused);
+            $this->assertFalse($limiter->isBlocked('jnovak', '1.1.1.1', $this->now));
+            $this->assertSame(['user' => [], 'ip' => []], $limiter->getActiveBlocks($this->now));
+
+            // As soon as one ends, there's room for another
+            $limiter->succeed(array_pop($aAttempts), $this->now);
+            $aAttempts[] = $attempt = $limiter->begin('jnovak', '1.1.1.1', $this->now);
+            $this->assertFalse($attempt->refused);
+
+            foreach ($aAttempts as $attempt) {
+                $limiter->fail($attempt);
+            }
+            $this->assertTrue($limiter->begin('jnovak', '1.1.1.1', $this->now)->refused);
+            $this->assertCount(1, $limiter->getActiveBlocks($this->now)['user']);
+        }
+    }
+
+    public function testManyUsersInProgress(): void
+    {
+        $limiter = $this->getLimiter(['loginIpMaxFailures' => 3]);
+        for ($i = 0; $i < 3; $i++) {
+            $this->assertFalse($limiter->begin("user{$i}", '1.1.1.1', $this->now)->refused);
         }
 
-        $this->assertSame(12, $allowed);
+        $this->assertTrue($limiter->begin('user4', '1.1.1.1', $this->now)->refused);
+        $this->assertSame([], $limiter->getActiveBlocks($this->now)['ip']);
+    }
+
+    public function testWaitsForAttemptsInProgress(): void
+    {
+        $conf = ['security' => ['loginUserMaxFailures' => 1]];
+        $first = (new LoginRateLimiter($conf))->begin('jnovak', '1.1.1.1');
+        $dal = new class ($first) extends MAX_Dal_Admin_LoginAttempts {
+            public int $added = 0;
+
+            public function __construct(private readonly LoginAttempt $first)
+            {
+                parent::__construct();
+            }
+
+            public function addAttempt(string $usernameHash, string $ip, DateTimeInterface $now): int
+            {
+                // The first attempt ends while the other one is waiting
+                if (3 === ++$this->added) {
+                    $this->markSuccessful($this->first->id, $this->first->usernameHash, $this->first->ip, $now);
+                }
+
+                return parent::addAttempt($usernameHash, $ip, $now);
+            }
+        };
+
+        $this->assertFalse((new LoginRateLimiter($conf, $dal))->begin('jnovak', '1.1.1.1')->refused);
+        $this->assertSame(3, $dal->added);
+    }
+
+    /**
+     * If PHP stopped while checking the password, it might have been wrong
+     */
+    public function testUnfinishedAttemptsAreFailures(): void
+    {
+        $limiter = $this->getLimiter();
+        for ($i = 0; $i < 10; $i++) {
+            $limiter->begin('jnovak', "1.1.1.{$i}", $this->now);
+        }
+
+        $later = $this->now->modify('+61 seconds');
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '2.2.2.2', $later));
+        $this->assertCount(1, $limiter->getActiveBlocks($later)['user']);
     }
 
     public function testKnownAddressExpires(): void
@@ -105,9 +226,9 @@ class LoginRateLimiterTest extends TestCase
         $limiter->succeed($limiter->begin('jnovak', '9.9.9.9', $this->now), $this->now);
         $this->exhaust($limiter, 'jnovak', $later = $this->now->modify('+31 days'));
 
-        $this->assertTrue($limiter->begin('jnovak', '9.9.9.9', $later)->refused);
-        $this->assertFalse($this->getLimiter(['loginKnownIpDays' => 32])->begin('jnovak', '9.9.9.9', $later)->refused);
-        $this->assertTrue($this->getLimiter(['loginKnownIpDays' => 0])->begin('jnovak', '9.9.9.9', $later)->refused);
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '9.9.9.9', $later));
+        $this->assertFalse($this->isRefused($this->getLimiter(['loginKnownIpDays' => 32]), 'jnovak', '9.9.9.9', $later));
+        $this->assertTrue($this->isRefused($this->getLimiter(['loginKnownIpDays' => 0]), 'jnovak', '9.9.9.9', $later));
     }
 
     public function testBlockEnds(): void
@@ -118,7 +239,7 @@ class LoginRateLimiterTest extends TestCase
             $limiter = $this->getLimiter(['loginUserBlockTime' => $blockTime]);
             $this->exhaust($limiter, 'jnovak', $this->now);
 
-            $this->assertTrue($limiter->begin('jnovak', '2.2.2.2', $this->now->modify('+' . ($blockTime * 60 - 1) . ' seconds'))->refused);
+            $this->assertTrue($this->isRefused($limiter, 'jnovak', '2.2.2.2', $this->now->modify('+' . ($blockTime * 60 - 1) . ' seconds')));
 
             // All the attempts are available again
             $this->exhaust($limiter, 'jnovak', $this->now->modify('+' . ($blockTime * 60 + 1) . ' seconds'));
@@ -130,7 +251,7 @@ class LoginRateLimiterTest extends TestCase
         $limiter = $this->getLimiter();
 
         for ($i = 0; $i < 30; $i++) {
-            $this->assertFalse($limiter->begin('jnovak', "1.1.1.{$i}", $this->now->modify('+' . (2 * $i) . ' minutes'))->refused);
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', "1.1.1.{$i}", $this->now->modify('+' . (2 * $i) . ' minutes')));
         }
     }
 
@@ -139,7 +260,7 @@ class LoginRateLimiterTest extends TestCase
         $limiter = $this->getLimiter(['loginIpMaxFailures' => 5]);
         $this->exhaust($limiter, 'jnovak', $this->now);
         for ($i = 0; $i < 6; $i++) {
-            $limiter->begin("user{$i}", '3.3.3.3', $this->now);
+            $this->isRefused($limiter, "user{$i}", '3.3.3.3', $this->now);
         }
 
         $aBlocks = $limiter->getActiveBlocks($this->now);
@@ -152,7 +273,7 @@ class LoginRateLimiterTest extends TestCase
 
         // Counted from zero, then blocked again
         $later = $later->modify('+1 second');
-        $this->assertFalse($limiter->begin('foo', '3.3.3.3', $later)->refused);
+        $this->assertFalse($this->isRefused($limiter, 'foo', '3.3.3.3', $later));
         $this->exhaust($limiter, 'jnovak', $later);
     }
 
@@ -164,11 +285,11 @@ class LoginRateLimiterTest extends TestCase
         $limiter = $this->getLimiter(['loginIpMaxFailures' => 5]);
 
         for ($i = 0; $i < 5; $i++) {
-            $this->assertFalse($limiter->begin("user{$i}", '1.1.1.1', $this->now)->refused);
+            $this->assertFalse($this->isRefused($limiter, "user{$i}", '1.1.1.1', $this->now));
             $limiter->succeed($this->getLimiter(['loginIpMaxFailures' => 0])->begin('jnovak', '1.1.1.1', $this->now), $this->now);
         }
 
-        $this->assertTrue($limiter->begin('user6', '1.1.1.1', $this->now)->refused);
+        $this->assertTrue($this->isRefused($limiter, 'user6', '1.1.1.1', $this->now));
     }
 
     public function testSuccessForgetsMistakes(): void
@@ -176,7 +297,7 @@ class LoginRateLimiterTest extends TestCase
         $limiter = $this->getLimiter();
 
         for ($i = 0; $i < 9; $i++) {
-            $limiter->begin('jnovak', '1.1.1.1', $this->now);
+            $this->isRefused($limiter, 'jnovak', '1.1.1.1', $this->now);
         }
         $limiter->succeed($limiter->begin('jnovak', '1.1.1.1', $this->now), $this->now);
 
@@ -194,20 +315,61 @@ class LoginRateLimiterTest extends TestCase
     }
 
     /**
-     * MySQL finds the user with accents too: it can't be a way around the limit
+     * MySQL finds the user with accents too: it can't be a way around the
+     * limit, nor to find out which users exist
      */
     public function testEquivalentUsernames(): void
     {
         $limiter = $this->getLimiter();
         $doUsers = OA_Dal::factoryDO('users');
         $doUsers->username = 'jnovák';
-
-        if (!$doUsers->count()) {
-            $this->markTestSkipped('The database considers them different');
-        }
+        $isEquivalent = $doUsers->count() > 0;
 
         $this->exhaust($limiter, 'jnovak', $this->now);
-        $this->assertTrue($limiter->begin('jnovák', '2.2.2.2', $this->now)->refused);
+        $this->exhaust($limiter, 'nobody', $this->now);
+
+        $this->assertSame($isEquivalent, $this->isRefused($limiter, 'jnovák', '2.2.2.2', $this->now));
+        $this->assertSame($isEquivalent, $this->isRefused($limiter, 'nóbody', '2.2.2.2', $this->now));
+        $this->assertFalse($this->isRefused($limiter, 'somebody', '2.2.2.2', $this->now));
+    }
+
+    /**
+     * People might type their password there
+     */
+    public function testUsernamesCannotBeGuessedFromHashes(): void
+    {
+        $aHashes = [];
+        foreach (['foo', 'bar'] as $secret) {
+            $attempt = (new LoginRateLimiter(['delivery' => ['secret' => $secret]]))->begin('jnovak', '1.1.1.1', $this->now);
+            $aHashes[] = $attempt->usernameHash;
+        }
+
+        $this->assertNotSame($aHashes[0], $aHashes[1]);
+        $this->assertNotContains(hash('sha256', 'jnovak'), $aHashes);
+    }
+
+    /**
+     * PostgreSQL sequences need to be quoted
+     */
+    public function testUppercasePrefix(): void
+    {
+        $db = OA_DB::singleton();
+        $prefix = $GLOBALS['_MAX']['CONF']['table']['prefix'];
+        $aCreate = 'pgsql' === $db->dbsyntax
+            ? ['CREATE TABLE %s (login_attempt_id SERIAL PRIMARY KEY, username_hash VARCHAR(64), ip VARCHAR(45), success SMALLINT, attempted TIMESTAMP)']
+            : ['CREATE TABLE %s LIKE ' . $this->quoteTable('login_attempts')];
+
+        $table = $GLOBALS['_MAX']['CONF']['table']['login_attempts'];
+        $GLOBALS['_MAX']['CONF']['table']['login_attempts'] = 'Upper_Attempts';
+        $qTable = $db->quoteIdentifier("{$prefix}Upper_Attempts", true);
+
+        try {
+            $db->exec(sprintf($aCreate[0], $qTable));
+            $this->exhaust($this->getLimiter(), 'jnovak', $this->now);
+        } finally {
+            $db->exec("DROP TABLE {$qTable}");
+            $GLOBALS['_MAX']['CONF']['table']['login_attempts'] = $table;
+        }
     }
 
     public function testDisabled(): void
@@ -216,7 +378,7 @@ class LoginRateLimiterTest extends TestCase
         $limiter = $this->getLimiter(['loginUserMaxFailures' => 0, 'loginIpMaxFailures' => 0]);
 
         for ($i = 0; $i < 30; $i++) {
-            $this->assertFalse($limiter->begin('jnovak', '1.1.1.1', $this->now)->refused);
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', '1.1.1.1', $this->now));
         }
         $this->assertSame(['user' => [], 'ip' => []], $limiter->getActiveBlocks($this->now));
     }
@@ -224,13 +386,24 @@ class LoginRateLimiterTest extends TestCase
     public function testInvalidSettingsUseDefaults(): void
     {
         $this->exhaust($this->getLimiter(['loginUserMaxFailures' => 'foo', 'loginUserWindow' => '-1', 'loginUserBlockTime' => '']), 'jnovak', $this->now);
+
+        // Dates that the database doesn't support would disable the limits
+        $this->assertFalse(LoginRateLimiter::isValidSetting('loginKnownIpDays', '999999'));
+    }
+
+    public function testHighestSettings(): void
+    {
+        $this->exhaust($this->getLimiter(array_map(
+            static fn(array $aSetting) => $aSetting['max'],
+            ['loginUserMaxFailures' => ['max' => 10]] + LoginRateLimiter::SETTINGS,
+        )), 'jnovak', $this->now);
     }
 
     public function testMissingAddress(): void
     {
         $limiter = $this->getLimiter(['loginIpMaxFailures' => 1]);
         for ($i = 0; $i < 3; $i++) {
-            $this->assertFalse($limiter->begin("user{$i}", '', $this->now)->refused);
+            $this->assertFalse($this->isRefused($limiter, "user{$i}", '', $this->now));
         }
     }
 
@@ -264,6 +437,8 @@ class LoginRateLimiterTest extends TestCase
             $attempt = $limiter->begin('jnovak', '1.1.1.1', $this->now);
             $this->assertFalse($attempt->refused);
             $limiter->succeed($attempt, $this->now);
+            $limiter->fail($attempt);
+            $this->assertFalse($limiter->isBlocked('jnovak', '1.1.1.1', $this->now));
             $limiter->prune($this->now);
         } finally {
             $GLOBALS['_MAX']['CONF']['table'] = $aTable;
@@ -276,14 +451,25 @@ class LoginRateLimiterTest extends TestCase
     private function exhaust(LoginRateLimiter $limiter, string $username, DateTimeImmutable $now): void
     {
         for ($i = 1; $i <= 10; $i++) {
-            $this->assertFalse($limiter->begin($username, "5.5.5.{$i}", $now)->refused, "attempt {$i}");
+            $this->assertFalse($this->isRefused($limiter, $username, "5.5.5.{$i}", $now), "attempt {$i}");
         }
-        $this->assertTrue($limiter->begin($username, '5.5.5.11', $now)->refused);
+        $this->assertTrue($this->isRefused($limiter, $username, '5.5.5.11', $now));
+    }
+
+    /**
+     * Tries to log in with a wrong password
+     */
+    private function isRefused(LoginRateLimiter $limiter, string $username, string $ip, DateTimeImmutable $now): bool
+    {
+        $attempt = $limiter->begin($username, $ip, $now);
+        $limiter->fail($attempt);
+
+        return $attempt->refused;
     }
 
     private function getLimiter(array $aSettings = []): LoginRateLimiter
     {
-        return new LoginRateLimiter(['security' => $aSettings]);
+        return new LoginRateLimiter(['security' => $aSettings], null, 1);
     }
 
     private function countRows(string $table): int

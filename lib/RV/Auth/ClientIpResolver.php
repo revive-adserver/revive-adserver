@@ -11,6 +11,10 @@ use Symfony\Component\HttpFoundation\IpUtils;
  * sent by anyone, so changing X-Forwarded-For would be enough to get around
  * the limits on an IP address. Here the header only counts when it comes from
  * one of the reverse proxies listed in the security settings.
+ *
+ * Until they are listed there, everyone using the same reverse proxy seems to
+ * have its IP address. If that is a private one, they aren't limited by it: a
+ * few failed logins of anyone would keep all the others out.
  */
 class ClientIpResolver
 {
@@ -21,7 +25,9 @@ class ClientIpResolver
     {
         $aConf ??= $GLOBALS['_MAX']['CONF'];
 
-        $this->aTrustedProxies = self::parseProxies((string) ($aConf['security']['trustedProxies'] ?? ''));
+        $aProxies = self::parseProxies((string) ($aConf['security']['trustedProxies'] ?? ''));
+
+        $this->aTrustedProxies = array_values(array_filter(array_map(self::normaliseProxy(...), $aProxies)));
     }
 
     /**
@@ -29,7 +35,7 @@ class ClientIpResolver
      */
     public static function parseProxies(string $proxies): array
     {
-        return array_values(array_filter(array_map('trim', explode(',', $proxies)), 'strlen'));
+        return array_values(array_filter(array_map(trim(...), explode(',', $proxies)), strlen(...)));
     }
 
     /**
@@ -37,14 +43,7 @@ class ClientIpResolver
      */
     public static function isValidProxy(string $proxy): bool
     {
-        $aParts = explode('/', $proxy, 2);
-        $packed = @inet_pton($aParts[0]);
-
-        if (false === $packed) {
-            return false;
-        }
-
-        return !isset($aParts[1]) || (ctype_digit($aParts[1]) && (int) $aParts[1] <= strlen($packed) * 8);
+        return null !== self::normaliseProxy($proxy);
     }
 
     /**
@@ -78,11 +77,44 @@ class ClientIpResolver
     }
 
     /**
+     * Could the client be a reverse proxy, although none is set?
+     */
+    public function mightBeUnknownProxy(?array $aServer = null): bool
+    {
+        $ip = self::parseIp((string) (($aServer ?? $_SERVER)['REMOTE_ADDR'] ?? ''));
+
+        return [] === $this->aTrustedProxies && null !== $ip && IpUtils::isPrivateIp($ip);
+    }
+
+    /**
+     * The IP address the request comes from, if it says that it's forwarding
+     * the one of someone else but isn't a trusted proxy
+     */
+    public function getUntrustedProxy(?array $aServer = null): ?string
+    {
+        $aServer ??= $_SERVER;
+
+        $ip = self::parseIp((string) ($aServer['REMOTE_ADDR'] ?? ''));
+
+        if (null === $ip || empty($aServer['HTTP_X_FORWARDED_FOR']) || IpUtils::checkIp($ip, $this->aTrustedProxies)) {
+            return null;
+        }
+
+        return $ip;
+    }
+
+    /**
      * What the attempts are counted by: the IP address or, for IPv6, its /64,
      * as that is what a single client normally gets.
+     *
+     * @return string An empty string if unknown
      */
     public function resolveSubject(?array $aServer = null): string
     {
+        if (null !== $this->getUntrustedProxy($aServer) && $this->mightBeUnknownProxy($aServer)) {
+            return '';
+        }
+
         $ip = $this->resolve($aServer);
 
         if (!str_contains($ip, ':')) {
@@ -109,11 +141,51 @@ class ClientIpResolver
             return null;
         }
 
-        // IPv4-mapped addresses (::ffff:a.b.c.d) are dealt with as IPv4
-        if (16 === strlen($packed) && str_starts_with($packed, "\0\0\0\0\0\0\0\0\0\0\xff\xff")) {
-            $packed = substr($packed, 12);
+        return inet_ntop(self::isIpv4Mapped($packed) ? substr($packed, 12) : $packed);
+    }
+
+    /**
+     * IPv4-mapped addresses (::ffff:a.b.c.d) are dealt with as IPv4
+     */
+    private static function isIpv4Mapped(string $packed): bool
+    {
+        return 16 === strlen($packed) && str_starts_with($packed, "\0\0\0\0\0\0\0\0\0\0\xff\xff");
+    }
+
+    /**
+     * Normalises an IP address or a CIDR range the same way as the addresses
+     * it is compared with
+     *
+     * @return string|null Null if not valid
+     */
+    private static function normaliseProxy(string $proxy): ?string
+    {
+        $aParts = explode('/', $proxy, 2);
+        $packed = @inet_pton($aParts[0]);
+
+        if (false === $packed) {
+            return null;
         }
 
-        return inet_ntop($packed);
+        $bits = strlen($packed) * 8;
+
+        if (isset($aParts[1])) {
+            if (!ctype_digit($aParts[1]) || (int) $aParts[1] > $bits) {
+                return null;
+            }
+            $bits = (int) $aParts[1];
+        }
+
+        if (self::isIpv4Mapped($packed)) {
+            $packed = substr($packed, 12);
+            $bits -= 96;
+
+            // A range going beyond the IPv4-mapped addresses
+            if ($bits < 0) {
+                return null;
+            }
+        }
+
+        return inet_ntop($packed) . "/{$bits}";
     }
 }

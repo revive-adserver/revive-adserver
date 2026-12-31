@@ -190,6 +190,7 @@ $GLOBALS['strClose'] = "Close";
 $GLOBALS['strAccessDenied'] = "Access denied";
 $GLOBALS['strUsernameOrPasswordWrong'] = "The username and/or password were not correct. Please try again.";
 $GLOBALS['strTooManyLoginAttempts'] = "Too many failed login attempts. Please try again later.";
+$GLOBALS['strUntrustedProxyWarning'] = "You seem to be using a reverse proxy (%s) which isn't set as a trusted one, so failed logins can't be limited by IP address properly. If it's yours, please add it to the <a href='%s'>Security Settings</a>.";
 $GLOBALS['strPasswordWrong'] = "The password is not correct";
 $GLOBALS['strNotAdmin'] = "Your user does not have the required permissions to use this feature, you can log in with another username to use it.";
 $GLOBALS['strDuplicateClientName'] = "The username you provided already exists, please use a different username.";
