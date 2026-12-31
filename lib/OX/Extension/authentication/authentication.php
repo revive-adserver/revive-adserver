@@ -116,8 +116,14 @@ class Plugins_Authentication extends OX_Component
         $username = str_replace("\0", '?', mb_scrub(strtolower($username), 'UTF-8'));
 
         $oRateLimiter = new \RV\Auth\LoginRateLimiter();
-        $ip = (new \RV\Auth\ClientIpResolver())->resolveSubject();
+        $oIpResolver = new \RV\Auth\ClientIpResolver();
+        $ip = $oIpResolver->resolveSubject();
         $this->isRateLimited = false;
+
+        // There are no limits on the command line: a blocked administrator
+        // couldn't be recognised by the IP address, so anyone could prevent
+        // them from upgrading. Who can use it has access to the server anyway.
+        $hasRateLimits = !$oIpResolver->isCommandLine();
 
         // Clean up old attempts, 1 out of 100 times, roughly
         if (mt_rand(1, 100) == 42) {
@@ -140,7 +146,7 @@ class Plugins_Authentication extends OX_Component
             // be patient (max 20 seconds).
             //
             // There's no point in waiting if the attempt would be refused.
-            $this->isRateLimited = $oRateLimiter->isBlocked($username, $ip);
+            $this->isRateLimited = $hasRateLimits && $oRateLimiter->isBlocked($username, $ip);
 
             if (!$this->isRateLimited) {
                 usleep($waitMs * 4000);
@@ -148,7 +154,7 @@ class Plugins_Authentication extends OX_Component
         }
 
         if (!$this->isRateLimited) {
-            $loginAttempt = $oRateLimiter->begin($username, $ip);
+            $loginAttempt = $hasRateLimits ? $oRateLimiter->begin($username, $ip) : new \RV\Auth\LoginAttempt(false);
             $this->isRateLimited = $loginAttempt->refused;
         }
 

@@ -83,6 +83,14 @@ class ClientIpResolver
     }
 
     /**
+     * Is there no client at all, e.g. when upgrading from the command line?
+     */
+    public function isCommandLine(?array $aServer = null): bool
+    {
+        return 'cli' === PHP_SAPI && !isset(($aServer ?? $_SERVER)['REMOTE_ADDR']);
+    }
+
+    /**
      * Could the client be a reverse proxy, although none is set?
      */
     public function mightBeUnknownProxy(?array $aServer = null): bool

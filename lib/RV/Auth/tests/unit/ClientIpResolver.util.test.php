@@ -112,6 +112,19 @@ class Test_ClientIpResolver extends UnitTestCase
     }
 
     /**
+     * These tests run on the command line too, but some pretend not to
+     */
+    public function testIsCommandLine()
+    {
+        $resolver = new ClientIpResolver([]);
+
+        $this->assertTrue($resolver->isCommandLine([]));
+        $this->assertFalse($resolver->isCommandLine(['REMOTE_ADDR' => '1.1.1.1']));
+        // Unknown isn't the same as none
+        $this->assertFalse($resolver->isCommandLine(['REMOTE_ADDR' => '']));
+    }
+
+    /**
      * The next attempt in the same request must not use the address of the headers
      */
     public function testBadLoginLoggerKeepsAddress(): void
