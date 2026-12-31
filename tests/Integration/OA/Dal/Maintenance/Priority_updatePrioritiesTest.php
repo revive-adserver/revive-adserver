@@ -350,6 +350,74 @@ class Priority_updatePrioritiesTest extends TestCase
     }
 
     /**
+     * Method to test that updatePriorities() resets the priorities without a new value,
+     * without running queries for the ones that are already zero, or that have a new value.
+     */
+    public function testUpdatePrioritiesZeroing(): void
+    {
+        TestEnv::restoreEnv();
+
+        $conf = $GLOBALS['_MAX']['CONF'];
+        $oDbh = OA_DB::singleton();
+        $table = $oDbh->quoteIdentifier($conf['table']['prefix'] . $conf['table']['ad_zone_assoc'], true);
+
+        $this->_generateTestData();
+
+        // The link that gets a new priority already has one, and must not be reset first
+        $doAdZone = OA_Dal::factoryDO('ad_zone_assoc');
+        $doAdZone->get($this->aIds['ad_zone']);
+        $doAdZone->priority = 0.2;
+        $doAdZone->update();
+
+        // Link the ad to other zones: one with an old priority, the others already at zero
+        $staleZoneId = $this->aIds['zone'] + 1;
+        foreach ([0.5, 0, 0, 0] as $i => $priority) {
+            $doAdZone = OA_Dal::factoryDO('ad_zone_assoc');
+            $doAdZone->ad_id = $this->aIds['ad'];
+            $doAdZone->zone_id = $staleZoneId + $i;
+            $doAdZone->priority = $priority;
+            $doAdZone->link_type = MAX_AD_ZONE_LINK_NORMAL;
+            DataGenerator::generateOne($doAdZone);
+        }
+
+        $aData = [
+            $this->aIds['zone'] => [
+                'ads' => [
+                    $this->aIds['ad'] => [
+                        'ad_id' => $this->aIds['ad'],
+                        'zone_id' => $this->aIds['zone'],
+                        'required_impressions' => 1000,
+                        'requested_impressions' => 1000,
+                        'priority' => 0.45,
+                        'priority_factor' => null,
+                        'priority_factor_limited' => false,
+                        'past_zone_traffic_fraction' => null,
+                    ],
+                ],
+            ],
+        ];
+
+        OA_ServiceLocator::instance()->register('now', new Date());
+        $oMaxDalMaintenance = new OA_Dal_Maintenance_Priority();
+
+        // Only MyISAM tables have their priorities reset one by one
+        $isMyISAM = in_array(strtolower($conf['database']['type']), ['mysql', 'mysqli']) && strcasecmp($conf['table']['type'], 'myisam') === 0;
+        $countUpdates = fn() => (int) $oDbh->queryRow("SHOW SESSION STATUS LIKE 'Com_update'")['value'];
+
+        $updates = $isMyISAM ? $countUpdates() : 0;
+        $this->assertTrue($oMaxDalMaintenance->updatePriorities($aData));
+        if ($isMyISAM) {
+            // The old priority, the new priority, and the expiry of the previous ones
+            $this->assertSame(3, $countUpdates() - $updates);
+        }
+
+        $aPriorities = $oDbh->queryCol("SELECT priority FROM {$table} WHERE link_type = " . MAX_AD_ZONE_LINK_NORMAL . " ORDER BY zone_id");
+        $this->assertSame([0.45, 0.0, 0.0, 0.0, 0.0], array_map('floatval', $aPriorities));
+
+        TestEnv::restoreEnv('dropTmpTables');
+    }
+
+    /**
      * A private method to generate data for testing.
      *
      * @access private
