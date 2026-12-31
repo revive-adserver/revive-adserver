@@ -41,22 +41,29 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
     }
 
     /**
-     * A key which is the same for all the usernames that the database considers
-     * equal, e.g. with and without accents, whether there is such a user or not:
-     * otherwise limiting only those of existing users would tell which ones are.
+     * What the attempts of a username are counted by
+     *
+     * The database might find a user in spite of e.g. different accents: any
+     * username that finds one has the key of that user, or it would be a way
+     * around the limit. Those which don't find any have the same key if the
+     * database considers them equal: otherwise, trying two of them would be
+     * enough to know that there is no such user.
      */
     public function getUsernameKey(string $username): string
     {
-        // Longer ones can't be of a user
-        $username = mb_strtolower(trim(mb_substr($username, 0, 255, 'UTF-8')), 'UTF-8');
-
-        if ($this->oDbh instanceof MDB2_Driver_pgsql) {
-            return $username;
-        }
-
-        // MySQL compares strings by their weight, which depends on the
-        // collation: the one of the column is applied thanks to the union
         try {
+            $username = $this->findUsername($username) ?? $username;
+
+            // MySQL might ignore trailing spaces, even with some symbols after them
+            $username = trim(preg_replace('/[\p{Z}\p{C}][^\p{L}\p{N}]*$/uD', '', strtolower($username)) ?? $username);
+
+            // Those longer than the column can't be equal to any of a user
+            if ($this->oDbh instanceof MDB2_Driver_pgsql || strlen($username) > 255) {
+                return $username;
+            }
+
+            // MySQL compares strings by their weight, which depends on the
+            // collation: the one of the column is applied thanks to the union
             return (string) $this->fetchOne("SELECT HEX(WEIGHT_STRING(username)) FROM (
                 SELECT username FROM {$this->quoteTable('users')} WHERE 1 = 0 UNION ALL SELECT {$this->quote($username)}) AS u");
         } catch (RuntimeException) {
@@ -167,12 +174,26 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
     }
 
     /**
+     * The active blocks: first those of users that exist, then the latest ones
+     *
      * @return list<array{login_block_id: int, block_type: string, subject: string, username: ?string, created: string, expires: string, rejected: int}>
      */
-    public function getActiveBlocks(\DateTimeInterface $now): array
+    public function getActiveBlocks(string $type, \DateTimeInterface $now, int $limit): array
     {
-        return $this->fetchAll("SELECT login_block_id, block_type, subject, username, created, expires, rejected
-            FROM {$this->quoteTable('login_blocks')} WHERE expires > {$this->quote($now)} ORDER BY created DESC, login_block_id");
+        // Concurrent attempts might have blocked the same subject twice
+        return $this->fetchAll("SELECT MAX(login_block_id) AS login_block_id, block_type, subject, MAX(username) AS username,
+                MAX(created) AS created, MAX(expires) AS expires, MAX(rejected) AS rejected
+            FROM {$this->quoteTable('login_blocks')}
+            WHERE block_type = {$this->quote($type)} AND expires > {$this->quote($now)}
+            GROUP BY block_type, subject
+            ORDER BY CASE WHEN MAX(username) IS NULL THEN 1 ELSE 0 END, MAX(created) DESC, subject
+            LIMIT {$limit}");
+    }
+
+    public function countActiveBlocks(string $type, \DateTimeInterface $now): int
+    {
+        return (int) $this->fetchOne("SELECT COUNT(DISTINCT subject) FROM {$this->quoteTable('login_blocks')}
+            WHERE block_type = {$this->quote($type)} AND expires > {$this->quote($now)}");
     }
 
     /**

@@ -111,8 +111,9 @@ class Plugins_Authentication extends OX_Component
 
         $oLock = OA_DB_AdvisoryLock::factory();
 
-        // Username check is case-insensitive
-        $username = strtolower($username);
+        // Username check is case-insensitive. Databases might ignore whatever
+        // follows a null or invalid character, and find the user without it.
+        $username = str_replace("\0", '?', mb_scrub(strtolower($username), 'UTF-8'));
 
         $oRateLimiter = new \RV\Auth\LoginRateLimiter();
         $ip = (new \RV\Auth\ClientIpResolver())->resolveSubject();

@@ -93,13 +93,14 @@ if ($oSettings->isFormSubmitted()) {
     ];
     // Check the login limits: an invalid value would silently be replaced by the default one
     $aInvalid = [];
+    $aSubmitted = $_POST + $_GET; // processSettingsFromForm() uses both
     foreach (array_keys(\RV\Auth\LoginRateLimiter::SETTINGS) as $setting) {
-        $value = $_POST["security_{$setting}"] ?? null;
+        $value = $aSubmitted["security_{$setting}"] ?? null;
         if (null !== $value && !\RV\Auth\LoginRateLimiter::isValidSetting($setting, $value)) {
             $aInvalid[] = $GLOBALS['strSecurityL' . substr($setting, 1)];
         }
     }
-    foreach (\RV\Auth\ClientIpResolver::parseProxies((string) ($_POST['security_trustedProxies'] ?? '')) as $proxy) {
+    foreach (\RV\Auth\ClientIpResolver::parseProxies((string) ($aSubmitted['security_trustedProxies'] ?? '')) as $proxy) {
         if (!\RV\Auth\ClientIpResolver::isValidProxy($proxy)) {
             $aInvalid[] = $proxy;
         }

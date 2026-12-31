@@ -303,22 +303,67 @@ class Test_LoginRateLimiter extends UnitTestCase
     }
 
     /**
-     * MySQL finds the user with accents too: it can't be a way around the
-     * limit, nor to find out which users exist
+     * Depending on the collation, MySQL finds users in spite of accents or
+     * trailing characters: it can't be a way around the limit, nor to find out
+     * which users exist
      */
     public function testEquivalentUsernames(): void
     {
         $limiter = $this->getLimiter();
-        $doUsers = OA_Dal::factoryDO('users');
-        $doUsers->username = 'jnovák';
-        $isEquivalent = $doUsers->count() > 0;
-
         $this->exhaust($limiter, 'jnovak', $this->now);
         $this->exhaust($limiter, 'nobody', $this->now);
 
-        $this->assertIdentical($isEquivalent, $this->isRefused($limiter, 'jnovák', '2.2.2.2', $this->now));
-        $this->assertIdentical($isEquivalent, $this->isRefused($limiter, 'nóbody', '2.2.2.2', $this->now));
+        $aSuffixes = [' ', "\u{A0}", "\u{A0}\u{A0}", "\u{3000}", " \u{200B}", " \u{301}", "\t", "\u{301}", "\u{1F600}"];
+        $aVariants = [['jnovák', 'nóbody'], ['jnovaK', 'nobodY']];
+        foreach ($aSuffixes as $suffix) {
+            $aVariants[] = ["jnovak{$suffix}", "nobody{$suffix}"];
+        }
+
+        foreach ($aVariants as [$existing, $unknown]) {
+            $doUsers = OA_Dal::factoryDO('users');
+            $doUsers->username = strtolower($existing);
+            $isFound = $doUsers->count() > 0;
+            $isRefused = $this->isRefused($limiter, $existing, '2.2.2.2', $this->now);
+
+            $this->assertTrue($isRefused || !$isFound, 'Not limited: ' . json_encode($existing));
+            $this->assertIdentical($isRefused, $this->isRefused($limiter, $unknown, '2.2.2.3', $this->now), 'Different: ' . json_encode($existing));
+        }
+
         $this->assertFalse($this->isRefused($limiter, 'somebody', '2.2.2.2', $this->now));
+    }
+
+    /**
+     * It finds them even if two letters aren't the same in lowercase
+     */
+    public function testEquivalentLetters(): void
+    {
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'mimi';
+        DataGenerator::generateOne($doUsers);
+
+        $limiter = $this->getLimiter();
+        $this->exhaust($limiter, 'mimi', $this->now);
+        $this->exhaust($limiter, 'nini', $this->now);
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'mİmi';
+        $isFound = $doUsers->count() > 0;
+
+        $this->assertIdentical($isFound, $this->isRefused($limiter, 'mİmi', '2.2.2.2', $this->now));
+        $this->assertIdentical($isFound, $this->isRefused($limiter, 'nİni', '2.2.2.3', $this->now));
+    }
+
+    /**
+     * Longer usernames must not count as the beginning of theirs
+     */
+    public function testLongUsername(): void
+    {
+        $limiter = $this->getLimiter();
+        for ($i = 0; $i < 10; $i++) {
+            $this->isRefused($limiter, 'jnovak' . str_repeat(' ', 250) . 'x', "2.2.2.{$i}", $this->now);
+        }
+
+        $this->assertFalse($this->isRefused($limiter, 'jnovak', '3.3.3.3', $this->now));
     }
 
     /**
@@ -377,6 +422,11 @@ class Test_LoginRateLimiter extends UnitTestCase
 
         // Dates that the database doesn't support would disable the limits
         $this->assertFalse(LoginRateLimiter::isValidSetting('loginKnownIpDays', '999999'));
+
+        $this->assertTrue(LoginRateLimiter::isValidSetting('loginUserWindow', '15'));
+        $this->assertTrue(LoginRateLimiter::isValidSetting('loginUserWindow', 15));
+        $this->assertFalse(LoginRateLimiter::isValidSetting('loginUserWindow', "15\n"));
+        $this->assertFalse(LoginRateLimiter::isValidSetting('loginUserWindow', ['15']));
     }
 
     public function testHighestSettings(): void
@@ -393,6 +443,65 @@ class Test_LoginRateLimiter extends UnitTestCase
         for ($i = 0; $i < 3; $i++) {
             $this->assertFalse($this->isRefused($limiter, "user{$i}", '', $this->now));
         }
+    }
+
+    /**
+     * The address sent by what might be a reverse proxy: it's only enough to
+     * recognise where the user logs in from
+     */
+    public function testUnverifiedAddress(): void
+    {
+        $limiter = $this->getLimiter(['loginIpMaxFailures' => 3]);
+        for ($i = 0; $i < 6; $i++) {
+            $this->assertFalse($this->isRefused($limiter, "user{$i}", '?1.1.1.1', $this->now));
+        }
+        // Or it would be a way to have someone else blocked
+        $this->assertFalse($this->isRefused($limiter, 'user', '1.1.1.1', $this->now));
+
+        $limiter = $this->getLimiter();
+        $limiter->succeed($limiter->begin('jnovak', '?9.9.9.9', $this->now), $this->now);
+        $this->exhaust($limiter, 'jnovak', $this->now);
+
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '?8.8.8.8', $this->now));
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', '?9.9.9.9', $this->now));
+        }
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '?9.9.9.9', $this->now));
+    }
+
+    /**
+     * An error when updating the counter must not let a blocked user in
+     */
+    public function testErrorWhenRefusing(): void
+    {
+        $this->exhaust($this->getLimiter(), 'jnovak', $this->now);
+
+        $dal = new class extends MAX_Dal_Admin_LoginAttempts {
+            public function countRejected(string $type, string $subject, DateTimeInterface $now): void
+            {
+                throw new RuntimeException('Lock wait timeout exceeded');
+            }
+        };
+        $limiter = new LoginRateLimiter(['security' => []], $dal, 1);
+
+        $this->assertTrue($limiter->isBlocked('jnovak', '1.1.1.1', $this->now));
+        $this->assertTrue($limiter->begin('jnovak', '1.1.1.1', $this->now)->refused);
+    }
+
+    public function testListOfBlocks(): void
+    {
+        $limiter = $this->getLimiter();
+        foreach (['aaa', 'jnovak', 'zzz'] as $i => $username) {
+            $this->exhaust($limiter, $username, $this->now->modify("+{$i} seconds"));
+        }
+
+        $now = $this->now->modify('+10 seconds');
+        $this->assertIdentical(['user' => 3, 'ip' => 0], $limiter->countActiveBlocks($now));
+        $this->assertEqual(3, count($limiter->getActiveBlocks($now)['user']));
+
+        // Those of existing users first, not to lose them among the others
+        $aBlocks = (new MAX_Dal_Admin_LoginAttempts())->getActiveBlocks('user', $now, 2);
+        $this->assertIdentical(['jnovak', null], array_column($aBlocks, 'username'));
     }
 
     public function testPrune(): void
@@ -428,6 +537,13 @@ class Test_LoginRateLimiter extends UnitTestCase
             $limiter->fail($attempt);
             $this->assertFalse($limiter->isBlocked('jnovak', '1.1.1.1', $this->now));
             $limiter->prune($this->now);
+
+            // Administrators have to know, instead
+            try {
+                $limiter->getActiveBlocks($this->now);
+                $this->fail('No exception');
+            } catch (RuntimeException) {
+            }
         } finally {
             $GLOBALS['_MAX']['CONF']['table'] = $aTable;
         }

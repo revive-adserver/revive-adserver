@@ -10,8 +10,8 @@
 
 -->*}
 <br />
-{if $proxyWarning}
-<p><img src="{$assetPath|escape}/images/error.gif" align="top"/>&nbsp;&nbsp;{$proxyWarning}</p>
+{if $warning}
+<p><img src="{$assetPath|escape}/images/error.gif" align="top"/>&nbsp;&nbsp;{$warning}</p>
 {/if}
 {foreach from=$intro item=paragraph}
 <p>{$paragraph|escape}</p>
@@ -46,5 +46,8 @@
       </tbody>
     </table>
   </div>
+  {if $group.total > $group.listed}
+  <p>{t str=LoginBlocksMore values="`$group.listed`|`$group.total`"}</p>
+  {/if}
   {/foreach}
 </form>

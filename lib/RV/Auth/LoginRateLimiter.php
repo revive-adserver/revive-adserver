@@ -22,6 +22,11 @@ class LoginRateLimiter
     public const TYPE_IP = 'ip';
 
     /**
+     * How many blocks to list for each type, an attack can cause lots of them
+     */
+    private const MAX_LISTED = 1000;
+
+    /**
      * Default values and limits of the settings: periods can be up to ten
      * years, to keep the dates within what the databases support
      */
@@ -62,6 +67,11 @@ class LoginRateLimiter
 
     public static function isValidSetting(string $name, mixed $value): bool
     {
+        // The filter would allow whitespace
+        if (!is_int($value) && (!is_string($value) || !ctype_digit($value))) {
+            return false;
+        }
+
         return false !== filter_var($value, FILTER_VALIDATE_INT, ['options' => [
             'min_range' => self::SETTINGS[$name]['min'],
             'max_range' => self::SETTINGS[$name]['max'],
@@ -171,27 +181,40 @@ class LoginRateLimiter
     }
 
     /**
-     * The blocks in force, by type
+     * The blocks in force, by type: only the first ones if there are too many
      *
      * @return array{user: list<array>, ip: list<array>}
+     *
+     * @throws \RuntimeException If the database can't be used
      */
     public function getActiveBlocks(?\DateTimeImmutable $now = null): array
     {
-        $aBlocks = [self::TYPE_USER => [], self::TYPE_IP => []];
+        return array_map(
+            fn(string $type) => $this->isEnabled($type) ? $this->dal->getActiveBlocks($type, $now ?? self::now(), self::MAX_LISTED) : [],
+            [self::TYPE_USER => self::TYPE_USER, self::TYPE_IP => self::TYPE_IP],
+        );
+    }
 
-        foreach ($this->dal->getActiveBlocks($now ?? self::now()) as $aBlock) {
-            if ($this->isEnabled($aBlock['block_type'])) {
-                // Concurrent attempts might have blocked the same subject twice
-                $aBlocks[$aBlock['block_type']][$aBlock['subject']] ??= $aBlock;
-            }
-        }
-
-        return array_map(array_values(...), $aBlocks);
+    /**
+     * How many blocks are in force, by type
+     *
+     * @return array{user: int, ip: int}
+     *
+     * @throws \RuntimeException If the database can't be used
+     */
+    public function countActiveBlocks(?\DateTimeImmutable $now = null): array
+    {
+        return array_map(
+            fn(string $type) => $this->isEnabled($type) ? $this->dal->countActiveBlocks($type, $now ?? self::now()) : 0,
+            [self::TYPE_USER => self::TYPE_USER, self::TYPE_IP => self::TYPE_IP],
+        );
     }
 
     /**
      * Ends a block. Its end is also what the attempts are counted from, so the
      * count starts again from zero.
+     *
+     * @throws \RuntimeException If the database can't be used
      */
     public function release(int $blockId, ?\DateTimeImmutable $now = null): bool
     {
@@ -260,21 +283,21 @@ class LoginRateLimiter
         }
 
         foreach (array_keys(array_filter($aNewlyBlocked)) as $type) {
-            $this->dal->addBlock(
+            $this->tryToStore(fn() => $this->dal->addBlock(
                 $type,
                 $aSubjects[$type],
                 self::TYPE_USER === $type ? $this->dal->findUsername($username) : null,
                 $now,
                 $now->modify("+{$this->getSetting($type, 'BlockTime')} minutes"),
                 $isRefused ? 1 : 0,
-            );
+            ));
         }
 
         if (!$isRefused && !in_array(true, $aTooMany, true)) {
             return new LoginAttempt(false, $attemptId, $usernameHash, $ip);
         }
 
-        $this->dal->deleteAttempt($attemptId);
+        $this->tryToStore(fn() => $this->dal->deleteAttempt($attemptId));
 
         return $isRefused ? new LoginAttempt(true) : null;
     }
@@ -313,7 +336,7 @@ class LoginRateLimiter
     {
         $aSubjects = [];
 
-        if ($this->isEnabled(self::TYPE_IP) && '' !== $ip) {
+        if ($this->isEnabled(self::TYPE_IP) && ClientIpResolver::isVerified($ip)) {
             $aSubjects[self::TYPE_IP] = $ip;
         }
         if ($this->isEnabled(self::TYPE_USER)) {
@@ -345,7 +368,20 @@ class LoginRateLimiter
     private function countRejected(array $aBlocked, array $aSubjects, \DateTimeImmutable $now): void
     {
         foreach (array_keys(array_filter($aBlocked)) as $type) {
-            $this->dal->countRejected($type, $aSubjects[$type], $now);
+            $this->tryToStore(fn() => $this->dal->countRejected($type, $aSubjects[$type], $now));
+        }
+    }
+
+    /**
+     * For what isn't needed to know if an attempt is refused: an error there
+     * must not change that
+     */
+    private function tryToStore(callable $store): void
+    {
+        try {
+            $store();
+        } catch (\RuntimeException $e) {
+            self::logError($e);
         }
     }
 
@@ -392,9 +428,14 @@ class LoginRateLimiter
 
     private function allowOnError(\RuntimeException $e): LoginAttempt
     {
-        \OA::debug('Login rate limiting is not working: ' . $e->getMessage(), PEAR_LOG_ERR);
+        self::logError($e);
 
         return new LoginAttempt(false);
+    }
+
+    public static function logError(\RuntimeException $e): void
+    {
+        \OA::debug('Login rate limiting is not working: ' . $e->getMessage(), PEAR_LOG_ERR);
     }
 
     private static function now(): \DateTimeImmutable

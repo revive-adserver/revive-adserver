@@ -6,7 +6,7 @@ All notable changes to Revive Adserver will be documented in this file.
 
 ### Added
 
-- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise its users are not limited by IP address, or all share the limit of the proxy if it has a public one
+- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise its users are not limited by IP address or, if the proxy has a public one, they all share its limit, so the failed logins of anyone might block all of them
 
 ### Changed
 

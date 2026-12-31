@@ -14,10 +14,16 @@ use Symfony\Component\HttpFoundation\IpUtils;
  *
  * Until they are listed there, everyone using the same reverse proxy seems to
  * have its IP address. If that is a private one, they aren't limited by it: a
- * few failed logins of anyone would keep all the others out.
+ * few failed logins of anyone would keep all the others out. The one in the
+ * header can still tell where a user usually logs in from.
  */
 class ClientIpResolver
 {
+    /**
+     * What the IP addresses that might be forged start with
+     */
+    private const UNVERIFIED = '?';
+
     /** @var list<string> */
     private readonly array $aTrustedProxies;
 
@@ -107,16 +113,38 @@ class ClientIpResolver
      * What the attempts are counted by: the IP address or, for IPv6, its /64,
      * as that is what a single client normally gets.
      *
-     * @return string An empty string if unknown
+     * @return string An empty string if unknown, see also isVerified()
      */
     public function resolveSubject(?array $aServer = null): string
     {
-        if (null !== $this->getUntrustedProxy($aServer) && $this->mightBeUnknownProxy($aServer)) {
-            return '';
+        $aServer ??= $_SERVER;
+
+        if (null === $this->getUntrustedProxy($aServer) || !$this->mightBeUnknownProxy($aServer)) {
+            return self::getSubject($this->resolve($aServer));
         }
 
-        $ip = $this->resolve($aServer);
+        // The one that the proxy was contacted from, if it's really a proxy.
+        // The private ones might be of other proxies, in front of it.
+        $aForwarded = array_filter(array_map(self::parseIp(...), explode(',', (string) $aServer['HTTP_X_FORWARDED_FOR'])));
+        $aPublic = array_filter($aForwarded, static fn(string $ip) => !IpUtils::isPrivateIp($ip));
+        $ip = end($aPublic) ?: end($aForwarded);
 
+        return false === $ip ? '' : self::UNVERIFIED . self::getSubject($ip);
+    }
+
+    /**
+     * Can the attempts be limited by this IP address? Anyone could be sending
+     * those which aren't verified, to avoid it or to have someone else blocked.
+     *
+     * @param string $subject See resolveSubject()
+     */
+    public static function isVerified(string $subject): bool
+    {
+        return '' !== $subject && !str_starts_with($subject, self::UNVERIFIED);
+    }
+
+    private static function getSubject(string $ip): string
+    {
         if (!str_contains($ip, ':')) {
             return $ip;
         }

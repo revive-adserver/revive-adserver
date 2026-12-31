@@ -145,6 +145,33 @@ class Test_Authentication extends UnitTestCase
         }
     }
 
+    /**
+     * Databases might ignore what follows some characters, and find the user
+     */
+    public function testRateLimitIsNotAvoidedWithOtherUsernames()
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $aServer = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 1;
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'other-user';
+        $doUsers->password = \RV\Manager\PasswordManager::getPasswordHash('right');
+        DataGenerator::generateOne($doUsers);
+
+        try {
+            $this->assertFalse($this->oPlugin->checkPassword('other-user', 'wrong'));
+
+            foreach (["other-user\0foo", "other-user\xfffoo", "other-user\u{A0}"] as $username) {
+                $this->assertFalse($this->oPlugin->checkPassword($username, 'right'), json_encode($username, JSON_INVALID_UTF8_SUBSTITUTE));
+            }
+        } finally {
+            $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+        }
+    }
+
     public function testdllValidation()
     {
         Mock::generatePartial(

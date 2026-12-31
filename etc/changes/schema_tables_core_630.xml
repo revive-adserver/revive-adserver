@@ -4783,6 +4783,14 @@
     </field>
    </index>
 
+   <index>
+    <name>login_attempts_attempted</name>
+    <field>
+     <name>attempted</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
   </declaration>
 
  </table>
@@ -4867,6 +4875,14 @@
      <name>subject</name>
      <sorting>ascending</sorting>
     </field>
+    <field>
+     <name>expires</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+   <index>
+    <name>login_blocks_expires</name>
     <field>
      <name>expires</name>
      <sorting>ascending</sorting>

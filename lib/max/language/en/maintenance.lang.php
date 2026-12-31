@@ -177,3 +177,5 @@ $GLOBALS['strLoginBlocksRejected'] = "Refused attempts";
 $GLOBALS['strLoginBlocksRelease'] = "Unblock";
 $GLOBALS['strLoginBlocksReleased'] = "The block has been removed.";
 $GLOBALS['strLoginBlocksNotFound'] = "The block had already ended.";
+$GLOBALS['strLoginBlocksMore'] = "Only %1\$s out of %2\$s are listed.";
+$GLOBALS['strLoginBlocksError'] = "The blocks can't be read from the database, so the failed logins are probably not limited either. See the debug log for details.";
