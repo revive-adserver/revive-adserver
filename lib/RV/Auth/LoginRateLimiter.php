@@ -228,10 +228,11 @@ class LoginRateLimiter
     {
         $now ??= self::now();
 
-        $window = max($this->aSettings['loginUserWindow'], $this->aSettings['loginIpWindow']);
+        // See countKnownIpAttempts() for the block time
+        $period = max($this->aSettings['loginUserWindow'] + $this->aSettings['loginUserBlockTime'], $this->aSettings['loginIpWindow']);
 
         try {
-            $this->dal->prune($now->modify("-{$window} minutes"), $this->getKnownIpsSince($now));
+            $this->dal->prune($now->modify("-{$period} minutes"), $this->getKnownIpsSince($now));
         } catch (\RuntimeException $e) {
             $this->allowOnError($e);
         }
@@ -271,7 +272,7 @@ class LoginRateLimiter
         }
 
         if ($isKnownIp && isset($aSubjects[self::TYPE_USER])) {
-            [$failed, $inProgress] = $this->countAttempts(self::TYPE_USER, $usernameHash, $now, $ip);
+            [$failed, $inProgress] = $this->countKnownIpAttempts($usernameHash, $ip, $now);
             $isKnownIp = $failed < $this->getSetting(self::TYPE_USER, 'MaxFailures');
             $aTooMany[self::TYPE_USER] = $failed + $inProgress > $this->getSetting(self::TYPE_USER, 'MaxFailures');
         }
@@ -398,17 +399,40 @@ class LoginRateLimiter
     }
 
     /**
+     * Counts the attempts of a user from an IP address they logged in from
+     *
+     * While the user is blocked, the failures that mattered when the block
+     * started still do: if it's longer than the window, they would otherwise
+     * be forgotten, and the address could go on guessing.
+     *
+     * @return array{int, int} See countAttempts()
+     */
+    private function countKnownIpAttempts(string $usernameHash, string $ip, \DateTimeImmutable $now): array
+    {
+        $blockStart = $this->dal->getBlockStart(self::TYPE_USER, $usernameHash, $now);
+
+        return $this->countAttempts(
+            self::TYPE_USER,
+            $usernameHash,
+            $now,
+            $ip,
+            null === $blockStart ? null : new \DateTimeImmutable($blockStart, new \DateTimeZone('UTC')),
+        );
+    }
+
+    /**
      * @param string|null $ip Only count the attempts from this IP address
+     * @param \DateTimeImmutable|null $windowEnd If it isn't now, attempts after then count too
      *
      * @return array{int, int} How many failed, and how many are in progress
      */
-    private function countAttempts(string $type, string $subject, \DateTimeImmutable $now, ?string $ip = null): array
+    private function countAttempts(string $type, string $subject, \DateTimeImmutable $now, ?string $ip = null, ?\DateTimeImmutable $windowEnd = null): array
     {
         return $this->dal->countAttempts(
             $type,
             $subject,
             $ip,
-            $now->modify("-{$this->getSetting($type, 'Window')} minutes"),
+            ($windowEnd ?? $now)->modify("-{$this->getSetting($type, 'Window')} minutes"),
             // Failures before the end of the last block are already paid for
             $this->dal->getLastBlockEnd($type, $subject, $now),
             // It only takes a moment: something went wrong with older ones

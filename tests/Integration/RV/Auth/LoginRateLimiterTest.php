@@ -240,11 +240,45 @@ class LoginRateLimiterTest extends TestCase
             $limiter = $this->getLimiter(['loginUserBlockTime' => $blockTime]);
             $this->exhaust($limiter, 'jnovak', $this->now);
 
-            $this->assertTrue($this->isRefused($limiter, 'jnovak', '2.2.2.2', $this->now->modify('+' . ($blockTime * 60 - 1) . ' seconds')));
+            $end = $this->now->modify("+{$blockTime} minutes");
+            $this->assertTrue($this->isRefused($limiter, 'jnovak', '2.2.2.2', $end->modify('-1 second')));
 
-            // All the attempts are available again
-            $this->exhaust($limiter, 'jnovak', $this->now->modify('+' . ($blockTime * 60 + 1) . ' seconds'));
+            // All the attempts are available again, but only once: those made
+            // in the second when it ends count too
+            $this->exhaust($limiter, 'jnovak', $end);
+            $this->assertTrue($this->isRefused($limiter, 'jnovak', '2.2.2.2', $end->modify('+1 second')));
+
+            $this->exhaust($limiter, 'jnovak', $end->modify("+{$blockTime} minutes")->modify('+1 second'));
         }
+    }
+
+    /**
+     * The attempts from a known address must not be available again until the
+     * block ends, even if it's longer than the window
+     */
+    public function testKnownAddressDuringLongBlock(): void
+    {
+        $limiter = $this->getLimiter(['loginUserBlockTime' => 1440]);
+        $earlier = $this->now->modify('-20 minutes');
+        $limiter->succeed($limiter->begin('jnovak', '9.9.9.9', $earlier), $earlier);
+
+        // Too old to matter when the user is blocked
+        for ($i = 0; $i < 5; $i++) {
+            $this->isRefused($limiter, 'jnovak', '9.9.9.9', $earlier);
+        }
+        $this->exhaust($limiter, 'jnovak', $this->now);
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $this->now), "attempt {$i}");
+        }
+
+        foreach ([0, 16, 720, 1439] as $minutes) {
+            $later = $this->now->modify("+{$minutes} minutes");
+            $limiter->prune($later);
+            $this->assertTrue($this->isRefused($limiter, 'jnovak', '9.9.9.9', $later), "after {$minutes} minutes");
+        }
+
+        $this->assertFalse($this->isRefused($limiter, 'jnovak', '9.9.9.9', $this->now->modify('+1440 minutes')));
     }
 
     public function testWindow(): void
@@ -273,8 +307,10 @@ class LoginRateLimiterTest extends TestCase
         $this->assertFalse($limiter->release((int) $aBlocks['ip'][0]['login_block_id'], $later));
 
         // Counted from zero, then blocked again
-        $later = $later->modify('+1 second');
-        $this->assertFalse($this->isRefused($limiter, 'foo', '3.3.3.3', $later));
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertFalse($this->isRefused($limiter, "foo{$i}", '3.3.3.3', $later));
+        }
+        $this->assertTrue($this->isRefused($limiter, 'foo', '3.3.3.3', $later));
         $this->exhaust($limiter, 'jnovak', $later);
     }
 
