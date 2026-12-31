@@ -29,7 +29,7 @@ if (empty($_GET['script'])) {
 include_once '../../init-delivery.php';
 
 // Strip out any '../' from the passed in script value to try and prevent directory traversal attacks
-$script = str_replace("\0", '', $_GET['script']);
+$script = OX_Delivery_Common_getPluginScriptName(str_replace("\0", '', $_GET['script']));
 $aPluginId = explode(':', $script);
 
 $scriptFileName = MAX_PATH . rtrim($conf['pluginPaths']['plugins'], '/') . '/' . implode('/', $aPluginId) . '.delivery.php';

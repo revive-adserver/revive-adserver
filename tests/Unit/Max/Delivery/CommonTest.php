@@ -735,6 +735,13 @@ class CommonTest extends TestCase
         $_SERVER['SERVER_PROTOCOL'] = $serverProtocol;
     }
 
+    public function testGetPluginScriptName(): void
+    {
+        $this->assertSame('deliveryLog:oxLogVast:vastEvent', OX_Delivery_Common_getPluginScriptName('videoAds:vastEvent'));
+        $this->assertSame('deliveryLog:oxLogVast:vastEvent', OX_Delivery_Common_getPluginScriptName('deliveryLog:oxLogVast:vastEvent'));
+        $this->assertSame('videoAds:other', OX_Delivery_Common_getPluginScriptName('videoAds:other'));
+    }
+
     #[DataProvider('pluginScriptProvider')]
     public function testIsPluginScriptEnabled(bool $expected, string $script): void
     {

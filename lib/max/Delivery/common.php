@@ -768,6 +768,18 @@ function OX_Delivery_Common_getFunctionFromComponentIdentifier($identifier, $hoo
 }
 
 /**
+ * Get the current name of a delivery script called through fc.php, in case it was renamed: players
+ * and caches can still have the old one.
+ *
+ * @param string $script The "script" parameter
+ */
+function OX_Delivery_Common_getPluginScriptName(string $script): string
+{
+    // Renamed in 7.0.0
+    return 'videoAds:vastEvent' === $script ? 'deliveryLog:oxLogVast:vastEvent' : $script;
+}
+
+/**
  * Whether the plugin of a delivery script called through fc.php is enabled.
  *
  * The plugin is the second part of "extension:plugin:component", else the first one, as in
