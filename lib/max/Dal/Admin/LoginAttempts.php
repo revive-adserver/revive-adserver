@@ -126,7 +126,7 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
      *
      * @param string|null $ip Only count those from this IP address
      * @param \DateTimeInterface $since The start of the period
-     * @param string|null $lastBlockEnd The end of the last block, if any: attempts up to then don't count
+     * @param string|null $lastBlockEnd The end of the last block, if any: attempts before then don't count
      * @param \DateTimeInterface $inProgressSince Attempts in progress since before then are considered as failed
      *
      * @return array{int, int} The number of failed attempts, and of those in progress
@@ -134,7 +134,7 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
     public function countAttempts(string $type, string $subject, ?string $ip, \DateTimeInterface $since, ?string $lastBlockEnd, \DateTimeInterface $inProgressSince): array
     {
         $column = self::SUBJECT_COLUMNS[$type];
-        $where = null === $lastBlockEnd ? '' : " AND attempted > {$this->quote($lastBlockEnd)}";
+        $where = null === $lastBlockEnd ? '' : " AND attempted >= {$this->quote($lastBlockEnd)}";
         $where .= null === $ip ? '' : " AND ip = {$this->quote($ip)}";
 
         $aCounts = $this->fetchAll("SELECT COUNT(*) AS total, COUNT(CASE WHEN success IS NULL AND attempted >= {$this->quote($inProgressSince)} THEN 1 END) AS in_progress
@@ -147,6 +147,15 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
     public function isBlocked(string $type, string $subject, \DateTimeInterface $now): bool
     {
         return (bool) $this->fetchOne("SELECT COUNT(*) FROM {$this->quoteTable('login_blocks')}
+            WHERE {$this->whereSubject($type, $subject)} AND expires > {$this->quote($now)}");
+    }
+
+    /**
+     * @return string|null When the active block started, if there is one
+     */
+    public function getBlockStart(string $type, string $subject, \DateTimeInterface $now): ?string
+    {
+        return $this->fetchOne("SELECT MIN(created) FROM {$this->quoteTable('login_blocks')}
             WHERE {$this->whereSubject($type, $subject)} AND expires > {$this->quote($now)}");
     }
 
