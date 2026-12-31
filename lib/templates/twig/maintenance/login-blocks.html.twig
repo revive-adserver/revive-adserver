@@ -1,0 +1,48 @@
+{#
++---------------------------------------------------------------------------+
+| Revive Adserver                                                           |
+| http://www.revive-adserver.com                                            |
+|                                                                           |
+| Copyright: See the COPYRIGHT.txt file.                                    |
+| License: GPLv2 or later, see the LICENSE.txt file.                        |
++---------------------------------------------------------------------------+
+
+The usernames and IP addresses blocked because of too many failed logins
+(maintenance-login-blocks.php), each with a button to unblock it. Besides the
+variables of maintenance/page.html.twig:
+
+  groups  list of {type: user or ip, title, label, blocks}: blocks is a list
+          of {login_block_id, subject, username, created, expires, rejected}
+  token   the session token
+#}
+{% extends 'maintenance/page.html.twig' %}
+
+{% block results %}
+<form method="post" action="maintenance-login-blocks.php">
+  <input type="hidden" name="token" value="{{ token }}">
+  {% for group in groups %}
+  <section class="card mb-4 border border-base-300 bg-base-100" aria-labelledby="login-blocks-{{ group.type }}">
+    <h2 class="border-b border-base-300 px-5 py-3 text-[15px] font-semibold" id="login-blocks-{{ group.type }}">{{ group.title }}</h2>
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <thead><tr><th>{{ group.label }}</th><th>{{ t('LoginBlocksFrom') }}</th><th>{{ t('LoginBlocksTo') }}</th><th>{{ t('LoginBlocksRejected') }}</th><th></th></tr></thead>
+        <tbody>
+          {% for block in group.blocks %}
+          {% set name = group.type == 'ip' ? block.subject : (block.username ?? t('LoginBlocksUnknownUser')) %}
+          <tr>
+            <td class="break-all"><bdi>{{ name }}</bdi></td>
+            <td class="whitespace-nowrap tabular-nums">{{ block.created|utc_to_local }}</td>
+            <td class="whitespace-nowrap tabular-nums">{{ block.expires|utc_to_local }}</td>
+            <td class="tabular-nums">{{ block.rejected }}</td>
+            <td class="text-right"><button class="btn btn-sm" type="submit" name="release" value="{{ block.login_block_id }}" aria-label="{{ t('LoginBlocksRelease') }}: {{ name }}">{{ t('LoginBlocksRelease') }}</button></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-base-content/60">{{ t('LoginBlocksNone') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+</form>
+{% endblock %}

@@ -100,7 +100,7 @@ class LogonServiceImpl extends BaseServiceImpl
             phpAds_SessionDataDestroy();
             return false;
         }
-        $this->raiseError($strUsernameOrPasswordWrong);
+        $this->raiseError(OA_Auth::staticGetAuthPlugin()->getFailureMessage($strUsernameOrPasswordWrong));
         return false;
     }
 

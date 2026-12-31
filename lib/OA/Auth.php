@@ -94,7 +94,13 @@ class OA_Auth
             $doUser = OA_Auth::authenticateUser();
 
             if (!$doUser) {
-                OA_Auth::restart($GLOBALS['strUsernameOrPasswordWrong']);
+                $authPlugin = OA_Auth::staticGetAuthPlugin();
+
+                if ($authPlugin->isRateLimited()) {
+                    http_response_code(429);
+                }
+
+                OA_Auth::restart($authPlugin->getFailureMessage($GLOBALS['strUsernameOrPasswordWrong']));
             }
 
             // Regenerate session ID now

@@ -19,6 +19,8 @@ class OA_Upgrade_Login
 {
     public const SESSION_PASSWORD_HASH = 'password_hash';
 
+    private static ?string $failureMessage = null;
+
     /**
      * Check administrator login during the upgrade steps
      *
@@ -52,6 +54,14 @@ class OA_Upgrade_Login
         }
 
         return OA_Permission::isAccount(OA_ACCOUNT_ADMIN) || OA_Permission::isUserLinkedToAdmin();
+    }
+
+    /**
+     * The message explaining why the last login failed
+     */
+    public static function getFailureMessage(): string
+    {
+        return self::$failureMessage ?? $GLOBALS['strUsernameOrPasswordWrong'];
     }
 
     /**
@@ -132,6 +142,7 @@ class OA_Upgrade_Login
             phpAds_SessionRegenerateId();
 
             $doUser = $oPlugin->checkPassword($aCredentials['username'], $aCredentials['password'], $allowMd5);
+            self::$failureMessage = $oPlugin->getFailureMessage($GLOBALS['strUsernameOrPasswordWrong']);
 
             if ($doUser) {
                 $aSession = OA_Auth::getSessionData($doUser);

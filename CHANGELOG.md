@@ -67,6 +67,12 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Editing an HTML or text banner through the API no longer resets its type to the generic one, when it was added by another plugin ([#1878](https://github.com/revive-adserver/revive-adserver/issues/1878))
 - Changing the size or type of zones and banners through the API now updates their links, as the user interface does ([#926](https://github.com/revive-adserver/revive-adserver/issues/926))
 
+## [6.2.0]
+
+### Added
+
+- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise all the users share the limit of the proxy's IP address
+
 ## [6.1.2]
 
 ### Fixes

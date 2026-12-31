@@ -189,6 +189,7 @@ $GLOBALS['strSupport'] = "Support";
 $GLOBALS['strClose'] = "Close";
 $GLOBALS['strAccessDenied'] = "Access denied";
 $GLOBALS['strUsernameOrPasswordWrong'] = "The username and/or password were not correct. Please try again.";
+$GLOBALS['strTooManyLoginAttempts'] = "Too many failed login attempts. Please try again later.";
 $GLOBALS['strPasswordWrong'] = "The password is not correct";
 $GLOBALS['strNotAdmin'] = "Your user does not have the required permissions to use this feature, you can log in with another username to use it.";
 $GLOBALS['strDuplicateClientName'] = "The username you provided already exists, please use a different username.";

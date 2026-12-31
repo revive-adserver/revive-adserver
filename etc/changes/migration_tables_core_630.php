@@ -6,39 +6,29 @@ class Migration_630 extends Migration
 {
     public function __construct()
     {
-        $this->aTaskList_constructive[] = 'beforeAddField__zones__ext_zonetype';
-        $this->aTaskList_constructive[] = 'afterAddField__zones__ext_zonetype';
-
-        $this->aObjectMap['zones']['ext_zonetype'] = ['fromTable' => 'zones', 'fromField' => 'ext_zonetype'];
+        $this->aTaskList_constructive[] = 'beforeAddTable__login_attempts';
+        $this->aTaskList_constructive[] = 'afterAddTable__login_attempts';
+        $this->aTaskList_constructive[] = 'beforeAddTable__login_blocks';
+        $this->aTaskList_constructive[] = 'afterAddTable__login_blocks';
     }
 
-    public function beforeAddField__zones__ext_zonetype()
+    public function beforeAddTable__login_attempts()
     {
-        return $this->beforeAddField('zones', 'ext_zonetype');
+        return $this->beforeAddTable('login_attempts');
     }
 
-    public function afterAddField__zones__ext_zonetype()
+    public function afterAddTable__login_attempts()
     {
-        return $this->afterAddField('zones', 'ext_zonetype') && $this->migrateVideoZones();
+        return $this->afterAddTable('login_attempts');
     }
 
-    /**
-     * The video zones are now part of the video plugin
-     */
-    private function migrateVideoZones(): bool
+    public function beforeAddTable__login_blocks()
     {
-        $table = $this->oDBH->quoteIdentifier($this->getPrefix() . 'zones', true);
+        return $this->beforeAddTable('login_blocks');
+    }
 
-        foreach ([
-            6 => 'zoneTypes:vastInlineBannerTypeHtml:inline',
-            7 => 'zoneTypes:vastOverlayBannerTypeHtml:overlay',
-        ] as $delivery => $type) {
-            $result = $this->oDBH->exec("UPDATE {$table} SET ext_zonetype = '{$type}' WHERE delivery = {$delivery}");
-            if (PEAR::isError($result)) {
-                return $this->_logErrorAndReturnFalse('Error migrating the video zones: ' . $result->getUserInfo());
-            }
-        }
-
-        return true;
+    public function afterAddTable__login_blocks()
+    {
+        return $this->afterAddTable('login_blocks');
     }
 }

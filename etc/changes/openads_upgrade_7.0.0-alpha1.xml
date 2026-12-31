@@ -14,12 +14,12 @@
 
     <database>
         <package>
-            <version>630</version>
-            <stamp>630</stamp>
+            <version>631</version>
+            <stamp>631</stamp>
             <schema>tables_core</schema>
-            <file>schema_tables_core_630.xml</file>
-            <file>changes_tables_core_630.xml</file>
-            <file>migration_tables_core_630.php</file>
+            <file>schema_tables_core_631.xml</file>
+            <file>changes_tables_core_631.xml</file>
+            <file>migration_tables_core_631.php</file>
         </package>
     </database>
 

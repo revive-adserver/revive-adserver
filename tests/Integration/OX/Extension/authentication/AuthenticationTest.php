@@ -123,6 +123,39 @@ class AuthenticationTest extends TestCase
         $_COOKIE = $cookie;
     }
 
+    public function testRateLimit(): void
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $aServer = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 1;
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'limited-user';
+        $doUsers->password = PasswordManager::getPasswordHash('right');
+        DataGenerator::generateOne($doUsers);
+
+        try {
+            $this->assertFalse($this->oPlugin->checkPassword('limited-user', 'wrong'));
+            $this->assertFalse($this->oPlugin->isRateLimited());
+            $this->assertSame('foo', $this->oPlugin->getFailureMessage('foo'));
+
+            // Refused at once, even with the right password
+            $start = microtime(true);
+            $this->assertFalse($this->oPlugin->checkPassword('Limited-User', 'right'));
+            $this->assertLessThan(0.9, microtime(true) - $start);
+            $this->assertTrue($this->oPlugin->isRateLimited());
+            $this->assertSame($GLOBALS['strTooManyLoginAttempts'], $this->oPlugin->getFailureMessage('foo'));
+
+            $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 0;
+            $this->assertInstanceOf(DataObjects_Users::class, $this->oPlugin->checkPassword('limited-user', 'right'));
+            $this->assertFalse($this->oPlugin->isRateLimited());
+        } finally {
+            $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+        }
+    }
+
     public function testdllValidation(): void
     {
         $dllUserMock = $this->createPartialMock(OA_Dll_User::class, ['raiseError']);

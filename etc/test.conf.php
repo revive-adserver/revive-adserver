@@ -261,6 +261,8 @@ images                                   = images
 log_maintenance_forecasting              = log_maintenance_forecasting
 log_maintenance_priority                 = log_maintenance_priority
 log_maintenance_statistics               = log_maintenance_statistics
+login_attempts                           = login_attempts
+login_blocks                             = login_blocks
 password_recovery                        = password_recovery
 placement_zone_assoc                     = placement_zone_assoc
 preferences                              = preferences
@@ -437,6 +439,21 @@ enabledForZoneLinking=false
 [security]
 passwordMinLength=12
 badLoginLogPath=
+; Failed logins allowed before blocking (0 = no limit), the period in which they
+; are counted and how long the block lasts (in minutes): for a username, whatever
+; the IP address, and for an IP address, whatever the username.
+loginUserMaxFailures=10
+loginUserWindow=15
+loginUserBlockTime=15
+loginIpMaxFailures=20
+loginIpWindow=15
+loginIpBlockTime=15
+; A blocked user can still log in from the IP addresses they successfully logged
+; in from in the last days (0 = never)
+loginKnownIpDays=30
+; Comma separated IP addresses or CIDR ranges of the reverse proxies in front of
+; the admin interface. X-Forwarded-For is only trusted when it comes from them.
+trustedProxies=
 allowLinkingExistingUsers=false
 
 ;------------------------------------------------------------------------------------------;
