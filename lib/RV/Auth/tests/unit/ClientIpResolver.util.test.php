@@ -49,6 +49,8 @@ class Test_ClientIpResolver extends UnitTestCase
             'port' => ['2.2.2.2', '10.0.0.1', '10.0.0.1', '2.2.2.2:1234'],
             'IPv6' => ['2001:db8::1', 'fd00::/8', 'fd00::1', '[2001:DB8:0::1]:443'],
             'IPv4-mapped' => ['2.2.2.2', '10.0.0.0/8', '::ffff:10.0.0.1', '::ffff:2.2.2.2'],
+            'IPv4-mapped proxy' => ['2.2.2.2', '::ffff:10.0.0.1', '10.0.0.1', '2.2.2.2'],
+            'IPv4-mapped proxies' => ['2.2.2.2', '::ffff:10.0.0.0/104', '::ffff:10.2.3.4', '2.2.2.2'],
             'invalid address' => ['', '', 'foo', null],
         ];
     }
@@ -64,12 +66,36 @@ class Test_ClientIpResolver extends UnitTestCase
 
     public function testIsValidProxy(): void
     {
-        foreach (['10.0.0.1', '10.0.0.0/8', '::1', 'fd00::/8', '10.0.0.0/32'] as $proxy) {
+        foreach (['10.0.0.1', '10.0.0.0/8', '::1', 'fd00::/8', '10.0.0.0/32', '::ffff:10.0.0.1', '::ffff:10.0.0.0/104'] as $proxy) {
             $this->assertTrue(ClientIpResolver::isValidProxy($proxy), $proxy);
         }
-        foreach (['foo', '10.0.0', '10.0.0.0/33', '10.0.0.0/', '10.0.0.0/-1', 'fd00::/129'] as $proxy) {
+        foreach (['foo', '10.0.0', '10.0.0.0/33', '10.0.0.0/', '10.0.0.0/-1', 'fd00::/129', '::ffff:10.0.0.0/90'] as $proxy) {
             $this->assertFalse(ClientIpResolver::isValidProxy($proxy), $proxy);
         }
+    }
+
+    /**
+     * The users of a proxy that isn't set must not share the limit of its IP address
+     */
+    public function testUnknownProxy(): void
+    {
+        $private = ['REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => '2.2.2.2'];
+        // Anyone could send the header, to avoid being limited
+        $public = ['REMOTE_ADDR' => '1.1.1.1', 'HTTP_X_FORWARDED_FOR' => '2.2.2.2'];
+
+        $resolver = new ClientIpResolver([]);
+        $this->assertIdentical('', $resolver->resolveSubject($private));
+        $this->assertIdentical('10.0.0.1', $resolver->getUntrustedProxy($private));
+        $this->assertIdentical('1.1.1.1', $resolver->resolveSubject($public));
+        $this->assertIdentical('1.1.1.1', $resolver->getUntrustedProxy($public));
+        $this->assertIdentical('10.0.0.1', $resolver->resolveSubject(['REMOTE_ADDR' => '10.0.0.1']));
+        $this->assertNull($resolver->getUntrustedProxy(['REMOTE_ADDR' => '10.0.0.1']));
+
+        $resolver = new ClientIpResolver(['security' => ['trustedProxies' => '10.0.0.1']]);
+        $this->assertIdentical('2.2.2.2', $resolver->resolveSubject($private));
+        $this->assertNull($resolver->getUntrustedProxy($private));
+        $this->assertIdentical('10.0.0.2', $resolver->resolveSubject(['REMOTE_ADDR' => '10.0.0.2'] + $private));
+        $this->assertIdentical('10.0.0.2', $resolver->getUntrustedProxy(['REMOTE_ADDR' => '10.0.0.2'] + $private));
     }
 
     /**
@@ -79,13 +105,13 @@ class Test_ClientIpResolver extends UnitTestCase
     {
         $aServer = $_SERVER;
         $log = MAX_PATH . '/var/testClientIpResolver.log';
-        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '2.2.2.2';
 
         try {
             (new BadLoginLogger(['security' => ['badLoginLogPath' => $log]]))->log();
             $this->assertTrue(str_ends_with(file_get_contents($log), ": 2.2.2.2\n"));
-            $this->assertIdentical('1.1.1.1', (new ClientIpResolver([]))->resolve());
+            $this->assertIdentical('10.0.0.1', (new ClientIpResolver([]))->resolve());
         } finally {
             $_SERVER = $aServer;
             @unlink($log);

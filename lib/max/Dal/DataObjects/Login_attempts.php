@@ -24,7 +24,7 @@ class DataObjects_Login_attempts extends DB_DataObjectCommon
     public $login_attempt_id;                // INT(10) => openads_int => 129
     public $username_hash;                   // VARCHAR(64) => openads_varchar => 130
     public $ip;                              // VARCHAR(45) => openads_varchar => 130
-    public $success;                         // SMALLINT(1) => openads_smallint => 129
+    public $success;                         // SMALLINT(1) => openads_smallint => 1
     public $attempted;                       // DATETIME() => openads_datetime => 142
 
     /* Static get */
@@ -36,7 +36,6 @@ class DataObjects_Login_attempts extends DB_DataObjectCommon
     public $defaultValues = [
         'username_hash' => '',
         'ip' => '',
-        'success' => 0,
         'attempted' => '%DATE_TIME%',
     ];
 

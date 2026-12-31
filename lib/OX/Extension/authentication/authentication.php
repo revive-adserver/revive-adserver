@@ -115,20 +115,12 @@ class Plugins_Authentication extends OX_Component
         $username = strtolower($username);
 
         $oRateLimiter = new \RV\Auth\LoginRateLimiter();
-        $loginAttempt = $oRateLimiter->begin($username, (new \RV\Auth\ClientIpResolver())->resolveSubject());
-        $this->isRateLimited = $loginAttempt->refused;
+        $ip = (new \RV\Auth\ClientIpResolver())->resolveSubject();
+        $this->isRateLimited = false;
 
         // Clean up old attempts, 1 out of 100 times, roughly
         if (mt_rand(1, 100) == 42) {
             $oRateLimiter->prune();
-        }
-
-        if ($this->isRateLimited) {
-            // Neither check the password nor wait: it would only keep the
-            // server busy
-            (new \RV\Auth\BadLoginLogger())->log();
-
-            return false;
         }
 
         // Try to acquire an excusive advisory lock for the username
@@ -145,7 +137,27 @@ class Plugins_Authentication extends OX_Component
             // However, if the actual user tries to log in while their account
             // is being attacked, we will allow them in, they'd just have to
             // be patient (max 20 seconds).
-            usleep($waitMs * 4000);
+            //
+            // There's no point in waiting if the attempt would be refused.
+            $this->isRateLimited = $oRateLimiter->isBlocked($username, $ip);
+
+            if (!$this->isRateLimited) {
+                usleep($waitMs * 4000);
+            }
+        }
+
+        if (!$this->isRateLimited) {
+            $loginAttempt = $oRateLimiter->begin($username, $ip);
+            $this->isRateLimited = $loginAttempt->refused;
+        }
+
+        if ($this->isRateLimited) {
+            // Neither check the password nor wait: it would only keep the
+            // server busy
+            $oLock->release();
+            (new \RV\Auth\BadLoginLogger())->log();
+
+            return false;
         }
 
         /** @var DataObjects_Users $doUser */
@@ -162,6 +174,8 @@ class Plugins_Authentication extends OX_Component
                 return $doUser;
             }
         }
+
+        $oRateLimiter->fail($loginAttempt);
 
         // Log for fail2ban, if enabled
         $oBadLoginLogger = new \RV\Auth\BadLoginLogger();

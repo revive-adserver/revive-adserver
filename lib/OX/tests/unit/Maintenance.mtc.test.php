@@ -169,6 +169,30 @@ class Test_OA_Maintenance extends UnitTestCase
         OA_Dal_ApplicationVariables::delete('maintenance_timestamp');
     }
 
+    /**
+     * The IP addresses of old login attempts are removed, whatever the settings are
+     */
+    public function testLoginAttemptsPruning()
+    {
+        $GLOBALS['_MAX']['CONF']['maintenance']['pruneDataTables'] = false;
+
+        $limiter = new \RV\Auth\LoginRateLimiter();
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $limiter->begin('foo', '1.1.1.1', $now->modify('-1 day'));
+        $limiter->begin('foo', '1.1.1.2', $now);
+
+        (new OX_Maintenance())->_runMidnightTasks();
+
+        $doLoginAttempts = OA_Dal::factoryDO('login_attempts');
+        $doLoginAttempts->find();
+        $this->assertEqual(1, $doLoginAttempts->getRowCount());
+        $doLoginAttempts->fetch();
+        $this->assertEqual('1.1.1.2', $doLoginAttempts->ip);
+
+        TestEnv::restoreConfig();
+        DataGenerator::cleanUp(['login_attempts']);
+    }
+
     public function testIsMidnightMaintenance()
     {
         unset($GLOBALS['serverTimezone']);

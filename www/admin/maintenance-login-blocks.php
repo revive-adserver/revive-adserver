@@ -42,6 +42,7 @@ phpAds_MaintenanceSelection("login-blocks");
 
 $oTpl = new OA_Admin_Template('maintenance-login-blocks.html');
 
+$oTpl->assign('proxyWarning', OA_Auth::getUntrustedProxyWarning());
 $oTpl->assign('intro', explode("\n", trim($GLOBALS['strLoginBlocksExplanation'])));
 $oTpl->assign('groups', [
     [

@@ -121,6 +121,7 @@ function OA_Start($checkRedirectFunc = null)
         }
 
         OA_Auth::checkAndQueueUnsafePasswordWarning();
+        OA_Auth::checkAndQueueUntrustedProxyWarning();
     }
 
     // Overwrite certain preset preferences

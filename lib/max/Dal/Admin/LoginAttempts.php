@@ -17,7 +17,8 @@ require_once MAX_PATH . '/lib/max/Dal/Common.php';
  * and the IP addresses with too many failed ones. See RV\Auth\LoginRateLimiter
  * for the rules.
  *
- * Dates are UTC. A \RuntimeException is thrown if a query fails.
+ * Attempts have success = null while in progress, then 1 or 0. Dates are UTC.
+ * A \RuntimeException is thrown if a query fails.
  */
 class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
 {
@@ -40,16 +41,53 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
     }
 
     /**
-     * Stores an attempt as failed
+     * A key which is the same for all the usernames that the database considers
+     * equal, e.g. with and without accents, whether there is such a user or not:
+     * otherwise limiting only those of existing users would tell which ones are.
+     */
+    public function getUsernameKey(string $username): string
+    {
+        // Longer ones can't be of a user
+        $username = mb_strtolower(trim(mb_substr($username, 0, 255, 'UTF-8')), 'UTF-8');
+
+        if ($this->oDbh instanceof MDB2_Driver_pgsql) {
+            return $username;
+        }
+
+        // MySQL compares strings by their weight, which depends on the
+        // collation: the one of the column is applied thanks to the union
+        try {
+            return (string) $this->fetchOne("SELECT HEX(WEIGHT_STRING(username)) FROM (
+                SELECT username FROM {$this->quoteTable('users')} WHERE 1 = 0 UNION ALL SELECT {$this->quote($username)}) AS u");
+        } catch (RuntimeException) {
+            // It has characters that can't be compared with those of the column
+            return $username;
+        }
+    }
+
+    /**
+     * Stores an attempt as in progress
      *
      * @return int Its ID
      */
     public function addAttempt(string $usernameHash, string $ip, \DateTimeInterface $now): int
     {
-        $this->execute("INSERT INTO {$this->quoteTable('login_attempts')} (username_hash, ip, success, attempted)
-            VALUES ({$this->quote($usernameHash)}, {$this->quote($ip)}, 0, {$this->quote($now)})");
+        $sql = "INSERT INTO {$this->quoteTable('login_attempts')} (username_hash, ip, success, attempted)
+            VALUES ({$this->quote($usernameHash)}, {$this->quote($ip)}, NULL, {$this->quote($now)})";
 
-        return (int) $this->run(fn() => $this->oDbh->lastInsertID($this->getTableName('login_attempts'), 'login_attempt_id'));
+        if ($this->oDbh instanceof MDB2_Driver_pgsql) {
+            // MDB2 doesn't find the sequence if the table prefix has uppercase letters
+            return (int) $this->fetchOne("{$sql} RETURNING login_attempt_id");
+        }
+
+        $this->execute($sql);
+
+        return (int) $this->run(fn() => $this->oDbh->lastInsertID());
+    }
+
+    public function markFailed(int $attemptId): void
+    {
+        $this->execute("UPDATE {$this->quoteTable('login_attempts')} SET success = 0 WHERE login_attempt_id = {$attemptId}");
     }
 
     public function deleteAttempt(int $attemptId): void
@@ -67,7 +105,7 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
 
         $this->execute("UPDATE {$qTbl} SET success = 1, attempted = {$this->quote($now)} WHERE login_attempt_id = {$attemptId}");
         $this->execute("DELETE FROM {$qTbl}
-            WHERE username_hash = {$this->quote($usernameHash)} AND ip = {$this->quote($ip)} AND login_attempt_id < {$attemptId}");
+            WHERE username_hash = {$this->quote($usernameHash)} AND ip = {$this->quote($ip)} AND success IS NOT NULL AND login_attempt_id < {$attemptId}");
     }
 
     public function isKnownIp(string $usernameHash, string $ip, \DateTimeInterface $since): bool
@@ -77,18 +115,26 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
     }
 
     /**
-     * Counts the failed attempts of a username or IP address
+     * Counts the attempts of a username or IP address that failed or are in progress
      *
+     * @param string|null $ip Only count those from this IP address
      * @param \DateTimeInterface $since The start of the period
      * @param string|null $lastBlockEnd The end of the last block, if any: attempts up to then don't count
+     * @param \DateTimeInterface $inProgressSince Attempts in progress since before then are considered as failed
+     *
+     * @return array{int, int} The number of failed attempts, and of those in progress
      */
-    public function countFailures(string $type, string $subject, \DateTimeInterface $since, ?string $lastBlockEnd): int
+    public function countAttempts(string $type, string $subject, ?string $ip, \DateTimeInterface $since, ?string $lastBlockEnd, \DateTimeInterface $inProgressSince): array
     {
         $column = self::SUBJECT_COLUMNS[$type];
         $where = null === $lastBlockEnd ? '' : " AND attempted > {$this->quote($lastBlockEnd)}";
+        $where .= null === $ip ? '' : " AND ip = {$this->quote($ip)}";
 
-        return (int) $this->fetchOne("SELECT COUNT(*) FROM {$this->quoteTable('login_attempts')}
-            WHERE {$column} = {$this->quote($subject)} AND success = 0 AND attempted > {$this->quote($since)}{$where}");
+        $aCounts = $this->fetchAll("SELECT COUNT(*) AS total, COUNT(CASE WHEN success IS NULL AND attempted >= {$this->quote($inProgressSince)} THEN 1 END) AS in_progress
+            FROM {$this->quoteTable('login_attempts')}
+            WHERE {$column} = {$this->quote($subject)} AND (success = 0 OR success IS NULL) AND attempted > {$this->quote($since)}{$where}")[0];
+
+        return [$aCounts['total'] - $aCounts['in_progress'], (int) $aCounts['in_progress']];
     }
 
     public function isBlocked(string $type, string $subject, \DateTimeInterface $now): bool
@@ -157,7 +203,7 @@ class MAX_Dal_Admin_LoginAttempts extends MAX_Dal_Common
     {
         $qTbl = $this->quoteTable('login_attempts');
 
-        $this->execute("DELETE FROM {$qTbl} WHERE success = 0 AND attempted < {$this->quote($failuresBefore)}");
+        $this->execute("DELETE FROM {$qTbl} WHERE (success = 0 OR success IS NULL) AND attempted < {$this->quote($failuresBefore)}");
         $this->execute("DELETE FROM {$qTbl} WHERE success = 1 AND attempted < {$this->quote($successesBefore)}");
         $this->execute("DELETE FROM {$this->quoteTable('login_blocks')} WHERE expires < {$this->quote($failuresBefore)}");
     }

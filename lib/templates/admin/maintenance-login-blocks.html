@@ -10,6 +10,9 @@
 
 -->*}
 <br />
+{if $proxyWarning}
+<p><img src="{$assetPath|escape}/images/error.gif" align="top"/>&nbsp;&nbsp;{$proxyWarning}</p>
+{/if}
 {foreach from=$intro item=paragraph}
 <p>{$paragraph|escape}</p>
 {/foreach}
