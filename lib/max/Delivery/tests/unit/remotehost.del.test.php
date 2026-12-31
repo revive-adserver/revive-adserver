@@ -142,6 +142,9 @@ class Test_DeliveryRemotehost extends UnitTestCase
             'fe80::abcd' => 'fe80::',
             '::1' => '::',
             '::ffff:192.0.2.123' => '::ffff:192.0.2.0',
+            '::ffff:c000:27b' => '::ffff:192.0.2.0',
+            '::ffff:c000:201' => '::ffff:192.0.2.0',
+            '0:0:0:0:0:FFFF:C000:0212' => '::ffff:192.0.2.0',
         ];
 
         foreach ($aAddresses as $address => $expected) {
