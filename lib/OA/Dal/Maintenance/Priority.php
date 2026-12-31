@@ -1584,7 +1584,8 @@ class OA_Dal_Maintenance_Priority extends OA_Dal_Maintenance_Common
             // Oh noz! No transaction support? How tragic!
             OA::debug('  - Saving calculated priorities WITHOUT transaction support', PEAR_LOG_DEBUG);
             // Obtain the list of all existing normal (ie. link_type = MAX_AD_ZONE_LINK_NORMAL)
-            // ad/zone pairs that are in the ad_zone_assoc table
+            // ad/zone pairs that are in the ad_zone_assoc table, skipping the ones that already
+            // have a priority of zero: there can be a lot of them, and each one takes a query
             OA::debug('    - Getting all existing ad/zone pairs with priorities', PEAR_LOG_DEBUG);
             $table = $this->_getTablename('ad_zone_assoc');
             $query = "
@@ -1594,7 +1595,9 @@ class OA_Dal_Maintenance_Priority extends OA_Dal_Maintenance_Common
                 FROM
                 {$table}
                 WHERE
-                    link_type = " . MAX_AD_ZONE_LINK_NORMAL;
+                    link_type = " . MAX_AD_ZONE_LINK_NORMAL . "
+                    AND
+                    priority <> 0";
             $aRows = $this->oDbh->queryAll($query);
             if (PEAR::isError($aRows)) {
                 OA::debug('  - Error getting all existing ad/zone pairs with priorities', PEAR_LOG_DEBUG);
@@ -1607,7 +1610,7 @@ class OA_Dal_Maintenance_Priority extends OA_Dal_Maintenance_Common
             $aSetToZero = [];
             reset($aRows);
             foreach ($aRows as $aRow) {
-                if (!isset($aData[$aRow['zone_id']][$aRow['ad_id']])) {
+                if (!isset($aData[$aRow['zone_id']]['ads'][$aRow['ad_id']])) {
                     // There is no new priority value for this existing ad/zone pair
                     $aSetToZero[$aRow['zone_id']][$aRow['ad_id']] = true;
                 }

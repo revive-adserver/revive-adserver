@@ -26,6 +26,7 @@ All notable changes to Revive Adserver will be documented in this file.
 - Fixed a crash in automatic maintenance when triggered by delivery, which also prevented the check for updates from running ([#1885](https://github.com/revive-adserver/revive-adserver/issues/1885))
 - The delivery engine now reuses its MySQL connection, instead of opening a new one for each logged event ([#1883](https://github.com/revive-adserver/revive-adserver/issues/1883))
 - IPv6 addresses are now properly anonymised, by zeroing their last 80 bits ([#1884](https://github.com/revive-adserver/revive-adserver/issues/1884))
+- Fixed the priority calculation being very slow on MyISAM with many linked banners, and temporarily resetting the priorities of active contract campaigns ([#1889](https://github.com/revive-adserver/revive-adserver/issues/1889))
 
 ## [6.1.1] - 2026-12-16
 
