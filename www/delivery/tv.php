@@ -629,11 +629,13 @@ function MAX_remotehostAnonymise()
 {
 if (!empty($GLOBALS['_MAX']['CONF']['privacy']['anonymiseIp'])) {
 $ip = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
-if (false !== $ip && 16 === strlen($ip) && !str_starts_with($ip, "\0\0\0\0\0\0\0\0\0\0\xff\xff")) {
-$_SERVER['REMOTE_ADDR'] = inet_ntop(substr($ip, 0, 6) . str_repeat("\0", 10));
+if (false === $ip) {
+$_SERVER['REMOTE_ADDR'] = preg_replace('/\d+$/', '0', $_SERVER['REMOTE_ADDR'] ?? '');
 return;
 }
-$_SERVER['REMOTE_ADDR'] = preg_replace('/\d+$/', '0', $_SERVER['REMOTE_ADDR']);
+$isIpv6 = 16 === strlen($ip) && !str_starts_with($ip, "\0\0\0\0\0\0\0\0\0\0\xff\xff");
+$zeroBytes = $isIpv6 ? 10 : 1;
+$_SERVER['REMOTE_ADDR'] = inet_ntop(substr($ip, 0, -$zeroBytes) . str_repeat("\0", $zeroBytes));
 }
 }
 function MAX_remotehostPrivateAddress($ip)
@@ -2860,6 +2862,10 @@ $functionName .= '_' . $hook;
 }
 }
 return $functionName;
+}
+function OX_Delivery_Common_getPluginScriptName(string $script): string
+{
+return 'videoAds:vastEvent' === $script ? 'deliveryLog:oxLogVast:vastEvent' : $script;
 }
 function OX_Delivery_Common_isPluginScriptEnabled(string $script): bool
 {
