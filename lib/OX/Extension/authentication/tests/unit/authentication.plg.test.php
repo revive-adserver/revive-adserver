@@ -187,12 +187,7 @@ class Test_Authentication extends UnitTestCase
         $doUsers->password = \RV\Manager\PasswordManager::getPasswordHash('right');
         DataGenerator::generateOne($doUsers);
 
-        $aDsn = MDB2::parseDSN(OA_DB::getDsn());
-        $aDsn['new_link'] = true;
-        $oSecondDbh = MDB2::factory($aDsn, ['persistent' => false]);
-        $oSecondDbh->loadModule('Extended');
-        $oOtherLock = OA_DB_AdvisoryLock::factory();
-        $oOtherLock->oDbh = $oSecondDbh;
+        $oOtherLock = $this->getLockOfAnotherConnection();
 
         try {
             $this->assertFalse($this->oPlugin->checkPassword('busy-user', 'wrong'));
@@ -207,8 +202,69 @@ class Test_Authentication extends UnitTestCase
             // It doesn't release the lock of the other one
             $this->assertFalse(OA_DB_AdvisoryLock::factory()->get('auth.' . md5('busy-user')));
         } finally {
-            $oSecondDbh->disconnect();
+            $oOtherLock->oDbh->disconnect();
             $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+        }
+    }
+
+    /**
+     * An attack on an account makes its user wait, but doesn't lock them out
+     */
+    public function testWaitsForAnotherAttemptInProgress()
+    {
+        $aServer = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'patient-user';
+        $doUsers->password = \RV\Manager\PasswordManager::getPasswordHash('right');
+        DataGenerator::generateOne($doUsers);
+
+        $oOtherLock = $this->getLockOfAnotherConnection();
+
+        try {
+            $this->assertTrue($oOtherLock->get('auth.' . md5('patient-user')));
+            $this->seedRandomNumbers(false);
+
+            $start = microtime(true);
+            $this->assertIsA($this->oPlugin->checkPassword('patient-user', 'right'), 'DataObjects_Users');
+            $this->assertTrue(microtime(true) - $start > 3.9);
+            $this->assertFalse($this->oPlugin->isRateLimited());
+        } finally {
+            mt_srand();
+            $oOtherLock->oDbh->disconnect();
+            $_SERVER = $aServer;
+        }
+    }
+
+    public function testCleansUpOldAttempts()
+    {
+        $aServer = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'lucky-user';
+        $doUsers->password = \RV\Manager\PasswordManager::getPasswordHash('right');
+        DataGenerator::generateOne($doUsers);
+
+        $doLoginAttempts = OA_Dal::factoryDO('login_attempts');
+        $doLoginAttempts->username_hash = 'old';
+        $doLoginAttempts->ip = '2.2.2.2';
+        $doLoginAttempts->success = 0;
+        $doLoginAttempts->attempted = '2000-01-01 00:00:00';
+        $oldAttemptId = DataGenerator::generateOne($doLoginAttempts);
+
+        try {
+            $this->seedRandomNumbers(false);
+            $this->assertIsA($this->oPlugin->checkPassword('lucky-user', 'right'), 'DataObjects_Users');
+            $this->assertIsA(OA_Dal::staticGetDO('login_attempts', $oldAttemptId), 'DataObjects_Login_attempts');
+
+            $this->seedRandomNumbers(true);
+            $this->assertIsA($this->oPlugin->checkPassword('lucky-user', 'right'), 'DataObjects_Users');
+            $this->assertFalse(OA_Dal::staticGetDO('login_attempts', $oldAttemptId));
+        } finally {
+            mt_srand();
             $_SERVER = $aServer;
         }
     }
@@ -299,5 +355,36 @@ class Test_Authentication extends UnitTestCase
         $this->assertTrue(\RV\Manager\PasswordManager::verifyPassword('pwd2pwd2pwd2', $oUserInfo->password));
 
         $dllUserMock->tally();
+    }
+
+    /**
+     * A lock that works as if it were used by another request
+     */
+    private function getLockOfAnotherConnection(): OA_DB_AdvisoryLock
+    {
+        $aDsn = MDB2::parseDSN(OA_DB::getDsn());
+        $aDsn['new_link'] = true;
+        $oSecondDbh = MDB2::factory($aDsn, ['persistent' => false]);
+        $oSecondDbh->loadModule('Extended');
+
+        $oLock = OA_DB_AdvisoryLock::factory();
+        $oLock->oDbh = $oSecondDbh;
+
+        return $oLock;
+    }
+
+    /**
+     * Makes the next checkPassword() call wait for about a second, and clean
+     * up the old attempts or not. It decides about both at random.
+     */
+    private function seedRandomNumbers(bool $cleanUp): void
+    {
+        $seed = 0;
+
+        do {
+            mt_srand(++$seed);
+        } while (mt_rand(1000, 5000) > 1100 || $cleanUp !== (mt_rand(1, 100) == 42));
+
+        mt_srand($seed);
     }
 }
