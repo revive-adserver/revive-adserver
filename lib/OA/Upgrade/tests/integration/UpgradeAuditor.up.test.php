@@ -471,6 +471,31 @@ class Test_OA_UpgradeAuditor extends Test_OA_BaseUpgradeAuditor
         $this->assertEqual($result['logfile'], $reason, "the message '$reason' has not been correctly set : '{$result['logfile']}'");
     }
 
+    /**
+     * The ID of each action is found out before adding it, from a value that
+     * MySQL 8 caches for one day
+     */
+    public function testActionsAreUpdatedByTheirOwnId()
+    {
+        $oAuditor = $this->_getAuditObject('OA_UpgradeAuditor');
+        $this->_dropAuditTable($oAuditor->prefix . $oAuditor->logTable);
+        $this->assertTrue($oAuditor->init($oAuditor->oDbh, ''), 'failed to initialise upgrade auditor');
+
+        $aNames = [1 => 'install', 2 => 'first_upgrade', 3 => 'second_upgrade'];
+        foreach ($aNames as $id => $name) {
+            $oAuditor->setUpgradeActionId();
+            $this->assertEqual($oAuditor->getUpgradeActionId(), $id, $name . ': %s');
+
+            $oAuditor->setKeyParams(['upgrade_name' => $name] + $this->_getUpgradeAuditKeyParamsArray());
+            $this->assertEqual($oAuditor->logAuditAction(['description' => 'FAILED', 'action' => UPGRADE_ACTION_UPGRADE_FAILED]), $id, $name . ': %s');
+            $this->assertTrue($oAuditor->updateAuditAction(['description' => 'UPGRADE_COMPLETE', 'action' => UPGRADE_ACTION_UPGRADE_SUCCEEDED]), $name);
+        }
+
+        $aResult = array_reverse($oAuditor->queryAuditAllDescending());
+        $this->assertIdentical(array_column($aResult, 'upgrade_name'), array_values($aNames));
+        $this->assertIdentical(array_column($aResult, 'description'), array_fill(0, 3, 'UPGRADE_COMPLETE'));
+    }
+
     public function _createAuditData($classToTest)
     {
         $oAuditor = $this->_getAuditObject($classToTest);

@@ -1045,6 +1045,12 @@ class MDB2_Driver_Manager_mysqli extends MDB2_Driver_Manager_Common
             return $db;
         }
 
+        // MySQL 8 caches the values, auto_increment included, for one day by default.
+        // The variable doesn't exist in MySQL 5.7 and MariaDB, which always read them
+        if ($db->queryOne("SHOW VARIABLES LIKE 'information_schema_stats_expiry'", 'integer', 1)) {
+            $db->exec('SET SESSION information_schema_stats_expiry = 0');
+        }
+
         $query      = "SHOW TABLE STATUS LIKE '{$table}'";
         $result     = $db->queryAll($query, null, MDB2_FETCHMODE_ASSOC);
         if (PEAR::isError($result))
