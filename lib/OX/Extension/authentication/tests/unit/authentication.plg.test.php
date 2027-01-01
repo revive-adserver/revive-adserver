@@ -173,6 +173,47 @@ class Test_Authentication extends UnitTestCase
     }
 
     /**
+     * Blocked users must not wait for the other attempts with their username
+     */
+    public function testRateLimitWithAnotherAttemptInProgress()
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $aServer = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 1;
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'busy-user';
+        $doUsers->password = \RV\Manager\PasswordManager::getPasswordHash('right');
+        DataGenerator::generateOne($doUsers);
+
+        $aDsn = MDB2::parseDSN(OA_DB::getDsn());
+        $aDsn['new_link'] = true;
+        $oSecondDbh = MDB2::factory($aDsn, ['persistent' => false]);
+        $oSecondDbh->loadModule('Extended');
+        $oOtherLock = OA_DB_AdvisoryLock::factory();
+        $oOtherLock->oDbh = $oSecondDbh;
+
+        try {
+            $this->assertFalse($this->oPlugin->checkPassword('busy-user', 'wrong'));
+            $this->assertFalse($this->oPlugin->checkPassword('busy-user', 'right'));
+            $this->assertTrue($oOtherLock->get('auth.' . md5('busy-user')));
+
+            $start = microtime(true);
+            $this->assertFalse($this->oPlugin->checkPassword('busy-user', 'right'));
+            $this->assertTrue(microtime(true) - $start < 0.9);
+            $this->assertTrue($this->oPlugin->isRateLimited());
+
+            // It doesn't release the lock of the other one
+            $this->assertFalse(OA_DB_AdvisoryLock::factory()->get('auth.' . md5('busy-user')));
+        } finally {
+            $oSecondDbh->disconnect();
+            $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+        }
+    }
+
+    /**
      * The command line upgrade has no IP address that a blocked administrator
      * could be recognised by
      */

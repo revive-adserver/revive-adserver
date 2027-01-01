@@ -95,4 +95,41 @@ class Test_OA_Auth extends UnitTestCase
         $_SERVER = $aServer;
         $GLOBALS['_MAX']['CONF']['security'] = $aSecurity;
     }
+
+    /**
+     * Only administrators can set the proxy, and have to know its address
+     */
+    public function testQueueUntrustedProxyWarning()
+    {
+        global $session;
+
+        $aServer = $_SERVER;
+        $aSession = $session;
+        Language_Loader::load('default', 'en');
+
+        /** @var DataObjects_Users $doUser */
+        $doUser = OA_Dal::factoryDO('users');
+        $session['user'] = new OA_Permission_User($doUser, true);
+        $session['messageQueue'] = [];
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '2.2.2.2';
+
+        try {
+            $session['user']->aUser['is_admin'] = false;
+            OA_Auth::checkAndQueueUntrustedProxyWarning();
+            $this->assertIdentical([], $session['messageQueue']);
+
+            $session['user']->aUser['is_admin'] = true;
+            OA_Auth::checkAndQueueUntrustedProxyWarning();
+            $this->assertIdentical(['warning'], array_column($session['messageQueue'], 'type'));
+            $this->assertPattern('/10\.0\.0\.1/', $session['messageQueue'][0]['text']);
+
+            unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+            OA_Auth::checkAndQueueUntrustedProxyWarning();
+            $this->assertIdentical(1, count($session['messageQueue']));
+        } finally {
+            $_SERVER = $aServer;
+            $session = $aSession;
+        }
+    }
 }

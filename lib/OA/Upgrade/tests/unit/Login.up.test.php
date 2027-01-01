@@ -168,4 +168,37 @@ class Test_OA_Upgrade_Login extends UnitTestCase
         $this->assertFalse(OA_Upgrade_Login::upgradeSession());
         $this->assertEqual($GLOBALS['session']['user']->context, \RV\Auth\AuthContext::API);
     }
+
+    /**
+     * A blocked administrator has to know that the password wasn't even checked
+     */
+    public function testTellsBlockedAdministratorsToWait()
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $aServer = $_SERVER;
+        $aPost = $_POST;
+        Language_Loader::load('default', 'en');
+
+        // The credentials are only checked if an installation is detected
+        OA_Dal_ApplicationVariables::set('oa_version', VERSION);
+        $GLOBALS['_MAX']['CONF']['openads']['installed'] = 1;
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 1;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $_POST = ['username' => 'migrated-admin', 'password' => 'wrong'];
+
+        try {
+            // It has a warning about $panDetected, which isn't always set
+            $this->assertFalse(@OA_Upgrade_Login::checkLogin());
+            $this->assertIdentical($GLOBALS['strUsernameOrPasswordWrong'], OA_Upgrade_Login::getFailureMessage());
+
+            $_POST['password'] = 'legacy-password';
+            $this->assertFalse(@OA_Upgrade_Login::checkLogin());
+            $this->assertIdentical($GLOBALS['strTooManyLoginAttempts'], OA_Upgrade_Login::getFailureMessage());
+        } finally {
+            $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+            $_POST = $aPost;
+            OA_Dal_ApplicationVariables::delete('oa_version');
+        }
+    }
 }

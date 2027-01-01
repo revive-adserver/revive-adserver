@@ -448,6 +448,32 @@ class Test_LoginRateLimiter extends UnitTestCase
     }
 
     /**
+     * Old databases might have a character set without some of the characters,
+     * which are an error when looking for the user
+     */
+    public function testUsernameOutsideTheCharacterSet(): void
+    {
+        $db = OA_DB::singleton();
+
+        if ('pgsql' === $db->dbsyntax) {
+            return;
+        }
+
+        $table = $GLOBALS['_MAX']['CONF']['table']['users'];
+        $GLOBALS['_MAX']['CONF']['table']['users'] = 'users_latin1';
+
+        try {
+            $db->exec("CREATE TEMPORARY TABLE {$this->quoteTable('users_latin1')} (username VARCHAR(64)) CHARACTER SET latin1");
+            $limiter = $this->getLimiter();
+            $this->exhaust($limiter, 'jeřáb', $this->now);
+            $this->assertFalse($this->isRefused($limiter, 'čáp', '2.2.2.2', $this->now));
+        } finally {
+            $db->exec("DROP TEMPORARY TABLE {$this->quoteTable('users_latin1')}");
+            $GLOBALS['_MAX']['CONF']['table']['users'] = $table;
+        }
+    }
+
+    /**
      * PostgreSQL sequences need to be quoted
      */
     public function testUppercasePrefix(): void
@@ -552,6 +578,35 @@ class Test_LoginRateLimiter extends UnitTestCase
 
         $this->assertTrue($limiter->isBlocked('jnovak', '1.1.1.1', $this->now));
         $this->assertTrue($limiter->begin('jnovak', '1.1.1.1', $this->now)->refused);
+    }
+
+    /**
+     * Once the password has been checked, an error must not change the result
+     */
+    public function testErrorAfterCheckingThePassword(): void
+    {
+        $dal = new class extends MAX_Dal_Admin_LoginAttempts {
+            public function markSuccessful(int $attemptId, string $usernameHash, string $ip, DateTimeInterface $now): void
+            {
+                throw new RuntimeException('MySQL server has gone away');
+            }
+
+            public function markFailed(int $attemptId): void
+            {
+                throw new RuntimeException('MySQL server has gone away');
+            }
+        };
+        $limiter = new LoginRateLimiter(['security' => []], $dal, 1);
+
+        $attempt = $limiter->begin('jnovak', '9.9.9.9', $this->now);
+        $limiter->succeed($attempt, $this->now);
+        $this->assertFalse($attempt->refused);
+
+        // Wrong passwords are limited anyway, as the attempts aren't finished
+        for ($i = 1; $i <= 9; $i++) {
+            $this->assertFalse($this->isRefused($limiter, 'jnovak', "5.5.5.{$i}", $this->now), "attempt {$i}");
+        }
+        $this->assertTrue($this->isRefused($limiter, 'jnovak', '5.5.5.10', $this->now->modify('+61 seconds')));
     }
 
     public function testListOfBlocks(): void
