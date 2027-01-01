@@ -6,11 +6,11 @@ All notable changes to Revive Adserver will be documented in this file.
 
 ### Added
 
-- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise its users are not limited by IP address or, if the proxy has a public one, they all share its limit, so the failed logins of anyone might block all of them
+- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise its users are not limited by IP address or, if the proxy has a public one, they all share its limit, so the failed logins of anyone might block all of them ([#1890](https://github.com/revive-adserver/revive-adserver/issues/1890))
 
 ### Changed
 
-- The log file for bad logins (`badLoginLogPath`) no longer has the IP address found in the headers of the request, which anyone can forge, unless they come from one of the `trustedProxies`. **If you use it with e.g. fail2ban behind a reverse proxy, set them before upgrading**, or the proxy might be blocked. Until they are set, the headers are still used if the request comes from a private IP address
+- The log file for bad logins (`badLoginLogPath`) no longer has the IP address found in the headers of the request, which anyone can forge, unless they come from one of the `trustedProxies`. **If you use it with e.g. fail2ban behind a reverse proxy, set them before upgrading**, or the proxy might be blocked. Until they are set, the headers are still used if the request comes from a private IP address ([#1890](https://github.com/revive-adserver/revive-adserver/issues/1890))
 
 ## [6.1.2]
 
