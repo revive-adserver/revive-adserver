@@ -160,14 +160,3 @@ $GLOBALS['strGzipContentCompression'] = "Použít kompresi obsahu GZIPem";
 // Regenerate Platfor Hash script
 
 // Plugin Settings
-
-// Security settings
-$GLOBALS['strSecurityLoginUserMaxFailures'] = "Počet neúspěšných přihlášení před zablokováním uživatele, ze všech IP adres (0 = bez limitu)";
-$GLOBALS['strSecurityLoginUserWindow'] = "Doba, za kterou se počítají neúspěšná přihlášení uživatele (minuty)";
-$GLOBALS['strSecurityLoginUserBlockTime'] = "Délka blokace uživatele (minuty)";
-$GLOBALS['strSecurityLoginIpMaxFailures'] = "Počet neúspěšných přihlášení před zablokováním IP adresy, pro všechny uživatele (0 = bez limitu)";
-$GLOBALS['strSecurityLoginIpWindow'] = "Doba, za kterou se počítají neúspěšná přihlášení z IP adresy (minuty)";
-$GLOBALS['strSecurityLoginIpBlockTime'] = "Délka blokace IP adresy (minuty)";
-$GLOBALS['strSecurityLoginKnownIpDays'] = "Počet dní, po které se blokovaný uživatel může přihlásit z IP adresy, ze které se už přihlásil (0 = nikdy)";
-$GLOBALS['strSecurityTrustedProxies'] = "IP adresy nebo rozsahy CIDR reverzních proxy před administrací, oddělené čárkou";
-$GLOBALS['strSecurityInvalidSetting'] = "Neplatná hodnota: %s";
