@@ -214,6 +214,30 @@ class UpgradeAuditorTest extends BaseUpgradeAuditorTest
         $this->getAuditorWithLoggedActions();
     }
 
+    /**
+     * The ID of each action is found out before adding it, from a value that
+     * MySQL 8 caches for one day
+     */
+    public function testActionsAreUpdatedByTheirOwnId(): void
+    {
+        $oAuditor = $this->_getAuditObject('OA_UpgradeAuditor');
+        $this->assertTrue((bool) $oAuditor->init($oAuditor->oDbh, ''), 'failed to initialise upgrade auditor');
+
+        $aNames = [1 => 'install', 2 => 'first_upgrade', 3 => 'second_upgrade'];
+        foreach ($aNames as $id => $name) {
+            $oAuditor->setUpgradeActionId();
+            $this->assertEquals($id, $oAuditor->getUpgradeActionId(), $name);
+
+            $oAuditor->setKeyParams(['upgrade_name' => $name] + $this->_getUpgradeAuditKeyParamsArray());
+            $this->assertEquals($id, $oAuditor->logAuditAction(['description' => 'FAILED', 'action' => UPGRADE_ACTION_UPGRADE_FAILED]), $name);
+            $this->assertTrue($oAuditor->updateAuditAction(['description' => 'UPGRADE_COMPLETE', 'action' => UPGRADE_ACTION_UPGRADE_SUCCEEDED]), $name);
+        }
+
+        $aResult = array_reverse($oAuditor->queryAuditAllDescending());
+        $this->assertSame(array_values($aNames), array_column($aResult, 'upgrade_name'));
+        $this->assertSame(array_fill(0, 3, 'UPGRADE_COMPLETE'), array_column($aResult, 'description'));
+    }
+
 
     /**
      * main audit query method

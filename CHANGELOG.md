@@ -73,6 +73,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - The charset of the database connection is now found by looking at the tables and saved when upgrading, instead of depending on the defaults of the server: moving an old latin1 installation to MySQL 8 no longer garbles its text. Existing data is not converted ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
 - Tables added by upgrades and plugins use the same charset and collation as the existing ones ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
 - The delivery engine now applies the configured charset on PostgreSQL ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
+- Recovering a failed upgrade now works on MySQL 8, and the upgrade history no longer shows the successful ones as failed there. What is already in the history is not corrected ([#1893](https://github.com/revive-adserver/revive-adserver/issues/1893))
 
 ## [6.1.2]
 
