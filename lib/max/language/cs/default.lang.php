@@ -182,8 +182,6 @@ $GLOBALS['strPassword'] = "Heslo";
 $GLOBALS['strPasswordRepeat'] = "Zopakujte heslo";
 $GLOBALS['strAccessDenied'] = "Přístup odepřen";
 $GLOBALS['strUsernameOrPasswordWrong'] = "Uživatelské jméno nebo heslo nejsou správné. Opakujte akci.";
-$GLOBALS['strTooManyLoginAttempts'] = "Příliš mnoho neúspěšných pokusů o přihlášení. Zkuste to později.";
-$GLOBALS['strUntrustedProxyWarning'] = "Zřejmě používáte reverzní proxy (%s), která není nastavená jako důvěryhodná, takže neúspěšná přihlášení nelze správně omezovat podle IP adresy. Pokud je vaše, přidejte ji do <a href='%s'>nastavení zabezpečení</a>.";
 $GLOBALS['strPasswordWrong'] = "Toto není správné heslo";
 $GLOBALS['strDuplicateClientName'] = "Zadané uživatelské jméno již existuje. Prosím zadejte jiné jméno.";
 $GLOBALS['strInvalidPassword'] = "Zadané heslo je špatné. Prosím zadejte jiné heslo.";
