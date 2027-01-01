@@ -15,6 +15,7 @@ namespace RV\Tests\Integration\OA\Upgrade;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use RV\Tests\TestCase;
+use Language_Loader;
 use OA_Dal_ApplicationVariables;
 use OA_Dal;
 use DataGenerator;
@@ -28,6 +29,7 @@ use RV\Auth\AuthContext;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/Upgrade.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/Login.php';
+require_once MAX_PATH . '/lib/max/language/Loader.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 #[Group('up')]
 class LoginTest extends TestCase
@@ -182,5 +184,37 @@ class LoginTest extends TestCase
         $GLOBALS['session']['user'] = OA_Auth::getSessionData($user, false, AuthContext::API)['user'];
         $this->assertFalse((bool) OA_Upgrade_Login::upgradeSession());
         $this->assertEquals(AuthContext::API, $GLOBALS['session']['user']->context);
+    }
+
+    /**
+     * A blocked administrator has to know that the password wasn't even checked
+     */
+    public function testTellsBlockedAdministratorsToWait(): void
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $aServer = $_SERVER;
+        $aPost = $_POST;
+        Language_Loader::load('default', 'en');
+
+        // The credentials are only checked if an installation is detected
+        OA_Dal_ApplicationVariables::set('oa_version', VERSION);
+        $GLOBALS['_MAX']['CONF']['openads']['installed'] = 1;
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 1;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $_POST = ['username' => 'migrated-admin', 'password' => 'wrong'];
+
+        try {
+            $this->assertFalse((bool) OA_Upgrade_Login::checkLogin());
+            $this->assertSame($GLOBALS['strUsernameOrPasswordWrong'], OA_Upgrade_Login::getFailureMessage());
+
+            $_POST['password'] = 'legacy-password';
+            $this->assertFalse((bool) OA_Upgrade_Login::checkLogin());
+            $this->assertSame($GLOBALS['strTooManyLoginAttempts'], OA_Upgrade_Login::getFailureMessage());
+        } finally {
+            $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+            $_POST = $aPost;
+            OA_Dal_ApplicationVariables::delete('oa_version');
+        }
     }
 }

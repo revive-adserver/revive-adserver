@@ -102,4 +102,43 @@ class AuthTest extends TestCase
         $_SERVER = $aServer;
         $GLOBALS['_MAX']['CONF']['security'] = $aSecurity;
     }
+
+    /**
+     * Only administrators can set the proxy, and have to know its address
+     */
+    public function testQueueUntrustedProxyWarning(): void
+    {
+        global $session;
+
+        $aServer = $_SERVER;
+        $aSession = $session;
+        Language_Loader::load('default', 'en');
+
+        // A stub: a real DataObject needs the database set up
+        $doUser = $this->createStub(DataObjects_Users::class);
+        $doUser->method('toArray')->willReturn(['user_id' => 1, 'default_account_id' => 1]);
+        $doUser->method('hasUnsafePassword')->willReturn(false);
+        $session['user'] = new OA_Permission_User($doUser, true);
+        $session['messageQueue'] = [];
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '2.2.2.2';
+
+        try {
+            $session['user']->aUser['is_admin'] = false;
+            OA_Auth::checkAndQueueUntrustedProxyWarning();
+            $this->assertSame([], $session['messageQueue']);
+
+            $session['user']->aUser['is_admin'] = true;
+            OA_Auth::checkAndQueueUntrustedProxyWarning();
+            $this->assertSame(['warning'], array_column($session['messageQueue'], 'type'));
+            $this->assertMatchesRegularExpression('/10\.0\.0\.1/', $session['messageQueue'][0]['text']);
+
+            unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+            OA_Auth::checkAndQueueUntrustedProxyWarning();
+            $this->assertSame(1, count($session['messageQueue']));
+        } finally {
+            $_SERVER = $aServer;
+            $session = $aSession;
+        }
+    }
 }

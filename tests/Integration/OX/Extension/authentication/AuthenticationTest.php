@@ -13,9 +13,12 @@
 namespace RV\Tests\Integration\OX\Extension\authentication;
 
 use Language_Loader;
+use MDB2;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
 use OA_Auth;
+use OA_DB;
+use OA_DB_AdvisoryLock;
 use OA_Dal;
 use PEAR_Error;
 use RV\Manager\PasswordManager;
@@ -24,6 +27,7 @@ use DataObjects_Users;
 use OA_Dll_User;
 use OA_Dll_UserInfo;
 
+require_once MAX_PATH . '/lib/OA/DB/AdvisoryLock.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/Dll/User.php';
 /**
@@ -178,6 +182,47 @@ class AuthenticationTest extends TestCase
                 $this->assertFalse($this->oPlugin->checkPassword($username, 'right'), json_encode($username, JSON_INVALID_UTF8_SUBSTITUTE));
             }
         } finally {
+            $GLOBALS['_MAX']['CONF'] = $aConf;
+            $_SERVER = $aServer;
+        }
+    }
+
+    /**
+     * Blocked users must not wait for the other attempts with their username
+     */
+    public function testRateLimitWithAnotherAttemptInProgress(): void
+    {
+        $aConf = $GLOBALS['_MAX']['CONF'];
+        $aServer = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
+        $GLOBALS['_MAX']['CONF']['security']['loginUserMaxFailures'] = 1;
+
+        $doUsers = OA_Dal::factoryDO('users');
+        $doUsers->username = 'busy-user';
+        $doUsers->password = PasswordManager::getPasswordHash('right');
+        DataGenerator::generateOne($doUsers);
+
+        $aDsn = MDB2::parseDSN(OA_DB::getDsn());
+        $aDsn['new_link'] = true;
+        $oSecondDbh = MDB2::factory($aDsn, ['persistent' => false]);
+        $oSecondDbh->loadModule('Extended');
+        $oOtherLock = OA_DB_AdvisoryLock::factory();
+        $oOtherLock->oDbh = $oSecondDbh;
+
+        try {
+            $this->assertFalse($this->oPlugin->checkPassword('busy-user', 'wrong'));
+            $this->assertFalse($this->oPlugin->checkPassword('busy-user', 'right'));
+            $this->assertTrue($oOtherLock->get('auth.' . md5('busy-user')));
+
+            $start = microtime(true);
+            $this->assertFalse($this->oPlugin->checkPassword('busy-user', 'right'));
+            $this->assertLessThan(0.9, microtime(true) - $start);
+            $this->assertTrue($this->oPlugin->isRateLimited());
+
+            // It doesn't release the lock of the other one
+            $this->assertFalse(OA_DB_AdvisoryLock::factory()->get('auth.' . md5('busy-user')));
+        } finally {
+            $oSecondDbh->disconnect();
             $GLOBALS['_MAX']['CONF'] = $aConf;
             $_SERVER = $aServer;
         }
