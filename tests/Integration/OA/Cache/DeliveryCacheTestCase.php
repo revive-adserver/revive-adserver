@@ -12,6 +12,8 @@
 
 namespace RV\Tests\Integration\OA\Cache;
 
+use PHPUnit\Framework\Attributes\After;
+use PHPUnit\Framework\Attributes\Before;
 use RV\Tests\TestCase;
 use OA_Dal;
 use DataGenerator;
@@ -28,6 +30,26 @@ require_once MAX_PATH . '/lib/max/Delivery/cache.php';
 abstract class DeliveryCacheTestCase extends TestCase
 {
     protected const CACHE_BACKEND = 'oxCacheFile';
+
+    private ?int $now;
+
+    /**
+     * Whether maintenance should run is cached until five past the hour, and
+     * Memcached goes by the actual time: set the clock to ten past the next
+     * hour, so that it never expires during a test.
+     */
+    #[Before]
+    final public function setClock(): void
+    {
+        $this->now = $GLOBALS['_MAX']['NOW'] ?? null;
+        $GLOBALS['_MAX']['NOW'] = (intdiv(time(), 3600) + 1) * 3600 + 600;
+    }
+
+    #[After]
+    final public function restoreClock(): void
+    {
+        $GLOBALS['_MAX']['NOW'] = $this->now;
+    }
 
     public static function setUpBeforeClass(): void
     {
