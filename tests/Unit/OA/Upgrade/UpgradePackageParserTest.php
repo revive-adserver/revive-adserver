@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OA\Upgrade;
 
+use OA_UpgradePackageParser;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_UpgradePackageParser;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/UpgradePackageParser.php';
 /**

@@ -127,8 +127,8 @@ class ConverterTest extends TestCase
         $converter->copy();
         $converter->swap();
 
-        $getIndexes = fn(string $table): array => array_map(
-            static fn(array $aRow): array => array_diff_key($aRow, array_flip(['Table', 'Cardinality'])),
+        $getIndexes = fn (string $table): array => array_map(
+            static fn (array $aRow): array => array_diff_key($aRow, array_flip(['Table', 'Cardinality'])),
             $this->db->query("SHOW INDEX FROM {$table}")->fetch_all(MYSQLI_ASSOC),
         );
         $this->assertSame($getIndexes('zcs_old_test_conv_clients'), $getIndexes('test_conv_clients'));

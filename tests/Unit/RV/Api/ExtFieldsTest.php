@@ -99,7 +99,7 @@ class ExtFieldsTest extends TestCase
 
     public function testNoFields(): void
     {
-        $oType = new class implements ApiFieldsInterface {
+        $oType = new class () implements ApiFieldsInterface {
             use ApiFieldsTrait;
 
             public $enabled = true;
@@ -126,7 +126,7 @@ class ExtFieldsTest extends TestCase
         $oType = $this->createType();
         $oType->enabled = false;
         $this->assertFalse(ExtFields::isSupported($oType));
-        $this->assertFalse(ExtFields::isSupported(new class {
+        $this->assertFalse(ExtFields::isSupported(new class () {
             public $enabled = true;
         }));
 
@@ -162,14 +162,14 @@ class ExtFieldsTest extends TestCase
         ExtFields::create($oType, $extFields, $aCurrent ?? [], null !== $aCurrent)->save(1);
 
         return array_map(
-            static fn(mixed $value): mixed => $value instanceof ApiFile ? array_filter(get_object_vars($value)) : $value,
+            static fn (mixed $value): mixed => $value instanceof ApiFile ? array_filter(get_object_vars($value)) : $value,
             get_object_vars($oType->saved),
         );
     }
 
     private function createType(): ApiFieldsInterface
     {
-        return new class implements ApiFieldsInterface {
+        return new class () implements ApiFieldsInterface {
             use ApiFieldsTrait;
 
             public $enabled = true;

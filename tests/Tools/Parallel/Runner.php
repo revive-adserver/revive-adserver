@@ -216,7 +216,7 @@ final class Runner
                 }
             }
         }
-        $aFiles = array_map(fn(string $file): string => substr((string) realpath($file), strlen($this->root) + 1), $aFiles);
+        $aFiles = array_map(fn (string $file): string => substr((string) realpath($file), strlen($this->root) + 1), $aFiles);
         sort($aFiles);
 
         return array_values(array_unique($aFiles));
@@ -335,7 +335,7 @@ final class Runner
             new RecursiveCallbackFilterIterator(
                 new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS),
                 // Not even into the folders it skips: build/ holds the copies
-                static fn(SplFileInfo $file): bool => !in_array(substr($file->getPathname(), $length), self::SKIP, true),
+                static fn (SplFileInfo $file): bool => !in_array(substr($file->getPathname(), $length), self::SKIP, true),
             ),
             RecursiveIteratorIterator::SELF_FIRST,
         );
@@ -555,7 +555,7 @@ final class Runner
 
     private function relocateCoverage(CodeCoverage $coverage, string $from): CodeCoverage
     {
-        $relocate = fn(string $file): string => str_starts_with($file, $from . '/') ? $this->root . substr($file, strlen($from)) : $file;
+        $relocate = fn (string $file): string => str_starts_with($file, $from . '/') ? $this->root . substr($file, strlen($from)) : $file;
 
         $filter = new Filter();
         $filter->includeFiles(array_map($relocate, $coverage->filter()->files()));

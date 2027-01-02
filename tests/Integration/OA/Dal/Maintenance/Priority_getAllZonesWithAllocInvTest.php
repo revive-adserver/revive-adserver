@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\OA\Dal\Maintenance;
 
+use DataGenerator;
+use OA_Dal;
+use OA_Dal_Maintenance_Priority;
+use OA_DB;
+use OA_DB_Table_Priority;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_DB;
-use OA_Dal_Maintenance_Priority;
-use OA_DB_Table_Priority;
-use OA_Dal;
-use DataGenerator;
 use TestEnv;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
@@ -286,7 +286,7 @@ class Priority_getAllZonesWithAllocInvTest extends TestCase
         // getAllZonesWithAllocInv doesn't guarantee any order, nor it's useful
         // to add the field to its ORDER BY clause. That's why we sort using PHP
         // by required_impressions
-        usort($result, fn($a, $b) => $a["required_impressions"] - $b["required_impressions"]);
+        usort($result, fn ($a, $b) => $a["required_impressions"] - $b["required_impressions"]);
 
         $this->assertEquals(1, $result[0]['zone_id']);
         $this->assertEquals($bannerId1t, $result[0]['ad_id']);

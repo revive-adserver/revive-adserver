@@ -24,10 +24,10 @@ require_once MAX_PATH . '/www/admin/lib-statistics.inc.php';
 require_once LIB_PATH . '/OperationInterval.php';
 require_once OX_PATH . '/lib/pear/Date.php';
 
+use RV\Extension\MailerComponentInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
-use RV\Extension\MailerComponentInterface;
 
 /**
  * A class to provide support for sending of email-based reports and

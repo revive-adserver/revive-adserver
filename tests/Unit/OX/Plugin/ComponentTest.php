@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Unit\OX\Plugin;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use OX_Component;
-use TestEnv;
+use PHPUnit\Framework\Attributes\Group;
 use Plugins_testExtension1_testGroup1_testComponent1;
 use Plugins_testExtension1_testGroup2_testComponent1;
 use Plugins_tests;
+use RV\Tests\TestCase;
+use TestEnv;
 
 require_once LIB_PATH . '/Plugin/Component.php';
 require_once MAX_PATH . '/lib/OA/Permission/tests/util/TestErrorHandler.php';

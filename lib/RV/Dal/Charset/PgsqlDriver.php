@@ -236,7 +236,7 @@ final class PgsqlDriver extends Driver
     private function repairTable(string $table, array $aColumns): array
     {
         $aSelect = array_map($this->quoteName(...), [...$aColumns, ...$this->getPrimaryKey($table)]);
-        $aWhere = array_map(fn(string $column): string => $this->quoteName($column) . ' ~ $1::text', $aColumns);
+        $aWhere = array_map(fn (string $column): string => $this->quoteName($column) . ' ~ $1::text', $aColumns);
 
         // The rows are locked, so that ctid can't change
         $result = $this->query(
@@ -262,7 +262,7 @@ final class PgsqlDriver extends Driver
             $aId = array_slice($aRow, 1 + count($aColumns));
             $id = $aId !== [] ? ' (' . implode(', ', $aId) . ')' : '';
 
-            $problem = $this->update($table, $aRow[0], array_map(static fn(array $aChange): string => $aChange[1], $aChanges));
+            $problem = $this->update($table, $aRow[0], array_map(static fn (array $aChange): string => $aChange[1], $aChanges));
             if (null !== $problem) {
                 $aProblems[] = "{$table}{$id}: {$problem}";
                 continue;

@@ -27,7 +27,8 @@ final readonly class InstallJobRunner
 {
     public function __construct(
         private PluginInstaller $pluginInstaller = new PluginInstaller(),
-    ) {}
+    ) {
+    }
 
     /**
      * @param Job $job

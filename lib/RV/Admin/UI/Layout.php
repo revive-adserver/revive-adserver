@@ -337,8 +337,8 @@ final class Layout
         $aTools = array_map(self::buildTool(...), $aTools);
 
         return [
-            ...array_filter($aTools, static fn(array $t) => !$t['danger']),
-            ...array_filter($aTools, static fn(array $t) => $t['danger']),
+            ...array_filter($aTools, static fn (array $t) => !$t['danger']),
+            ...array_filter($aTools, static fn (array $t) => $t['danger']),
         ];
     }
 
@@ -615,13 +615,13 @@ final class Layout
             ],
             'table' => ['warningBeforeDelete' => !empty($GLOBALS['_MAX']['PREF']['ui_novice_user'])],
             'files' => empty($conf['ui']['combineAssets'])
-                ? array_map(static fn(string $file): string => \OX::assetPath() . '/' . $file, $oUI->getJavascriptFiles($group))
+                ? array_map(static fn (string $file): string => \OX::assetPath() . '/' . $file, $oUI->getJavascriptFiles($group))
                 : [\OX::assetPath() . '/min.php?g=' . $group],
             // Relative to the admin directory, as the legacy layout's pages are
             'other_files' => array_map(self::adminUrl(...), $oUI->otherJSFiles),
             'stylesheets' => array_merge(
                 empty($conf['ui']['combineAssets'])
-                    ? array_map(static fn(string $file): string => \OX::assetPath() . '/' . $file, $oUI->getCssFiles($cssGroup))
+                    ? array_map(static fn (string $file): string => \OX::assetPath() . '/' . $file, $oUI->getCssFiles($cssGroup))
                     : [\OX::assetPath() . '/min.php?g=' . $cssGroup],
                 array_map(self::adminUrl(...), $oUI->otherCSSFiles),
             ),

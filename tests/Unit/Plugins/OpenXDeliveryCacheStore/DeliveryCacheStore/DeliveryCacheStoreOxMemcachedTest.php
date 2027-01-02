@@ -14,8 +14,8 @@ namespace RV\Tests\Unit\Plugins\OpenXDeliveryCacheStore\DeliveryCacheStore;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use RV\Tests\TestCase;
 use Plugins_DeliveryCacheStore_oxMemcached_oxMemcached;
+use RV\Tests\TestCase;
 
 require_once LIB_PATH . '/Plugin/Component.php';
 require_once MAX_PATH . '/lib/max/Delivery/cache.php';
@@ -94,7 +94,6 @@ class DeliveryCacheStoreOxMemcachedTest extends TestCase
      */
     public function test_Plugin_deliveryCacheStore_oxMemcached_oxMemcached_Delivery_cacheStore(): void
     {
-
         $content = [ 'string' => 'teststring', 'num' => -1, 'file' => "\x02\x00\xff\xea\x01"];
         $name = 'testname';
         $filename = OA_Delivery_Cache_buildFileName($name);
@@ -124,7 +123,6 @@ class DeliveryCacheStoreOxMemcachedTest extends TestCase
      */
     public function test__deleteCacheFile(): void
     {
-
         $oPlgOxMemcached = $this->newCacheStore();
         $content = null;
         $name = 'test';
@@ -143,7 +141,6 @@ class DeliveryCacheStoreOxMemcachedTest extends TestCase
      */
     public function test__deleteAll(): void
     {
-
         $oPlgOxMemcached = $this->newCacheStore();
         $content = null;
         $name = 'test';

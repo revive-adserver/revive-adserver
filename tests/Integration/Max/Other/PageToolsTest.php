@@ -67,19 +67,19 @@ class PageToolsTest extends TestCase
         $this->assertFalse(OA_Permission::hasPermission(OA_PERM_MANAGER_DELETE));
         $this->assertSame(
             ['iconTrackerDuplicate', 'iconTrackerMove', 'iconDelete'],
-            $this->getTools(static fn() => addTrackerPageTools(1, 2, [])),
+            $this->getTools(static fn () => addTrackerPageTools(1, 2, [])),
         );
 
         $this->loginAsManager([OA_PERM_MANAGER_DELETE]);
         $this->assertSame(
             ['iconTrackerDuplicate', 'iconTrackerMove', 'iconDelete'],
-            $this->getTools(static fn() => addTrackerPageTools(1, 2, [])),
+            $this->getTools(static fn () => addTrackerPageTools(1, 2, [])),
         );
     }
 
     public function testBannerToolsAreHiddenFromAdvertisers(): void
     {
-        $addTools = static fn() => addBannerPageTools(1, 2, 3, [], [], ['clientid' => 1, 'campaignid' => 2, 'bannerid' => 3]);
+        $addTools = static fn () => addBannerPageTools(1, 2, 3, [], [], ['clientid' => 1, 'campaignid' => 2, 'bannerid' => 3]);
 
         $clientId = DataGenerator::generateOne('clients', true);
         $this->login(OA_Dal::staticGetDO('clients', $clientId)->account_id, [OA_PERM_BANNER_EDIT]);

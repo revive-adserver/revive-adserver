@@ -365,7 +365,7 @@ class ConvertCharsetCommandTest extends TestCase
     {
         $this->createPostgresql('UTF8');
         $this->writeConfiguration('LATIN1');
-        $encode = static fn(string $text): string => mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
+        $encode = static fn (string $text): string => mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
         $this->insertNames(array_map($encode, self::NAMES));
 
         [$exitCode, $output] = $this->runCommand(['--force']);

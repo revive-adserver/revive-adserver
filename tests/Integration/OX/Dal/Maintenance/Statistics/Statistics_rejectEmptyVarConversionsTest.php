@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OX\Dal\Maintenance\Statistics;
 
+use DataGenerator;
+use Date;
+use OA_Dal;
+use OX_Dal_Maintenance_Statistics_Factory;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Dal_Maintenance_Statistics_Factory;
-use Date;
-use DataGenerator;
-use OA_Dal;
 
 require_once LIB_PATH . '/Dal/Maintenance/Statistics/Factory.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

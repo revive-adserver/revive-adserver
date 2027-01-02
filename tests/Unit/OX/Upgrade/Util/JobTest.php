@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Unit\OX\Upgrade\Util;
 
+use OA_UpgradeLogger;
+use OX_Admin_UI_Install_InstallStatus;
+use OX_Admin_UI_Install_InstallUtils;
+use OX_Admin_UI_Install_Wizard;
+use OX_Upgrade_Util_Job;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Admin_UI_Install_InstallUtils;
-use OX_Upgrade_Util_Job;
-use OX_Admin_UI_Install_InstallStatus;
-use OX_Admin_UI_Install_Wizard;
-use OA_UpgradeLogger;
 
 require_once MAX_PATH . '/lib/OX/Upgrade/Util/Job.php';
 /**

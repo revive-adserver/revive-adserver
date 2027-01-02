@@ -56,7 +56,7 @@ class DetachedTestCase
         $shell = new SimpleShell();
         $shell->execute($this->_command);
         $parser = $this->_createParser($reporter);
-        if (! $parser->parse($shell->getOutput())) {
+        if (!$parser->parse($shell->getOutput())) {
             trigger_error('Cannot parse incoming XML from [' . $this->_command . ']');
             return false;
         }
@@ -74,7 +74,7 @@ class DetachedTestCase
             $shell->execute($this->_dry_command);
             $reporter = new SimpleReporter();
             $parser = $this->_createParser($reporter);
-            if (! $parser->parse($shell->getOutput())) {
+            if (!$parser->parse($shell->getOutput())) {
                 trigger_error('Cannot parse incoming XML from [' . $this->_dry_command . ']');
                 return false;
             }

@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Integration\Plugins\OpenXDeliveryCacheStore;
 
+use OX_Component;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
 use TestEnv;
-use OX_Component;
 
 require_once LIB_PATH . '/Plugin/Component.php';
 /**

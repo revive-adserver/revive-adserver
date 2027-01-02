@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Integration\Max\Dal\DataObjects;
 
+use DataGenerator;
 use Language_Loader;
+use OA_Dal;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\DalTestCase;
-use DataGenerator;
-use OA_Dal;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';
 Language_Loader::load();

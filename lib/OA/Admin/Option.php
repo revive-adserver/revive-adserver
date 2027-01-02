@@ -198,7 +198,7 @@ class OA_Admin_Option
 
         // The user's own pages keep their order, with Name & language first
         if ('account-user' !== $this->_optionType) {
-            uasort($aSections, fn($a, $b) => $a['name'] <=> $b['name']);
+            uasort($aSections, fn ($a, $b) => $a['name'] <=> $b['name']);
         }
 
         foreach ($aSections as $k => $v) {

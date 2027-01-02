@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Integration\OA\Cache;
 
+use DataGenerator;
+use OA_Dal;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
 use RV\Tests\TestCase;
-use OA_Dal;
-use DataGenerator;
 use TestEnv;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

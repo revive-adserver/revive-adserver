@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OA;
 
+use Config;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Config;
 
 require_once MAX_PATH . '/init-delivery-parse.php';
 /**

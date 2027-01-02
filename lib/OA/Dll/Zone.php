@@ -391,7 +391,7 @@ class OA_Dll_Zone extends OA_Dll
             $doZone = OA_Dal::factoryDO('zones');
             try {
                 $aCurrentZone = $this->getCurrentZone($oZone) ?? [];
-                $aZone = array_merge($aCurrentZone, array_filter($zoneData, static fn($value): bool => null !== $value));
+                $aZone = array_merge($aCurrentZone, array_filter($zoneData, static fn ($value): bool => null !== $value));
                 $oExtFields = ExtFields::create(
                     $oZoneType,
                     $oZone->extFields,

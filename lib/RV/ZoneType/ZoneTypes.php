@@ -60,7 +60,7 @@ final class ZoneTypes
             }
         }
 
-        $aTypes = array_filter($aTypes, static fn(ZoneTypeInterface $oType): bool => $oType->isAvailable());
+        $aTypes = array_filter($aTypes, static fn (ZoneTypeInterface $oType): bool => $oType->isAvailable());
 
         if (null !== $aZone) {
             $oType = self::getForZone($aZone);

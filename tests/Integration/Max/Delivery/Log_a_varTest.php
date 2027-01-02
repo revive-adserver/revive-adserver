@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\Max\Delivery;
 
+use Date;
+use OA_Dal;
+use OA_DB_Table;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Date;
-use OA_DB_Table;
 use TestEnv;
-use OA_Dal;
 
 require_once MAX_PATH . '/lib/max/Delivery/log.php';
 require_once LIB_PATH . '/OperationInterval.php';

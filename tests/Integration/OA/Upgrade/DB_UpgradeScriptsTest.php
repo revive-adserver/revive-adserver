@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Integration\OA\Upgrade;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use ReflectionClass;
 use OA_DB_Upgrade;
-use PEAR;
-use prescript_tables_core_2;
-use postscript_tables_core_2;
 use OA_DB_UpgradeAuditor;
+use PEAR;
+use PHPUnit\Framework\Attributes\Group;
+use postscript_tables_core_2;
+use prescript_tables_core_2;
+use ReflectionClass;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/DB.php';
 require_once MAX_PATH . '/lib/OA/DB/Table.php';
@@ -38,7 +38,7 @@ class DB_UpgradeScriptsTest extends TestCase
     {
         $upgrade = (new ReflectionClass(OA_DB_Upgrade::class))->newInstanceWithoutConstructor();
         $upgrade->timingStr = 'constructive';
-        $upgrade->oMigrator = new class {
+        $upgrade->oMigrator = new class () {
             public function fail()
             {
                 return false;
@@ -77,7 +77,7 @@ class DB_UpgradeScriptsTest extends TestCase
             $upgrade->prefix = '';
             $upgrade->timingStr = 'constructive';
             $upgrade->continue = true;
-            $upgrade->oMigrator = new class {
+            $upgrade->oMigrator = new class () {
                 public function fail()
                 {
                     return false;
@@ -87,7 +87,7 @@ class DB_UpgradeScriptsTest extends TestCase
                 'fields' => ['field' => ['beforeAddField' => 'fail']],
                 'indexes' => ['idx' => ['beforeAddIndex' => 'fail']],
             ];
-            $manager = new class {
+            $manager = new class () {
                 public $changes = [];
 
                 public function alterTable($table, $changes, $check)
@@ -103,7 +103,7 @@ class DB_UpgradeScriptsTest extends TestCase
                 }
             };
             $upgrade->oSchema = (object) ['db' => (object) ['manager' => $manager]];
-            $upgrade->oTable = new class {
+            $upgrade->oTable = new class () {
                 public function _generateIndexName($table, $index)
                 {
                     return $index;

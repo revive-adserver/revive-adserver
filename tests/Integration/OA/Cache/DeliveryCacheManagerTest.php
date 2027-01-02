@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Integration\OA\Cache;
 
-use PHPUnit\Framework\Attributes\Group;
-use OA_Cache_DeliveryCacheManager;
 use DataGenerator;
+use OA_Cache_DeliveryCacheManager;
 use OA_Dal;
+use PHPUnit\Framework\Attributes\Group;
 
 require_once MAX_PATH . '/lib/OA/Cache/DeliveryCacheManager.php';
 /**

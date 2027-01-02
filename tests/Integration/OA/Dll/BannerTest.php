@@ -12,18 +12,18 @@
 
 namespace RV\Tests\Integration\OA\Dll;
 
-use PHPUnit\Framework\Attributes\Group;
+use Admin_DA;
 use DataGenerator;
-use OA_Dll_Banner;
-use OA_Dll_BannerInfo;
+use Date;
 use OA_Dal;
 use OA_Dll_Advertiser;
-use OA_Dll_Campaign;
 use OA_Dll_AdvertiserInfo;
+use OA_Dll_Banner;
+use OA_Dll_BannerInfo;
+use OA_Dll_Campaign;
 use OA_Dll_CampaignInfo;
-use Date;
 use OA_Permission_User;
-use Admin_DA;
+use PHPUnit\Framework\Attributes\Group;
 
 require_once MAX_PATH . '/lib/OA/Dll/Advertiser.php';
 require_once MAX_PATH . '/lib/OA/Dll/AdvertiserInfo.php';
@@ -333,7 +333,7 @@ class BannerTest extends DllTestCase
                 MAX_addLinkedAdsToZone($aZoneIds[$name], $campaignId);
             }
         }
-        $aLinked = static fn(): array => array_keys(array_intersect(
+        $aLinked = static fn (): array => array_keys(array_intersect(
             ['direct' => 0] + $aZoneIds,
             array_keys(Admin_DA::getAdZones(['ad_id' => $bannerId], false, 'zone_id')),
         ));

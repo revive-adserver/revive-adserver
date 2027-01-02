@@ -79,7 +79,7 @@ final class OptionFormPresenter
                             'decorators' => [],
                             'elements' => [],
                         ];
-                        $errors = array_filter((array) ($aItem['error'] ?? []), static fn($e) => '' !== (string) $e);
+                        $errors = array_filter((array) ($aItem['error'] ?? []), static fn ($e) => '' !== (string) $e);
                         if ([] !== $errors) {
                             $hasErrors = true;
                             $current['elements'][] = $this->sectionErrors($errors);
@@ -401,7 +401,7 @@ final class OptionFormPresenter
         // The shown columns first, by rank (unranked ones last), then the
         // others, each in the order the statistics fields list them
         usort($rows, static function (array $a, array $b): int {
-            $rank = static fn(array $r): int => is_numeric($r['rank_value'] ?? null) ? (int) $r['rank_value'] : PHP_INT_MAX;
+            $rank = static fn (array $r): int => is_numeric($r['rank_value'] ?? null) ? (int) $r['rank_value'] : PHP_INT_MAX;
 
             return [!$a['value'], $a['value'] ? $rank($a) : 0, $a['position']]
                 <=> [!$b['value'], $b['value'] ? $rank($b) : 0, $b['position']];
@@ -459,6 +459,6 @@ final class OptionFormPresenter
      */
     private function clean(array $attributes): array
     {
-        return array_map(strval(...), array_filter($attributes, static fn($v) => null !== $v && false !== $v && '' !== $v));
+        return array_map(strval(...), array_filter($attributes, static fn ($v) => null !== $v && false !== $v && '' !== $v));
     }
 }

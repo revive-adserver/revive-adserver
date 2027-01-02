@@ -109,7 +109,7 @@ abstract class Admin_UI_Field
 
             $mult = $order ? 1 : -1;
 
-            usort($array, fn($a, $b) => match ($type) {
+            usort($array, fn ($a, $b) => match ($type) {
                 1 => $mult * strcasecmp($a[$key], $b[$key]),
                 2 => $a[$key] == $b[$key] ? 0 : $mult * ($a[$key] < $b[$key] ? -1 : 1),
                 3 => $mult * strcmp($a[$key], $b[$key]),

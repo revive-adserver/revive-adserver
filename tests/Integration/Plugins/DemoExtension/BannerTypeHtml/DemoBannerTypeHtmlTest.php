@@ -12,15 +12,15 @@
 
 namespace RV\Tests\Integration\Plugins\DemoExtension\BannerTypeHtml;
 
+use DataGenerator;
+use Language_Loader;
+use OA_Dal;
+use OA_DB;
+use OX_Component;
+use OX_PluginManager;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Language_Loader;
-use OX_PluginManager;
 use TestEnv;
-use OX_Component;
-use OA_Dal;
-use DataGenerator;
-use OA_DB;
 
 require_once LIB_PATH . '/Plugin/Component.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

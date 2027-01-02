@@ -106,7 +106,7 @@ final class TwigFormPresenter implements FormPresenter
      */
     private function elements(array $elements, bool $inGroup): array
     {
-        return array_map(fn(array $el) => $this->element($el, $inGroup), $elements);
+        return array_map(fn (array $el) => $this->element($el, $inGroup), $elements);
     }
 
     /**
@@ -339,7 +339,7 @@ final class TwigFormPresenter implements FormPresenter
     {
         $attributes = array_filter(
             $el['attributes'] ?? [],
-            static fn($name) => !str_starts_with((string) $name, 'on'),
+            static fn ($name) => !str_starts_with((string) $name, 'on'),
             ARRAY_FILTER_USE_KEY,
         );
         $attributes['id'] = empty($attributes['id']) ? ($attributes['name'] ?? $el['name'] ?? '') : $attributes['id'];
@@ -407,7 +407,7 @@ final class TwigFormPresenter implements FormPresenter
 
         $attributes['class'] = implode(' ', array_unique($classes));
 
-        return array_map(strval(...), array_filter($attributes, fn($v) => null !== $v && false !== $v));
+        return array_map(strval(...), array_filter($attributes, fn ($v) => null !== $v && false !== $v));
     }
 
     /**

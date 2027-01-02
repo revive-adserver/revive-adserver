@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Integration\OA\Upgrade;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
+use Migration;
 use OA_DB;
 use OA_DB_Table;
-use Migration;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/Migration.php';
 /**

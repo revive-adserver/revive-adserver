@@ -150,7 +150,9 @@ abstract class Plugins_BannerTypeHTML extends OX_Component
         return true;
     }
 
-    public function buildHtmlTemplate($aFields) {}
+    public function buildHtmlTemplate($aFields)
+    {
+    }
 
     /**
      * Modify the generated banner cache.

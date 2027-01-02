@@ -13,9 +13,9 @@
 
 namespace RV\Tests\Unit\OA\Admin;
 
+use OA_Admin_NumberFormat;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Admin_NumberFormat;
 
 require_once MAX_PATH . '/lib/OA/Admin/NumberFormat.php';
 #[Group('admin')]

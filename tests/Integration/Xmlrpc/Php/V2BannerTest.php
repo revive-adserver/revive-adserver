@@ -47,7 +47,7 @@ class V2BannerTest extends BannerTestCase
         $this->assertSame($type, $this->oApi->getBanner($bannerId)->extBannerType);
 
         $oBanner->extBannerType = 'foo';
-        $this->assertApiFault(fn() => $this->oApi->modifyBanner($oBanner), 'is not an available type of html banners: foo');
+        $this->assertApiFault(fn () => $this->oApi->modifyBanner($oBanner), 'is not an available type of html banners: foo');
     }
 
     public function testExtFields(): void
@@ -86,6 +86,6 @@ class V2BannerTest extends BannerTestCase
         $this->assertEquals($aExpected, $this->oApi->getBanner($bannerId)->extFields);
 
         $oBanner->extFields = ['colour' => 'blue'];
-        $this->assertApiFault(fn() => $this->oApi->modifyBanner($oBanner), 'must be one of the enum: red, green');
+        $this->assertApiFault(fn () => $this->oApi->modifyBanner($oBanner), 'must be one of the enum: red, green');
     }
 }

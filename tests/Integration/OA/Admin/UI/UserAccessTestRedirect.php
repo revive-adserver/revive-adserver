@@ -14,4 +14,6 @@ namespace RV\Tests\Integration\OA\Admin\UI;
 
 use Exception;
 
-class UserAccessTestRedirect extends Exception {}
+class UserAccessTestRedirect extends Exception
+{
+}

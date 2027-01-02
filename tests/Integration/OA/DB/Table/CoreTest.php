@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OA\DB\Table;
 
+use OA_DB;
+use OA_DB_Table;
+use OA_DB_Table_Core;
+use PEAR;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_DB;
-use OA_DB_Table_Core;
-use OA_DB_Table;
-use PEAR;
 
 require_once MAX_PATH . '/lib/OA/DB.php';
 require_once MAX_PATH . '/lib/OA/DB/Table/Core.php';

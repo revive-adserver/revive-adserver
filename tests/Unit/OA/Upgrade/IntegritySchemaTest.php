@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\OA\Upgrade;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use ReflectionClass;
 use OA_Upgrade;
+use PHPUnit\Framework\Attributes\Group;
+use ReflectionClass;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/Upgrade.php';
 #[Group('up')]

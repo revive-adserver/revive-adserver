@@ -96,7 +96,7 @@ class SimpleSocket extends SimpleStickyError
 
         parent::__construct();
 
-        if (! ($this->_handle = $this->_openSocket($host, $port, $error_number, $error, $timeout))) {
+        if (!($this->_handle = $this->_openSocket($host, $port, $error_number, $error, $timeout))) {
             $this->_setError("Cannot open [$host:$port] with [$error] within [$timeout] seconds");
             return;
         }
@@ -111,11 +111,11 @@ class SimpleSocket extends SimpleStickyError
      */
     public function write($message)
     {
-        if ($this->isError() || ! $this->isOpen()) {
+        if ($this->isError() || !$this->isOpen()) {
             return false;
         }
         $count = fwrite($this->_handle, $message);
-        if (! $count) {
+        if (!$count) {
             if ($count === false) {
                 $this->_setError('Cannot write to socket');
                 $this->close();
@@ -136,7 +136,7 @@ class SimpleSocket extends SimpleStickyError
      */
     public function read()
     {
-        if ($this->isError() || ! $this->isOpen()) {
+        if ($this->isError() || !$this->isOpen()) {
             return false;
         }
         $raw = @fread($this->_handle, $this->_block_size);

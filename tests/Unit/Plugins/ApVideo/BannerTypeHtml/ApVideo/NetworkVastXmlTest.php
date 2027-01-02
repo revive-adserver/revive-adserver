@@ -13,10 +13,10 @@
 
 namespace RV\Tests\Unit\Plugins\ApVideo\BannerTypeHtml\ApVideo;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use DOMDocument;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/plugins_repo/openXVideoAds/plugins/bannerTypeHtml/vastInlineBannerTypeHtml/commonDelivery.php';
 require_once MAX_PATH . '/plugins_repo/apVideo/plugins/apVideo/lib/Dal/Delivery.php';

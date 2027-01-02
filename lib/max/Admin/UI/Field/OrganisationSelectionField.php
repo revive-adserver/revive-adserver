@@ -94,7 +94,7 @@ class Admin_UI_OrganisationSelectionField extends Admin_UI_Field
         }
 
         // order the array by advertiser name
-        $name = array_map(fn($row) => strtolower($row['name']), $aAdvertisers ?? []);
+        $name = array_map(fn ($row) => strtolower($row['name']), $aAdvertisers ?? []);
         array_multisort($name, SORT_ASC, $aAdvertisers);
         // rewrite the array to preserve key
         foreach ($aAdvertisers as $row) {
@@ -167,7 +167,7 @@ class Admin_UI_OrganisationSelectionField extends Admin_UI_Field
         }
 
         // order the array by publisher name
-        $name = array_map(fn($row) => strtolower($row['name']), $aPublishers ?? []);
+        $name = array_map(fn ($row) => strtolower($row['name']), $aPublishers ?? []);
         array_multisort($name, SORT_ASC, $aPublishers);
         // rewrite the array to preserve key
         $aPublishersTmp = [];

@@ -19,9 +19,9 @@
 
 namespace RV\Tests\Unit\OA\Admin\Menu;
 
-use RV\Tests\TestCase;
-use RV;
 use OA_Admin_Menu_Section;
+use RV;
+use RV\Tests\TestCase;
 
 abstract class Test_OA_Admin_MenuTestCase extends TestCase
 {

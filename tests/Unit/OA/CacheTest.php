@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\OA;
 
+use Cache_Lite;
+use OA_Cache;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Cache;
-use Cache_Lite;
 
 require_once MAX_PATH . '/lib/OA/Cache.php';
 /**

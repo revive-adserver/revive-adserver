@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\OA\Dal\Maintenance;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use MDB2;
 use MDB2_Driver_Common;
+use OA_Dal_Maintenance_Priority;
 use OA_DB;
 use OA_DB_AdvisoryLock;
-use OA_Dal_Maintenance_Priority;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/Dal/Maintenance/Priority.php';

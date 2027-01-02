@@ -29,7 +29,7 @@ OA_Permission::enforceAccount(OA_ACCOUNT_ADMIN);
 /*-------------------------------------------------------*/
 
 
-(new class {
+(new class () {
     private $aUsers = ['old' => [], 'new' => []];
 
     public function __construct()

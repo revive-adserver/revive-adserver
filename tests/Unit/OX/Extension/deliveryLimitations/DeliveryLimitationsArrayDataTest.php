@@ -14,8 +14,8 @@ namespace RV\Tests\Unit\OX\Extension\deliveryLimitations;
 
 use Language_Loader;
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use Plugins_DeliveryLimitations_CommaSeparatedData;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/max/Plugin.php';
 require_once LIB_PATH . '/Extension/deliveryLimitations/DeliveryLimitationsCommaSeparatedData.php';
@@ -36,7 +36,7 @@ class DeliveryLimitationsArrayDataTest extends TestCase
 
     public function test_preCompile(): void
     {
-        $oPlugin = new class extends Plugins_DeliveryLimitations_CommaSeparatedData {};
+        $oPlugin = new class () extends Plugins_DeliveryLimitations_CommaSeparatedData {};
 
         $this->assertEquals('ab,cd,ef,gh', $oPlugin->_preCompile('ab,cd,ef,gh'));
         $this->assertEquals('ab,cd,ef,gh', $oPlugin->_preCompile('aB,cD, ef,gh '));

@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\Max\Util;
 
+use ArrayUtils;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use ArrayUtils;
 
 require_once(MAX_PATH . '/lib/max/Util/ArrayUtils.php');
 #[Group('mol')]

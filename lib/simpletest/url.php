@@ -265,7 +265,7 @@ class SimpleUrl
        */
     public function getPath()
     {
-        if (! $this->_path && $this->_host) {
+        if (!$this->_path && $this->_host) {
             return '/';
         }
         return $this->_path;
@@ -278,7 +278,7 @@ class SimpleUrl
      */
     public function getPage()
     {
-        if (! preg_match('/([^\/]*?)$/', $this->getPath(), $matches)) {
+        if (!preg_match('/([^\/]*?)$/', $this->getPath(), $matches)) {
             return false;
         }
         return $matches[1];
@@ -290,7 +290,7 @@ class SimpleUrl
      */
     public function getBasePath()
     {
-        if (! preg_match('/(.*\/)[^\/]*?$/', $this->getPath(), $matches)) {
+        if (!preg_match('/(.*\/)[^\/]*?$/', $this->getPath(), $matches)) {
             return false;
         }
         return $matches[1];
@@ -442,7 +442,7 @@ class SimpleUrl
      */
     public function makeAbsolute($base)
     {
-        if (! is_object($base)) {
+        if (!is_object($base)) {
             $base = new SimpleUrl($base);
         }
         $scheme = $this->getScheme() ?: $base->getScheme();
@@ -450,7 +450,7 @@ class SimpleUrl
             $host = $this->getHost();
             $port = $this->getPort() ? ':' . $this->getPort() : '';
             $identity = $this->getIdentity() ? $this->getIdentity() . '@' : '';
-            if (! $identity) {
+            if (!$identity) {
                 $identity = $base->getIdentity() ? $base->getIdentity() . '@' : '';
             }
         } else {
@@ -477,7 +477,7 @@ class SimpleUrl
         if ($this->getHost()) {
             return $this->_path;
         }
-        if (! $this->_isRelativePath($this->_path)) {
+        if (!$this->_isRelativePath($this->_path)) {
             return $this->_path;
         }
         if ($this->_path) {

@@ -20,10 +20,10 @@
 
 namespace RV\Tests\Unit\OA\Admin\Menu;
 
+use OA_Admin_Menu_Section;
+use PEAR;
 use PHPUnit\Framework\Attributes\Group;
 use RV;
-use PEAR;
-use OA_Admin_Menu_Section;
 
 #[Group('admin')]
 class MenuSectionTest extends Test_OA_Admin_MenuTestCase

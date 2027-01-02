@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Unit\OA\Maintenance\Priority;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OA_ServiceLocator;
 use OA_Dal_Maintenance_Priority;
 use OA_Maintenance_Priority_Ad;
+use OA_ServiceLocator;
+use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Maintenance/Priority/Ad.php';
 /**

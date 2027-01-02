@@ -14,8 +14,8 @@ namespace RV\Tests\Unit\Plugins\ReviveMaxMindGeoIP2\GeoTargeting\RvMaxMindGeoIP2
 
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use TestEnv;
 use RV_Plugins\geoTargeting\rvMaxMindGeoIP2\lib\MaxMindGeoIP2;
+use TestEnv;
 
 require_once MAX_PATH . '/plugins_repo/reviveMaxMindGeoIP2/plugins/geoTargeting/rvMaxMindGeoIP2/lib/MaxMindGeoIP2.php';
 /**

@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Integration\OA\Dal\Statistics;
 
-use PHPUnit\Framework\Attributes\Group;
-use OA_Dal_Statistics_Advertiser;
 use DataGenerator;
-use OA_Dal;
 use Date;
+use OA_Dal;
+use OA_Dal_Statistics_Advertiser;
+use PHPUnit\Framework\Attributes\Group;
 
 require_once MAX_PATH . '/lib/OA/Dal/Statistics/Advertiser.php';
 /**

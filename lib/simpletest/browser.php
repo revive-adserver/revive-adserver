@@ -49,7 +49,7 @@ class SimpleBrowserHistory
      */
     public function _atBeginning()
     {
-        return ($this->_position == 0) && ! $this->_isEmpty();
+        return ($this->_position == 0) && !$this->_isEmpty();
     }
 
     /**
@@ -59,7 +59,7 @@ class SimpleBrowserHistory
      */
     public function _atEnd()
     {
-        return ($this->_position + 1 >= count($this->_sequence)) && ! $this->_isEmpty();
+        return ($this->_position + 1 >= count($this->_sequence)) && !$this->_isEmpty();
     }
 
     /**
@@ -138,7 +138,7 @@ class SimpleBrowserHistory
         if ($this->_isEmpty()) {
             return;
         }
-        while (! $this->_atEnd()) {
+        while (!$this->_atEnd()) {
             array_pop($this->_sequence);
         }
     }
@@ -244,7 +244,7 @@ class SimpleBrowser
     public function _parse($response, $depth = 0)
     {
         $page = $this->_buildPage($response);
-        if ($this->_ignore_frames || ! $page->hasFrames() || ($depth > $this->_maximum_nested_frames)) {
+        if ($this->_ignore_frames || !$page->hasFrames() || ($depth > $this->_maximum_nested_frames)) {
             return $page;
         }
         $frameset = new SimpleFrameset($page);
@@ -301,7 +301,7 @@ class SimpleBrowser
     public function _load($url, $parameters)
     {
         $frame = $url->getTarget();
-        if (! $frame || ! $this->_page->hasFrames() || (strtolower($frame) == '_top')) {
+        if (!$frame || !$this->_page->hasFrames() || (strtolower($frame) == '_top')) {
             return $this->_loadPage($url, $parameters);
         }
         return $this->_loadFrame([$frame], $url, $parameters);
@@ -461,14 +461,14 @@ class SimpleBrowser
      */
     public function head($url, $parameters = false)
     {
-        if (! is_object($url)) {
+        if (!is_object($url)) {
             $url = new SimpleUrl($url);
         }
         if ($this->getUrl()) {
             $url = $url->makeAbsolute($this->getUrl());
         }
         $response = $this->_user_agent->fetchResponse($url, new SimpleHeadEncoding($parameters));
-        return ! $response->isError();
+        return !$response->isError();
     }
 
     /**
@@ -480,7 +480,7 @@ class SimpleBrowser
      */
     public function get($url, $parameters = false)
     {
-        if (! is_object($url)) {
+        if (!is_object($url)) {
             $url = new SimpleUrl($url);
         }
         if ($this->getUrl()) {
@@ -497,7 +497,7 @@ class SimpleBrowser
      */
     public function post($url, $parameters = false)
     {
-        if (! is_object($url)) {
+        if (!is_object($url)) {
             $url = new SimpleUrl($url);
         }
         if ($this->getUrl()) {
@@ -541,11 +541,11 @@ class SimpleBrowser
      */
     public function back()
     {
-        if (! $this->_history->back()) {
+        if (!$this->_history->back()) {
             return false;
         }
         $content = $this->retry();
-        if (! $content) {
+        if (!$content) {
             $this->_history->forward();
         }
         return $content;
@@ -561,11 +561,11 @@ class SimpleBrowser
      */
     public function forward()
     {
-        if (! $this->_history->forward()) {
+        if (!$this->_history->forward()) {
             return false;
         }
         $content = $this->retry();
-        if (! $content) {
+        if (!$content) {
             $this->_history->back();
         }
         return $content;
@@ -582,11 +582,11 @@ class SimpleBrowser
      */
     public function authenticate($username, $password)
     {
-        if (! $this->_page->getRealm()) {
+        if (!$this->_page->getRealm()) {
             return false;
         }
         $url = $this->_page->getUrl();
-        if (! $url) {
+        if (!$url) {
             return false;
         }
         $this->_user_agent->setIdentity(
@@ -854,7 +854,7 @@ class SimpleBrowser
      */
     public function clickSubmit($label = 'Submit', $additional = false)
     {
-        if (! ($form = $this->_page->getFormBySubmit(new SimpleByLabel($label)))) {
+        if (!($form = $this->_page->getFormBySubmit(new SimpleByLabel($label)))) {
             return false;
         }
         $success = $this->_load(
@@ -873,7 +873,7 @@ class SimpleBrowser
      */
     public function clickSubmitByName($name, $additional = false)
     {
-        if (! ($form = $this->_page->getFormBySubmit(new SimpleByName($name)))) {
+        if (!($form = $this->_page->getFormBySubmit(new SimpleByName($name)))) {
             return false;
         }
         $success = $this->_load(
@@ -892,7 +892,7 @@ class SimpleBrowser
      */
     public function clickSubmitById($id, $additional = false)
     {
-        if (! ($form = $this->_page->getFormBySubmit(new SimpleById($id)))) {
+        if (!($form = $this->_page->getFormBySubmit(new SimpleById($id)))) {
             return false;
         }
         $success = $this->_load(
@@ -927,7 +927,7 @@ class SimpleBrowser
      */
     public function clickImage($label, $x = 1, $y = 1, $additional = false)
     {
-        if (! ($form = $this->_page->getFormByImage(new SimpleByLabel($label)))) {
+        if (!($form = $this->_page->getFormByImage(new SimpleByLabel($label)))) {
             return false;
         }
         $success = $this->_load(
@@ -951,7 +951,7 @@ class SimpleBrowser
      */
     public function clickImageByName($name, $x = 1, $y = 1, $additional = false)
     {
-        if (! ($form = $this->_page->getFormByImage(new SimpleByName($name)))) {
+        if (!($form = $this->_page->getFormByImage(new SimpleByName($name)))) {
             return false;
         }
         $success = $this->_load(
@@ -974,7 +974,7 @@ class SimpleBrowser
      */
     public function clickImageById($id, $x = 1, $y = 1, $additional = false)
     {
-        if (! ($form = $this->_page->getFormByImage(new SimpleById($id)))) {
+        if (!($form = $this->_page->getFormByImage(new SimpleById($id)))) {
             return false;
         }
         $success = $this->_load(
@@ -1003,7 +1003,7 @@ class SimpleBrowser
      */
     public function submitFormById($id)
     {
-        if (! ($form = $this->_page->getFormById($id))) {
+        if (!($form = $this->_page->getFormById($id))) {
             return false;
         }
         $success = $this->_load(
@@ -1070,7 +1070,7 @@ class SimpleBrowser
      */
     public function clickLinkById($id)
     {
-        if (! ($url = $this->getLinkById($id))) {
+        if (!($url = $this->getLinkById($id))) {
             return false;
         }
         $this->_load($url, new SimpleGetEncoding());
@@ -1086,10 +1086,10 @@ class SimpleBrowser
     public function click($label)
     {
         $raw = $this->clickSubmit($label);
-        if (! $raw) {
+        if (!$raw) {
             $raw = $this->clickLink($label);
         }
-        if (! $raw) {
+        if (!$raw) {
             return $this->clickImage($label);
         }
         return $raw;

@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OA\Admin;
 
+use OA_Admin_Settings;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Admin_Settings;
 
 require_once MAX_PATH . '/lib/OA/Admin/Settings.php';
 #[Group('admin')]

@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Functional\OX\Maintenance;
 
+use Date;
 use Language_Loader;
+use OA_Dal;
+use OA_ServiceLocator;
+use OX_Maintenance_Statistics;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
 use TestEnv;
-use OA_Dal;
-use Date;
-use OA_ServiceLocator;
-use OX_Maintenance_Statistics;
 
 require_once LIB_PATH . '/Maintenance/Statistics.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

@@ -14,5 +14,7 @@ namespace RV\Admin\Excel;
 
 final readonly class Formula
 {
-    public function __construct(public string $value) {}
+    public function __construct(public string $value)
+    {
+    }
 }

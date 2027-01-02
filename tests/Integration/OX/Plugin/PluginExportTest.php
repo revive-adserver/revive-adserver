@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OX\Plugin;
 
+use Language_Loader;
+use OA_DB_Table;
+use OX_PluginExport;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Language_Loader;
 use TestEnv;
-use OX_PluginExport;
-use OA_DB_Table;
 use ZipArchive;
 
 require_once LIB_PATH . '/Plugin/PluginExport.php';

@@ -13,13 +13,13 @@
 
 namespace RV\Tests\Integration\OX\Plugin;
 
+use OA_Admin_Settings;
+use OX_Extension;
+use OX_Plugin_UpgradeComponentGroup;
+use OX_PluginManager;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_PluginManager;
-use OX_Extension;
 use TestEnv;
-use OA_Admin_Settings;
-use OX_Plugin_UpgradeComponentGroup;
 
 require_once LIB_PATH . '/Plugin/PluginManager.php';
 require_once(LIB_PATH . '/Extension.php');
@@ -153,9 +153,6 @@ class PluginManagerMockTest extends TestCase
         $this->assertFalse((bool) $oManager->_unpack($aFile));
 
         // Test 6 - xml file format
-
-
-
     }
 
     public function test_installPackage(): void
@@ -297,7 +294,6 @@ class PluginManagerMockTest extends TestCase
         $this->expectCalls($oManager, '_setPackage', [[null, false], [null, true]]);
         $this->assertFalse((bool) $oManager->enablePackage('test', true));
         $this->assertTrue((bool) $oManager->enablePackage('test', true));
-
     }
 
     public function test_disablePackage(): void
@@ -390,7 +386,6 @@ class PluginManagerMockTest extends TestCase
         $this->assertEquals(2, count($oManager->aParse['plugins']));
         $this->assertEquals('testPlugin', $oManager->aParse['plugins'][0]['name']);
         $this->assertEquals('testDepends', $oManager->aParse['plugins'][1]['name']);
-
     }
 
     public function test_installComponentGroups(): void
@@ -434,7 +429,7 @@ class PluginManagerMockTest extends TestCase
         ]);
         $this->expectCalls($oManager, '_auditStart', [[null, 101], [null, 102], [null, 103], [null, 104], [null, 105]]);
         $this->expectCalls($oManager, '_auditUpdate', array_map(
-            static fn($auditId) => [[[
+            static fn ($auditId) => [[[
                 'description' => 'PLUGIN UNINSTALL COMPLETE',
                 'action' => UPGRADE_ACTION_UNINSTALL_SUCCEEDED,
                 'id' => $auditId,
@@ -498,7 +493,6 @@ class PluginManagerMockTest extends TestCase
         $this->assertEquals(2, count($oManager->aParse['package']['install']['contents']));
         $this->assertEquals('foo', $oManager->aParse['package']['install']['contents'][0]);
         $this->assertEquals('bar', $oManager->aParse['package']['install']['contents'][1]);
-
     }
 
     public function test_registerPackage(): void
@@ -514,7 +508,6 @@ class PluginManagerMockTest extends TestCase
 
         // Test 2 - success
         $result = $oManager->_registerPackage('foo');
-
     }
 
     public function _unregisterPackage($name)
@@ -599,7 +592,6 @@ class PluginManagerMockTest extends TestCase
 
         // Plugins are not disabled automatically anymore, otherwise plugins
         // might be left all disabled after an upgrade.
-
     }
 
     public function test_canUpgradeComponentGroups(): void
@@ -654,7 +646,6 @@ class PluginManagerMockTest extends TestCase
         $this->assertTrue((bool) $oManager->_canUpgradeComponentGroups($aPluginsNew, $aPluginsOld));
         $this->assertEquals(1, count($aPluginsOld));
         $this->assertEquals('bar', $aPluginsOld[1]['name']);
-
     }
 
 
@@ -746,8 +737,5 @@ class PluginManagerMockTest extends TestCase
         $aPluginsOld[0] = ['name' => 'bar',
         ];
         $this->assertTrue((bool) $oManager->_upgradeComponentGroups($aPluginsNew, $aPluginsOld));
-
-
     }
-
 }

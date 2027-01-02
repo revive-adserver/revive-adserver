@@ -108,15 +108,15 @@ class MAX_TestData_XML_Parser extends XML_Parser
     public function endHandler($xp, $name)
     {
         $this->currDataType = '';
-        $this->currHandler  = '';
+        $this->currHandler = '';
 
         if (strtolower($name) == $this->tableName) {
             if ($this->outputMode == 'text') {
                 array_push($this->aDataset, $this->aRow);
             } elseif ($this->outputMode == 'insert') {
-                $keys   = implode(',', array_keys($this->aRow));
-                $vals   = "'" . implode("','", array_values($this->aRow)) . "'";
-                $tmp    = "INSERT INTO " . $this->tableName . " (" . $keys . ") VALUES (" . $vals . ");";
+                $keys = implode(',', array_keys($this->aRow));
+                $vals = "'" . implode("','", array_values($this->aRow)) . "'";
+                $tmp = "INSERT INTO " . $this->tableName . " (" . $keys . ") VALUES (" . $vals . ");";
                 array_push($this->aDataset, $tmp);
             }
             $this->aRow = [];

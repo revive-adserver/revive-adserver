@@ -8,7 +8,7 @@
 /**
  * does type matter
  */
-if (! defined('TYPE_MATTERS')) {
+if (!defined('TYPE_MATTERS')) {
     define('TYPE_MATTERS', true);
 }
 
@@ -45,7 +45,7 @@ class SimpleDumper
      */
     public function getType($value)
     {
-        if (! isset($value)) {
+        if (!isset($value)) {
             return "Null";
         }
         if (is_bool($value)) {
@@ -84,7 +84,7 @@ class SimpleDumper
     public function describeDifference($first, $second, $identical = false)
     {
         if ($identical) {
-            if (! $this->_isTypeMatch($first, $second)) {
+            if (!$this->_isTypeMatch($first, $second)) {
                 return "with type mismatch as [" . $this->describeValue($first) .
                     "] does not match [" . $this->describeValue($second) . "]";
             }
@@ -248,10 +248,10 @@ class SimpleDumper
      */
     public function _describeArrayDifference($first, $second, $identical)
     {
-        if (! is_array($second)) {
+        if (!is_array($second)) {
             return $this->_describeGenericDifference($first, $second);
         }
-        if (! $this->_isMatchingKeys($first, $second, $identical)) {
+        if (!$this->_isMatchingKeys($first, $second, $identical)) {
             return "as key list [" .
                     implode(", ", array_keys($first)) . "] does not match key list [" .
                     implode(", ", array_keys($second)) . "]";
@@ -260,7 +260,7 @@ class SimpleDumper
             if ($identical && ($first[$key] === $second[$key])) {
                 continue;
             }
-            if (! $identical && ($first[$key] == $second[$key])) {
+            if (!$identical && ($first[$key] == $second[$key])) {
                 continue;
             }
             return "with member [$key] " . $this->describeDifference(
@@ -319,7 +319,7 @@ class SimpleDumper
      */
     public function _describeObjectDifference($first, $second, $identical)
     {
-        if (! is_object($second)) {
+        if (!is_object($second)) {
             return $this->_describeGenericDifference($first, $second);
         }
         return $this->_describeArrayDifference(
@@ -340,7 +340,7 @@ class SimpleDumper
      */
     public function _stringDiffersAt($first, $second)
     {
-        if (! $first || ! $second) {
+        if (!$first || !$second) {
             return 0;
         }
         if (strlen($first) < strlen($second)) {

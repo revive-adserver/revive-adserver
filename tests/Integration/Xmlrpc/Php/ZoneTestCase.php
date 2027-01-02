@@ -50,8 +50,8 @@ abstract class ZoneTestCase extends ApiTestCase
 
     public function testLinkUnlinkBanner(): void
     {
-        $this->assertApiFault(fn() => $this->oApi->linkBanner(-1, -1));
-        $this->assertApiFault(fn() => $this->oApi->linkBanner($this->zoneId, -1));
+        $this->assertApiFault(fn () => $this->oApi->linkBanner(-1, -1));
+        $this->assertApiFault(fn () => $this->oApi->linkBanner($this->zoneId, -1));
 
         $campaignId = $this->generateCampaign();
         $bannerId = $this->generateBanner($campaignId, 468);
@@ -59,11 +59,11 @@ abstract class ZoneTestCase extends ApiTestCase
         $this->assertTrue($this->oApi->linkBanner($this->zoneId, $bannerId));
         $this->assertTrue($this->oApi->unlinkBanner($this->zoneId, $bannerId));
 
-        $this->assertApiFault(fn() => $this->oApi->unlinkBanner($this->zoneId, $bannerId));
+        $this->assertApiFault(fn () => $this->oApi->unlinkBanner($this->zoneId, $bannerId));
 
         // Test wrong size
         $bannerId = $this->generateBanner($campaignId, 234);
-        $this->assertApiFault(fn() => $this->oApi->linkBanner($this->zoneId, $bannerId));
+        $this->assertApiFault(fn () => $this->oApi->linkBanner($this->zoneId, $bannerId));
 
         // Test different agency (auto-generated)
         $doBanners = OA_Dal::factoryDO('banners');
@@ -72,13 +72,13 @@ abstract class ZoneTestCase extends ApiTestCase
         $bannerId = DataGenerator::generateOne($doBanners, true);
         $this->assertNotEmpty($bannerId);
 
-        $this->assertApiFault(fn() => $this->oApi->linkBanner($this->zoneId, $bannerId));
+        $this->assertApiFault(fn () => $this->oApi->linkBanner($this->zoneId, $bannerId));
     }
 
     public function testLinkUnlinkCampaign(): void
     {
-        $this->assertApiFault(fn() => $this->oApi->linkCampaign(-1, -1));
-        $this->assertApiFault(fn() => $this->oApi->linkCampaign($this->zoneId, -1));
+        $this->assertApiFault(fn () => $this->oApi->linkCampaign(-1, -1));
+        $this->assertApiFault(fn () => $this->oApi->linkCampaign($this->zoneId, -1));
 
         $campaignId = $this->generateCampaign();
         $this->generateBanner($campaignId, 468);
@@ -86,7 +86,7 @@ abstract class ZoneTestCase extends ApiTestCase
         $this->assertTrue($this->oApi->linkCampaign($this->zoneId, $campaignId));
         $this->assertTrue($this->oApi->unlinkCampaign($this->zoneId, $campaignId));
 
-        $this->assertApiFault(fn() => $this->oApi->unlinkCampaign($this->zoneId, $campaignId));
+        $this->assertApiFault(fn () => $this->oApi->unlinkCampaign($this->zoneId, $campaignId));
     }
 
     public function testGenerateTags(): void
@@ -94,8 +94,8 @@ abstract class ZoneTestCase extends ApiTestCase
         TestEnv::uninstallPluginPackage('openXInvocationTags');
         TestEnv::installPluginPackage('openXInvocationTags');
 
-        $this->assertApiFault(fn() => $this->oApi->generateTags(-1, 'foo'));
-        $this->assertApiFault(fn() => $this->oApi->generateTags($this->zoneId, 'foo'));
+        $this->assertApiFault(fn () => $this->oApi->generateTags(-1, 'foo'));
+        $this->assertApiFault(fn () => $this->oApi->generateTags($this->zoneId, 'foo'));
 
         $tag1 = $this->oApi->generateTags($this->zoneId, 'adjs');
         $tag2 = $this->oApi->generateTags($this->zoneId, 'adjs', ['source' => 'x']);

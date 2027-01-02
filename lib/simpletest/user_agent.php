@@ -15,11 +15,11 @@ require_once(__DIR__ . '/encoding.php');
 require_once(__DIR__ . '/authentication.php');
 /**#@-*/
 
-if (! defined('DEFAULT_MAX_REDIRECTS')) {
+if (!defined('DEFAULT_MAX_REDIRECTS')) {
     define('DEFAULT_MAX_REDIRECTS', 3);
 }
 
-if (! defined('DEFAULT_CONNECTION_TIMEOUT')) {
+if (!defined('DEFAULT_CONNECTION_TIMEOUT')) {
     define('DEFAULT_CONNECTION_TIMEOUT', 15);
 }
 
@@ -120,7 +120,7 @@ class SimpleUserAgent
      */
     public function getBaseCookieValue($name, $base)
     {
-        if (! $base) {
+        if (!$base) {
             return null;
         }
         return $this->getCookieValue($base->getHost(), $base->getPath(), $name);
@@ -171,7 +171,7 @@ class SimpleUserAgent
      */
     public function useProxy($proxy, $username, $password)
     {
-        if (! $proxy) {
+        if (!$proxy) {
             $this->_proxy = false;
             return;
         }
@@ -254,11 +254,11 @@ class SimpleUserAgent
             if ($this->_cookies_enabled) {
                 $headers->writeCookiesToJar($this->_cookie_jar, $url);
             }
-            if (! $headers->isRedirect()) {
+            if (!$headers->isRedirect()) {
                 break;
             }
             $encoding = new SimpleGetEncoding();
-        } while (! $this->_isTooManyRedirects(++$redirects));
+        } while (!$this->_isTooManyRedirects(++$redirects));
         return $response;
     }
 

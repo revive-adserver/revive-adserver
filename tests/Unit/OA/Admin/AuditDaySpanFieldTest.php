@@ -2,9 +2,9 @@
 
 namespace RV\Tests\Unit\OA\Admin;
 
+use OA_Admin_UI_Audit_DaySpanField;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Admin_UI_Audit_DaySpanField;
 
 require_once MAX_PATH . '/lib/OA/Admin/UI/Field/AuditDaySpanField.php';
 #[Group('admin')]

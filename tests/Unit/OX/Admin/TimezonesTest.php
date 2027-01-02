@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OX\Admin;
 
+use OX_Admin_Timezones;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Admin_Timezones;
 
 require_once MAX_PATH . '/lib/OX/Admin/Timezones.php';
 /**

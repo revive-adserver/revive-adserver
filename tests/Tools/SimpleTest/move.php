@@ -276,7 +276,7 @@ foreach ($aMoves as $file => &$aMove) {
     // Drop the requires of the moved files, now autoloaded
     $code = preg_replace_callback(
         '#^require_once MAX_PATH \. \'/([^\']+/tests/[^\']+\.php)\';\n#m',
-        fn($m) => isset($aMoves[$m[1]]) ? '' : $m[0],
+        fn ($m) => isset($aMoves[$m[1]]) ? '' : $m[0],
         $code,
     );
 

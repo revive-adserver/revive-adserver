@@ -79,7 +79,7 @@ $aCount = [
 ];
 
 if ($hideinactive) {
-    $aManagers = array_filter($aManagers, fn($agency) => !$agency['status']);
+    $aManagers = array_filter($aManagers, fn ($agency) => !$agency['status']);
     $aCount['agencies_hidden'] = $aCount['agencies'] - count($aManagers);
 }
 

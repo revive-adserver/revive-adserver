@@ -16,7 +16,9 @@ class ConversionTrackingReportCaptureWriter
 {
     public $rows;
 
-    public function createReportWorksheet(...$args) {}
+    public function createReportWorksheet(...$args)
+    {
+    }
 
     public function createReportSection($worksheet, $name, $headers, $rows, ...$args)
     {

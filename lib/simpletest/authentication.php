@@ -189,7 +189,7 @@ class SimpleAuthenticator
      */
     public function _findRealmFromUrl($url)
     {
-        if (! isset($this->_realms[$url->getHost()])) {
+        if (!isset($this->_realms[$url->getHost()])) {
             return false;
         }
         foreach ($this->_realms[$url->getHost()] as $name => $realm) {

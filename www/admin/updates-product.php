@@ -66,7 +66,7 @@ if (!isset($session['maint_update'])) {
         $aNotice = ['type' => 'warning', 'html' => $strCheckForUpdatesDisabled];
     } elseif (is_array($maint_update[1])) {
         $aUpdates = \RV\Sync::normalizeUpdates($maint_update[1]);
-        $securityUpdates = array_filter($aUpdates, static fn($update) => $update['security_fix'] == 1);
+        $securityUpdates = array_filter($aUpdates, static fn ($update) => $update['security_fix'] == 1);
         if ($securityUpdates !== []) {
             $aUpdates = array_values($securityUpdates);
             $aNotice = ['type' => 'error', 'html' => $strSecurityUpdate];

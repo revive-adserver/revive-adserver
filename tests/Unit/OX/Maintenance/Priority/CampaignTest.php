@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Unit\OX\Maintenance\Priority;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OA_ServiceLocator;
 use MAX_Dal_Entities;
 use OA_Dal_Maintenance_Priority;
+use OA_ServiceLocator;
 use OX_Maintenance_Priority_Campaign;
 use PEAR_Error;
+use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OX/Maintenance/Priority/Campaign.php';
 /**

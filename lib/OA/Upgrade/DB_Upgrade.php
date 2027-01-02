@@ -374,7 +374,6 @@ class OA_DB_Upgrade
                     );
                     // currently we are executing constructive immediately after destructive
                     //$this->_scheduleDestructive();
-
                 } else {
                     $this->_logError('failed to create backup');
                     return false;
@@ -2276,7 +2275,7 @@ class OA_DB_Upgrade
                 }
             }
 
-            $aDiffs['tables']['change'] = array_filter($aDiffs['tables']['change'], fn($tblDiff) => !empty($tblDiff));
+            $aDiffs['tables']['change'] = array_filter($aDiffs['tables']['change'], fn ($tblDiff) => !empty($tblDiff));
         }
 
         return $aDiffs;

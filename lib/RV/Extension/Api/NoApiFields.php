@@ -15,4 +15,6 @@ namespace RV\Extension\Api;
 /**
  * The class of the types that have no fields
  */
-final class NoApiFields {}
+final class NoApiFields
+{
+}

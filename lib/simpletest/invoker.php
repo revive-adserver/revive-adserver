@@ -15,7 +15,7 @@ require_once(__DIR__ . '/compatibility.php');
 require_once(__DIR__ . '/scorer.php');
 require_once(__DIR__ . '/expectation.php');
 require_once(__DIR__ . '/dumper.php');
-if (! defined('SIMPLE_TEST')) {
+if (!defined('SIMPLE_TEST')) {
     define('SIMPLE_TEST', __DIR__ . '/');
 }
 /**#@-*/

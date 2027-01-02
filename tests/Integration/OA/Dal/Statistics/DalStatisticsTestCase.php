@@ -12,8 +12,8 @@
 
 namespace RV\Tests\Integration\OA\Dal\Statistics;
 
-use RV\Tests\TestCase;
 use DataGenerator;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/pear/Date.php';
 /**

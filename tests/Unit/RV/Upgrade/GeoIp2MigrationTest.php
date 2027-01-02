@@ -19,11 +19,11 @@
 
 namespace RV\Tests\Unit\RV\Upgrade;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use RV\Upgrade\GeoIp2Migration;
-use InvalidArgumentException;
 use RV\Upgrade\Exception\DeliveryRuleDeletedException;
+use RV\Upgrade\GeoIp2Migration;
 
 #[Group('util')]
 class GeoIp2MigrationTest extends TestCase

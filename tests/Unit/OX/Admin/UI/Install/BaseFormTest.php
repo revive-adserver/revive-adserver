@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Unit\OX\Admin\UI\Install;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OX_Admin_UI_Install_BaseForm;
-use RV\Manager\PasswordManager;
 use OA_Admin_UI_Component_Form;
+use OX_Admin_UI_Install_BaseForm;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Manager\PasswordManager;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OX/Admin/UI/Install/BaseForm.php';
 if (!defined('phpAds_installing')) {

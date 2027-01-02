@@ -49,10 +49,10 @@ class V2ZoneTest extends ZoneTestCase
         $this->assertTrue($this->oApi->modifyZone($oZone));
 
         $oZone->type = 0;
-        $this->assertApiFault(fn() => $this->oApi->modifyZone($oZone), 'must be -1 or omitted when');
+        $this->assertApiFault(fn () => $this->oApi->modifyZone($oZone), 'must be -1 or omitted when');
         $oZone->type = null;
         $oZone->extZoneType = 'foo';
-        $this->assertApiFault(fn() => $this->oApi->modifyZone($oZone), 'is not an available zone type: foo');
+        $this->assertApiFault(fn () => $this->oApi->modifyZone($oZone), 'is not an available zone type: foo');
 
         $oZone->type = 0;
         $oZone->extZoneType = null;
@@ -88,7 +88,7 @@ class V2ZoneTest extends ZoneTestCase
         $oZone = new OA_Dll_ZoneInfo();
         $oZone->publisherId = (int) $doAffiliates->affiliateid;
         $oZone->extZoneType = $aTypes[3]['extZoneType'];
-        $this->assertApiFault(fn() => $this->oApi->addZone($oZone), 'is required');
+        $this->assertApiFault(fn () => $this->oApi->addZone($oZone), 'is required');
 
         $oZone->extFields = ['position' => 'top'];
         $zoneId = $this->oApi->addZone($oZone);

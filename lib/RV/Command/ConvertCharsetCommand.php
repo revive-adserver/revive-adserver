@@ -80,7 +80,7 @@ class ConvertCharsetCommand extends AbstractReviveCommand
         $repair = (bool) $input->getOption('repair');
         $target = $driver->getTargetCharset();
         $aMessages = $driver->getMessages();
-        $log = static fn(string $message) => $output->writeln($message, OutputInterface::VERBOSITY_VERBOSE);
+        $log = static fn (string $message) => $output->writeln($message, OutputInterface::VERBOSITY_VERBOSE);
 
         $oDbh = \OA_DB::singleton();
         $oCharset = \OA_DB_Charset::factory($oDbh);
@@ -264,7 +264,7 @@ class ConvertCharsetCommand extends AbstractReviveCommand
         }
 
         // Invalid text is dealt with later
-        $aGarbled = array_filter($aCheck['samples'], static fn(string $name): bool => preg_match('//u', $name) && !\OA_DB_Charset::isReadable($name));
+        $aGarbled = array_filter($aCheck['samples'], static fn (string $name): bool => preg_match('//u', $name) && !\OA_DB_Charset::isReadable($name));
         if ([] === $aGarbled) {
             return true;
         }
@@ -299,7 +299,7 @@ class ConvertCharsetCommand extends AbstractReviveCommand
             '<error>This command is experimental: please try it on a copy of the database first</error>',
             '',
             '<comment>Before proceeding:</comment>',
-            ...array_map(static fn(string $warning): string => " * {$warning}", $driver->getWarnings()),
+            ...array_map(static fn (string $warning): string => " * {$warning}", $driver->getWarnings()),
         ]);
         if (!empty($aConf['ui']['enabled'])) {
             $output->writeln(' * <error>The user interface is enabled</error>: turn it off by setting <info>enabled</info> to 0 in the <info>[ui]</info> section of the configuration file, on all the servers');

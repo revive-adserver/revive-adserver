@@ -13,19 +13,23 @@
 
 namespace RV\Tests\Integration\OX\Extension;
 
+use OA_Cache;
+use OX_Extension_Common;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Extension_Common;
-use OA_Cache;
 use TestEnv;
 
 require_once(LIB_PATH . '/Extension/ExtensionCommon.php');
 #[Group('ext')]
 class ExtensionCommonTest extends TestCase
 {
-    protected function setUp(): void {}
+    protected function setUp(): void
+    {
+    }
 
-    protected function tearDown(): void {}
+    protected function tearDown(): void
+    {
+    }
 
     public function test_cacheComponentHooks(): void
     {

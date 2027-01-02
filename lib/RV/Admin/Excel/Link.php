@@ -14,5 +14,7 @@ namespace RV\Admin\Excel;
 
 final readonly class Link
 {
-    public function __construct(public string $url, public string $label = '') {}
+    public function __construct(public string $url, public string $label = '')
+    {
+    }
 }

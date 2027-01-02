@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Integration\OA\Dal\Delivery;
 
+use DataGenerator;
+use OA_Dal;
+use OA_DB;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_DB;
-use OA_Dal;
-use DataGenerator;
 
 require_once MAX_PATH . '/lib/max/Dal/Delivery.php';
 require_once MAX_PATH . '/lib/max/Delivery/cache.php';

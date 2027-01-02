@@ -74,7 +74,9 @@ class SimpleTag
      *    Adds an enclosed tag to the content.
      *    @param SimpleTag $tag    New tag.
      */
-    public function addTag(&$tag) {}
+    public function addTag(&$tag)
+    {
+    }
 
     /**
      *    Accessor for tag name.
@@ -102,7 +104,7 @@ class SimpleTag
     public function getAttribute($label)
     {
         $label = strtolower($label);
-        if (! isset($this->_attributes[$label])) {
+        if (!isset($this->_attributes[$label])) {
             return false;
         }
         return (string) $this->_attributes[$label];
@@ -248,7 +250,7 @@ class SimpleWidget extends SimpleTag
      */
     public function getValue()
     {
-        if (! $this->_is_set) {
+        if (!$this->_is_set) {
             return $this->getDefault();
         }
         return $this->_value;
@@ -665,7 +667,7 @@ class SimpleUploadTag extends SimpleWidget
      */
     public function write(&$encoding)
     {
-        if (! file_exists($this->getValue())) {
+        if (!file_exists($this->getValue())) {
             return;
         }
         $encoding->attach(
@@ -711,7 +713,9 @@ class SimpleSelectionTag extends SimpleWidget
      *    Text within the selection element is ignored.
      *    @param string $content        Ignored.
      */
-    public function addContent($content) {}
+    public function addContent($content)
+    {
+    }
 
     /**
      *    Scans options for defaults. If none, then
@@ -796,7 +800,9 @@ class MultipleSelectionTag extends SimpleWidget
      *    Text within the selection element is ignored.
      *    @param string $content        Ignored.
      */
-    public function addContent($content) {}
+    public function addContent($content)
+    {
+    }
 
     /**
      *    Scans options for defaults to populate the
@@ -833,7 +839,7 @@ class MultipleSelectionTag extends SimpleWidget
                     break;
                 }
             }
-            if (! $success) {
+            if (!$success) {
                 return false;
             }
         }
@@ -1182,7 +1188,7 @@ class SimpleCheckboxGroup extends SimpleTagGroup
     public function setValue($values)
     {
         $values = $this->_makeArray($values);
-        if (! $this->_valuesArePossible($values)) {
+        if (!$this->_valuesArePossible($values)) {
             return false;
         }
         $widgets = $this->_getWidgets();
@@ -1275,13 +1281,13 @@ class SimpleRadioGroup extends SimpleTagGroup
      */
     public function setValue($value)
     {
-        if (! $this->_valueIsPossible($value)) {
+        if (!$this->_valueIsPossible($value)) {
             return false;
         }
         $index = false;
         $widgets = $this->_getWidgets();
         for ($i = 0, $count = count($widgets); $i < $count; $i++) {
-            if (! $widgets[$i]->setValue($value)) {
+            if (!$widgets[$i]->setValue($value)) {
                 $widgets[$i]->setValue(false);
             }
         }

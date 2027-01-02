@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\OA\Algorithm\Dependency;
 
+use OA_Algorithm_Dependency;
+use OA_Algorithm_Dependency_Source_HoA;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Algorithm_Dependency_Source_HoA;
-use OA_Algorithm_Dependency;
 
 require_once MAX_PATH . '/lib/OA/Algorithm/Dependency.php';
 require_once MAX_PATH . '/lib/OA/Algorithm/Dependency/Ordered.php';

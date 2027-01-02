@@ -12,23 +12,23 @@
 
 namespace RV\Tests\Functional\OA\Upgrade;
 
-use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use RV\Tests\TestCase;
-use OA_Upgrade;
-use OA_UpgradeAuditor;
+use DataGenerator;
+use MDB2_Driver_Common;
+use OA_Dal;
+use OA_DB_Integrity;
+use OA_DB_Table;
 use OA_DB_Upgrade;
+use OA_Environment_Manager;
+use OA_Upgrade;
+use OA_Upgrade_Config;
+use OA_UpgradeAuditor;
 use OA_UpgradeLogger;
 use OA_UpgradePackageParser;
 use OA_Version_Controller;
-use OA_Environment_Manager;
-use OA_Upgrade_Config;
-use OA_DB_Table;
-use MDB2_Driver_Common;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use RV\Tests\TestCase;
 use TestEnv;
-use OA_DB_Integrity;
-use OA_Dal;
-use DataGenerator;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/Upgrade.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
@@ -418,7 +418,7 @@ class UpgradeTest extends TestCase
 
         $oUpgrade->oConfiguration->expects($this->exactly(13))
             ->method('getConfigBackupName')
-            ->willReturnOnConsecutiveCalls(...array_map(fn($i) => $i . '_old.www.mysite.net.conf.php', range(0, 12)));
+            ->willReturnOnConsecutiveCalls(...array_map(fn ($i) => $i . '_old.www.mysite.net.conf.php', range(0, 12)));
         for ($i = 0; $i < 13; $i++) {
             // drop a fake conf backup
             @copy(MAX_PATH . '/var/test.conf.php', MAX_PATH . '/var/' . $i . '_old.www.mysite.net.conf.php');

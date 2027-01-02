@@ -103,7 +103,7 @@ class SimpleForm
     public function getAction()
     {
         $url = $this->_action;
-        if ($this->_default_target && ! $url->getTarget()) {
+        if ($this->_default_target && !$url->getTarget()) {
             $url->setTarget($this->_default_target);
         }
         return $url;
@@ -173,7 +173,7 @@ class SimpleForm
      */
     public function _addRadioButton(&$tag)
     {
-        if (! isset($this->_radios[$tag->getName()])) {
+        if (!isset($this->_radios[$tag->getName()])) {
             $this->_widgets[] = new SimpleRadioGroup();
             $this->_radios[$tag->getName()] = count($this->_widgets) - 1;
         }
@@ -187,12 +187,12 @@ class SimpleForm
      */
     public function _addCheckbox(&$tag)
     {
-        if (! isset($this->_checkboxes[$tag->getName()])) {
+        if (!isset($this->_checkboxes[$tag->getName()])) {
             $this->_widgets[] = $tag;
             $this->_checkboxes[$tag->getName()] = count($this->_widgets) - 1;
         } else {
             $index = $this->_checkboxes[$tag->getName()];
-            if (! SimpleTestCompatibility::isA($this->_widgets[$index], 'SimpleCheckboxGroup')) {
+            if (!SimpleTestCompatibility::isA($this->_widgets[$index], 'SimpleCheckboxGroup')) {
                 $previous = $this->_widgets[$index];
                 $this->_widgets[$index] = new SimpleCheckboxGroup();
                 $this->_widgets[$index]->addWidget($previous);

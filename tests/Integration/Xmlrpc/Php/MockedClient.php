@@ -26,7 +26,9 @@ class MockedClient
      */
     private array $aServers = [];
 
-    public function __construct(private readonly int $apiVersion) {}
+    public function __construct(private readonly int $apiVersion)
+    {
+    }
 
     public function send($msg)
     {

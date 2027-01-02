@@ -12,17 +12,17 @@
 
 namespace RV\Tests\Integration\OA\Upgrade;
 
+use MDB2_Driver_Common;
+use MDB2_Schema;
+use OA_DB;
+use OA_DB_Table;
+use OA_DB_Table_Core;
+use OA_DB_Upgrade;
+use OA_DB_UpgradeAuditor;
+use PEAR;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_DB_Upgrade;
-use MDB2_Schema;
-use MDB2_Driver_Common;
 use TestEnv;
-use OA_DB_Table;
-use OA_DB;
-use OA_DB_UpgradeAuditor;
-use OA_DB_Table_Core;
-use PEAR;
 
 require_once MAX_PATH . '/lib/OA/DB.php';
 require_once MAX_PATH . '/lib/OA/DB/Table.php';

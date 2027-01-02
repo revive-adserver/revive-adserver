@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Integration\OX\Dal\Maintenance\Statistics;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use OA_DB;
 use OX_Dal_Maintenance_Statistics_Factory;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/DB.php';
 require_once MAX_PATH . '/lib/OX/Dal/Maintenance/Statistics/Factory.php';

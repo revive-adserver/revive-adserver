@@ -12,16 +12,16 @@
 
 namespace RV\Tests\Integration\OA\Dal\Maintenance;
 
+use DataGenerator;
+use Date;
+use OA_Dal;
+use OA_Dal_Maintenance_Priority;
+use OA_DB;
+use OA_ServiceLocator;
+use OX_OperationInterval;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
 use TestEnv;
-use OA_DB;
-use OA_Dal_Maintenance_Priority;
-use OA_ServiceLocator;
-use Date;
-use OX_OperationInterval;
-use DataGenerator;
-use OA_Dal;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/Dal/Maintenance/Priority.php';
@@ -402,7 +402,7 @@ class Priority_updatePrioritiesTest extends TestCase
 
         // Only MyISAM tables have their priorities reset one by one
         $isMyISAM = in_array(strtolower($conf['database']['type']), ['mysql', 'mysqli']) && strcasecmp($conf['table']['type'], 'myisam') === 0;
-        $countUpdates = fn() => (int) $oDbh->queryRow("SHOW SESSION STATUS LIKE 'Com_update'")['value'];
+        $countUpdates = fn () => (int) $oDbh->queryRow("SHOW SESSION STATUS LIKE 'Com_update'")['value'];
 
         $updates = $isMyISAM ? $countUpdates() : 0;
         $this->assertTrue($oMaxDalMaintenance->updatePriorities($aData));

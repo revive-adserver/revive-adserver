@@ -448,7 +448,7 @@ class OA_Dll_Banner extends OA_Dll
             $isNew = !isset($bannerData['bannerId']);
             $doBanner = OA_Dal::factoryDO('banners');
             try {
-                $aBanner = array_merge($aBanner, array_filter($bannerData, static fn($value): bool => null !== $value));
+                $aBanner = array_merge($aBanner, array_filter($bannerData, static fn ($value): bool => null !== $value));
                 $oExtFields = ExtFields::create(
                     self::getExtBannerTypeComponent($bannerData['ext_bannertype']),
                     $oBanner->extFields,

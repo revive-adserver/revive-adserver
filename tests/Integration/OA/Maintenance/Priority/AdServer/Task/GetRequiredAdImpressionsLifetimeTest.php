@@ -12,23 +12,23 @@
 
 namespace RV\Tests\Integration\OA\Maintenance\Priority\AdServer\Task;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
+use Date;
+use Date_TimeZone;
 use Language_Loader;
-use TestEnv;
-use OA_ServiceLocator;
 use MAX_Dal_Entities;
 use OA_Dal_Maintenance_Priority;
-use Date_TimeZone;
 use OA_DB;
 use OA_DB_Table_Priority;
-use OA_Maintenance_Priority_AdServer_Task_GetRequiredAdImpressionsLifetime;
-use Date;
-use OX_Maintenance_Priority_Campaign;
 use OA_Maintenance_Priority_Ad;
-use OX_OperationInterval;
+use OA_Maintenance_Priority_AdServer_Task_GetRequiredAdImpressionsLifetime;
 use OA_Maintenance_Priority_DeliveryLimitation;
+use OA_ServiceLocator;
+use OX_Maintenance_Priority_Campaign;
+use OX_OperationInterval;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
+use RV\Tests\TestCase;
+use TestEnv;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/Maintenance/Priority/Ad.php';
@@ -71,7 +71,7 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
         $oServiceLocator->register('MAX_Dal_Entities', $oDal);
         $oDal = $this->createMock(OA_Dal_Maintenance_Priority::class);
         $oDal->method('getTimezoneForCampaign')->willReturnCallback(
-            fn($campaignId) => new Date_TimeZone($campaignTimezones[$campaignId] ?? 'UTC'),
+            fn ($campaignId) => new Date_TimeZone($campaignTimezones[$campaignId] ?? 'UTC'),
         );
         $oDal->method('_getDbConnection')->willReturn(OA_DB::singleton());
         $oServiceLocator->register('OA_Dal_Maintenance_Priority', $oDal);
@@ -315,7 +315,7 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
             $aAdZoneAssociations[$i] = $aReturn;
         }
         $oGetRequiredAdImpressionsLifetime->oDal->method('getAdZoneAssociationsByAds')->willReturnCallback(
-            fn($aAdIds) => count($aAdIds) === 1 ? $aAdZoneAssociations[$aAdIds[0]] ?? null : null,
+            fn ($aAdIds) => count($aAdIds) === 1 ? $aAdZoneAssociations[$aAdIds[0]] ?? null : null,
         );
 
         // Set the number of zone forecast impressions in each operation interval
@@ -331,7 +331,7 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
             $aZoneForecasts[$i] = $aReturn;
         }
         $oGetRequiredAdImpressionsLifetime->oDal->method('getPreviousWeekZoneForcastImpressions')->willReturnCallback(
-            fn($zoneId) => $aZoneForecasts[$zoneId] ?? null,
+            fn ($zoneId) => $aZoneForecasts[$zoneId] ?? null,
         );
 
         // Set the DAL saveRequiredAdImpressions() method to expect the
@@ -382,7 +382,7 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
                 $campaigns[] = $campaign;
             }
             $task->oDal->method('getAdZoneAssociationsByAds')->willReturnCallback(
-                fn($aAdIds) => $aAdIds === [1] || $aAdIds === [2] ? [$aAdIds[0] => [['zone_id' => 1]]] : null,
+                fn ($aAdIds) => $aAdIds === [1] || $aAdIds === [2] ? [$aAdIds[0] => [['zone_id' => 1]]] : null,
             );
 
             // An even forecast makes allocation depend on hours left in the manager's day.
@@ -391,7 +391,7 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
                 $forecast[] = ['operation_interval_id' => $interval, 'forecast_impressions' => 10];
             }
             $task->oDal->method('getPreviousWeekZoneForcastImpressions')->willReturnCallback(
-                fn($zoneId) => $zoneId == 1 ? $forecast : null,
+                fn ($zoneId) => $zoneId == 1 ? $forecast : null,
             );
 
             // Simulate the timezone left by the last campaign in the requirement loop.
@@ -443,7 +443,7 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
                 $campaigns[] = $campaign;
             }
             $task->oDal->method('getAdZoneAssociationsByAds')->willReturnCallback(
-                fn($aAdIds) => [$aAdIds[0] => [['zone_id' => 1]]],
+                fn ($aAdIds) => [$aAdIds[0] => [['zone_id' => 1]]],
             );
 
             $forecast = [];
@@ -451,7 +451,7 @@ class GetRequiredAdImpressionsLifetimeTest extends TestCase
                 $forecast[] = ['operation_interval_id' => $interval, 'forecast_impressions' => 10];
             }
             $task->oDal->method('getPreviousWeekZoneForcastImpressions')->willReturnCallback(
-                fn($zoneId) => $zoneId === 1 ? $forecast : null,
+                fn ($zoneId) => $zoneId === 1 ? $forecast : null,
             );
 
             $task->distributeCampaignImpressions($campaigns);

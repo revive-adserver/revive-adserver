@@ -43,7 +43,7 @@ class SimpleExceptionTrappingInvoker extends SimpleInvokerDecorator
         try {
             parent::invoke($method);
         } catch (Exception $exception) {
-            if (! $trap->isExpected($this->getTestCase(), $exception)) {
+            if (!$trap->isExpected($this->getTestCase(), $exception)) {
                 $this->getTestCase()->exception($exception);
             }
             $trap->clear();
@@ -159,7 +159,7 @@ class SimpleExceptionTrap
         if ($expected === false) {
             $expected = new AnythingExpectation();
         }
-        if (! SimpleExpectation::isExpectation($expected)) {
+        if (!SimpleExpectation::isExpectation($expected)) {
             $expected = new ExceptionExpectation($expected);
         }
         $this->expected = $expected;

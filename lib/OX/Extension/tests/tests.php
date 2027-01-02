@@ -18,4 +18,6 @@ require_once LIB_PATH . '/Plugin/Component.php';
  *
  */
 
-class Plugins_tests extends OX_Component {}
+class Plugins_tests extends OX_Component
+{
+}

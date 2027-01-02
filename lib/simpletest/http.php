@@ -84,7 +84,7 @@ class SimpleRoute
             $this->_url->getPort() ?: $default_port,
             $timeout,
         );
-        if (! $socket->isError()) {
+        if (!$socket->isError()) {
             $socket->write($this->_getRequestLine($method) . "\r\n");
             $socket->write($this->_getHostLine() . "\r\n");
             $socket->write("Connection: close\r\n");
@@ -232,7 +232,7 @@ class SimpleHttpRequest
     public function fetch($timeout)
     {
         $socket = $this->_route->createConnection($this->_encoding->getMethod(), $timeout);
-        if (! $socket->isError()) {
+        if (!$socket->isError()) {
             $this->_dispatchRequest($socket, $this->_encoding);
         }
         $response = $this->_createResponse($socket);
@@ -523,10 +523,10 @@ class SimpleHttpResponse extends SimpleStickyError
      */
     public function _parse($raw)
     {
-        if (! $raw) {
+        if (!$raw) {
             $this->_setError('Nothing fetched');
             $this->_headers = new SimpleHttpHeaders('');
-        } elseif (! strstr($raw, "\r\n\r\n")) {
+        } elseif (!strstr($raw, "\r\n\r\n")) {
             $this->_setError('Could not split headers from content');
             $this->_headers = new SimpleHttpHeaders($raw);
         } else {
@@ -611,7 +611,7 @@ class SimpleHttpResponse extends SimpleStickyError
     public function _readAll(&$socket)
     {
         $all = '';
-        while (! $this->_isLastPacket($next = $socket->read())) {
+        while (!$this->_isLastPacket($next = $socket->read())) {
             $all .= $next;
         }
         return $all;
@@ -629,6 +629,6 @@ class SimpleHttpResponse extends SimpleStickyError
         if (is_string($packet)) {
             return $packet === '';
         }
-        return ! $packet;
+        return !$packet;
     }
 }

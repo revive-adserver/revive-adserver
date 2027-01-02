@@ -28,5 +28,7 @@ class OA_Admin_Statistics_Delivery_AggregationTestController extends OA_Admin_St
         $this->aTotal = $this->aEmptyRow;
     }
 
-    public function start() {}
+    public function start()
+    {
+    }
 }

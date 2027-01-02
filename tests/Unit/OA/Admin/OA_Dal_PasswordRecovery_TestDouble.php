@@ -12,8 +12,8 @@
 
 namespace RV\Tests\Unit\OA\Admin;
 
-use OA_Dal_PasswordRecovery;
 use DataObjects_Users;
+use OA_Dal_PasswordRecovery;
 
 require_once MAX_PATH . '/lib/OA/Dal/PasswordRecovery.php';
 class OA_Dal_PasswordRecovery_TestDouble extends OA_Dal_PasswordRecovery

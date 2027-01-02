@@ -85,7 +85,7 @@ $presentGroups = static function (array $aGroups, string $parent) use ($presentI
  * @return list<array{title: string, name: string}>
  */
 $sortByTitle = static function (array $aList): array {
-    usort($aList, static fn(array $a, array $b): int => strnatcasecmp($a['title'], $b['title']) ?: strnatcasecmp($a['name'], $b['name']));
+    usort($aList, static fn (array $a, array $b): int => strnatcasecmp($a['title'], $b['title']) ?: strnatcasecmp($a['name'], $b['name']));
 
     return $aList;
 };
@@ -230,7 +230,7 @@ if ('info' === $action) {
                 'schema_name' => (string) ($aGroupInfo['schema_name'] ?? ''),
                 'schema_version' => (string) ($aGroupInfo['schema_version'] ?? ''),
             ],
-            'components' => array_map(static fn($aComponent) => [
+            'components' => array_map(static fn ($aComponent) => [
                 'extension' => (string) ($aComponent['extension'] ?? ''),
                 'group' => (string) ($aComponent['group'] ?? ''),
                 'component' => (string) ($aComponent['component'] ?? ''),
@@ -284,13 +284,13 @@ unset($aView['template']);
         'config_locked' => $configLocked,
         'token' => phpAds_SessionGetToken(),
         'notices' => array_merge(
-            array_map(static fn($text) => ['type' => 'error', 'text' => (string) $text], array_merge(
+            array_map(static fn ($text) => ['type' => 'error', 'text' => (string) $text], array_merge(
                 $oPluginManager->aErrors,
                 $oPluginManager->aWarnings,
                 $oComponentGroupManager->aErrors,
                 $oComponentGroupManager->aWarnings,
             )),
-            array_map(static fn($text) => ['type' => 'success', 'text' => (string) $text], $aMessages),
+            array_map(static fn ($text) => ['type' => 'success', 'text' => (string) $text], $aMessages),
         ),
     ])
     ->display();

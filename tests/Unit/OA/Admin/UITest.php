@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Unit\OA\Admin;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use ReflectionClass;
 use OA_Admin_UI;
+use PHPUnit\Framework\Attributes\Group;
+use ReflectionClass;
 use ReflectionMethod;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Admin/UI.php';
 #[Group('admin')]

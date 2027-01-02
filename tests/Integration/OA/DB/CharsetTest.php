@@ -77,7 +77,6 @@ class CharsetTest extends TestCase
             $this->assertTrue((bool) $oDbc->setClientCharset($charset));
             $this->assertEquals($oDbc->getClientCharset(), $charset);
         }
-
     }
 
     /**

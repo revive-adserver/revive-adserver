@@ -12,16 +12,16 @@
 
 namespace RV\Tests\Integration\RV\Dal\Statistics;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use MDB2_Driver_Common;
-use OA_DB;
-use DateTimeImmutable;
 use DataGenerator;
+use DateTimeImmutable;
+use MDB2_Driver_Common;
 use OA_Dal;
+use OA_DB;
+use PHPUnit\Framework\Attributes\Group;
 use RV\Dal\Statistics\Condense;
-use Symfony\Component\Console\Output\BufferedOutput;
+use RV\Tests\TestCase;
 use Symfony\Component\Console\Input\StringInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';

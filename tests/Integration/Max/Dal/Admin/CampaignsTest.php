@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\Max\Dal\Admin;
 
+use Admin_DA;
+use DataGenerator;
+use DataObjects_Campaigns;
+use Date;
+use OA_Dal;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\DalTestCase;
-use OA_Dal;
-use DataGenerator;
-use Date;
-use DataObjects_Campaigns;
-use Admin_DA;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/max/Dal/Admin/Campaigns.php';
@@ -193,20 +193,20 @@ class CampaignsTest extends DalTestCase
     public function testGetDaysLeftString(): void
     {
         /*
-    	Possible cases for testing:
-    	Case 1 -> Campaign without expiration date and without a estimated
-    	          expiration date yet
-    	Case 2 -> Campaign without expiration date and with a estimated
-    	          expiration date
-    	Case 3 -> Campaign with expiration date and without a estimated
-    	          expiration date
-    	Case 4 -> Campaign with expiration date reached
-    	Case 5 -> Campaign with expiration date and with estimated
-    	          expiration date minor than the expiration date
-    	Case 6 -> Campaign with expiration date and with estimated
-    	          expiration date equals to the expiration date
-    	Case 7 -> Campaign with expiration date and with estimated
-    	          expiration date higher than the expiration date
+        Possible cases for testing:
+        Case 1 -> Campaign without expiration date and without a estimated
+                  expiration date yet
+        Case 2 -> Campaign without expiration date and with a estimated
+                  expiration date
+        Case 3 -> Campaign with expiration date and without a estimated
+                  expiration date
+        Case 4 -> Campaign with expiration date reached
+        Case 5 -> Campaign with expiration date and with estimated
+                  expiration date minor than the expiration date
+        Case 6 -> Campaign with expiration date and with estimated
+                  expiration date equals to the expiration date
+        Case 7 -> Campaign with expiration date and with estimated
+                  expiration date higher than the expiration date
         */
 
         $GLOBALS['strExpirationDate'] = "Expiration date";

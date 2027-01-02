@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Unit\OA\Admin\Statistics;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use Language_Loader;
 use OA_Admin_Statistics_Factory;
 use PEAR;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Admin/Statistics/Factory.php';
 require_once MAX_PATH . '/lib/max/language/Loader.php';

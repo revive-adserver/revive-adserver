@@ -98,7 +98,7 @@ final class InstallJobs
      */
     public static function postUpgradeTasks(\OA_Upgrade $oUpgrade): array
     {
-        return array_map(static fn(string $task): array => [
+        return array_map(static fn (string $task): array => [
             'id' => 'task:' . $task,
             'type' => 'task',
             'name' => $task,

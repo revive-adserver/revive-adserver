@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Unit\OX\Admin\UI\Event;
 
+use OX_Admin_UI_Event_EventContext;
+use OX_Admin_UI_Event_EventDispatcher;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Admin_UI_Event_EventDispatcher;
-use Test_OX_Admin_UI_Event_TestEventListener;
-use OX_Admin_UI_Event_EventContext;
 use Test_OX_Admin_UI_Event_ModifyingTestEventListener;
+use Test_OX_Admin_UI_Event_TestEventListener;
 use TestDummyObject;
 
 require_once MAX_PATH . '/lib/OX/Admin/UI/Event/EventDispatcher.php';
@@ -34,10 +34,14 @@ require_once MAX_PATH . '/lib/OX/Admin/UI/Event/tests/unit/TestDummyObject.php';
 #[Group('admin')]
 class EventDispatcherTest extends TestCase
 {
-    protected function setUp(): void {}
+    protected function setUp(): void
+    {
+    }
 
 
-    protected function tearDown(): void {}
+    protected function tearDown(): void
+    {
+    }
 
 
     public function testSingleton(): void

@@ -31,7 +31,8 @@ class Template
         // Public: authentication plugins read it in setTemplateVariables()
         public readonly string $templateName,
         private ?Environment $twig = null,
-    ) {}
+    ) {
+    }
 
     public static function getEnvironment(): Environment
     {

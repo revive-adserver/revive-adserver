@@ -80,7 +80,6 @@ class AdSelectTest extends TestCase
      */
     public function test_adSelectZone(): void
     {
-
         require_once MAX_PATH . '/lib/max/Delivery/common.php';
 
         $zoneId = 0;
@@ -100,7 +99,6 @@ class AdSelectTest extends TestCase
      */
     public function test_adSelect(): void
     {
-
         require_once MAX_PATH . '/lib/max/Delivery/common.php';
         require MAX_PATH . '/lib/max/Delivery/tests/data/test_adSelectZone.php';
 
@@ -156,7 +154,6 @@ class AdSelectTest extends TestCase
      */
     public function test_adSelect2(): void
     {
-
         require_once MAX_PATH . '/lib/max/Delivery/common.php';
         require MAX_PATH . '/lib/max/Delivery/tests/data/test_adSelectZone.php';
 
@@ -503,7 +500,6 @@ class AdSelectTest extends TestCase
      */
     public function test_adSelectBuildContext_companion(): void
     {
-
         $aBanner = ['placement_id' => '56',
             'zone_companion' => [
                 0 => '55',

@@ -12,16 +12,16 @@
 
 namespace RV\Tests\Integration\OA\Maintenance;
 
+use DataGenerator;
+use Date;
+use Date_Span;
+use OA_Dal;
+use OA_DB;
+use OA_Maintenance_Pruning;
+use OA_ServiceLocator;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_DB;
-use OA_Dal;
-use DataGenerator;
 use TestEnv;
-use Date;
-use OA_ServiceLocator;
-use OA_Maintenance_Pruning;
-use Date_Span;
 
 require_once MAX_PATH . '/lib/OA/Maintenance/Pruning.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

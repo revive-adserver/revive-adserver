@@ -19,10 +19,10 @@
 
 namespace RV\Tests\Integration\OA\DB;
 
+use OA_DB;
+use OA_DB_Sql;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_DB_Sql;
-use OA_DB;
 
 require_once MAX_PATH . '/lib/OA/DB/Sql.php';
 

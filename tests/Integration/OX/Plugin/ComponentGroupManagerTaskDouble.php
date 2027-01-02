@@ -18,8 +18,16 @@ require_once MAX_PATH . '/lib/OX/Plugin/ComponentGroupManager.php';
 
 class ComponentGroupManagerTaskDouble extends OX_Plugin_ComponentGroupManager
 {
-    public function task1() {}
-    public function task2() {}
-    public function untask1() {}
-    public function untask2() {}
+    public function task1()
+    {
+    }
+    public function task2()
+    {
+    }
+    public function untask1()
+    {
+    }
+    public function untask2()
+    {
+    }
 }

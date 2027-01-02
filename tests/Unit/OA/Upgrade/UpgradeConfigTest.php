@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\OA\Upgrade;
 
+use OA_Admin_Settings;
+use OA_Upgrade_Config;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Upgrade_Config;
-use OA_Admin_Settings;
 use TestEnv;
 
 require_once(MAX_PATH . '/lib/OA/Upgrade/Configuration.php');

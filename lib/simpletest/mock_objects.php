@@ -20,7 +20,7 @@ require_once(__DIR__ . '/reflection_php8.php');
 /**
  * Default character simpletest will substitute for any value
  */
-if (! defined('MOCK_ANYTHING')) {
+if (!defined('MOCK_ANYTHING')) {
     define('MOCK_ANYTHING', '*');
 }
 
@@ -54,14 +54,14 @@ class ParametersExpectation extends SimpleExpectation
      */
     public function test($parameters)
     {
-        if (! is_array($this->_expected)) {
+        if (!is_array($this->_expected)) {
             return true;
         }
         if (count($this->_expected) != count($parameters)) {
             return false;
         }
         for ($i = 0; $i < count($this->_expected); $i++) {
-            if (! $this->_testParameter($parameters[$i], $this->_expected[$i])) {
+            if (!$this->_testParameter($parameters[$i], $this->_expected[$i])) {
                 return false;
             }
         }
@@ -117,7 +117,7 @@ class ParametersExpectation extends SimpleExpectation
         $messages = [];
         for ($i = 0; $i < count($expected); $i++) {
             $comparison = $this->_coerceToExpectation($expected[$i]);
-            if (! $comparison->test($parameters[$i])) {
+            if (!$comparison->test($parameters[$i])) {
                 $messages[] = "parameter " . ($i + 1) . " with [" .
                         $comparison->overlayMessage($parameters[$i], $this->_getDumper()) . "]";
             }
@@ -458,7 +458,7 @@ class SimpleMock
      */
     public function _checkArgumentsIsArray($args, $task)
     {
-        if (! is_array($args)) {
+        if (!is_array($args)) {
             throw new \InvalidArgumentException("Cannot $task as \$args parameter is not an array");
         }
     }
@@ -472,7 +472,7 @@ class SimpleMock
      */
     public function _dieOnNoMethod($method, $task)
     {
-        if ($this->_is_strict && ! method_exists($this, $method)) {
+        if ($this->_is_strict && !method_exists($this, $method)) {
             throw new \InvalidArgumentException("Cannot $task as no {$method}() in class " . static::class);
         }
     }
@@ -519,7 +519,7 @@ class SimpleMock
     {
         $this->_dieOnNoMethod($method, "get call count");
         $method = strtolower($method);
-        if (! isset($this->_call_counts[$method])) {
+        if (!isset($this->_call_counts[$method])) {
             return 0;
         }
         return $this->_call_counts[$method];
@@ -760,7 +760,9 @@ class SimpleMock
     /**
      *    @deprecated
      */
-    public function tally() {}
+    public function tally()
+    {
+    }
 
     /**
      *    Receives event from unit test that the current
@@ -840,7 +842,7 @@ class SimpleMock
     {
         $test = $this->_getCurrentTestCase();
         if (isset($this->_max_counts[$method])) {
-            if (! $this->_max_counts[$method]->test($timing + 1)) {
+            if (!$this->_max_counts[$method]->test($timing + 1)) {
                 $test->assert($this->_max_counts[$method], $timing + 1);
             }
         }
@@ -924,7 +926,9 @@ class Mock
 /**
  *    @deprecated
  */
-class Stub extends Mock {}
+class Stub extends Mock
+{
+}
 
 /**
  *    Service class for code generation of mock objects.
@@ -957,10 +961,10 @@ class MockGenerator
      */
     public function generate($methods)
     {
-        if (! $this->_reflection->classOrInterfaceExists()) {
+        if (!$this->_reflection->classOrInterfaceExists()) {
             return false;
         }
-        if (! $this->_mock_class) {
+        if (!$this->_mock_class) {
             $this->_mock_class = 'Mock' . $this->_class;
         }
         $mock_reflection = new SimpleReflection($this->_mock_class);
@@ -982,7 +986,7 @@ class MockGenerator
      */
     public function generatePartial($methods)
     {
-        if (! $this->_reflection->classExists($this->_class)) {
+        if (!$this->_reflection->classExists($this->_class)) {
             return false;
         }
         $mock_reflection = new SimpleReflection($this->_mock_class);
@@ -1025,7 +1029,7 @@ class MockGenerator
      */
     public function _extendClassCode($methods)
     {
-        $code  = "class " . $this->_mock_class . " extends " . $this->_class . " {\n";
+        $code = "class " . $this->_mock_class . " extends " . $this->_class . " {\n";
         $code .= "    private \$_mock;\n";
         $code .= $this->_addMethodList($methods);
         $code .= "\n";
@@ -1103,7 +1107,7 @@ class MockGenerator
      */
     public function _bailOutIfNotMocked($alias)
     {
-        $code  = "        if (! in_array($alias, \$this->_mocked_methods)) {\n";
+        $code = "        if (! in_array($alias, \$this->_mocked_methods)) {\n";
         $code .= "            trigger_error(\"Method [$alias] is not mocked\");\n";
         $code .= "            \$null = null;\n";
         $code .= "            return \$null;\n";
@@ -1119,7 +1123,7 @@ class MockGenerator
      */
     public function _chainMockReturns()
     {
-        $code  = "    function setReturnValue(\$method, \$value, \$args = false) {\n";
+        $code = "    function setReturnValue(\$method, \$value, \$args = false) {\n";
         $code .= $this->_bailOutIfNotMocked("\$method");
         $code .= "        \$this->_mock->setReturnValue(\$method, \$value, \$args);\n";
         $code .= "    }\n";
@@ -1146,7 +1150,7 @@ class MockGenerator
      */
     public function _chainMockExpectations()
     {
-        $code  = "    function expect(\$method, \$args = false) {\n";
+        $code = "    function expect(\$method, \$args = false) {\n";
         $code .= $this->_bailOutIfNotMocked("\$method");
         $code .= "        \$this->_mock->expect(\$method, \$args);\n";
         $code .= "    }\n";

@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Unit\OA\Maintenance\Priority\AdServer;
 
+use OA_Dal_Maintenance_Priority;
+use OA_Maintenance_Priority_AdServer_Task;
+use OA_ServiceLocator;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Dal_Maintenance_Priority;
-use OA_ServiceLocator;
-use OA_Maintenance_Priority_AdServer_Task;
 
 require_once MAX_PATH . '/lib/OA/Maintenance/Priority/AdServer/Task.php';
 /**
@@ -35,7 +35,7 @@ class TaskTest extends TestCase
         $oServiceLocator = OA_ServiceLocator::instance();
         $oServiceLocator->register('OA_Dal_Maintenance_Priority', $oDal);
 
-        $task = new class extends OA_Maintenance_Priority_AdServer_Task {
+        $task = new class () extends OA_Maintenance_Priority_AdServer_Task {
             public function run(): bool
             {
                 return true;

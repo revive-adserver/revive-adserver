@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\Max\Delivery;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use DOMDocument;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/max/Delivery/common.php';
 require_once MAX_PATH . '/lib/max/Delivery/adRender.php';
@@ -272,7 +272,6 @@ class AdRenderTest extends TestCase
      */
     public function test_adRenderImage(): void
     {
-
         require_once MAX_PATH . '/lib/max/Delivery/common.php';
 
         // note: following code to extract test data from db
@@ -298,7 +297,6 @@ class AdRenderTest extends TestCase
      */
     public function test_adRenderHtml(): void
     {
-
         $GLOBALS['_MAX']['CONF']['logging']['adImpressions'] = '';
 
         require_once MAX_PATH . '/lib/max/Delivery/tests/data/test_adRenderHtml.php';
@@ -374,7 +372,6 @@ class AdRenderTest extends TestCase
      */
     public function test_adRenderBuildImageUrlPrefix(): void
     {
-
         $GLOBALS['_MAX']['CONF']['webpath']['images'] = 'www.max.net/www/images';
         $ret = _adRenderBuildImageUrlPrefix();
         $this->assertEquals('http://www.max.net/www/images', $ret);
@@ -386,7 +383,6 @@ class AdRenderTest extends TestCase
      */
     public function test_adRenderBuildLogURL(): void
     {
-
         require_once MAX_PATH . '/lib/max/Delivery/common.php';
 
         $aBanner = [
@@ -536,7 +532,6 @@ class AdRenderTest extends TestCase
      */
     public function test_adRenderImageBeacon(): void
     {
-
         require_once MAX_PATH . '/lib/max/Delivery/common.php';
         require_once MAX_PATH . '/lib/max/Delivery/tests/data/test_adRenderImageBeacon.php';
 
@@ -601,7 +596,6 @@ class AdRenderTest extends TestCase
      */
     public function test_adRenderBuildClickUrl(): void
     {
-
         // following line suggests that this func not used
         require_once MAX_PATH . '/lib/max/Delivery/common.php';
 

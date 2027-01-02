@@ -32,7 +32,11 @@ trait ApiFieldsTrait
         return [];
     }
 
-    public function prepareApiFields(object $fields, array &$aEntity): void {}
+    public function prepareApiFields(object $fields, array &$aEntity): void
+    {
+    }
 
-    public function saveApiFields(int $id, object $fields): void {}
+    public function saveApiFields(int $id, object $fields): void
+    {
+    }
 }

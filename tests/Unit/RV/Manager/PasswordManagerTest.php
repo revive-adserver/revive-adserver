@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\RV\Manager;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use DataObjects_Users;
+use PHPUnit\Framework\Attributes\Group;
 use RV\Manager\PasswordManager;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/max/Dal/DataObjects/Users.php';
 #[Group('cor')]

@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\Max\Dal;
 
+use DataGenerator;
+use Date;
+use MAX_Dal_Statistics;
+use OA_Dal;
+use OA_DB;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Dal;
-use DataGenerator;
-use OA_DB;
-use MAX_Dal_Statistics;
-use Date;
 
 require_once MAX_PATH . '/lib/max/Dal/Statistics.php';
 require_once MAX_PATH . '/lib/pear/Date.php';

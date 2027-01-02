@@ -13,9 +13,9 @@
 namespace RV\Tests\Unit\RV;
 
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use RV;
 use RV\Sync;
+use RV\Tests\TestCase;
 
 /**
  * A class for testing the RV\Sync class.
@@ -103,5 +103,4 @@ class SyncCorTest extends TestCase
         $this->assertEquals([$release], Sync::normalizeUpdates($release));
         $this->assertEquals([$release, $release], Sync::normalizeUpdates([$release, $release]));
     }
-
 }

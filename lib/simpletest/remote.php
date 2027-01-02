@@ -56,12 +56,12 @@ class RemoteTestCase
     {
         $browser = $this->_createBrowser();
         $xml = $browser->get($this->_url);
-        if (! $xml) {
+        if (!$xml) {
             trigger_error('Cannot read remote test URL [' . $this->_url . ']');
             return false;
         }
         $parser = $this->_createParser($reporter);
-        if (! $parser->parse($xml)) {
+        if (!$parser->parse($xml)) {
             trigger_error('Cannot parse incoming XML from [' . $this->_url . ']');
             return false;
         }
@@ -101,13 +101,13 @@ class RemoteTestCase
         if ($this->_size === false) {
             $browser = $this->_createBrowser();
             $xml = $browser->get($this->_dry_url);
-            if (! $xml) {
+            if (!$xml) {
                 trigger_error('Cannot read remote test URL [' . $this->_dry_url . ']');
                 return false;
             }
             $reporter = new SimpleReporter();
             $parser = $this->_createParser($reporter);
-            if (! $parser->parse($xml)) {
+            if (!$parser->parse($xml)) {
                 trigger_error('Cannot parse incoming XML from [' . $this->_dry_url . ']');
                 return false;
             }

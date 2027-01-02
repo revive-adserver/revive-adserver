@@ -12,21 +12,21 @@
 
 namespace RV\Tests\Integration\OX\Plugin;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OX_Plugin_ComponentGroupManager;
-use OA_Cache;
-use OA_Version_Controller;
-use OX_ParserBase;
-use OA_Admin_Settings;
-use ReflectionMethod;
-use OA_Environment_Manager;
-use OA_DB;
 use OA_Admin_Menu;
 use OA_Admin_Menu_Section;
+use OA_Admin_Settings;
+use OA_Cache;
+use OA_DB;
 use OA_DB_Table;
+use OA_Environment_Manager;
 use OA_UpgradeAuditor;
+use OA_Version_Controller;
+use OX_ParserBase;
+use OX_Plugin_ComponentGroupManager;
 use OX_Plugin_UpgradeComponentGroup;
+use PHPUnit\Framework\Attributes\Group;
+use ReflectionMethod;
+use RV\Tests\TestCase;
 
 require_once LIB_PATH . '/Plugin/ComponentGroupManager.php';
 require_once LIB_PATH . '/Plugin/ParserBase.php';
@@ -62,13 +62,14 @@ class ComponentGroupManagerMockTest extends TestCase
         $this->assertTrue((bool) $oManager->_instantiateClass('stdClass'));
 
         $fixture = new class ('world') {
-            public function __construct(public string $hello) {}
+            public function __construct(public string $hello)
+            {
+            }
         };
         $class = $fixture::class;
         $oFoo = $oManager->_instantiateClass($class, ['hello']);
         $this->assertInstanceOf($class, $oFoo);
         $this->assertSame('hello', $oFoo->hello);
-
     }
 
     public function test_buildDependencyArray(): void
@@ -654,7 +655,6 @@ class ComponentGroupManagerMockTest extends TestCase
         $this->assertFalse(isset($aResult['schema_version']));
         $this->assertTrue((bool) $aResult['settings']);
         $this->assertTrue((bool) $aResult['preferences']);
-
     }
 
     public function test_registerPluginVersion(): void
@@ -758,7 +758,6 @@ class ComponentGroupManagerMockTest extends TestCase
         ];
         $this->assertTrue((bool) $oManager->_registerSettings('testPlugin', $aSettings));
         $this->assertFalse((bool) $oManager->_registerSettings('testPlugin', $aSettings));
-
     }
 
     public function test_unregisterSettings(): void
@@ -817,7 +816,6 @@ class ComponentGroupManagerMockTest extends TestCase
         ];
         $this->assertTrue((bool) $oManager->_checkSystemEnvironment('testPlugin', $aPhp));
         $this->assertFalse((bool) $oManager->_checkSystemEnvironment('testPlugin', $aPhp));
-
     }
 
     public function test_checkDatabaseEnvironment(): void
@@ -1078,7 +1076,6 @@ class ComponentGroupManagerMockTest extends TestCase
         $this->expectCalls($oTable, 'createTable', [[null, false], [null, true]]);
         $this->assertFalse((bool) $oManager->_createTables('test', $aSchema));
         $this->assertTrue((bool) $oManager->_createTables('test', $aSchema));
-
     }
 
     public function test_dropTables(): void
@@ -1127,7 +1124,6 @@ class ComponentGroupManagerMockTest extends TestCase
         // Test 3 - success
 
         $this->assertTrue((bool) $oManager->_dropTables('test', $aSchema));
-
     }
 
     public function test_auditInit(): void
@@ -1145,7 +1141,6 @@ class ComponentGroupManagerMockTest extends TestCase
         $this->assertInstanceOf($oAuditor::class, $oManager->oAuditor);
 
         $oManager->_auditInit();
-
     }
 
     public function test_canUpgradeComponentGroup(): void

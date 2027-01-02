@@ -13,9 +13,9 @@
 namespace RV\Tests\Unit\RV\Command\Installer;
 
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use RV\Command\Installer\InstallCommand;
 use RV\Command\Installer\UpgradeCommand;
+use RV\Tests\TestCase;
 use Symfony\Component\Console\Application;
 
 /**

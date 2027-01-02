@@ -89,7 +89,7 @@ abstract class UserTestCase extends ApiTestCase
         $aUserList = $this->oApi->getUserListByAccountId($this->accountId);
         $this->assertCount(count($aUsers), $aUserList);
 
-        $sortByUserId = fn($a, $b): int => $a->userId <=> $b->userId;
+        $sortByUserId = fn ($a, $b): int => $a->userId <=> $b->userId;
         uasort($aUsers, $sortByUserId);
         uasort($aUserList, $sortByUserId);
 
@@ -110,8 +110,8 @@ abstract class UserTestCase extends ApiTestCase
         $userId = DataGenerator::generateOne($doUsers);
         $this->assertNotEmpty($userId);
 
-        $this->assertApiFault(fn() => $this->oApi->updateSsoUserId(1001, 1002), 'Unknown ssoUserId');
-        $this->assertApiFault(fn() => $this->oApi->updateUserEmailBySsoId(1001, $email), 'Unknown ssoUserId');
+        $this->assertApiFault(fn () => $this->oApi->updateSsoUserId(1001, 1002), 'Unknown ssoUserId');
+        $this->assertApiFault(fn () => $this->oApi->updateUserEmailBySsoId(1001, $email), 'Unknown ssoUserId');
 
         $doUsers = OA_Dal::factoryDO('users');
         $doUsers->user_id = $userId;

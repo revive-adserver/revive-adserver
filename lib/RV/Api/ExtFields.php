@@ -40,7 +40,8 @@ final readonly class ExtFields
     private function __construct(
         private ApiFieldsInterface $oType,
         private object $fields,
-    ) {}
+    ) {
+    }
 
     /**
      * Validates the fields of a zone or banner that is going to be saved
@@ -169,7 +170,7 @@ final readonly class ExtFields
                 'maxLength' => $aConstraints[Length::class]->max ?? null,
                 'default' => $oProperty->getDefaultValue(),
                 'description' => $oDescription?->description,
-            ], static fn(mixed $value): bool => null !== $value && '' !== $value);
+            ], static fn (mixed $value): bool => null !== $value && '' !== $value);
         }
 
         return $aFields;
@@ -187,7 +188,7 @@ final readonly class ExtFields
 
         return array_filter(
             $aPrepared,
-            static fn(mixed $value, string $column): bool => !array_key_exists($column, $aEntity) || $aEntity[$column] !== $value,
+            static fn (mixed $value, string $column): bool => !array_key_exists($column, $aEntity) || $aEntity[$column] !== $value,
             ARRAY_FILTER_USE_BOTH,
         );
     }
