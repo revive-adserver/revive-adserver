@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Unit\OA\Admin;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
+use DataObjects_Users;
 use Language_Loader;
 use OA_ServiceLocator;
-use DataObjects_Users;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/max/language/Loader.php';
 require_once MAX_PATH . '/lib/OA/Admin/PasswordRecovery.php';

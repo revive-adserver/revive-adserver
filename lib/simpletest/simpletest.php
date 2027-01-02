@@ -42,7 +42,7 @@ class SimpleTest
      */
     public static function ignore($class)
     {
-        $registry =  self::_getRegistry();
+        $registry = self::_getRegistry();
         $registry['IgnoreList'][strtolower($class)] = true;
     }
 
@@ -115,7 +115,7 @@ class SimpleTest
      */
     public static function useProxy($proxy, $username = false, $password = false)
     {
-        $registry =  self::_getRegistry();
+        $registry = self::_getRegistry();
         $registry['DefaultProxy'] = $proxy;
         $registry['DefaultProxyUsername'] = $username;
         $registry['DefaultProxyPassword'] = $password;
@@ -158,7 +158,7 @@ class SimpleTest
     private static function &_getRegistry()
     {
         static $registry = false;
-        if (! $registry) {
+        if (!$registry) {
             $registry = self::_getDefaults();
         }
         return $registry;

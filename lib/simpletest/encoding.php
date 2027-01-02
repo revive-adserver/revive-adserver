@@ -206,7 +206,7 @@ class SimpleEncoding
      */
     public function __construct($query = false)
     {
-        if (! $query) {
+        if (!$query) {
             $query = [];
         }
         $this->clear();
@@ -361,14 +361,18 @@ class SimpleGetEncoding extends SimpleEncoding
      *    Writes no extra headers.
      *    @param SimpleSocket $socket        Socket to write to.
      */
-    public function writeHeadersTo(&$socket) {}
+    public function writeHeadersTo(&$socket)
+    {
+    }
 
     /**
      *    No data is sent to the socket as the data is encoded into
      *    the URL.
      *    @param SimpleSocket $socket        Socket to write to.
      */
-    public function writeTo(&$socket) {}
+    public function writeTo(&$socket)
+    {
+    }
 
     /**
      *    Renders the query string as a URL encoded

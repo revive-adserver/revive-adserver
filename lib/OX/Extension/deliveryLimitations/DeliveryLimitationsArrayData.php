@@ -43,7 +43,9 @@ abstract class Plugins_DeliveryLimitations_ArrayData extends Plugins_DeliveryLim
      *
      * DO NOT DELETE OTHERWISE THE PLUGIN UPGRADE WILL FAIL!
      */
-    final public function Plugins_DeliveryLimitations_ArrayData() {}
+    final public function Plugins_DeliveryLimitations_ArrayData()
+    {
+    }
 
     /**
      * Echos the HTML of the expanded data, for plugins without a Twig
@@ -51,7 +53,9 @@ abstract class Plugins_DeliveryLimitations_ArrayData extends Plugins_DeliveryLim
      *
      * @return void
      */
-    public function displayArrayData() {}
+    public function displayArrayData()
+    {
+    }
 
     public function init($data)
     {

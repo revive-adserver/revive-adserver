@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit;
 
+use MAX;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use MAX;
 
 require_once MAX_PATH . '/lib/Max.php';
 /**
@@ -32,7 +32,7 @@ class MaxTest extends TestCase
     protected function setUp(): void
     {
         $this->original_server_port = $_SERVER['SERVER_PORT'] ?? null;
-        $GLOBALS['_MAX']['CONF']['webpath']['admin']     = 'www.maxstore.net/www/admin';
+        $GLOBALS['_MAX']['CONF']['webpath']['admin'] = 'www.maxstore.net/www/admin';
         //$GLOBALS['_MAX']['CONF']['webpath']['imagesSSL']  = 'secure.maxstore.net/www/admin/images';
     }
 
@@ -48,10 +48,9 @@ class MaxTest extends TestCase
         $http = $GLOBALS['_MAX']['HTTP'];
         $GLOBALS['_MAX']['HTTP'] = 'https://';
         $_SERVER['SERVER_PORT'] = 4430;
-        $GLOBALS['_MAX']['CONF']['openads']['sslPort']  = 4430;
-        $url    = MAX::constructURL(MAX_URL_ADMIN, 'test.html');
+        $GLOBALS['_MAX']['CONF']['openads']['sslPort'] = 4430;
+        $url = MAX::constructURL(MAX_URL_ADMIN, 'test.html');
         $this->assertEquals('https://www.maxstore.net:4430/www/admin/test.html', $url, "A non-standard port number should be explicitly provided in delivery URLs. %s");
         $GLOBALS['_MAX']['HTTP'] = $http;
     }
-
 }

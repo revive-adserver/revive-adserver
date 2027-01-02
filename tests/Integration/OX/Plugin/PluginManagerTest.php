@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\OX\Plugin;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OX_PluginManager;
-use TestEnv;
+use DataObjects_Testplugin_table;
 use OA_Dal;
 use OA_DB_Table;
-use DataObjects_Testplugin_table;
+use OX_PluginManager;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
+use TestEnv;
 use ZipArchive;
 
 require_once LIB_PATH . '/Plugin/PluginManager.php';
@@ -266,10 +266,10 @@ class PluginManagerTest extends TestCase
         $image = '#\s*<file path="{ADMINPATH}/images/">.*?</file>#';
 
         // The installed version has no settings, the new one no longer has the images
-        $old = $this->createPackage('old', fn(string $xml): string => preg_replace($setting, '', $xml));
+        $old = $this->createPackage('old', fn (string $xml): string => preg_replace($setting, '', $xml));
         $new = $this->createPackage(
             'new',
-            fn(string $xml): string => str_replace('<version>0.0.1<', '<version>0.0.2<', preg_replace($image, '', $xml)),
+            fn (string $xml): string => str_replace('<version>0.0.1<', '<version>0.0.2<', preg_replace($image, '', $xml)),
             ['www/admin/plugins/testPlugin/images/testPlugin1.jpg', 'www/admin/plugins/testPlugin/images/testPlugin2.jpg'],
         );
 

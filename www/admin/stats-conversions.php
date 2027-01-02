@@ -191,7 +191,7 @@ $totalItems = count(Admin_DA::fromCache('getConversions', $aParams + $aDates));
 $baseUrl = 'stats.php?' . $addUrl;
 $listUrl = 'stats.php?' . http_build_query(array_filter(
     ['listorder' => $listorder, 'orderdirection' => $orderdirection] + $entityIds,
-    fn($v) => null !== $v && '' !== $v,
+    fn ($v) => null !== $v && '' !== $v,
 ));
 
 $oPager = new \RV\Admin\UI\Pager(
@@ -203,7 +203,7 @@ $oPager = new \RV\Admin\UI\Pager(
     perPageAction: 'stats.php',
     perPageParams: array_filter(
         ['listorder' => $listorder, 'orderdirection' => $orderdirection, 'pageID' => 1] + $entityIds,
-        fn($v, $k) => null !== $v && '' !== $v && 'setPerPage' !== $k,
+        fn ($v, $k) => null !== $v && '' !== $v && 'setPerPage' !== $k,
         ARRAY_FILTER_USE_BOTH,
     ),
 );
@@ -286,7 +286,7 @@ foreach ($aConversions as $conversionId => $conversion) {
     $rows[] = $row;
 }
 
-$aPresets = array_map(static fn(string $label): string => $GLOBALS['str' . $label], \RV\Admin\UI\Stats\StatsPresenter::PERIOD_PRESETS);
+$aPresets = array_map(static fn (string $label): string => $GLOBALS['str' . $label], \RV\Admin\UI\Stats\StatsPresenter::PERIOD_PRESETS);
 
 (new \RV\Admin\Template('stats/conversions.html.twig'))->assign([
     'period' => empty($day) ? \RV\Admin\UI\PeriodPresenter::present('stats.php', $aPresets, (string) $period_preset, $period_start, $period_end, array_filter([
@@ -322,7 +322,7 @@ $aPresets = array_map(static fn(string $label): string => $GLOBALS['str' . $labe
         'entity' => 'conversions',
         'setPerPage' => $setPerPage,
         'pageID' => $pageID,
-    ], fn($v) => null !== $v && '' !== $v),
+    ], fn ($v) => null !== $v && '' !== $v),
     'pager' => $oPager,
 ])->display();
 

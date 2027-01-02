@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Integration\Max\Dal\DataObjects;
 
+use DataGenerator;
+use DB_DataObjectCommon;
+use MAX_Dal_Common;
+use OA_Dal;
+use OA_DB;
+use PEAR;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\DalTestCase;
-use DataGenerator;
-use OA_Dal;
-use MAX_Dal_Common;
-use PEAR;
-use OA_DB;
-use DB_DataObjectCommon;
 use stdClass;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';

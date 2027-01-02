@@ -67,7 +67,7 @@ class DomainParser
         return new PsrStorageFactory(
             $cache,
             new GuzzleHttp\Client(),
-            new class implements RequestFactoryInterface {
+            new class () implements RequestFactoryInterface {
                 public function createRequest(string $method, $uri): RequestInterface
                 {
                     return new Request($method, $uri);

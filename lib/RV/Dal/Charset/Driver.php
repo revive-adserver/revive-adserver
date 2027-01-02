@@ -28,7 +28,8 @@ abstract class Driver
         protected readonly string $source,
         protected readonly array $aTableConf,
         protected readonly bool $repair,
-    ) {}
+    ) {
+    }
 
     public static function factory(\MDB2_Driver_Common $oDbh, bool $repair): self
     {
@@ -105,7 +106,9 @@ abstract class Driver
      *
      * @param callable(string): void $log
      */
-    public function prepare(callable $log): void {}
+    public function prepare(callable $log): void
+    {
+    }
 
     /**
      * The question to ask after prepare(), if there's something to confirm
@@ -124,7 +127,9 @@ abstract class Driver
 
     abstract public function cancel(): void;
 
-    public function commit(): void {}
+    public function commit(): void
+    {
+    }
 
     /**
      * @return string What happened to the data
@@ -161,7 +166,9 @@ abstract class Driver
         return [];
     }
 
-    public function dropBackups(): void {}
+    public function dropBackups(): void
+    {
+    }
 
     /**
      * @return string[] All the tables in the database

@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OA\Maintenance;
 
+use Date;
+use OA_Dal_ApplicationVariables;
+use OA_Maintenance_Status;
+use OA_ServiceLocator;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_ServiceLocator;
-use Date;
-use OA_Maintenance_Status;
-use OA_Dal_ApplicationVariables;
 
 require_once MAX_PATH . '/lib/OA/Maintenance/Status.php';
 /**

@@ -13,8 +13,8 @@
 namespace RV\Tests\Unit\RV\Auth;
 
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use RV\Auth\BadLoginLogger;
+use RV\Tests\TestCase;
 
 #[Group('util')]
 class BadLoginLoggerTest extends TestCase

@@ -218,7 +218,7 @@ final class Converter
      */
     public function swap(): ?string
     {
-        $this->rename(static fn(string $table): array => [
+        $this->rename(static fn (string $table): array => [
             [$table, self::BACKUP_PREFIX . $table],
             [self::COPY_PREFIX . $table, $table],
         ]);
@@ -240,7 +240,7 @@ final class Converter
      */
     public function rollback(): void
     {
-        $this->rename(static fn(string $table): array => [
+        $this->rename(static fn (string $table): array => [
             [$table, self::COPY_PREFIX . $table],
             [self::BACKUP_PREFIX . $table, $table],
         ]);
@@ -278,7 +278,7 @@ final class Converter
         if ($aKey !== []) {
             $aCollations = array_column($this->getColumns($table), 'collation', 'name');
             $aJoin = array_map(
-                fn(array $aColumn): string => 'n.' . $this->quoteName($aColumn['name']) . ' = ' . $this->expression($aColumn, 'o') .
+                fn (array $aColumn): string => 'n.' . $this->quoteName($aColumn['name']) . ' = ' . $this->expression($aColumn, 'o') .
                     (null === $aColumn['charset'] ? '' : " COLLATE {$aCollations[$aColumn['name']]}"),
                 $aKey,
             );
@@ -332,7 +332,7 @@ final class Converter
      */
     public static function getBackups(\mysqli $db, array $aTables): array
     {
-        $aBackups = array_map(static fn(string $table): string => "'" . $db->real_escape_string(self::BACKUP_PREFIX . $table) . "'", $aTables);
+        $aBackups = array_map(static fn (string $table): string => "'" . $db->real_escape_string(self::BACKUP_PREFIX . $table) . "'", $aTables);
         $result = $db->query('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (' . (implode(', ', $aBackups) ?: 'NULL') . ') ORDER BY 1');
 
         return $result instanceof \mysqli_result ? array_column($result->fetch_all(), 0) : [];
@@ -350,7 +350,7 @@ final class Converter
             ORDER BY ordinal_position
         ");
 
-        return array_map(static fn(array $aRow): array => [
+        return array_map(static fn (array $aRow): array => [
             'name' => $aRow[0],
             'charset' => $aRow[1],
             'collation' => $aRow[2],
@@ -381,7 +381,7 @@ final class Converter
             return true;
         }
 
-        $aConditions = array_map(fn(array $aColumn): string => $this->nonAscii('o.' . $this->quoteName($aColumn['name'])), $aText);
+        $aConditions = array_map(fn (array $aColumn): string => $this->nonAscii('o.' . $this->quoteName($aColumn['name'])), $aText);
 
         return null !== $this->value('SELECT 1 FROM ' . $this->quoteName($table) . ' o WHERE ' . implode(' OR ', $aConditions) . ' LIMIT 1');
     }
@@ -479,7 +479,7 @@ final class Converter
      */
     private function orderBy(array $aKey): string
     {
-        return $aKey === [] ? '' : ' ORDER BY ' . implode(', ', array_map(fn(array $aColumn): string => 'o.' . $this->quoteName($aColumn['name']), $aKey));
+        return $aKey === [] ? '' : ' ORDER BY ' . implode(', ', array_map(fn (array $aColumn): string => 'o.' . $this->quoteName($aColumn['name']), $aKey));
     }
 
     private function describe(string $table, array $aColumn, array $aId): string
@@ -607,20 +607,20 @@ final class Converter
 
     private function copyRows(string $table, string $from, string $to, string $join = '', string $where = ''): void
     {
-        $aColumns = array_values(array_filter($this->aTables[$table], static fn(array $aColumn): bool => !$aColumn['generated']));
+        $aColumns = array_values(array_filter($this->aTables[$table], static fn (array $aColumn): bool => !$aColumn['generated']));
         $aText = $this->textColumns($aColumns);
 
-        $into = 'INSERT INTO ' . $this->quoteName($to) . ' (' . implode(', ', array_map(fn(array $aColumn): string => $this->quoteName($aColumn['name']), $aColumns)) . ')';
+        $into = 'INSERT INTO ' . $this->quoteName($to) . ' (' . implode(', ', array_map(fn (array $aColumn): string => $this->quoteName($aColumn['name']), $aColumns)) . ')';
         $source = 'FROM ' . $this->quoteName($from) . " o {$join}";
-        $invalid = implode(' OR ', array_map(fn(array $aColumn): string => '(' . $this->invalid($aColumn, 'o') . ')', $aText));
+        $invalid = implode(' OR ', array_map(fn (array $aColumn): string => '(' . $this->invalid($aColumn, 'o') . ')', $aText));
 
         // Leave out the invalid text, or it would be silently damaged
         $aWhere = array_filter([$where, "NOT ({$invalid})"]);
-        $this->execLenient("{$into} SELECT " . implode(', ', array_map(fn(array $aColumn): string => $this->expression($aColumn, 'o'), $aColumns)) . " {$source} WHERE " . implode(' AND ', $aWhere));
+        $this->execLenient("{$into} SELECT " . implode(', ', array_map(fn (array $aColumn): string => $this->expression($aColumn, 'o'), $aColumns)) . " {$source} WHERE " . implode(' AND ', $aWhere));
 
         $aWhere = array_filter([$where, "({$invalid})"]);
         $aKey = $this->getPrimaryKey($table);
-        $aSelect = array_map(fn(array $aColumn): string => "HEX({$this->sourceBytes($aColumn, 'o')}), HEX({$this->stored($aColumn, 'o')}), {$this->missing($aColumn, 'o')}", $aText);
+        $aSelect = array_map(fn (array $aColumn): string => "HEX({$this->sourceBytes($aColumn, 'o')}), HEX({$this->stored($aColumn, 'o')}), {$this->missing($aColumn, 'o')}", $aText);
         foreach ($aKey as $aColumn) {
             $aSelect[] = 'HEX(CAST(o.' . $this->quoteName($aColumn['name']) . ' AS BINARY))';
         }
@@ -649,7 +649,7 @@ final class Converter
             }
 
             $this->exec("{$into} SELECT " . implode(', ', array_map(
-                fn(array $aColumn): string => $aValues[$aColumn['name']] ?? 'o.' . $this->quoteName($aColumn['name']),
+                fn (array $aColumn): string => $aValues[$aColumn['name']] ?? 'o.' . $this->quoteName($aColumn['name']),
                 $aColumns,
             )) . ' FROM ' . $this->quoteName($from) . ' o WHERE ' . implode(' AND ', $aMatch));
         }
@@ -691,7 +691,7 @@ final class Converter
      */
     private function getPrimaryKey(string $table): array
     {
-        return array_values(array_filter($this->aTables[$table], static fn(array $aColumn): bool => $aColumn['key']));
+        return array_values(array_filter($this->aTables[$table], static fn (array $aColumn): bool => $aColumn['key']));
     }
 
     /**
@@ -701,7 +701,7 @@ final class Converter
      */
     private function textColumns(array $aColumns): array
     {
-        return array_values(array_filter($aColumns, static fn(array $aColumn): bool => null !== $aColumn['charset']));
+        return array_values(array_filter($aColumns, static fn (array $aColumn): bool => null !== $aColumn['charset']));
     }
 
     /**
@@ -783,7 +783,7 @@ final class Converter
         preg_match('/^(?:[\x00-\x7F]|[\xC2-\xF4][\x80-\xBF]+)*/', $bytes, $aMatch);
         $text = substr($bytes, max(0, strlen($aMatch[0]) - 30), 60);
 
-        return preg_replace_callback('/[^\x20-\x7E]/', static fn(array $aMatch): string => sprintf('\x%02X', ord($aMatch[0])), $text);
+        return preg_replace_callback('/[^\x20-\x7E]/', static fn (array $aMatch): string => sprintf('\x%02X', ord($aMatch[0])), $text);
     }
 
     private function exists(string $table): bool

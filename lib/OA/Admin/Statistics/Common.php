@@ -1178,6 +1178,4 @@ abstract class OA_Admin_Statistics_Common
         }
         return false;
     }
-
-
 }

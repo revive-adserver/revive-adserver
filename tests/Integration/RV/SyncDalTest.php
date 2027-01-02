@@ -12,10 +12,6 @@
 
 namespace RV\Tests\Integration\RV;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OA_Dal_ApplicationVariables;
-use stdClass;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
@@ -23,7 +19,11 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use OA_Dal_ApplicationVariables;
+use PHPUnit\Framework\Attributes\Group;
 use RV\Sync;
+use RV\Tests\TestCase;
+use stdClass;
 
 require_once MAX_PATH . '/lib/OA/Dal/ApplicationVariables.php';
 #[Group('dal')]

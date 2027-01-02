@@ -12,19 +12,19 @@
 
 namespace RV\Tests\Integration\OA\Upgrade;
 
+use DataGenerator;
+use DataObjects_Users;
+use OA_Auth;
+use OA_Dal;
+use OA_Dal_ApplicationVariables;
+use OA_Permission;
+use OA_Upgrade_Login;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use RV\Tests\TestCase;
-use OA_Dal_ApplicationVariables;
-use OA_Dal;
-use DataGenerator;
-use OA_Upgrade_Login;
-use RV\Manager\PasswordManager;
-use OA_Auth;
-use OA_Permission;
 use Plugins_Authentication;
-use DataObjects_Users;
 use RV\Auth\AuthContext;
+use RV\Manager\PasswordManager;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/Upgrade.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/Login.php';

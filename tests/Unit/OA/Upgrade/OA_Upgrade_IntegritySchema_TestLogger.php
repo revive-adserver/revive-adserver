@@ -14,6 +14,10 @@ namespace RV\Tests\Unit\OA\Upgrade;
 
 class OA_Upgrade_IntegritySchema_TestLogger
 {
-    public function logError($message) {}
-    public function logClear() {}
+    public function logError($message)
+    {
+    }
+    public function logClear()
+    {
+    }
 }

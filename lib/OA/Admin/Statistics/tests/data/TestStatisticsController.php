@@ -16,11 +16,17 @@ class OA_Admin_Statistics_Test extends OA_Admin_Statistics_Common
 {
     public $aPlugins;
 
-    public function start() {}
+    public function start()
+    {
+    }
 
-    public function _isEmptyResultArray() {}
+    public function _isEmptyResultArray()
+    {
+    }
 
-    public function showNoStatsString() {}
+    public function showNoStatsString()
+    {
+    }
 
     public function __construct($aParams)
     {
@@ -28,5 +34,7 @@ class OA_Admin_Statistics_Test extends OA_Admin_Statistics_Common
         parent::__construct($aParams);
     }
 
-    public function _loadPlugins() {}
+    public function _loadPlugins()
+    {
+    }
 }

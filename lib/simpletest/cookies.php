@@ -154,7 +154,7 @@ class SimpleCookie
      */
     public function getExpiry()
     {
-        if (! $this->_expiry) {
+        if (!$this->_expiry) {
             return false;
         }
         return gmdate("D, d M Y H:i:s", $this->_expiry) . " GMT";
@@ -172,7 +172,7 @@ class SimpleCookie
      */
     public function isExpired($now)
     {
-        if (! $this->_expiry) {
+        if (!$this->_expiry) {
             return true;
         }
         if (is_string($now)) {
@@ -240,10 +240,10 @@ class SimpleCookieJar
     {
         $surviving_cookies = [];
         for ($i = 0; $i < count($this->_cookies); $i++) {
-            if (! $this->_cookies[$i]->getValue()) {
+            if (!$this->_cookies[$i]->getValue()) {
                 continue;
             }
-            if (! $this->_cookies[$i]->getExpiry()) {
+            if (!$this->_cookies[$i]->getExpiry()) {
                 continue;
             }
             if ($date && $this->_cookies[$i]->isExpired($date)) {
@@ -349,7 +349,7 @@ class SimpleCookieJar
         if ($cookie->getName() != $name) {
             return false;
         }
-        if ($host && $cookie->getHost() && ! $cookie->isValidHost($host)) {
+        if ($host && $cookie->getHost() && !$cookie->isValidHost($host)) {
             return false;
         }
         return (bool) $cookie->isValidPath($path);

@@ -13,12 +13,12 @@
 
 namespace RV\Tests\Unit\OX\Extension;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OX_Plugin_ComponentGroupManager;
-use OX_Extension_admin;
 use OA_Admin_Menu;
 use OA_Admin_Menu_Section;
+use OX_Extension_admin;
+use OX_Plugin_ComponentGroupManager;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 use TestEnv;
 
 require_once(LIB_PATH . '/Extension/admin.php');

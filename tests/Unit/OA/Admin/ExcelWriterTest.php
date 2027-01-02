@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OA\Admin;
 
+use OA_Admin_ExcelWriter;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Admin_ExcelWriter;
 use Spreadsheet_Excel_Writer;
 use Spreadsheet_Excel_Writer_Format;
 
@@ -66,14 +66,14 @@ class ExcelWriterTest extends TestCase
             "\t=1+1",
             '普通の名前',
         ];
-        $writer->createReportSection('Report', '=4+4', ['=5+5' => 'text'], array_map(static fn($value) => [$value], $values), 25, [1 => array_fill(0, count($values), false)]);
+        $writer->createReportSection('Report', '=4+4', ['=5+5' => 'text'], array_map(static fn ($value) => [$value], $values), 25, [1 => array_fill(0, count($values), false)]);
         [$types, $cells] = $this->readWorksheetRecords($writer->_worksheet['Report']);
         $this->assertFalse(in_array(0x0006, $types), 'No implicit formula records');
         $this->assertFalse(in_array(0x01B8, $types), 'No implicit hyperlink records');
         foreach ($cells as $cell) {
             $this->assertTrue(in_array($cell['type'], [0x00FD, 0x0201], true), 'Text and metadata must use BIFF shared strings or blank cells');
         }
-        $strings = array_map(static fn($key) => mb_convert_encoding(substr($key, 3), 'UTF-8', 'UTF-16LE'), array_keys($writer->_worksheet['Report']->_str_table));
+        $strings = array_map(static fn ($key) => mb_convert_encoding(substr($key, 3), 'UTF-8', 'UTF-16LE'), array_keys($writer->_worksheet['Report']->_str_table));
         foreach (array_merge($values, ['=1+1', '@SUM(1,2)', '=2+2', '=3+3', '=4+4', '=5+5']) as $value) {
             $this->assertTrue(in_array($value, $strings, true), 'Preserved literal text: ' . $value);
         }
@@ -99,8 +99,8 @@ class ExcelWriterTest extends TestCase
         foreach ([1, 2, 3, 4] as $offset) {
             $this->assertEquals(0x00FD, $cells[($row + $offset) . ':1']['type'], 'Link labels and ordinary text remain strings');
         }
-        $this->assertEquals(1, count(array_filter($types, static fn($type) => $type === 0x0006)));
-        $this->assertEquals(2, count(array_filter($types, static fn($type) => $type === 0x01B8)));
+        $this->assertEquals(1, count(array_filter($types, static fn ($type) => $type === 0x0006)));
+        $this->assertEquals(2, count(array_filter($types, static fn ($type) => $type === 0x01B8)));
     }
 
     public function testNumericAndDateColumnsRemainNumeric(): void

@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Integration\OA\DB\CustomDatatypes;
 
+use OA_DB;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_DB;
 
 require_once MAX_PATH . '/lib/OA/DB.php';
 /**

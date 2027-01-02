@@ -12,15 +12,15 @@
 
 namespace RV\Tests\Integration\OX\Maintenance\Statistics\Task;
 
+use Date;
 use Language_Loader;
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use OA_DB;
+use OA_DB_Table_Core;
 use OA_ServiceLocator;
 use OX_Maintenance_Statistics_Task_SetUpdateRequirements;
-use Date;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 use TestEnv;
-use OA_DB_Table_Core;
 
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';
 require_once MAX_PATH . '/lib/max/Delivery/common.php';

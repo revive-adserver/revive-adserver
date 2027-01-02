@@ -13,15 +13,15 @@
 namespace RV\Tests\Integration\OX\Plugin;
 
 use MDB2_Driver_Common;
-use OA_Version_Controller;
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OX_Plugin_ComponentGroupManager;
-use OA_Dal;
 use OA_Admin_Menu;
 use OA_Admin_Menu_Section;
-use TestEnv;
+use OA_Dal;
 use OA_DB_Table;
+use OA_Version_Controller;
+use OX_Plugin_ComponentGroupManager;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
+use TestEnv;
 
 require_once LIB_PATH . '/Plugin/ComponentGroupManager.php';
 /**

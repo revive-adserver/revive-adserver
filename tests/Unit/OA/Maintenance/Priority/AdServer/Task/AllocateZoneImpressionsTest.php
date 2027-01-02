@@ -12,16 +12,16 @@
 
 namespace RV\Tests\Unit\OA\Maintenance\Priority\AdServer\Task;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OA_ServiceLocator;
-use MDB2_Driver_Common;
 use MAX_Dal_Entities;
+use MDB2_Driver_Common;
 use OA_Dal_Maintenance_Priority;
 use OA_DB_Table_Priority;
-use OA_Maintenance_Priority_AdServer_Task_AllocateZoneImpressions;
-use OX_Maintenance_Priority_Campaign;
 use OA_Maintenance_Priority_Ad;
+use OA_Maintenance_Priority_AdServer_Task_AllocateZoneImpressions;
+use OA_ServiceLocator;
+use OX_Maintenance_Priority_Campaign;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Maintenance/Priority/Ad.php';
 require_once MAX_PATH . '/lib/OA/Maintenance/Priority/AdServer/Task/AllocateZoneImpressions.php';
@@ -348,7 +348,7 @@ class AllocateZoneImpressionsTest extends TestCase
         ];
         $oMaxDalEntities->expects($this->exactly(2))
             ->method('getAdsByCampaignId')
-            ->willReturnCallback(fn($campaignId) => $aAdsByCampaignId[$campaignId] ?? null);
+            ->willReturnCallback(fn ($campaignId) => $aAdsByCampaignId[$campaignId] ?? null);
         $oServiceLocator->register('MAX_Dal_Entities', $oMaxDalEntities);
 
         // Prepare the OA_Maintenance_Priority_AdServer_Task_AllocateZoneImpressions object for testing

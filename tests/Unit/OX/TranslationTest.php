@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OX;
 
+use OX_Translation;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Translation;
 
 require_once MAX_PATH . '/lib/OX/Translation.php';
 /**

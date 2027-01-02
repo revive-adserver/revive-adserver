@@ -27,7 +27,8 @@ final readonly class MissingZoneType implements ZoneTypeInterface
         private ?string $nameKey,
         private int $width,
         private int $height,
-    ) {}
+    ) {
+    }
 
     public function getTypeId(): string
     {

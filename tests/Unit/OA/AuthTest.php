@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Unit\OA;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OA_Auth;
-use Plugins_Authentication;
 use DataObjects_Users;
-use OA_Permission_User;
+use OA_Auth;
 use OA_Permission_SystemUser;
+use OA_Permission_User;
+use PHPUnit\Framework\Attributes\Group;
+use Plugins_Authentication;
 use RV\Auth\AuthContext;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Auth.php';
 require_once MAX_PATH . '/lib/max/Dal/DataObjects/Users.php';

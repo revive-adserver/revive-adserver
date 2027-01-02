@@ -49,23 +49,23 @@ class OA_Test_Data_DataObjects extends OA_Test_Data
         if (!parent::init()) {
             return false;
         }
-        $this->doAgency                     = OA_Dal::factoryDO('agency');
-        $this->doPreferences                = OA_Dal::factoryDO('preferences');
-        $this->doAccount_preference_assoc   = OA_Dal::factoryDO('account_preference_assoc');
+        $this->doAgency = OA_Dal::factoryDO('agency');
+        $this->doPreferences = OA_Dal::factoryDO('preferences');
+        $this->doAccount_preference_assoc = OA_Dal::factoryDO('account_preference_assoc');
 
-        $this->doClients                    = OA_Dal::factoryDO('clients');
-        $this->doAffiliates                 = OA_Dal::factoryDO('affiliates');
-        $this->doCampaigns                  = OA_Dal::factoryDO('campaigns');
-        $this->doBanners                    = OA_Dal::factoryDO('banners');
-        $this->doZones                      = OA_Dal::factoryDO('zones');
-        $this->doAdZoneAssoc                = OA_Dal::factoryDO('ad_zone_assoc');
+        $this->doClients = OA_Dal::factoryDO('clients');
+        $this->doAffiliates = OA_Dal::factoryDO('affiliates');
+        $this->doCampaigns = OA_Dal::factoryDO('campaigns');
+        $this->doBanners = OA_Dal::factoryDO('banners');
+        $this->doZones = OA_Dal::factoryDO('zones');
+        $this->doAdZoneAssoc = OA_Dal::factoryDO('ad_zone_assoc');
 
-        $this->doAcls                       = OA_Dal::factoryDO('acls');
-        $this->doAclsChannel                = OA_Dal::factoryDO('acls_channel');
-        $this->doCampaignsTrackers          = OA_Dal::factoryDO('campaigns_trackers');
-        $this->doChannel                    = OA_Dal::factoryDO('channel');
-        $this->doTrackers                   = OA_Dal::factoryDO('trackers');
-        $this->doVariables                  = OA_Dal::factoryDO('variables');
+        $this->doAcls = OA_Dal::factoryDO('acls');
+        $this->doAclsChannel = OA_Dal::factoryDO('acls_channel');
+        $this->doCampaignsTrackers = OA_Dal::factoryDO('campaigns_trackers');
+        $this->doChannel = OA_Dal::factoryDO('channel');
+        $this->doTrackers = OA_Dal::factoryDO('trackers');
+        $this->doVariables = OA_Dal::factoryDO('variables');
         return true;
     }
 

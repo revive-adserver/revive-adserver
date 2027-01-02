@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Integration\Max\Dal\Admin;
 
+use DataGenerator;
+use OA_Dal;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\DalTestCase;
-use OA_Dal;
-use DataGenerator;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/Dll.php';

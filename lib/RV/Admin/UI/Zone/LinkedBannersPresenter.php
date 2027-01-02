@@ -24,7 +24,8 @@ final readonly class LinkedBannersPresenter
         private int $publisherId,
         private int $zoneId,
         private bool $hideInactive,
-    ) {}
+    ) {
+    }
 
     /**
      * The chained selects to pick what to link: advertiser, then campaign,

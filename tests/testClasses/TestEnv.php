@@ -92,7 +92,7 @@ class TestEnv
         if ($mock) {
             // A plugin manager that leaves the database alone, for both the
             // SimpleTest and PHPUnit runners
-            $oPkgMgr = new class extends OX_PluginManager {
+            $oPkgMgr = new class () extends OX_PluginManager {
                 // install tasks
                 public function _auditInit()
                 {
@@ -114,7 +114,9 @@ class TestEnv
                     return true;
                 }
 
-                public function _auditSetID() {}
+                public function _auditSetID()
+                {
+                }
 
                 public function _checkDatabaseEnvironment($name, $aDbms)
                 {
@@ -136,7 +138,9 @@ class TestEnv
                     return true;
                 }
 
-                public function _runExtensionTasks($event) {}
+                public function _runExtensionTasks($event)
+                {
+                }
 
                 // uninstall tasks
                 public function _unregisterPluginVersion($name)
@@ -166,8 +170,8 @@ class TestEnv
         $_POST['token'] = phpAds_SessionGetToken();
 
         $result = false;
-        $aFile['name']      = $pkgName . '.zip';
-        $aFile['tmp_name']  = MAX_PATH . '/var/' . $aFile['name'];
+        $aFile['name'] = $pkgName . '.zip';
+        $aFile['tmp_name'] = MAX_PATH . '/var/' . $aFile['name'];
 
         $aPaths = explode('|', $GLOBALS['_MAX']['CONF']['pluginPaths']['repo']);
         foreach ($aPaths as $i => $path) {
@@ -569,7 +573,7 @@ class TestEnv
         $aConf = $GLOBALS['_MAX']['CONF'];
 
         return md5(serialize(array_map(
-            static fn(string $section): mixed => $aConf[$section] ?? null,
+            static fn (string $section): mixed => $aConf[$section] ?? null,
             ['database', 'databaseCharset', 'databaseMysql', 'databasePgsql', 'table'],
         )));
     }
@@ -647,14 +651,18 @@ class TestEnv
      *
      * DEPRECATED! DO NOT USE.
      */
-    public static function startTransaction() {}
+    public static function startTransaction()
+    {
+    }
 
     /**
      * A method for ending a transaction when testing database code.
      *
      * DEPRECATED! DO NOT USE.
      */
-    public static function rollbackTransaction() {}
+    public static function rollbackTransaction()
+    {
+    }
 
     /**
      * Empties all tables and resets all sequences.
@@ -672,10 +680,10 @@ class TestEnv
     public static function backupPluginSchemaFiles()
     {
         $schemaFilename = MAX_PATH . '/var/plugins/DataObjects/db_schema.ini';
-        $linksFilename  = MAX_PATH . '/var/plugins/DataObjects/db_schema.links.ini';
+        $linksFilename = MAX_PATH . '/var/plugins/DataObjects/db_schema.links.ini';
 
         $backupSchemaFilename = $schemaFilename . '.bak';
-        $backupLinksFilename  = $linksFilename . '.bak';
+        $backupLinksFilename = $linksFilename . '.bak';
 
         if (file_exists($backupSchemaFilename)) {
             @unlink($backupSchemaFilename);
@@ -703,10 +711,10 @@ class TestEnv
     public static function restorePluginSchemaFiles()
     {
         $schemaFilename = MAX_PATH . '/var/plugins/DataObjects/db_schema.ini';
-        $linksFilename  = MAX_PATH . '/var/plugins/DataObjects/db_schema.links.ini';
+        $linksFilename = MAX_PATH . '/var/plugins/DataObjects/db_schema.links.ini';
 
         $backupSchemaFilename = $schemaFilename . '.bak';
-        $backupLinksFilename  = $linksFilename . '.bak';
+        $backupLinksFilename = $linksFilename . '.bak';
 
         if (file_exists($backupSchemaFilename)) {
             @copy($backupSchemaFilename, $schemaFilename);
@@ -723,7 +731,7 @@ class TestEnv
      */
     public static function backupConfig()
     {
-        $backupConfigFilename = & $GLOBALS['_MAX']['TEST']['backupConfigFilename'];
+        $backupConfigFilename = &$GLOBALS['_MAX']['TEST']['backupConfigFilename'];
         if (empty($backupConfigFilename)) {
             $backupConfigFilename = MAX_PATH . '/var/' . uniqid('backup') . '.conf.php';
         }
@@ -792,24 +800,24 @@ class TestEnv
      */
     public static function convertDataSQLtoDBO($source, $mode)
     {
-        $aDataset   = TestEnv::getDataSQL($source, $mode);
-        $pattern    = "INSERT INTO (?P<table>[\w\W]+) \((?P<columns>[\w\W\s]+)\) VALUES \((?P<values>[\W\w\S]+)\);";
+        $aDataset = TestEnv::getDataSQL($source, $mode);
+        $pattern = "INSERT INTO (?P<table>[\w\W]+) \((?P<columns>[\w\W\s]+)\) VALUES \((?P<values>[\W\w\S]+)\);";
         foreach ($aDataset as $k => $v) {
             if ($mode == 'insert') {
                 if (preg_match("/{$pattern}/U", $v, $aMatches)) {
-                    $aColumns   = explode(',', $aMatches['columns']);
-                    $aValues    = explode(",", $aMatches['values']);
-                    $aTables[$aMatches['table']][]  = ['columns' => $aColumns, 'values' => $aValues];
+                    $aColumns = explode(',', $aMatches['columns']);
+                    $aValues = explode(",", $aMatches['values']);
+                    $aTables[$aMatches['table']][] = ['columns' => $aColumns, 'values' => $aValues];
                 }
             }
         }
         $fh = fopen(MAX_PATH . "/var/testdata.php", 'w');
         fwrite($fh, "<?php\n\n");
-        $stat1  = '$a%s[\'%s\'] = %s;';
-        $stat2  = "\$id%s%s = \$this->_insert%s(\$a%s);";
+        $stat1 = '$a%s[\'%s\'] = %s;';
+        $stat2 = "\$id%s%s = \$this->_insert%s(\$a%s);";
         foreach ($aTables as $tableRaw => $array) {
             $i = 0;
-            $tableBits  = explode('_', $tableRaw);
+            $tableBits = explode('_', $tableRaw);
             $tableCamel = '';
             foreach ($tableBits as $val) {
                 $tableCamel .= ucfirst($val);

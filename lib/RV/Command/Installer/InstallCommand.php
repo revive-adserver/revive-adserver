@@ -201,7 +201,7 @@ class InstallCommand extends AbstractInstallerCommand
         $aMessages = $this->oController->getModelProperty('aMessages') ?: [];
         $aErrors = array_merge(
             array_map(
-                fn($k, $v) => "{$k}: {$v}",
+                fn ($k, $v) => "{$k}: {$v}",
                 array_keys($form['errors']),
                 array_values($form['errors']),
             ),

@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\Max\Admin;
 
+use Admin_UI_TextField;
+use FieldFactory;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use FieldFactory;
-use Admin_UI_TextField;
 
 require_once MAX_PATH . '/lib/max/Admin/UI/FieldFactory.php';
 #[Group('admin')]

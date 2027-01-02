@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Unit\OX\Maintenance\Statistics\Task;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OX_Maintenance_Statistics_Task_ManageCampaigns;
-use OA_ServiceLocator;
 use Date;
+use OA_ServiceLocator;
 use OX_Dal_Maintenance_Statistics;
 use OX_Maintenance_Statistics;
+use OX_Maintenance_Statistics_Task_ManageCampaigns;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';
 require_once LIB_PATH . '/Dal/Maintenance/Statistics.php';

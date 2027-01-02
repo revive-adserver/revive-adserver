@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Integration\OA\Dal;
 
+use OA_Dal_ApplicationVariables;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Dal_ApplicationVariables;
 
 require_once MAX_PATH . '/lib/OA/Dal/ApplicationVariables.php';
 /**

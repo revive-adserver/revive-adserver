@@ -16,4 +16,6 @@ require_once(LIB_PATH . '/Extension/ExtensionDelivery.php');
  * @package    OpenXExtension
  * @subpackage DeliveryLog
  */
-class OX_Extension_deliveryTrackerRender extends OX_Extension_Delivery {}
+class OX_Extension_deliveryTrackerRender extends OX_Extension_Delivery
+{
+}

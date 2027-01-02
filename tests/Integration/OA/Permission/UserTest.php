@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Integration\OA\Permission;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use DataGenerator;
 use OA_Dal;
-use TestErrorHandler;
-use PEAR;
-use OA_Permission_User;
 use OA_Dal_ApplicationVariables;
+use OA_Permission_User;
+use PEAR;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
+use TestErrorHandler;
 
 require_once MAX_PATH . '/lib/OA/Permission/User.php';
 require_once MAX_PATH . '/lib/OA/Permission/tests/util/TestErrorHandler.php';

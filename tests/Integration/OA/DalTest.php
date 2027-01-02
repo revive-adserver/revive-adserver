@@ -12,16 +12,16 @@
 
 namespace RV\Tests\Integration\OA;
 
+use DataGenerator;
+use DataObjects_Banners;
+use MAX_Dal_Admin_Banners;
+use OA_Dal;
+use OA_DB;
+use OA_DB_Table_Priority;
+use PEAR;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use DataGenerator;
-use OA_Dal;
-use DataObjects_Banners;
-use PEAR;
-use MAX_Dal_Admin_Banners;
-use OA_DB_Table_Priority;
 use TestEnv;
-use OA_DB;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

@@ -16,9 +16,9 @@
 
 namespace RV\Tests\Unit\Max;
 
+use MAX_FileScanner;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use MAX_FileScanner;
 
 require_once MAX_PATH . '/lib/max/FileScanner.php';
 define('MAX_FILE_TEST_DIR', MAX_PATH . '/lib/max/Plugin/tests/testdir');

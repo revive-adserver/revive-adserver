@@ -12,21 +12,21 @@
 
 namespace RV\Tests\Functional\OX\Maintenance\Statistics\Task;
 
-use Language_Loader;
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OA_DB;
-use OA_ServiceLocator;
-use OX_Dal_Maintenance_Statistics_Factory;
 use Date;
-use OX_Maintenance_Statistics;
-use ReflectionMethod;
-use OX_Maintenance_Statistics_Task_MigrateBucketData;
-use OA_DB_Table_Core;
-use TestEnv;
-use OX_Component;
-use OX_OperationInterval;
+use Language_Loader;
 use OA_Dal;
+use OA_DB;
+use OA_DB_Table_Core;
+use OA_ServiceLocator;
+use OX_Component;
+use OX_Dal_Maintenance_Statistics_Factory;
+use OX_Maintenance_Statistics;
+use OX_Maintenance_Statistics_Task_MigrateBucketData;
+use OX_OperationInterval;
+use PHPUnit\Framework\Attributes\Group;
+use ReflectionMethod;
+use RV\Tests\TestCase;
+use TestEnv;
 
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';
 require_once LIB_PATH . '/Dal/Maintenance/Statistics/Factory.php';

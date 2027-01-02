@@ -16,17 +16,17 @@
 
 namespace RV\Tests\Integration\Max;
 
+use Admin_DA;
+use DataGenerator;
 use Language_Loader;
+use OA_Dal;
+use OA_DB;
+use PEAR;
+use PEAR_Error;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\DalTestCase;
-use OA_DB;
 use SqlBuilder;
 use TestEnv;
-use Admin_DA;
-use OA_Dal;
-use PEAR_Error;
-use PEAR;
-use DataGenerator;
 
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
 require_once MAX_PATH . '/lib/pear/Date.php';
@@ -671,7 +671,7 @@ class AdminDATest extends DalTestCase
         Admin_DA::_switch($aZone1, 'zoneid', 'zone_id');
         unset($aZone1['zonetype']);
         unset($aZone1['updated']);
-        $aZone1 = array_filter($aZone1, fn($value): bool => (string) $value !== '');
+        $aZone1 = array_filter($aZone1, fn ($value): bool => (string) $value !== '');
         $aZone2 = Admin_DA::getZone($id);
 
         /*
@@ -714,7 +714,7 @@ class AdminDATest extends DalTestCase
         $this->assertTrue(array_key_exists('session_capping', $aZone2));
         $this->assertTrue(array_key_exists('show_capped_no_cookie', $aZone2));
 
-        $aZone2 = array_filter($aZone2, fn($value): bool => (string) $value !== '');
+        $aZone2 = array_filter($aZone2, fn ($value): bool => (string) $value !== '');
         $this->assertEquals($aZone1, $aZone2);
     }
 
@@ -752,7 +752,7 @@ class AdminDATest extends DalTestCase
         unset($aZone1['rate']);
         unset($aZone1['pricing']);
         unset($aZone1['show_capped_no_cookie']);
-        $aZone1 = array_filter($aZone1, fn($value): bool => (string) $value !== '');
+        $aZone1 = array_filter($aZone1, fn ($value): bool => (string) $value !== '');
 
         $aZone1['ext_zonetype'] = null;
 

@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\OX\Plugin;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use OA_Dal;
-use ReflectionClass;
-use OX_Plugin_UpgradeComponentGroup;
 use OA_DB;
 use OX_Plugin_PreferenceUpgrade_TestManager;
+use OX_Plugin_UpgradeComponentGroup;
+use PHPUnit\Framework\Attributes\Group;
+use ReflectionClass;
+use RV\Tests\TestCase;
 
 require_once LIB_PATH . '/Plugin/ComponentGroupManager.php';
 require_once MAX_PATH . '/lib/OX/Plugin/tests/util/OX_Plugin_PreferenceUpgrade_TestManager.php';

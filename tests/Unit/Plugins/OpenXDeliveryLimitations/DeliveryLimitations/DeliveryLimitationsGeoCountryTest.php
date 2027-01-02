@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\Plugins\OpenXDeliveryLimitations\DeliveryLimitations;
 
+use Language_Loader;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use RV\Tests\TestCase;
-use Language_Loader;
 
 require_once MAX_PATH . '/lib/max/Plugin.php';
 /**

@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Integration\Max\Other;
 
+use DataGenerator;
+use DOMDocument;
+use DOMElement;
+use Language_Loader;
+use MAX;
+use OA_Dal;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Language_Loader;
-use DataGenerator;
-use DOMElement;
-use DOMDocument;
-use OA_Dal;
-use MAX;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/max/other/html.php';

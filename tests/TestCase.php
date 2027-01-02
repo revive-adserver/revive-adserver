@@ -12,6 +12,8 @@
 
 namespace RV\Tests;
 
+use Language_Loader;
+use OA_ServiceLocator;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,8 +22,6 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\MockObject\MockObject;
-use OA_ServiceLocator;
-use Language_Loader;
 use ReflectionClass;
 use ReflectionProperty;
 use TestEnv;

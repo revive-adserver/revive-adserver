@@ -14,8 +14,8 @@ namespace RV;
 
 use GuzzleHttp;
 use OA;
-use OA_DB;
 use OA_Dal_ApplicationVariables;
+use OA_DB;
 use PEAR;
 use RV as Revive;
 use RV\Sync\Dto\SerializerFactory;

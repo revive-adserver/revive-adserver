@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Integration\OX;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
+use DataGenerator;
 use Date;
+use OA_Dal;
+use OA_Dal_ApplicationVariables;
 use OA_ServiceLocator;
 use OX_Maintenance;
-use OA_Dal;
-use DataGenerator;
-use OA_Dal_ApplicationVariables;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';

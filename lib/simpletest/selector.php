@@ -68,7 +68,7 @@ class SimpleByLabel
      */
     public function isMatch($widget)
     {
-        if (! method_exists($widget, 'isLabel')) {
+        if (!method_exists($widget, 'isLabel')) {
             return false;
         }
         return $widget->isLabel($this->_label);

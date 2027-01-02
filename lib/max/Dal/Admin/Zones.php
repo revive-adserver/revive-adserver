@@ -573,7 +573,7 @@ class MAX_Dal_Admin_Zones extends MAX_Dal_Common
                 ? Admin_DA::getAds(['placement_id' => $campaignId], true)
                 : [$bannerId => Admin_DA::getAd($bannerId)];
             foreach ($aPluginZoneTypes as $zoneId => $oZoneType) {
-                $aRefused = array_keys(array_filter($aAds, static fn(array $aAd): bool => !$oZoneType->acceptsBanner($aAd)));
+                $aRefused = array_keys(array_filter($aAds, static fn (array $aAd): bool => !$oZoneType->acceptsBanner($aAd)));
                 if ($aRefused !== []) {
                     $fromWhereClause .= "
                 NOT (z.zoneid = " . $zoneId . " AND b.bannerid IN (" . implode(',', array_map(intval(...), $aRefused)) . "))

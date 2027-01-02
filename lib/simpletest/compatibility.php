@@ -13,12 +13,12 @@
 class SimpleTestCompatibility
 {
     /**
-    	 *	  Creates a copy whether in PHP5 or PHP4.
-    	 *	  @param object $object		Thing to copy.
-    	 *	  @return object			A copy.
-    	 *	  @access public
-    	 *	  @static
-    	 */
+         *	  Creates a copy whether in PHP5 or PHP4.
+         *	  @param object $object		Thing to copy.
+         *	  @return object			A copy.
+         *	  @access public
+         *	  @static
+         */
     public static function copy($object)
     {
         return clone $object;
@@ -83,7 +83,7 @@ class SimpleTestCompatibility
                 $first[$key],
                 $second[$key],
             );
-            if (! $is_identical) {
+            if (!$is_identical) {
                 return false;
             }
         }
@@ -118,9 +118,9 @@ class SimpleTestCompatibility
      */
     public static function isA($object, $class)
     {
-        if (! class_exists($class, false)) {
+        if (!class_exists($class, false)) {
             if (function_exists('interface_exists')) {
-                if (! interface_exists($class, false)) {
+                if (!interface_exists($class, false)) {
                     return false;
                 }
             }

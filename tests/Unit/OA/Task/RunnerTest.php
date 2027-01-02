@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\OA\Task;
 
+use OA_Task;
+use OA_Task_Runner;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Task_Runner;
-use OA_Task;
 
 require_once MAX_PATH . '/lib/OA/Task.php';
 require_once MAX_PATH . '/lib/OA/Task/Runner.php';

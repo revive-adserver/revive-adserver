@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Integration\OA\DB;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
+use MDB2_Schema;
 use OA_DB;
 use OA_DB_XmlCache;
-use MDB2_Schema;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/DB.php';
 require_once MAX_PATH . '/lib/OA/DB/Table.php';

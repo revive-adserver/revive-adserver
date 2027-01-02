@@ -49,7 +49,7 @@ final class InvalidTextFixer
 
         return preg_replace_callback(
             self::REGEX,
-            static fn(array $aMatch): string => isset($aMatch[1]) ? self::fromWindows1252($aMatch[1]) : $aMatch[0],
+            static fn (array $aMatch): string => isset($aMatch[1]) ? self::fromWindows1252($aMatch[1]) : $aMatch[0],
             $text,
         );
     }

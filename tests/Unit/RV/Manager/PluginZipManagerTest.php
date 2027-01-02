@@ -177,7 +177,7 @@ class PluginZipManagerTest extends TestCase
         $zip = $this->directory . '/new.zip';
         mkdir($this->directory . '/src/a', 0777, true);
         $files = [$this->directory . '/src/b', $this->directory . '/src/a/c'];
-        array_map(fn(string $file) => file_put_contents($file, basename($file)), $files);
+        array_map(fn (string $file) => file_put_contents($file, basename($file)), $files);
 
         (new PluginZipManager())->create($zip, $files, $this->directory . '/src');
         $this->assertSame(['b', 'a/c'], array_column((new PluginZipManager())->list($zip), 'filename'));

@@ -83,7 +83,7 @@ class FieldExpectation extends SimpleExpectation
         if (is_array($compare) && count($compare) == 1) {
             $compare = $compare[0];
         }
-        if (! $this->_isSingle($compare)) {
+        if (!$this->_isSingle($compare)) {
             return false;
         }
         return ($this->_value == $compare);
@@ -100,7 +100,7 @@ class FieldExpectation extends SimpleExpectation
         if (is_string($compare)) {
             $compare = [$compare];
         }
-        if (! is_array($compare)) {
+        if (!is_array($compare)) {
             return false;
         }
         sort($compare);
@@ -413,7 +413,7 @@ class NoTextExpectation extends TextExpectation
      */
     public function test($compare)
     {
-        return ! parent::test($compare);
+        return !parent::test($compare);
     }
 
     /**
@@ -635,7 +635,7 @@ class WebTestCase extends SimpleTestCase
      */
     public function _failOnError($result)
     {
-        if (! $this->_ignore_errors) {
+        if (!$this->_ignore_errors) {
             if ($error = $this->_browser->getTransportError()) {
                 $this->fail($error);
             }
@@ -661,7 +661,7 @@ class WebTestCase extends SimpleTestCase
      */
     public function setMaximumRedirects($max)
     {
-        if (! $this->_browser) {
+        if (!$this->_browser) {
             trigger_error(
                 'Can only set maximum redirects in a test method, setUp() or tearDown()',
             );
@@ -1043,7 +1043,7 @@ class WebTestCase extends SimpleTestCase
         if ($expected === true) {
             return $this->assertTrue($url !== false, sprintf($message, "Link [$label] should exist"));
         }
-        if (! SimpleExpectation::isExpectation($expected)) {
+        if (!SimpleExpectation::isExpectation($expected)) {
             $expected = new IdenticalExpectation($expected);
         }
         return $this->assert($expected, $url->asString(), sprintf($message, "Link [$label] should match"));
@@ -1080,7 +1080,7 @@ class WebTestCase extends SimpleTestCase
         if ($expected === true) {
             return $this->assertTrue($url !== false, sprintf($message, "Link ID [$id] should exist"));
         }
-        if (! SimpleExpectation::isExpectation($expected)) {
+        if (!SimpleExpectation::isExpectation($expected)) {
             $expected = new IdenticalExpectation($expected);
         }
         return $this->assert($expected, $url->asString(), sprintf($message, "Link ID [$id] should match"));
@@ -1207,7 +1207,7 @@ class WebTestCase extends SimpleTestCase
                 sprintf($message, "Field [$identifier] should exist"),
             );
         }
-        if (! SimpleExpectation::isExpectation($expected)) {
+        if (!SimpleExpectation::isExpectation($expected)) {
             $identifier = str_replace('%', '%%', $identifier);
             $expected = new FieldExpectation(
                 $expected,
@@ -1259,7 +1259,7 @@ class WebTestCase extends SimpleTestCase
      */
     public function assertAuthentication($authentication = false, $message = '%s')
     {
-        if (! $authentication) {
+        if (!$authentication) {
             $message = sprintf($message, "Expected any authentication type, got [" .
                     $this->_browser->getAuthentication() . "]");
             return $this->assertTrue(
@@ -1296,7 +1296,7 @@ class WebTestCase extends SimpleTestCase
      */
     public function assertRealm($realm, $message = '%s')
     {
-        if (! SimpleExpectation::isExpectation($realm)) {
+        if (!SimpleExpectation::isExpectation($realm)) {
             $realm = new EqualExpectation($realm);
         }
         return $this->assert(
@@ -1369,7 +1369,7 @@ class WebTestCase extends SimpleTestCase
      */
     public function assertTitle($title = false, $message = '%s')
     {
-        if (! SimpleExpectation::isExpectation($title)) {
+        if (!SimpleExpectation::isExpectation($title)) {
             $title = new EqualExpectation($title);
         }
         return $this->assert($title, $this->_browser->getTitle(), $message);
@@ -1485,13 +1485,13 @@ class WebTestCase extends SimpleTestCase
     public function assertCookie($name, $expected = false, $message = '%s')
     {
         $value = $this->getCookie($name);
-        if (! $expected) {
+        if (!$expected) {
             return $this->assertTrue(
                 $value,
                 sprintf($message, "Expecting cookie [$name]"),
             );
         }
-        if (! SimpleExpectation::isExpectation($expected)) {
+        if (!SimpleExpectation::isExpectation($expected)) {
             $expected = new EqualExpectation($expected);
         }
         return $this->assert($expected, $value, "Expecting cookie [$name] -> $message");

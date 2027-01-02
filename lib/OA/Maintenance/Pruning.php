@@ -239,7 +239,7 @@ class OA_Maintenance_Pruning extends MAX_Dal_Common
      */
     private function pruneDSAZAOldDataWithTempTable(string $tblAssoc, string $qDate)
     {
-        $tblPrune =  $this->_getTablename('data_summary_ad_zone_prune');
+        $tblPrune = $this->_getTablename('data_summary_ad_zone_prune');
 
         $res = $this->oDbh->exec("CREATE TEMPORARY TABLE {$tblPrune} AS SELECT * FROM {$tblAssoc} WHERE interval_start >= {$qDate}");
         if (PEAR::isError($res)) {

@@ -12,17 +12,17 @@
 
 namespace RV\Tests\Integration\OX\Extension\authentication;
 
-use Language_Loader;
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OA_Auth;
-use OA_Dal;
-use PEAR_Error;
-use RV\Manager\PasswordManager;
 use DataGenerator;
 use DataObjects_Users;
+use Language_Loader;
+use OA_Auth;
+use OA_Dal;
 use OA_Dll_User;
 use OA_Dll_UserInfo;
+use PEAR_Error;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Manager\PasswordManager;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/Dll/User.php';

@@ -124,7 +124,7 @@ class SimpleErrorQueue
             $content,
             sprintf($message, "%s -> PHP error [$content] severity [$severity] in [$filename] line [$line]"),
         );
-        if (! $is_match) {
+        if (!$is_match) {
             $this->_test->error($severity, $content, $filename, $line);
         }
     }

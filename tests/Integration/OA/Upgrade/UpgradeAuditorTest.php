@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OA\Upgrade;
 
-use PHPUnit\Framework\Attributes\Group;
+use OA_DB_Table;
 use OA_DB_UpgradeAuditor;
 use OA_UpgradeAuditor;
-use OA_DB_Table;
-use TestEnv;
 use OA_UpgradeLogger;
+use PHPUnit\Framework\Attributes\Group;
+use TestEnv;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/DB_UpgradeAuditor.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/UpgradeLogger.php';

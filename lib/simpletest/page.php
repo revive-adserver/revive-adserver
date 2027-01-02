@@ -79,7 +79,7 @@ class SimpleTagBuilder
      */
     public function _createInputTag($attributes)
     {
-        if (! isset($attributes['type'])) {
+        if (!isset($attributes['type'])) {
             return new SimpleTextTag($attributes);
         }
         $type = strtolower(trim($attributes['type']));
@@ -190,7 +190,7 @@ class SimplePageBuilder extends SimpleSaxListener
     {
         $factory = new SimpleTagBuilder();
         $tag = $factory->createTag($name, $attributes);
-        if (! $tag) {
+        if (!$tag) {
             return true;
         }
         if ($tag->getTagName() == 'label') {
@@ -210,7 +210,7 @@ class SimplePageBuilder extends SimpleSaxListener
             $this->_page->acceptFrame($tag);
             return true;
         }
-        if ($tag->isPrivateContent() && ! isset($this->_private_content_tag)) {
+        if ($tag->isPrivateContent() && !isset($this->_private_content_tag)) {
             $this->_private_content_tag = $tag;
         }
         if ($tag->expectEndTag()) {
@@ -323,7 +323,7 @@ class SimplePageBuilder extends SimpleSaxListener
     public function _openTag(&$tag)
     {
         $name = $tag->getTagName();
-        if (! in_array($name, array_keys($this->_tags))) {
+        if (!in_array($name, array_keys($this->_tags))) {
             $this->_tags[$name] = [];
         }
         $this->_tags[$name][] = $tag;
@@ -425,7 +425,7 @@ class SimplePage
      */
     public function getText()
     {
-        if (! $this->_text) {
+        if (!$this->_text) {
             $this->_text = SimpleHtmlSaxParser::normalise($this->_raw);
         }
         return $this->_text;
@@ -562,7 +562,9 @@ class SimplePage
     /**
      *    Clears the frame focus. Does nothing for a leaf page.
      */
-    public function clearFrameFocus() {}
+    public function clearFrameFocus()
+    {
+    }
 
     /**
      *    Adds a tag to the page.
@@ -646,7 +648,7 @@ class SimplePage
      */
     public function acceptFramesetStart(&$tag)
     {
-        if (! $this->_isLoadingFrames()) {
+        if (!$this->_isLoadingFrames()) {
             $this->_frameset = $tag;
         }
         $this->_frameset_nesting_level++;
@@ -684,7 +686,7 @@ class SimplePage
      */
     public function _isLoadingFrames()
     {
-        if (! $this->_frameset) {
+        if (!$this->_frameset) {
             return false;
         }
         return ($this->_frameset_nesting_level > 0);
@@ -750,7 +752,7 @@ class SimplePage
      */
     public function getFrameset()
     {
-        if (! $this->_frameset) {
+        if (!$this->_frameset) {
             return false;
         }
         $urls = [];
@@ -796,7 +798,7 @@ class SimplePage
     {
         $all = [];
         foreach ($this->_links as $link) {
-            if (! $this->_linkIsAbsolute($link->getHref())) {
+            if (!$this->_linkIsAbsolute($link->getHref())) {
                 $all[] = $link->getHref();
             }
         }
@@ -859,7 +861,7 @@ class SimplePage
      */
     public function _makeAbsolute($url)
     {
-        if (! is_object($url)) {
+        if (!is_object($url)) {
             $url = new SimpleUrl($url);
         }
         return $url->makeAbsolute($this->getUrl());

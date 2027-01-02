@@ -12,17 +12,17 @@
 
 namespace RV\Tests\Integration\OA\Dal\Maintenance;
 
+use DataGenerator;
+use Date;
+use Date_Span;
+use Date_TimeZone;
+use OA_Dal;
+use OA_Dal_Maintenance_Priority;
+use OX_Maintenance_Priority_Campaign;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use RV\Tests\TestCase;
 use TestEnv;
-use OA_Dal_Maintenance_Priority;
-use OX_Maintenance_Priority_Campaign;
-use Date_TimeZone;
-use OA_Dal;
-use DataGenerator;
-use Date;
-use Date_Span;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/Dal/Maintenance/Priority.php';

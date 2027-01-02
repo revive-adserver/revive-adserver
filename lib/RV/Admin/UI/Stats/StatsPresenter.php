@@ -177,7 +177,7 @@ final class StatsPresenter
             }
         }
 
-        $presets = array_map(static fn(string $label): string => $GLOBALS['str' . $label], self::PERIOD_PRESETS);
+        $presets = array_map(static fn (string $label): string => $GLOBALS['str' . $label], self::PERIOD_PRESETS);
 
         return \RV\Admin\UI\PeriodPresenter::present($oStats->pageName, $presets, $preset, $start, $end, $hidden) + [
             'show' => !empty($oStats->showDaySpanSelector),
@@ -371,9 +371,9 @@ final class StatsPresenter
         // Oldest first, whatever the sort of the table, except for hours and days of week
         $chartRows = $rows;
         if (in_array($oStats->statsBreakdown, ['day', 'week', 'month'], true)) {
-            usort($chartRows, static fn(array $a, array $b) => strcmp($a['key'], $b['key']));
+            usort($chartRows, static fn (array $a, array $b) => strcmp($a['key'], $b['key']));
         } elseif ('hour' === $oStats->statsBreakdown) {
-            usort($chartRows, static fn(array $a, array $b) => (int) $a['key'] <=> (int) $b['key']);
+            usort($chartRows, static fn (array $a, array $b) => (int) $a['key'] <=> (int) $b['key']);
         }
 
         $default = array_key_first($series);
@@ -387,12 +387,12 @@ final class StatsPresenter
             'breakdown' => $oStats->statsBreakdown,
             'series' => array_values($series),
             'metric' => $series[$default]['key'],
-            'rows' => array_map(static fn(array $row) => [
+            'rows' => array_map(static fn (array $row) => [
                 'key' => $row['key'],
                 'label' => $row['label'],
                 'url' => $row['url'],
-                'raw' => array_values(array_map(static fn($i) => $row['cells'][$i]['raw'], array_keys($series))),
-                'values' => array_values(array_map(static fn($i) => $row['cells'][$i]['value'], array_keys($series))),
+                'raw' => array_values(array_map(static fn ($i) => $row['cells'][$i]['raw'], array_keys($series))),
+                'values' => array_values(array_map(static fn ($i) => $row['cells'][$i]['value'], array_keys($series))),
             ], $chartRows),
         ];
     }

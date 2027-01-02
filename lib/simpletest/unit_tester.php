@@ -30,7 +30,7 @@ class UnitTestCase extends SimpleTestCase
      */
     public function __construct($label = false)
     {
-        if (! $label) {
+        if (!$label) {
             $label = static::class;
         }
         parent::__construct($label);
@@ -76,7 +76,7 @@ class UnitTestCase extends SimpleTestCase
             $message,
             '[' . $dumper->describeValue($value) . '] should be null',
         );
-        return $this->assertTrue(! isset($value), $message);
+        return $this->assertTrue(!isset($value), $message);
     }
 
     /**
@@ -279,7 +279,7 @@ class UnitTestCase extends SimpleTestCase
         $identical = new IdenticalExpectation($first);
         return $this->assertTrue(
             $identical->test($second) &&
-                        ! SimpleTestCompatibility::isReference($first, $second),
+                        !SimpleTestCompatibility::isReference($first, $second),
             $message,
         );
     }

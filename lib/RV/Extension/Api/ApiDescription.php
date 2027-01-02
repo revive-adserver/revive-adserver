@@ -20,5 +20,6 @@ final readonly class ApiDescription
 {
     public function __construct(
         public string $description,
-    ) {}
+    ) {
+    }
 }

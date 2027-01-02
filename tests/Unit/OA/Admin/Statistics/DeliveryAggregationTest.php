@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OA\Admin\Statistics;
 
+use Language_Loader;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Language_Loader;
 
 require_once MAX_PATH . '/lib/max/language/Loader.php';
 require_once MAX_PATH . '/lib/OA/Admin/Statistics/Delivery/CommonEntity.php';

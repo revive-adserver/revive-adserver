@@ -13,8 +13,8 @@
 namespace RV\Tests\Unit\Plugins\ReviveMailer\Mailer\RvMailerSMTP;
 
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use Plugins_Mailer_rvMailerSMTP_Mailer;
+use RV\Tests\TestCase;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 
 require_once MAX_PATH . '/lib/OX/Plugin/Component.php';
@@ -35,7 +35,7 @@ class MailerTest extends TestCase
             'port' => 587,
         ];
 
-        $mailer = new class extends Plugins_Mailer_rvMailerSMTP_Mailer {
+        $mailer = new class () extends Plugins_Mailer_rvMailerSMTP_Mailer {
             public function createTransport(): TransportInterface
             {
                 return $this->getTransport();

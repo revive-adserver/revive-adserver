@@ -92,7 +92,7 @@ function phpAds_getZoneBannerProbabilities($zoneId): array
             'preview_height' => $height,
         ];
     };
-    $percent = fn($value) => number_format($value, $decimals) . '%';
+    $percent = fn ($value) => number_format($value, $decimals) . '%';
 
     $aSections = [];
 

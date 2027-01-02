@@ -66,7 +66,7 @@ class SimpleCollector
      */
     public function _handle(&$test, $file)
     {
-        if (! is_dir($file)) {
+        if (!is_dir($file)) {
             $test->addTestFile($file);
         }
     }

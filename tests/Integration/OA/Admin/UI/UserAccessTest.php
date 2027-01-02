@@ -12,15 +12,15 @@
 
 namespace RV\Tests\Integration\OA\Admin\UI;
 
+use DataGenerator;
+use Language_Loader;
+use OA_Admin_UI_UserAccess;
+use OA_Auth;
+use OA_Dal;
+use OA_Permission;
+use OA_Permission_SystemUser;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Permission_SystemUser;
-use DataGenerator;
-use OA_Dal;
-use Language_Loader;
-use OA_Auth;
-use OA_Permission;
-use OA_Admin_UI_UserAccess;
 
 require_once MAX_PATH . '/lib/OA/Admin/UI/UserAccess.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

@@ -91,7 +91,7 @@ final class NamespaceFromPathRector extends AbstractRector
         });
 
         // Use statements come first in the namespace, before the requires
-        $uses = array_filter($node->stmts, fn($stmt) => $stmt instanceof Use_ || $stmt instanceof GroupUse);
+        $uses = array_filter($node->stmts, fn ($stmt) => $stmt instanceof Use_ || $stmt instanceof GroupUse);
         $stmts = [...array_values($uses), ...array_values(array_diff_key($node->stmts, $uses))];
         $namespace = new Namespace_(new Name($namespaceName), $stmts);
 

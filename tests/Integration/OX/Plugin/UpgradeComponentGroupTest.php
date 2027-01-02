@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\OX\Plugin;
 
+use Language_Loader;
+use OA_Dal;
+use OA_DB;
+use OX_Plugin_UpgradeComponentGroup;
+use OX_PluginManager;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Language_Loader;
-use OX_PluginManager;
-use OX_Plugin_UpgradeComponentGroup;
-use OA_DB;
-use OA_Dal;
 
 require_once LIB_PATH . '/Plugin/UpgradeComponentGroup.php';
 /**

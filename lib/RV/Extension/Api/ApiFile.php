@@ -23,5 +23,6 @@ final readonly class ApiFile
     public function __construct(
         public string $filename,
         public ?string $content = null,
-    ) {}
+    ) {
+    }
 }

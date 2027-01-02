@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\Max\Admin\UI\Field;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
+use Admin_UI_OrganisationSelectionField;
 use DataGenerator;
 use OA_Dal;
-use Admin_UI_OrganisationSelectionField;
 use OA_Permission_User;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/max/Admin/UI/FieldFactory.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

@@ -12,13 +12,13 @@
 
 namespace RV\Tests\Integration\OA\Dal\Maintenance;
 
+use DataGenerator;
+use DataObjects_Campaigns;
+use OA_Dal;
+use OA_Dal_Maintenance_Priority;
+use OA_Maintenance_Priority_AdServer_Task_ECPMCommon;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use DataObjects_Campaigns;
-use OA_Dal_Maintenance_Priority;
-use DataGenerator;
-use OA_Maintenance_Priority_AdServer_Task_ECPMCommon;
-use OA_Dal;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/Dal/Maintenance/Priority.php';

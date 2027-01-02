@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OX\Maintenance\Statistics\Task;
 
+use OX_Maintenance_Statistics_Task_MigrateBucketData;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Maintenance_Statistics_Task_MigrateBucketData;
 
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';
 require_once LIB_PATH . '/Maintenance/Statistics.php';

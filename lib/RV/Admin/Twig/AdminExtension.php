@@ -94,7 +94,7 @@ final class AdminExtension extends AbstractExtension
     public function translateHtml(string $key, array $values = []): string
     {
         return $this->translate($key, array_map(
-            static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES),
+            static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES),
             $values,
         ));
     }
@@ -200,7 +200,6 @@ final class AdminExtension extends AbstractExtension
      */
     public function zoneSize(int|string $width, int|string $height, int|string $delivery, ?string $extZoneType = null): string
     {
-
         $type = ZoneTypes::getForZone([
             'delivery' => $delivery,
             'ext_zonetype' => $extZoneType,

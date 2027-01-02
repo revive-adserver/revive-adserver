@@ -87,5 +87,4 @@ class CondenseStatsCommand extends AbstractReviveCommand
 
         return $value;
     }
-
 }

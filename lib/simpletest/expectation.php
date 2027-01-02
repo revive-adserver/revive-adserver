@@ -41,7 +41,9 @@ class SimpleExpectation
      *    @return boolean              True if correct.
      *    @abstract
      */
-    public function test($compare) {}
+    public function test($compare)
+    {
+    }
 
     /**
      *    Returns a human readable test message.
@@ -50,7 +52,9 @@ class SimpleExpectation
      *                               or failure.
      *    @abstract
      */
-    public function testMessage($compare) {}
+    public function testMessage($compare)
+    {
+    }
 
     /**
      *    Overlays the generated message onto the stored user
@@ -165,7 +169,7 @@ class FalseExpectation extends SimpleExpectation
      */
     public function test($compare)
     {
-        return ! (bool) $compare;
+        return !(bool) $compare;
     }
 
     /**
@@ -263,7 +267,7 @@ class NotEqualExpectation extends EqualExpectation
      */
     public function test($compare)
     {
-        return ! parent::test($compare);
+        return !parent::test($compare);
     }
 
     /**
@@ -388,7 +392,7 @@ class OutsideMarginExpectation extends WithinMarginExpectation
      */
     public function test($compare)
     {
-        return ! parent::test($compare);
+        return !parent::test($compare);
     }
 
     /**
@@ -399,7 +403,7 @@ class OutsideMarginExpectation extends WithinMarginExpectation
      */
     public function testMessage($compare)
     {
-        if (! $this->test($compare)) {
+        if (!$this->test($compare)) {
             return $this->_withinMessage($compare);
         }
         return $this->_outsideMessage($compare);
@@ -478,7 +482,7 @@ class NotIdenticalExpectation extends IdenticalExpectation
      */
     public function test($compare)
     {
-        return ! parent::test($compare);
+        return !parent::test($compare);
     }
 
     /**
@@ -580,7 +584,9 @@ class PatternExpectation extends SimpleExpectation
 /**
  *      @deprecated
  */
-class WantedPatternExpectation extends PatternExpectation {}
+class WantedPatternExpectation extends PatternExpectation
+{
+}
 
 /**
  *    Fail if a pattern is detected within the
@@ -608,7 +614,7 @@ class NoPatternExpectation extends PatternExpectation
      */
     public function test($compare)
     {
-        return ! parent::test($compare);
+        return !parent::test($compare);
     }
 
     /**
@@ -634,7 +640,9 @@ class NoPatternExpectation extends PatternExpectation
  *    @subpackage UnitTester
  *      @deprecated
  */
-class UnwantedPatternExpectation extends NoPatternExpectation {}
+class UnwantedPatternExpectation extends NoPatternExpectation
+{
+}
 
 /**
  *    Tests either type or class name if it's an object.
@@ -739,7 +747,7 @@ class NotAExpectation extends IsAExpectation
      */
     public function test($compare)
     {
-        return ! parent::test($compare);
+        return !parent::test($compare);
     }
 
     /**
@@ -796,7 +804,7 @@ class MethodExistsExpectation extends SimpleExpectation
     public function testMessage($compare)
     {
         $dumper = $this->_getDumper();
-        if (! is_object($compare)) {
+        if (!is_object($compare)) {
             return 'No method on non-object [' . $dumper->describeValue($compare) . ']';
         }
         $method = $this->_method;

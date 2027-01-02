@@ -49,7 +49,7 @@ uasort($aComponentItems, function (MailerComponentInterface $a, MailerComponentI
     return $b->getPriority() <=> $a->getPriority();
 });
 
-$aComponentItems = array_merge(['' => $strNone], array_map(fn(MailerComponentInterface $x) => $x->getName(), $aComponentItems));
+$aComponentItems = array_merge(['' => $strNone], array_map(fn (MailerComponentInterface $x) => $x->getName(), $aComponentItems));
 
 
 // If the settings page is a submission, deal with the form data

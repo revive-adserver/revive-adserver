@@ -256,7 +256,7 @@ class OA_Upgrade
         }
 
         // Only the names that aren't displayed properly
-        $aCheck['samples'] = array_values(array_filter($aCheck['samples'], static fn(string $name): bool => !OA_DB_Charset::isReadable($name)));
+        $aCheck['samples'] = array_values(array_filter($aCheck['samples'], static fn (string $name): bool => !OA_DB_Charset::isReadable($name)));
 
         return $aCheck;
     }
@@ -1678,7 +1678,6 @@ class OA_Upgrade
             if ($this->oDBUpgrader->init('constructive', $aPkg['schema'], $aPkg['version'], false)) {
                 if ($this->_runUpgradeSchemaPreScript($aPkg['prescript'] ?? null)) {
                     if ($this->oDBUpgrader->upgrade($this->versionInitialSchema[$aPkg['schema']])) {
-
                         // Reload settings which might have been modified during migrations
                         $this->oConfiguration->reloadSettings();
 
@@ -1695,7 +1694,6 @@ class OA_Upgrade
                 if ($this->oDBUpgrader->init('destructive', $aPkg['schema'], $aPkg['version'], true)) {
                     if ($this->_runUpgradeSchemaPreScript($aPkg['prescript'] ?? null)) {
                         if ($this->oDBUpgrader->upgrade($this->versionInitialSchema[$aPkg['schema']])) {
-
                             // Reload settings which might have been modified during migrations
                             $this->oConfiguration->reloadSettings();
 

@@ -24,7 +24,7 @@ class TextRepairerTest extends TestCase
 {
     public static function textProvider(): array
     {
-        $latin1 = static fn(string $text): string => mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
+        $latin1 = static fn (string $text): string => mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
         $object = 'a:1:{i:0;O:1:"A":1:{s:1:"b";s:4:"Ã©";}}';
 
         return [

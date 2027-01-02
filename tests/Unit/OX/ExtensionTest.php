@@ -13,9 +13,9 @@
 
 namespace RV\Tests\Unit\OX;
 
+use OX_Extension;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Extension;
 use TestEnv;
 
 require_once(LIB_PATH . '/Extension.php');

@@ -13,8 +13,8 @@
 namespace RV\Tests\Unit\RV\Admin\Twig;
 
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use RV\Admin\Twig\EnvironmentFactory;
+use RV\Tests\TestCase;
 use Twig\Environment;
 
 /**
@@ -67,7 +67,7 @@ class IconsTest extends TestCase
 
     public function testMainTabs(): void
     {
-        $forMain = fn(array $item): string => $this->twig->createTemplate(
+        $forMain = fn (array $item): string => $this->twig->createTemplate(
             "{% import 'layout/_icons.html.twig' as icons %}{{ icons.for_main(item) }}",
         )->render(['item' => $item + ['icon' => null, 'filename' => 'index.php']]);
 

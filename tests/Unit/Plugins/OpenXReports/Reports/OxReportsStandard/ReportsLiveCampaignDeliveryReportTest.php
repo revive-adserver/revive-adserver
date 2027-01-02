@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\Plugins\OpenXReports\Reports\OxReportsStandard;
 
+use OX_Component;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Component;
 
 require_once MAX_PATH . '/lib/max/Plugin.php';
 #[Group('plg')]

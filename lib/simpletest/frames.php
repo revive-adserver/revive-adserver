@@ -435,7 +435,7 @@ class SimpleFrameset
     {
         foreach ($this->_frames as $index => $frame) {
             if ($url = $frame->getUrlById($id)) {
-                if (! $url->gettarget()) {
+                if (!$url->gettarget()) {
                     $url->setTarget($this->_getPublicNameFromIndex($index));
                 }
                 return $url;
@@ -455,7 +455,7 @@ class SimpleFrameset
     {
         $tagged = [];
         foreach ($urls as $url) {
-            if (! $url->getTarget()) {
+            if (!$url->getTarget()) {
                 $url->setTarget($this->_getPublicNameFromIndex($frame));
             }
             $tagged[] = $url;

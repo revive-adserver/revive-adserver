@@ -149,7 +149,7 @@ abstract class OA_DB_Charset
         }
 
         // Null when the database is unable to convert the names to the current charset
-        $aUnreadable = array_filter($aNames ?? [], fn(string $name): bool => !self::isReadable($name));
+        $aUnreadable = array_filter($aNames ?? [], fn (string $name): bool => !self::isReadable($name));
         $result = [
             'status' => self::DATA_OK,
             'suggestion' => null,
@@ -192,7 +192,7 @@ abstract class OA_DB_Charset
         }
 
         // Undo the second encoding: normal text doesn't become valid UTF-8
-        $decoded = preg_replace_callback('/[^\x00-\x7F]/u', fn(array $aMatch): string => $aBytes[$aMatch[0]] ?? "\xFF", $text);
+        $decoded = preg_replace_callback('/[^\x00-\x7F]/u', fn (array $aMatch): string => $aBytes[$aMatch[0]] ?? "\xFF", $text);
 
         return !self::isNonAsciiUtf8($decoded);
     }

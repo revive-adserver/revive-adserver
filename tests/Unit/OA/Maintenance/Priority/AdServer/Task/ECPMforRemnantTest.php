@@ -12,14 +12,14 @@
 
 namespace RV\Tests\Unit\OA\Maintenance\Priority\AdServer\Task;
 
+use Date;
 use MAX_Dal_Admin_Data_intermediate_ad;
 use OA_Dal_Maintenance_Priority;
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use OA_Maintenance_Priority_AdServer_Task_ECPMforRemnant;
 use OA_ServiceLocator;
-use Date;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Maintenance/Priority/AdServer/Task/ECPMforRemnant.php';
 require_once MAX_PATH . '/lib/max/Dal/Admin/Data_intermediate_ad.php';
@@ -263,7 +263,7 @@ class ECPMforRemnantTest extends TestCase
         ]);
         // lets assume only two intervals are left till the end of the day
         $oEcpm->method('getTodaysRemainingOperationIntervals')->willReturn($leftOi);
-        $oEcpm->method('calculateCampaignEcpm')->willReturnCallback(fn($campaignId) => $aEcpm[$campaignId] ?? null);
+        $oEcpm->method('calculateCampaignEcpm')->willReturnCallback(fn ($campaignId) => $aEcpm[$campaignId] ?? null);
         // Impressions delivered today in eahc of campaigns
         $oEcpm->aCampaignsDeliveredImpressions = $aCampaignsDeliveredImpressions;
 
@@ -360,7 +360,7 @@ class ECPMforRemnantTest extends TestCase
             'calculateCampaignEcpm',
         ]);
         $oEcpm->method('getTodaysRemainingOperationIntervals')->willReturn(1);
-        $oEcpm->method('calculateCampaignEcpm')->willReturnCallback(fn($campaignId) => $aEcpm[$campaignId] ?? null);
+        $oEcpm->method('calculateCampaignEcpm')->willReturnCallback(fn ($campaignId) => $aEcpm[$campaignId] ?? null);
         $oEcpm->aCampaignsDeliveredImpressions = []; // nothing was delivered so far
         // precalculate the min/required impressions per ad
         $oEcpm->prepareCampaignsParameters($aCampaignsInfo);
@@ -566,7 +566,7 @@ class ECPMforRemnantTest extends TestCase
             'calculateCampaignEcpm',
         ]);
         $oEcpm->method('getTodaysRemainingOperationIntervals')->willReturn(1);
-        $oEcpm->method('calculateCampaignEcpm')->willReturnCallback(fn($campaignId) => $aEcpm[$campaignId] ?? null);
+        $oEcpm->method('calculateCampaignEcpm')->willReturnCallback(fn ($campaignId) => $aEcpm[$campaignId] ?? null);
         $oEcpm->aCampaignsDeliveredImpressions = []; // nothing was delivered so far
         // precalculate the min/required impressions per ad
         $oEcpm->aZonesAvailableImpressions = $aZonesAvailableImpressions;

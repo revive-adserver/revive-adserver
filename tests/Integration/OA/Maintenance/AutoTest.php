@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OA\Maintenance;
 
+use OA_Dal_ApplicationVariables;
+use OA_Maintenance_Auto;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Container;
 use RV\Sync;
 use RV\Tests\TestCase;
-use OA_Dal_ApplicationVariables;
-use OA_Maintenance_Auto;
 
 require_once MAX_PATH . '/lib/OA/Dal/ApplicationVariables.php';
 require_once MAX_PATH . '/lib/OA/Maintenance/Auto.php';

@@ -16,10 +16,10 @@
 
 namespace RV\Tests\Unit\Max\Plugin;
 
+use MAX_Plugin;
+use MAX_Plugin_Translation;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use MAX_Plugin_Translation;
-use MAX_Plugin;
 
 require_once(MAX_PATH . '/lib/max/Plugin/Translation.php');
 define('MAX_PLUGINTRANSLATION_TEST_DIR', MAX_PATH . '/lib/max/Plugin/tests/testdir');

@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OA\Upgrade;
 
+use DataGenerator;
+use OA_Dal;
+use OA_DB;
+use OA_Version_Controller;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Version_Controller;
-use OA_DB;
-use OA_Dal;
-use DataGenerator;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/VersionController.php';
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';

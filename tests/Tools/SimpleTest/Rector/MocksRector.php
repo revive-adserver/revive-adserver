@@ -380,7 +380,7 @@ final class MocksRector extends AbstractRector
                         if ($aArgs === null || ($aArgs !== [] && $aArgs[0]->unpack)) {
                             return null;
                         }
-                        $value = new Array_(array_map(fn(Arg $arg) => new ArrayItem($arg->value), $aArgs));
+                        $value = new Array_(array_map(fn (Arg $arg) => new ArrayItem($arg->value), $aArgs));
                         $offset = 0;
                     } else {
                         $value = $args[2]->value;
@@ -521,7 +521,7 @@ final class MocksRector extends AbstractRector
         $aItems = [];
         for ($i = 0; $i < $total; ++$i) {
             $aArgs = isset($aAtArgs[$i])
-                ? new Array_(array_map(fn(Arg $arg) => new ArrayItem($arg->value), $aAtArgs[$i]))
+                ? new Array_(array_map(fn (Arg $arg) => new ArrayItem($arg->value), $aAtArgs[$i]))
                 : $this->nodeFactory->createNull();
             $value = $aAtReturns[$i] ?? $return;
             $aItems[] = new ArrayItem(new Array_(

@@ -88,7 +88,7 @@ final class MysqlDriver extends Driver
 
     public function prepare(callable $log): void
     {
-        $this->getConverter()->copy(static fn(string $table) => $log(" * {$table}"));
+        $this->getConverter()->copy(static fn (string $table) => $log(" * {$table}"));
     }
 
     public function getApplyQuestion(): string

@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\Max\Delivery;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use InvalidArgumentException;
 
 require_once MAX_PATH . '/lib/max/Delivery/common.php';
 /**
@@ -39,7 +39,7 @@ class CommonTest extends TestCase
     public function testConvertEncodingReturnsOriginalContentOnFailure(): void
     {
         // Depending on the PHP version, UConverter may also warn about the unknown encoding
-        set_error_handler(fn(): bool => true, E_WARNING);
+        set_error_handler(fn (): bool => true, E_WARNING);
         try {
             $this->assertSame('unchanged', MAX_commonConvertEncoding('unchanged', 'invalid-encoding'));
         } finally {

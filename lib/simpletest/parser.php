@@ -9,19 +9,19 @@
 /**#@+
  * Lexer mode stack constants
  */
-if (! defined('LEXER_ENTER')) {
+if (!defined('LEXER_ENTER')) {
     define('LEXER_ENTER', 1);
 }
-if (! defined('LEXER_MATCHED')) {
+if (!defined('LEXER_MATCHED')) {
     define('LEXER_MATCHED', 2);
 }
-if (! defined('LEXER_UNMATCHED')) {
+if (!defined('LEXER_UNMATCHED')) {
     define('LEXER_UNMATCHED', 3);
 }
-if (! defined('LEXER_EXIT')) {
+if (!defined('LEXER_EXIT')) {
     define('LEXER_EXIT', 4);
 }
-if (! defined('LEXER_SPECIAL')) {
+if (!defined('LEXER_SPECIAL')) {
     define('LEXER_SPECIAL', 5);
 }
 /**#@-*/
@@ -78,7 +78,7 @@ class ParallelRegex
         if (count($this->_patterns) == 0) {
             return false;
         }
-        if (! preg_match($this->_getCompoundedRegex(), $subject, $matches)) {
+        if (!preg_match($this->_getCompoundedRegex(), $subject, $matches)) {
             $match = '';
             return false;
         }
@@ -300,13 +300,13 @@ class SimpleLexer
      */
     public function parse($raw)
     {
-        if (! isset($this->_parser)) {
+        if (!isset($this->_parser)) {
             return false;
         }
         $length = strlen($raw);
         while (is_array($parsed = $this->_reduce($raw))) {
             [$raw, $unmatched, $matched, $mode] = $parsed;
-            if (! $this->_dispatchTokens($unmatched, $matched, $mode)) {
+            if (!$this->_dispatchTokens($unmatched, $matched, $mode)) {
                 return false;
             }
             if ($raw === '') {
@@ -317,7 +317,7 @@ class SimpleLexer
             }
             $length = strlen($raw);
         }
-        if (! $parsed) {
+        if (!$parsed) {
             return false;
         }
         return $this->_invokeParser($raw, LEXER_UNMATCHED);
@@ -337,21 +337,21 @@ class SimpleLexer
      */
     public function _dispatchTokens($unmatched, $matched, $mode = false)
     {
-        if (! $this->_invokeParser($unmatched, LEXER_UNMATCHED)) {
+        if (!$this->_invokeParser($unmatched, LEXER_UNMATCHED)) {
             return false;
         }
         if (is_bool($mode)) {
             return $this->_invokeParser($matched, LEXER_MATCHED);
         }
         if ($this->_isModeEnd($mode)) {
-            if (! $this->_invokeParser($matched, LEXER_EXIT)) {
+            if (!$this->_invokeParser($matched, LEXER_EXIT)) {
                 return false;
             }
             return $this->_mode->leave();
         }
         if ($this->_isSpecialMode($mode)) {
             $this->_mode->enter($this->_decodeSpecial($mode));
-            if (! $this->_invokeParser($matched, LEXER_SPECIAL)) {
+            if (!$this->_invokeParser($matched, LEXER_SPECIAL)) {
                 return false;
             }
             return $this->_mode->leave();
@@ -628,7 +628,7 @@ class SimpleHtmlSaxParser
      */
     public function acceptEndToken($token, $event)
     {
-        if (! preg_match('/<\/(.*)>/', $token, $matches)) {
+        if (!preg_match('/<\/(.*)>/', $token, $matches)) {
             return false;
         }
         return $this->_listener->endElement(strtolower($matches[1]));
@@ -661,7 +661,9 @@ class SimpleHtmlSaxParser
      *    @param integer $event   Lexer event type.
      *    @return boolean         False if parse error.
      */
-    public function acceptEntityToken($token, $event) {}
+    public function acceptEntityToken($token, $event)
+    {
+    }
 
     /**
      *    Character data between tags regarded as
@@ -734,19 +736,25 @@ class SimpleSaxListener
      *                               are marked as true.
      *    @return boolean            False on parse error.
      */
-    public function startElement($name, $attributes) {}
+    public function startElement($name, $attributes)
+    {
+    }
 
     /**
      *    End of element event.
      *    @param string $name        Element name.
      *    @return boolean            False on parse error.
      */
-    public function endElement($name) {}
+    public function endElement($name)
+    {
+    }
 
     /**
      *    Unparsed, but relevant data.
      *    @param string $text        May include unparsed tags.
      *    @return boolean            False on parse error.
      */
-    public function addContent($text) {}
+    public function addContent($text)
+    {
+    }
 }

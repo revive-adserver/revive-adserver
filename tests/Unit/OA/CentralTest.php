@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OA;
 
+use OA_Central;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Central;
 
 require_once MAX_PATH . '/lib/OA/Central.php';
 /**

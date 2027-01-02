@@ -80,7 +80,7 @@ function MAX_javascriptEncodeString($string)
 {
     return preg_replace_callback(
         '#[\x00-\x1F\x22\x26\x27\x3C\x3E\x5C\x7F]#',
-        fn($m) => sprintf('\\x%02X', ord($m[0])),
+        fn ($m) => sprintf('\\x%02X', ord($m[0])),
         (string) $string,
     );
 }

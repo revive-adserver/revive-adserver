@@ -13,8 +13,8 @@
 namespace RV\Tests\Unit\RV\Admin\Install;
 
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use RV\Admin\Install\LicenseText;
+use RV\Tests\TestCase;
 
 /**
  * A class for testing RV\Admin\Install\LicenseText
@@ -78,7 +78,7 @@ TXT;
         $this->assertEquals(['kind' => 'heading', 'text' => 'END OF TERMS AND CONDITIONS'], end($aBlocks));
 
         // Not a word lost
-        $words = fn(string $s): array => preg_split('/\s+/', trim($s));
+        $words = fn (string $s): array => preg_split('/\s+/', trim($s));
         $this->assertEquals(
             $words(implode(' ', array_column($aBlocks, 'text'))),
             $words(file_get_contents(MAX_PATH . '/LICENSE.txt')),

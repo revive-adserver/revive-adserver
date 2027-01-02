@@ -327,7 +327,7 @@ function _getDeliveryCappingModel($aText, $aCappedObject, $type = null, $aExtraD
     global $time, $cap, $session_capping;
 
     $suffix = is_null($type) ? null : strtolower($type);
-    $read = fn(array $o, string $plain, string $typed) => $o[null === $suffix ? $plain : $typed . $suffix] ?? 0;
+    $read = fn (array $o, string $plain, string $typed) => $o[null === $suffix ? $plain : $typed . $suffix] ?? 0;
 
     $time ??= _getTimeFromSec($read($aCappedObject, 'block', 'block_'));
     $cap ??= $read($aCappedObject, 'capping', 'cap_');
@@ -352,7 +352,7 @@ function _getDeliveryCappingModel($aText, $aCappedObject, $type = null, $aExtraD
     if (!empty($aExtraDisplay['aText']) && !empty($aExtraDisplay['aCappedObject'])) {
         $o = $aExtraDisplay['aCappedObject'];
         $extraType = empty($aExtraDisplay['type']) ? null : strtolower($aExtraDisplay['type']);
-        $extraRead = fn(string $plain, string $typed) => $o[null === $extraType ? $plain : $typed . $extraType] ?? 0;
+        $extraRead = fn (string $plain, string $typed) => $o[null === $extraType ? $plain : $typed . $extraType] ?? 0;
         $extra = [
             'title' => trim(($aExtraDisplay['title'] ?? '') . ' ' . $aText['title']),
             'link' => $aExtraDisplay['titleLink'] ?? null,

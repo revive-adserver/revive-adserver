@@ -12,11 +12,11 @@
 
 namespace RV\Tests\Unit\OA\Upgrade;
 
+use Language_Loader;
+use OA_Environment_Manager;
+use OX_Admin_UI_Install_SystemCheckModelBuilder;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Environment_Manager;
-use Language_Loader;
-use OX_Admin_UI_Install_SystemCheckModelBuilder;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/EnvironmentManager.php';
 /**

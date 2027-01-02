@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OX\Extension\deliveryLog;
 
+use OX_Extension_DeliveryLog_Setup;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Extension_DeliveryLog_Setup;
 
 require_once MAX_PATH . '/lib/max/Plugin.php';
 require_once LIB_PATH . '/Extension/deliveryLog/Setup.php';
@@ -54,7 +54,7 @@ class SetupTest extends TestCase
             'extension1:group1:component3' => new PluginTestComponent3(),
         ];
         $oSetup->method('_factoryComponentById')->willReturnCallback(
-            fn($componentId) => $aFactoryComponents[$componentId] ?? null,
+            fn ($componentId) => $aFactoryComponents[$componentId] ?? null,
         );
         $aDependencies = $oSetup->getComponentsDependencies(
             [
@@ -103,7 +103,7 @@ class SetupTest extends TestCase
             'extension1:group1:component2' => $testDataDir . 'logFoo.delivery.php',
         ];
         $oSetup->method('getFilePathToPlugin')->willReturnCallback(
-            fn($extensionType, $group, $component) => $aPluginFiles["{$extensionType}:{$group}:{$component}"] ?? null,
+            fn ($extensionType, $group, $component) => $aPluginFiles["{$extensionType}:{$group}:{$component}"] ?? null,
         );
 
         $aHooks = [
@@ -138,7 +138,7 @@ class SetupTest extends TestCase
             'extension1:group1:component3' => new PluginTestComponent3(),
         ];
         $oSetup->method('_factoryComponentById')->willReturnCallback(
-            fn($componentId) => $aFactoryComponents[$componentId] ?? null,
+            fn ($componentId) => $aFactoryComponents[$componentId] ?? null,
         );
 
         $ret = $oSetup->installComponents('boo', ['boo']);

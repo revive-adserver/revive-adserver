@@ -13,8 +13,8 @@
 namespace RV\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use RuntimeException;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/init-parse.php';
 #[Group('lib')]

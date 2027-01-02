@@ -157,7 +157,6 @@ class Condense
 
     private function countBefore(string $table, \DateTimeImmutable $startDate, \DateTimeImmutable $endDate): int
     {
-
         $start = $this->oDbh->quote($startDate->format("Y-m-d"));
         $end = $this->oDbh->quote($endDate->format("Y-m-d"));
 

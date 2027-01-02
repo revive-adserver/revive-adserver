@@ -12,15 +12,15 @@
 
 namespace RV\Tests\Integration\OX\Maintenance\Statistics\Task;
 
+use Date;
+use OA_DB;
+use OA_DB_Table_Core;
+use OA_ServiceLocator;
+use OX_Maintenance_Statistics;
+use OX_Maintenance_Statistics_Task_LogCompletion;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Maintenance_Statistics_Task_LogCompletion;
 use TestEnv;
-use OA_DB_Table_Core;
-use OA_DB;
-use OA_ServiceLocator;
-use Date;
-use OX_Maintenance_Statistics;
 
 require_once LIB_PATH . '/Maintenance/Statistics.php';
 require_once LIB_PATH . '/Maintenance/Statistics/Task/LogCompletion.php';

@@ -34,7 +34,7 @@ $respond = static function (int $code, array $result): never {
     echo json_encode($result, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 };
-$refuse = static fn(int $code, string $status, string $id = ''): never => $respond($code, [
+$refuse = static fn (int $code, string $status, string $id = ''): never => $respond($code, [
     'id' => $id,
     'ok' => false,
     'status' => $status,

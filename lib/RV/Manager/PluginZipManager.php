@@ -36,7 +36,9 @@ final readonly class PluginZipManager
      * @param int $mode The permissions of the extracted files and folders,
      *                  whatever the umask is
      */
-    public function __construct(private int $mode = 0777) {}
+    public function __construct(private int $mode = 0777)
+    {
+    }
 
     /**
      * The entries of a zip file.

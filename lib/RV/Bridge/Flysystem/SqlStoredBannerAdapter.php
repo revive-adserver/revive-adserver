@@ -31,7 +31,9 @@ require_once 'DB/DataObject/Cast.php';
 
 class SqlStoredBannerAdapter implements FilesystemAdapter
 {
-    public function __construct(private readonly ?array $auditAccountIds = null) {}
+    public function __construct(private readonly ?array $auditAccountIds = null)
+    {
+    }
 
     /**
      * Returns a filename suitable for duplication or to avoid overwriting an existing file.

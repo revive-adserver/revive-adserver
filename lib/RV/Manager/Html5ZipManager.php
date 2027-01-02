@@ -13,8 +13,8 @@
 namespace RV\Manager;
 
 use League\Flysystem\Filesystem;
-use League\Flysystem\ZipArchive\ZipArchiveAdapter;
 use League\Flysystem\ZipArchive\FilesystemZipArchiveProvider;
+use League\Flysystem\ZipArchive\ZipArchiveAdapter;
 use RV\Parser\Html5ParserInterface;
 
 class Html5ZipManager

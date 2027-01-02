@@ -47,7 +47,7 @@ $action = MAX_getValue('action');
 // Only accept positive integer IDs as keys
 $aCurrent = array_filter(
     (array) MAX_getValue('includebanner', []),
-    fn($id) => is_int($id) && $id > 0,
+    fn ($id) => is_int($id) && $id > 0,
     ARRAY_FILTER_USE_KEY,
 );
 $hideInactive = MAX_getStoredValue('hideinactive', ($pref['ui_hide_inactive'] == true), null, true);

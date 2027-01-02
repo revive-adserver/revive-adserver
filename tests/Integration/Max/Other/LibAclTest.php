@@ -12,15 +12,15 @@
 
 namespace RV\Tests\Integration\Max\Other;
 
+use DataGenerator;
 use Language_Loader;
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\DalTestCase;
+use OA;
+use OA_Dal;
 use OA_DB;
 use OX_PluginManager;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\DalTestCase;
 use TestEnv;
-use DataGenerator;
-use OA_Dal;
-use OA;
 
 require_once MAX_PATH . '/lib/OA/Dal.php';
 require_once MAX_PATH . '/lib/max/other/lib-acl.inc.php';

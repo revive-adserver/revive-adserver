@@ -187,9 +187,9 @@ if ($zone) {
  * from (rv-admin.js, data-rv-opener).
  */
 $token = phpAds_SessionGetToken();
-$action = static fn(string $label, string $icon, string $url, ?string $confirm = null): array => ['label' => $label, 'icon' => $icon, 'url' => $url, 'confirm' => $confirm];
+$action = static fn (string $label, string $icon, string $url, ?string $confirm = null): array => ['label' => $label, 'icon' => $icon, 'url' => $url, 'confirm' => $confirm];
 
-$clientRow = static fn(array $c): array => [
+$clientRow = static fn (array $c): array => [
     'level' => 0, 'icon' => 'advertiser', 'id' => $c['clientid'], 'name' => $c['clientname'],
     'url' => "advertiser-edit.php?clientid={$c['clientid']}",
     'actions' => [
@@ -198,7 +198,7 @@ $clientRow = static fn(array $c): array => [
         $action($GLOBALS['strDelete'], 'trash', "advertiser-delete.php?token={$token}&clientid={$c['clientid']}", $GLOBALS['strConfirmDeleteClient']),
     ],
 ];
-$campaignRow = static fn(array $m, int $clientId, int $level): array => [
+$campaignRow = static fn (array $m, int $clientId, int $level): array => [
     'level' => $level, 'icon' => 'campaign', 'id' => $m['campaignid'], 'name' => $m['campaignname'],
     'url' => "campaign-edit.php?clientid={$clientId}&campaignid={$m['campaignid']}",
     'actions' => [
@@ -207,7 +207,7 @@ $campaignRow = static fn(array $m, int $clientId, int $level): array => [
         $action($GLOBALS['strDelete'], 'trash', "campaign-delete.php?token={$token}&clientid={$clientId}&campaignid={$m['campaignid']}", $GLOBALS['strConfirmDeleteCampaign']),
     ],
 ];
-$bannerRow = static fn(array $b, int $clientId, int $level): array => [
+$bannerRow = static fn (array $b, int $clientId, int $level): array => [
     'level' => $level, 'icon' => 'banner', 'id' => $b['bannerid'], 'name' => $b['name'],
     'url' => "banner-edit.php?clientid={$clientId}&campaignid={$b['campaignid']}&bannerid={$b['bannerid']}",
     'actions' => [
@@ -216,7 +216,7 @@ $bannerRow = static fn(array $b, int $clientId, int $level): array => [
         $action($GLOBALS['strDelete'], 'trash', "banner-delete.php?token={$token}&clientid={$clientId}&campaignid={$b['campaignid']}&bannerid={$b['bannerid']}", $GLOBALS['strConfirmDeleteBanner']),
     ],
 ];
-$affiliateRow = static fn(array $a): array => [
+$affiliateRow = static fn (array $a): array => [
     'level' => 0, 'icon' => 'website', 'id' => $a['affiliateid'], 'name' => $a['name'],
     'url' => "affiliate-edit.php?affiliateid={$a['affiliateid']}",
     'actions' => [
@@ -225,7 +225,7 @@ $affiliateRow = static fn(array $a): array => [
         $action($GLOBALS['strDelete'], 'trash', "affiliate-delete.php?token={$token}&affiliateid={$a['affiliateid']}", $GLOBALS['strConfirmDeleteAffiliate']),
     ],
 ];
-$zoneRow = static fn(array $z, int $level): array => [
+$zoneRow = static fn (array $z, int $level): array => [
     'level' => $level, 'icon' => 'zone', 'id' => $z['zoneid'], 'name' => $z['zonename'],
     'problem' => ZoneTypes::getProblem($z),
     'url' => "zone-edit.php?affiliateid={$z['affiliateid']}&zoneid={$z['zoneid']}",

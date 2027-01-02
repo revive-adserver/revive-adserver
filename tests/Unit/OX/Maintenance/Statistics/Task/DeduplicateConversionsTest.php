@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Unit\OX\Maintenance\Statistics\Task;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use OX_Maintenance_Statistics_Task_DeDuplicateConversions;
+use Date;
 use OA_ServiceLocator;
 use OX_Maintenance_Statistics;
-use Date;
+use OX_Maintenance_Statistics_Task_DeDuplicateConversions;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 use TestEnv;
 
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';

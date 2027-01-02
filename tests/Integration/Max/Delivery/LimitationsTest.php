@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Integration\Max\Delivery;
 
+use Language_Loader;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use Language_Loader;
 use TestEnv;
 
 require_once MAX_PATH . '/lib/max/Delivery/common.php';

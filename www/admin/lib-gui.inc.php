@@ -36,7 +36,9 @@ define("phpAds_PasswordRecovery", -2);
 define("phpAds_UIDisabled", -3);
 
 
-function phpAds_PageContext($name, $link, $selected) {}
+function phpAds_PageContext($name, $link, $selected)
+{
+}
 
 /*-------------------------------------------------------*/
 /* Add shortcuts to left menubar                         */

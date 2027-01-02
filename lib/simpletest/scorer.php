@@ -43,7 +43,7 @@ class SimpleScorer
      */
     public function shouldInvoke($test_case_name, $method)
     {
-        return ! $this->_is_dry_run;
+        return !$this->_is_dry_run;
     }
 
     /**
@@ -73,37 +73,49 @@ class SimpleScorer
      *    @param string $test_name     Name of test or other label.
      *    @param integer $size         Number of test cases starting.
      */
-    public function paintGroupStart($test_name, $size) {}
+    public function paintGroupStart($test_name, $size)
+    {
+    }
 
     /**
      *    Paints the end of a group test.
      *    @param string $test_name     Name of test or other label.
      */
-    public function paintGroupEnd($test_name) {}
+    public function paintGroupEnd($test_name)
+    {
+    }
 
     /**
      *    Paints the start of a test case.
      *    @param string $test_name     Name of test or other label.
      */
-    public function paintCaseStart($test_name) {}
+    public function paintCaseStart($test_name)
+    {
+    }
 
     /**
      *    Paints the end of a test case.
      *    @param string $test_name     Name of test or other label.
      */
-    public function paintCaseEnd($test_name) {}
+    public function paintCaseEnd($test_name)
+    {
+    }
 
     /**
      *    Paints the start of a test method.
      *    @param string $test_name     Name of test or other label.
      */
-    public function paintMethodStart($test_name) {}
+    public function paintMethodStart($test_name)
+    {
+    }
 
     /**
      *    Paints the end of a test method.
      *    @param string $test_name     Name of test or other label.
      */
-    public function paintMethodEnd($test_name) {}
+    public function paintMethodEnd($test_name)
+    {
+    }
 
     /**
      *    Increments the pass count.
@@ -146,7 +158,9 @@ class SimpleScorer
      *    Prints the message for skipping tests.
      *    @param string $message    Text of skip condition.
      */
-    public function paintSkip($message) {}
+    public function paintSkip($message)
+    {
+    }
 
     /**
      *    Accessor for the number of passes so far.
@@ -180,21 +194,27 @@ class SimpleScorer
      *    Paints a simple supplementary message.
      *    @param string $message        Text to display.
      */
-    public function paintMessage($message) {}
+    public function paintMessage($message)
+    {
+    }
 
     /**
      *    Paints a formatted ASCII message such as a
      *    variable dump.
      *    @param string $message        Text to display.
      */
-    public function paintFormattedMessage($message) {}
+    public function paintFormattedMessage($message)
+    {
+    }
 
     /**
      *    By default just ignores user generated events.
      *    @param string $type        Event type as text.
      *    @param mixed $payload      Message or object.
      */
-    public function paintSignal($type, $payload) {}
+    public function paintSignal($type, $payload)
+    {
+    }
 }
 
 /**
@@ -307,14 +327,18 @@ class SimpleReporter extends SimpleScorer
      *                                 to start.
      *    @abstract
      */
-    public function paintHeader($test_name) {}
+    public function paintHeader($test_name)
+    {
+    }
 
     /**
      *    Paints the test document footer.
      *    @param string $test_name        The top level test.
      *    @abstract
      */
-    public function paintFooter($test_name) {}
+    public function paintFooter($test_name)
+    {
+    }
 
     /**
      *    Accessor for internal test stack. For
@@ -605,7 +629,7 @@ class MultipleReporter
     public function getStatus()
     {
         for ($i = 0; $i < count($this->_reporters); $i++) {
-            if (! $this->_reporters[$i]->getStatus()) {
+            if (!$this->_reporters[$i]->getStatus()) {
                 return false;
             }
         }
@@ -621,7 +645,7 @@ class MultipleReporter
     public function shouldInvoke($test_case_name, $method)
     {
         for ($i = 0; $i < count($this->_reporters); $i++) {
-            if (! $this->_reporters[$i]->shouldInvoke($test_case_name, $method)) {
+            if (!$this->_reporters[$i]->shouldInvoke($test_case_name, $method)) {
                 return false;
             }
         }

@@ -13,17 +13,17 @@
 namespace RV\Tests\Unit\RV\Admin\UI;
 
 use Language_Loader;
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
-use ReflectionClass;
-use OA_Admin_UI;
 use MAX;
+use OA_Admin_UI;
 use OX;
-use ReflectionMethod;
+use PHPUnit\Framework\Attributes\Group;
+use ReflectionClass;
 use ReflectionClassConstant;
+use ReflectionMethod;
 use ReflectionProperty;
 use RV\Admin\Template;
 use RV\Admin\UI\Layout;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Admin/UI.php';
 require_once MAX_PATH . '/lib/max/language/Loader.php';
@@ -152,7 +152,7 @@ class LayoutTest extends TestCase
 
     public function testSmallScreenMenu(): void
     {
-        $tab = fn(string $id, bool $selected): array => ['id' => $id, 'icon' => null, 'title' => "tab-{$id}", 'filename' => "{$id}.php", 'selected' => $selected];
+        $tab = fn (string $id, bool $selected): array => ['id' => $id, 'icon' => null, 'title' => "tab-{$id}", 'filename' => "{$id}.php", 'selected' => $selected];
         $page = ['icon' => null, 'title' => 'page-1', 'filename' => 'page-1.php', 'first' => true, 'selected' => true];
         $nav = ['user' => [], 'left_sub' => [], 'section' => []];
 

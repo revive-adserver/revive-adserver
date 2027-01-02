@@ -17,7 +17,9 @@ use OA_Admin_UI_UserAccess;
 require_once MAX_PATH . '/lib/OA/Admin/UI/UserAccess.php';
 class UserAccessTestController extends OA_Admin_UI_UserAccess
 {
-    public function display() {}
+    public function display()
+    {
+    }
 
     public function getRedirectUrl(): never
     {

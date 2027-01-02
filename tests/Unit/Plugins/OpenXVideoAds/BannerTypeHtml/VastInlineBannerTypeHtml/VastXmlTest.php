@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\Plugins\OpenXVideoAds\BannerTypeHtml\VastInlineBannerTypeHtml;
 
+use DOMDocument;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use DOMDocument;
 
 require_once MAX_PATH . '/plugins_repo/openXVideoAds/plugins/bannerTypeHtml/vastInlineBannerTypeHtml/commonDelivery.php';
 #[Group('plg')]

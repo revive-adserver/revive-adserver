@@ -64,7 +64,9 @@ abstract class Plugins_DeliveryLimitations extends OX_Component
      *
      * DO NOT DELETE OTHERWISE THE PLUGIN UPGRADE WILL FAIL!
      */
-    final public function Plugins_DeliveryLimitations() {}
+    final public function Plugins_DeliveryLimitations()
+    {
+    }
 
     /**
      * Initialise this plugin

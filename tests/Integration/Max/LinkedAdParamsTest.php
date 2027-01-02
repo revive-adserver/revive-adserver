@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\Max;
 
+use Admin_DA;
+use DataGenerator;
+use OA_Dal;
+use PEAR;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OA_Dal;
-use DataGenerator;
-use Admin_DA;
-use PEAR;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/max/Admin_DA.php';
@@ -77,7 +77,7 @@ class LinkedAdParamsTest extends TestCase
             $this->assertEquals([], Admin_DA::getAds($params + ['placement_id' => $campaigns[1][1]->campaignid]));
             $this->assertTrue(isset(Admin_DA::getPlacements($params + ['advertiser_id' => $campaigns[0][0]->clientid])[$campaigns[0][1]->campaignid]), 'Own-agency campaigns remain selectable');
             $ads = Admin_DA::getAds($params + ['placement_id' => $campaigns[0][1]->campaignid]);
-            $expected = array_map(static fn($j) => $bannerIds[0][$j], $allowed);
+            $expected = array_map(static fn ($j) => $bannerIds[0][$j], $allowed);
             $actual = array_keys($ads);
             sort($actual);
             sort($expected);

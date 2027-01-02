@@ -12,9 +12,9 @@
 
 namespace RV\Tests\Unit\OX\Extension\deliveryLog;
 
+use OX_Extension_DeliveryLog_BucketProcessingStrategyFactory;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Extension_DeliveryLog_BucketProcessingStrategyFactory;
 use TestEnv;
 
 require_once LIB_PATH . '/Extension/deliveryLog/BucketProcessingStrategyFactory.php';

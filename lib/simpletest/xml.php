@@ -263,7 +263,7 @@ class XmlReporter extends SimpleReporter
      */
     public function paintHeader($test_name)
     {
-        if (! SimpleReporter::inCli()) {
+        if (!SimpleReporter::inCli()) {
             header('Content-type: text/xml');
         }
         print "<?xml version=\"1.0\" encoding=\"UTF-8\"";
@@ -504,7 +504,7 @@ class SimpleTestXmlParser
      */
     public function parse($chunk)
     {
-        if (! xml_parse($this->_expat, $chunk)) {
+        if (!xml_parse($this->_expat, $chunk)) {
             trigger_error('XML parse error with ' .
                     xml_error_string(xml_get_error_code($this->_expat)));
             return false;
@@ -651,5 +651,7 @@ class SimpleTestXmlParser
      *    @param string $default     Text of default content.
      *    @access protected
      */
-    public function _default($expat, $default) {}
+    public function _default($expat, $default)
+    {
+    }
 }

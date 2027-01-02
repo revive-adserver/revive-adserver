@@ -16,4 +16,6 @@ require_once(LIB_PATH . '/Extension/ExtensionDelivery.php');
  * @package    OpenXExtension
  * @subpackage DeliveryLimitations
  */
-class OX_Extension_deliveryLimitations extends OX_Extension_Delivery {}
+class OX_Extension_deliveryLimitations extends OX_Extension_Delivery
+{
+}

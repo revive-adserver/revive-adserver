@@ -12,25 +12,25 @@
 
 namespace RV\Tests\Integration\OA\Upgrade;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
+use DataGenerator;
 use Language_Loader;
-use OA_Upgrade;
+use OA_Dal;
+use OA_Dal_ApplicationVariables;
+use OA_DB;
+use OA_DB_Charset;
+use OA_DB_Upgrade;
 use OA_DB_UpgradeAuditor;
+use OA_Preferences;
+use OA_Upgrade;
 use OA_UpgradeAuditor;
 use OA_UpgradeLogger;
 use OA_UpgradePackageParser;
 use OA_Version_Controller;
-use OA_DB_Upgrade;
-use OA_Dal_ApplicationVariables;
-use OA_DB_Charset;
-use stdClass;
-use OA_DB;
-use OA_Dal;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionMethod;
 use RV\Manager\PasswordManager;
-use OA_Preferences;
-use DataGenerator;
+use RV\Tests\TestCase;
+use stdClass;
 
 require_once MAX_PATH . '/lib/OA/Upgrade/Upgrade.php';
 require_once MAX_PATH . '/lib/OA/Upgrade/VersionController.php';
@@ -935,7 +935,6 @@ class UpgradeTest extends TestCase
 
             $aAdminPreferences = OA_Preferences::loadAdminAccountPreferences(true);
             $this->assertEquals($aExpected, $aAdminPreferences);
-
         } finally {
             // Truncate the tables even when an assertion fails, for the next tests
             DataGenerator::cleanUp(['account_preference_assoc', 'preferences',

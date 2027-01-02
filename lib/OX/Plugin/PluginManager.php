@@ -1081,7 +1081,7 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
                     return true;
                 }
 
-                $aDecompressedFiles = array_map(fn($info) => $info['filename'], array_filter($result, fn($info) => empty($info['folder'])));
+                $aDecompressedFiles = array_map(fn ($info) => $info['filename'], array_filter($result, fn ($info) => empty($info['folder'])));
 
                 foreach (array_diff($aOldFileList, $aDecompressedFiles) as $deletedFile) {
                     @unlink($deletedFile);
@@ -1293,7 +1293,7 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
         }
         // are there any files in the zip that are not declared in the definitions?
         // but please ignore lang files
-        $aDiffStored = array_filter(array_diff($aFilesStored, $aFilesExpected), fn($file) => !preg_match('#^/plugins/etc/[^/]+/_lang/(?:po/)?[a-z][a-z](?:_[A-Z][A-Z])?\.(?:mo|pot?)$#D', $file));
+        $aDiffStored = array_filter(array_diff($aFilesStored, $aFilesExpected), fn ($file) => !preg_match('#^/plugins/etc/[^/]+/_lang/(?:po/)?[a-z][a-z](?:_[A-Z][A-Z])?\.(?:mo|pot?)$#D', $file));
         if ($aDiffStored !== []) {
             $this->_logError(count($aDiffStored) . ' unexpected files found');
             foreach ($aDiffStored as &$file) {
@@ -1315,7 +1315,7 @@ class OX_PluginManager extends OX_Plugin_ComponentGroupManager
     private function _removeEmptyFolders(string $folder): void
     {
         $aKeep = array_map(
-            fn(string $path): string => $this->basePath . rtrim($path, '/'),
+            fn (string $path): string => $this->basePath . rtrim($path, '/'),
             [$this->pathPackages, $this->pathPlugins, $this->pathPluginsAdmin],
         );
 

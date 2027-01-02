@@ -26,7 +26,8 @@ final readonly class CoreZoneType implements ZoneTypeInterface
     public function __construct(
         private int $delivery,
         private string $nameKey,
-    ) {}
+    ) {
+    }
 
     public function getTypeId(): string
     {

@@ -12,12 +12,12 @@
 
 namespace RV\Tests\Integration\OA\Maintenance;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use DataGenerator;
 use Date;
 use OA_Dal;
 use OA_Maintenance_Regenerate;
+use PHPUnit\Framework\Attributes\Group;
+use RV\Tests\TestCase;
 
 require_once MAX_PATH . '/lib/OA/Dal/DataGenerator.php';
 require_once MAX_PATH . '/lib/OA/Maintenance/Regenerate.php';

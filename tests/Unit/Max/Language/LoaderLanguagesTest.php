@@ -12,10 +12,10 @@
 
 namespace RV\Tests\Unit\Max\Language;
 
-use PHPUnit\Framework\Attributes\Group;
-use RV\Tests\TestCase;
 use Language_Loader;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionProperty;
+use RV\Tests\TestCase;
 
 require_once(MAX_PATH . '/lib/max/language/Loader.php');
 #[Group('util')]
@@ -30,7 +30,7 @@ class LoaderLanguagesTest extends TestCase
         // The tests load other languages: the strings, the loader's cache
         // and the settings are restored for the tests that follow
         $this->aGlobals = [
-            'strings' => array_filter($GLOBALS, fn($key): bool => str_starts_with($key, 'str'), ARRAY_FILTER_USE_KEY),
+            'strings' => array_filter($GLOBALS, fn ($key): bool => str_starts_with($key, 'str'), ARRAY_FILTER_USE_KEY),
             'PREF' => $GLOBALS['_MAX']['PREF'] ?? null,
             'CONF' => $GLOBALS['_MAX']['CONF'],
         ];

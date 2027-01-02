@@ -13,9 +13,9 @@
 namespace RV\Tests\Integration\OX\Maintenance\Statistics\Task;
 
 use Language_Loader;
+use OX_Maintenance_Statistics_Task_MigrateBucketData;
 use PHPUnit\Framework\Attributes\Group;
 use RV\Tests\TestCase;
-use OX_Maintenance_Statistics_Task_MigrateBucketData;
 use TestEnv;
 
 require_once MAX_PATH . '/lib/OA/ServiceLocator.php';

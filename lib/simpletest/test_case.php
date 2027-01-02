@@ -21,7 +21,7 @@ require_once(__DIR__ . '/exceptions.php');
 
 require_once(__DIR__ . '/reflection_php8.php');
 
-if (! defined('SIMPLE_TEST')) {
+if (!defined('SIMPLE_TEST')) {
     /** @ignore */
     define('SIMPLE_TEST', __DIR__ . DIRECTORY_SEPARATOR);
 }
@@ -68,7 +68,9 @@ class SimpleTestCase
      *    method you place skipIf() and skipUnless() calls to
      *    set the skipping state.
      */
-    public function skip() {}
+    public function skip()
+    {
+    }
 
     /**
      *    Will issue a message to the reporter and tell the test
@@ -78,7 +80,7 @@ class SimpleTestCase
      */
     public function skipIf($should_skip, $message = '%s')
     {
-        if ($should_skip && ! $this->_should_skip) {
+        if ($should_skip && !$this->_should_skip) {
             $this->_should_skip = true;
             $message = sprintf($message, 'Skipping [' . static::class . ']');
             $this->_reporter->paintSkip($message . $this->getAssertionLine());
@@ -93,7 +95,7 @@ class SimpleTestCase
      */
     public function skipUnless($shouldnt_skip, $message = false)
     {
-        $this->skipIf(! $shouldnt_skip, $message);
+        $this->skipIf(!$shouldnt_skip, $message);
     }
 
     /**
@@ -124,7 +126,7 @@ class SimpleTestCase
         $this->_reporter = $reporter;
         $reporter->paintCaseStart($this->getLabel());
         $this->skip();
-        if (! $this->_should_skip && $this->runClassHook('setUpBeforeClass')) {
+        if (!$this->_should_skip && $this->runClassHook('setUpBeforeClass')) {
             foreach ($this->getTests() as $method) {
                 if ($reporter->shouldInvoke($this->getLabel(), $method)) {
                     $invoker = $this->_reporter->createInvoker($this->createInvoker());
@@ -169,7 +171,7 @@ class SimpleTestCase
     public function _isTest($method)
     {
         if (strtolower(substr($method, 0, 4)) == 'test') {
-            return ! SimpleTestCompatibility::isA($this, strtolower($method));
+            return !SimpleTestCompatibility::isA($this, strtolower($method));
         }
         return false;
     }
@@ -205,27 +207,35 @@ class SimpleTestCase
      *    test method runs. To be overridden in actual user
      *    test cases.
      */
-    public static function setUpBeforeClass(): void {}
+    public static function setUpBeforeClass(): void
+    {
+    }
 
     /**
      *    Clears the fixtures set in setUpBeforeClass(), once
      *    after the last test method has run. To be overridden
      *    in actual user test cases.
      */
-    public static function tearDownAfterClass(): void {}
+    public static function tearDownAfterClass(): void
+    {
+    }
 
     /**
      *    Sets up unit test wide variables at the start
      *    of each test method. To be overridden in
      *    actual user test cases.
      */
-    public function setUp() {}
+    public function setUp()
+    {
+    }
 
     /**
      *    Clears the data set in the setUp() method call.
      *    To be overridden by the user in actual user test cases.
      */
-    public function tearDown() {}
+    public function tearDown()
+    {
+    }
 
     /**
      *    Announces the end of the test. Includes private clean up.
@@ -254,7 +264,7 @@ class SimpleTestCase
      */
     public function pass($message = "Pass")
     {
-        if (! isset($this->_reporter)) {
+        if (!isset($this->_reporter)) {
             trigger_error('Can only make assertions within test methods');
         }
         $this->_reporter->paintPass(
@@ -269,7 +279,7 @@ class SimpleTestCase
      */
     public function fail($message = "Fail")
     {
-        if (! isset($this->_reporter)) {
+        if (!isset($this->_reporter)) {
             trigger_error('Can only make assertions within test methods');
         }
         $this->_reporter->paintFail(
@@ -288,7 +298,7 @@ class SimpleTestCase
      */
     public function error($severity, $message, $file, $line)
     {
-        if (! isset($this->_reporter)) {
+        if (!isset($this->_reporter)) {
             trigger_error('Can only make assertions within test methods');
         }
         $this->_reporter->paintError(
@@ -311,7 +321,7 @@ class SimpleTestCase
      */
     public function signal($type, &$payload)
     {
-        if (! isset($this->_reporter)) {
+        if (!isset($this->_reporter)) {
             trigger_error('Can only make assertions within test methods');
         }
         $this->_reporter->paintSignal($type, $payload);
@@ -572,7 +582,7 @@ class TestSuite
         SimpleTest::ignoreParentsIfIgnored($classes);
         $group = new TestSuite($title);
         foreach ($classes as $class) {
-            if (! SimpleTest::isIgnored($class)) {
+            if (!SimpleTest::isIgnored($class)) {
                 $group->addTestClass($class);
             }
         }
@@ -657,7 +667,9 @@ class TestSuite
 /**
  *    @deprecated
  */
-class GroupTest extends TestSuite {}
+class GroupTest extends TestSuite
+{
+}
 
 /**
  *    This is a failing group test for when a test suite hasn't
@@ -716,4 +728,6 @@ class BadTestSuite
 /**
  *    @deprecated
  */
-class BadGroupTest extends BadTestSuite {}
+class BadGroupTest extends BadTestSuite
+{
+}
