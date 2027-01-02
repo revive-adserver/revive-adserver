@@ -956,7 +956,8 @@ class DB_DataObjectCommon extends DB_DataObject
         }
         $this->_database_dsn_md5 = md5(OA_DB::getDsn());
         $GLOBALS['_DB_DATAOBJECT']['CONNECTIONS'][$this->_database_dsn_md5] = &$dbh;
-        $GLOBALS['_DB_DATAOBJECT']['CONFIG']['quote_identifiers'] = ($dbh->options['quote_identifier']);
+        // Always needed on PostgreSQL, and on MySQL 8 for columns like "window" and "rank", which are reserved words there
+        $GLOBALS['_DB_DATAOBJECT']['CONFIG']['quote_identifiers'] = true;
 
         $this->_database = $dbh->getDatabase();
 

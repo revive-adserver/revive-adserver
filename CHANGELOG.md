@@ -74,6 +74,7 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Tables added by upgrades and plugins use the same charset and collation as the existing ones ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
 - The delivery engine now applies the configured charset on PostgreSQL ([#1888](https://github.com/revive-adserver/revive-adserver/issues/1888))
 - Recovering a failed upgrade now works on MySQL 8, and the upgrade history no longer shows the successful ones as failed there. What is already in the history is not corrected ([#1893](https://github.com/revive-adserver/revive-adserver/issues/1893))
+- DataObjects now quote the column names on MySQL too, as they already did on PostgreSQL: names that are reserved words on MySQL 8, like `window` and `rank`, no longer cause errors ([#1893](https://github.com/revive-adserver/revive-adserver/issues/1893))
 
 ## [6.1.2]
 
