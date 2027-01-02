@@ -80,12 +80,6 @@ $GLOBALS['strSecurityReadMore'] = "اضغط هنا لمعرفة المزيد ع�
 
 // Encoding
 $GLOBALS['strEncoding'] = "الترميز";
-$GLOBALS['strEncodingExplaination'] = "يخزّن {$PRODUCT_NAME} الآن جميع البيانات في قاعدة البيانات بترميز UTF-8.<br />
-وقد حُوِّلت بياناتك تلقائيًا إلى هذا الترميز حيثما أمكن.<br />
-إذا وجدت بعد الترقية أحرفًا تالفة وكنت تعرف الترميز المستخدم، فيمكنك استخدام هذه الأداة لتحويل البيانات من ذلك الترميز إلى UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "التحويل من هذا الترميز:";
-$GLOBALS['strEncodingConvertTest'] = "تجربة التحويل";
-$GLOBALS['strConvertThese'] = "ستتغير البيانات التالية إذا تابعت";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "يتم البحث عن تحديثات، الرجاء الإنتظار...";

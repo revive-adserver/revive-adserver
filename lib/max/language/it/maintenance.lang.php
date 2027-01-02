@@ -77,11 +77,6 @@ $GLOBALS['strSecurityReadMore'] = "Clicca qui per trovare maggiori informazioni 
 
 // Encoding
 $GLOBALS['strEncoding'] = "Codifica";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} adesso salva nella base dati utilizzando la codifica UTF8.<br />Quando possibile, i tuoi dati sono convertiti automaticamente.<br />Se dopo l'aggiornamento troverai qualche carattere incorretto e sai quale codifica è stata usata in pecedenza, puoi usare questo strumento per codificare i dati in UTF8";
-$GLOBALS['strEncodingConvertFrom'] = "Converti da questa codifica:";
-$GLOBALS['strEncodingConvertTest'] = "Prova la conversione";
-$GLOBALS['strEncodingNothingToConvert'] = "Nessun dato cambierebbe: non c'è nulla da convertire da questa codifica.";
-$GLOBALS['strConvertThese'] = "Se continui, i seguenti dati saranno cambiati";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Ricerca aggiornamenti in corso. Attendere prego...";

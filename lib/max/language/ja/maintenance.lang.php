@@ -64,10 +64,6 @@ $GLOBALS['strStorageExplaination'] = "	バナー用の画像は、データベ�
 
 // Encoding
 $GLOBALS['strEncoding'] = "エンコード形式";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME}  は全てのデータをUTF-8形式でデータベースに保存します。<br />可能な限り、使用者の入力内容はUTF-8に変換されます。<br />もしアップグレード後に文字化けが発生しているようであれば、こちらのツールを使用して、文字コードを変換して下さい。 ";
-$GLOBALS['strEncodingConvertFrom'] = "変換元エンコード形式:";
-$GLOBALS['strEncodingConvertTest'] = "変換テスト";
-$GLOBALS['strConvertThese'] = "続行すると、エンコード形式が変更されます。";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "アップデートを検索しています。しばらくお待ちください...";

@@ -75,12 +75,6 @@ $GLOBALS['strSecurityReadMore'] = "Клацніть тут, щоб дізнат�
 
 // Encoding
 $GLOBALS['strEncoding'] = "Кодування";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} тепер зберігає всі дані в базі даних у форматі UTF-8.<br />
-     Якщо це можливо, ваші дані будуть автоматично перетворені в це кодування.<br />
-     Якщо після оновлення ви виявите пошкоджені символи та знаєте використовуване кодування, ви можете скористатися цим інструментом для перетворення даних із цього формату на UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Перетворити з цього кодування:";
-$GLOBALS['strEncodingConvertTest'] = "Тестувати перетворення";
-$GLOBALS['strConvertThese'] = "Наступні дані будуть змінені, якщо ви продовжите";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Шукаються оновлення. Будь ласка, зачекайте...";

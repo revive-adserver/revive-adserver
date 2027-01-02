@@ -62,10 +62,6 @@ $GLOBALS['strStorageExplaination'] = "	Картинки, используемы�
 
 // Encoding
 $GLOBALS['strEncoding'] = "Кодировка";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} сохраняет данные в кодировке UTF-8 format.<br />Мы попытаемся конвертировать ваши данные автоматически.<br />Если после обновления вы обнаружите поврежденные данные, и вы знаете исходную кодировку этих данных, вы можете использовать этот инструмент для конвертации ваших данных в UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Исходная кодировка:";
-$GLOBALS['strEncodingConvertTest'] = "Тестировать преобразование";
-$GLOBALS['strConvertThese'] = "Если вы продолжите, следующие данные будут изменены";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Производится поиск обновлений. Пожалуйста, подождите...";

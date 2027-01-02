@@ -64,10 +64,6 @@ $GLOBALS['strStorageExplaination'] = "	Pliki graficzne wykorzystywane przez bane
 
 // Encoding
 $GLOBALS['strEncoding'] = "Kodowanie";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} przechowuje wszystkie dane w formacie UTF-8.<br />W miarę możliwości dane będą automatycznie konwertowane do tego kodowania.<br />Jeśli po aktualizacji znaki nie będą wyświetlane poprawnie i wiesz, które kodowanie zostało zastosowane, możesz użyć tego narzędzia do przekonwertowania danych z tego formatu do formatu UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Konwertuj z następującego kodowania:";
-$GLOBALS['strEncodingConvertTest'] = "Konwersja próbna";
-$GLOBALS['strConvertThese'] = "Następujące dane zostaną zmienione, jeśli przejdziesz dalej";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Wyszukiwanie aktualizacji. Proszę czekać...";
