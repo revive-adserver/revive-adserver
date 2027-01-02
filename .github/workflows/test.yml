@@ -35,43 +35,33 @@ jobs:
           - "8.5"
           - "8.6"
 
-        db-type:
-          - mysqli
+        database:
+          - mysql-5.7
+          - mysql-9.7
           - pgsql
-
-        table-type:
-          - pgsql
-          - myisam
-          - innodb
-
-        audit:
-          - no-audit
-          - audit
-
-        exclude:
-          - db-type: pgsql
-            table-type: myisam
-          - db-type: pgsql
-            table-type: innodb
-          - db-type: mysqli
-            table-type: pgsql
-          - audit: audit
-            php-version: "8.2"
-          - audit: audit
-            php-version: "8.3"
-          - audit: audit
-            php-version: "8.4"
-          - audit: audit
-            php-version: "8.6"
 
         include:
-          - coverage: none
-          - db-user: postgres
-          - db-port: 5432
-          - db-type: mysqli
+          - audit: no-audit
+            coverage: none
+          - database: mysql-5.7
+            mysql-image: mysql:5.7
+            db-type: mysqli
+            table-type: myisam
             db-user: root
             db-port: 3306
-          - audit: audit
+          - database: mysql-9.7
+            mysql-image: mysql:9.7
+            db-type: mysqli
+            table-type: innodb
+            db-user: root
+            db-port: 3306
+          - database: pgsql
+            db-type: pgsql
+            table-type: pgsql
+            db-user: postgres
+            db-port: 5432
+          - php-version: "8.5"
+            audit: audit
             coverage: pcov
 
     services:
@@ -81,10 +71,11 @@ jobs:
           - 11211/tcp
 
       postgres:
-        image: ${{ ( matrix.db-type == 'pgsql' ) && 'postgres:latest' || '' }}
+        image: ${{ matrix.database == 'pgsql' && 'postgres:latest' || '' }}
         env:
           POSTGRES_PASSWORD: secret
         options: >-
+          --tmpfs /var/lib/postgresql
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -93,13 +84,14 @@ jobs:
           - 5432:5432
 
       mysql:
-        image: ${{ ( matrix.db-type != 'pgsql' ) && 'mysql:5.7' || '' }}
+        image: ${{ matrix.mysql-image || '' }}
         env:
           MYSQL_USER: user
           MYSQL_PASSWORD: secret
           MYSQL_DATABASE: test_revive
           MYSQL_ROOT_PASSWORD: secret
         options: >-
+          --tmpfs /var/lib/mysql
           --health-cmd "mysqladmin ping" 
           --health-interval 5s 
           --health-timeout 2s
@@ -150,9 +142,9 @@ jobs:
         with:
           # The parallel runner splits the test classes by the times of the last run
           path: var/cache/tools/phpunit
-          key: "phpunit-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}-${{ github.run_id }}"
+          key: "phpunit-${{ matrix.php-version }}-${{ matrix.database }}-${{ matrix.audit }}-${{ github.run_id }}"
           restore-keys: |
-            phpunit-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}-
+            phpunit-${{ matrix.php-version }}-${{ matrix.database }}-${{ matrix.audit }}-
 
       - name: Install dependencies with Composer
         run: composer install --no-interaction --no-ansi --no-progress
@@ -168,7 +160,7 @@ jobs:
           <version name="${{ matrix.db-type }}" db.type="${{ matrix.db-type }}" db.host="127.0.0.1" db.port="${{ matrix.db-port }}" db.username="${{ matrix.db-user }}" db.password="secret" db.name="test_revive" db.table.type="${{ matrix.table-type }}"/>
           </database>
           <audit>
-          <settings enabled="${{ matrix.audit == 'audit' && '0' || '1' }}"/>
+          <settings enabled="${{ matrix.audit == 'audit' && '1' || '0' }}"/>
           </audit>
           </tests>
           EOF
@@ -180,7 +172,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: always() # always run even if the previous step fails
         with:
-          name: test-results-${{ matrix.php-version }}-${{ matrix.db-type }}-${{ matrix.table-type }}-${{ matrix.audit }}
+          name: test-results-${{ matrix.php-version }}-${{ matrix.database }}-${{ matrix.audit }}
           path: '**/build/test-*'
           # Long enough to be reused when the same commit is pushed to another branch
           retention-days: 7
