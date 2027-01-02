@@ -24,7 +24,7 @@ variables of maintenance/page.html.twig:
   <dl class="grid gap-x-6 gap-y-2 px-5 py-4 text-sm sm:grid-cols-[max-content_1fr]">
     <dt class="font-medium">{{ t('EncodingTables') }}</dt>
     <dd>{{ tables ? tables.charset : '-' }}{% if tables and tables.collation %} ({{ tables.collation }}){% endif %}</dd>
-    <dt class="font-medium">{{ t('EncodingConfiguration') }}</dt>
+    <dt class="font-medium">{{ t('Configuration') }}</dt>
     <dd>{{ configuration ?: t('EncodingNotSet') }}</dd>
     <dt class="font-medium">{{ t('EncodingConnection') }}</dt>
     <dd>{{ connection }}</dd>

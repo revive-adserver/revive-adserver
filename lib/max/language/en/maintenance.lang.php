@@ -94,7 +94,6 @@ $GLOBALS['strEncodingDataMixed'] = "Some of your data is not displayed properly,
 $GLOBALS['strEncodingMatch'] = "There is no text to check yet, but the configuration matches the encoding of the tables.";
 $GLOBALS['strEncodingMismatch'] = "There is no text to check yet, but the configuration does not match the encoding of the tables.";
 $GLOBALS['strEncodingTables'] = "Tables";
-$GLOBALS['strEncodingConfiguration'] = "Configuration";
 $GLOBALS['strEncodingConnection'] = "Current connection";
 $GLOBALS['strEncodingNotSet'] = "Not set";
 $GLOBALS['strEncodingSamples'] = "Some of your names containing special characters";
