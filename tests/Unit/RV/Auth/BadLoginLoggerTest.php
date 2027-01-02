@@ -72,11 +72,18 @@ class BadLoginLoggerTest extends TestCase
         $_SERVER['HTTP_CLIENT_IP'] = '127.0.0.1';
         (new BadLoginLogger())->log();
 
-        // Log HTTP_CLIENT_IP
+        // Log REMOTE_ADDR: it's not private, so anyone could have sent the header
         $_SERVER['HTTP_CLIENT_IP'] = '9.9.9.9';
         (new BadLoginLogger())->log();
 
+        // Log the address sent by a trusted proxy
+        $GLOBALS['_MAX']['CONF']['security']['trustedProxies'] = '7.7.7.7';
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '3.3.3.3,4.4.4.4';
+        (new BadLoginLogger())->log();
+        $GLOBALS['_MAX']['CONF']['security']['trustedProxies'] = '';
+
         // Log the leftmost non-private IP from HTTP_X_FORWARDED_FOR
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
         $_SERVER['HTTP_X_FORWARDED_FOR'] = '192.168.0.1,1.1.1.1,2.2.2.2';
         (new BadLoginLogger())->log();
 
@@ -85,7 +92,8 @@ class BadLoginLoggerTest extends TestCase
         $this->assertMatchesRegularExpression('#^\d+: 127\.0\.0\.1$#', $lines[0]);
         $this->assertMatchesRegularExpression('#^\d+: 8\.8\.8\.8$#', $lines[1]);
         $this->assertMatchesRegularExpression('#^\d+: 7\.7\.7\.7$#', $lines[2]);
-        $this->assertMatchesRegularExpression('#^\d+: 9\.9\.9\.9$#', $lines[3]);
-        $this->assertMatchesRegularExpression('#^\d+: 1\.1\.1\.1$#', $lines[4]);
+        $this->assertMatchesRegularExpression('#^\d+: 7\.7\.7\.7$#', $lines[3]);
+        $this->assertMatchesRegularExpression('#^\d+: 4\.4\.4\.4$#', $lines[4]);
+        $this->assertMatchesRegularExpression('#^\d+: 1\.1\.1\.1$#', $lines[5]);
     }
 }

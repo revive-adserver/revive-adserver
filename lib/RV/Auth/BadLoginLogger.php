@@ -15,11 +15,14 @@ class BadLoginLogger
 {
     private readonly string $logPath;
 
+    private readonly ClientIpResolver $ipResolver;
+
     public function __construct(?array $aConf = null)
     {
         $aConf ??= $GLOBALS['_MAX']['CONF'];
 
         $this->logPath = $aConf['security']['badLoginLogPath'] ?? '';
+        $this->ipResolver = new ClientIpResolver($aConf);
     }
 
     public function log(): void
@@ -28,12 +31,30 @@ class BadLoginLogger
             return;
         }
 
-        MAX_remotehostSetRealIpAddress();
+        $ip = $this->getIp();
 
-        if (empty($_SERVER['REMOTE_ADDR'])) {
+        if ('' === $ip) {
             return;
         }
 
-        @file_put_contents($this->logPath, gmdate('U') . ": " . $_SERVER['REMOTE_ADDR'] . "\n", FILE_APPEND);
+        @file_put_contents($this->logPath, gmdate('U') . ": " . $ip . "\n", FILE_APPEND);
+    }
+
+    private function getIp(): string
+    {
+        // Anyone can send the headers, to have someone else blocked
+        if (!$this->ipResolver->mightBeUnknownProxy()) {
+            return $this->ipResolver->resolve();
+        }
+
+        // Having the reverse proxy blocked would be worse though, so they are
+        // still used if there might be one which hasn't been set yet. Don't
+        // leave the address there for the code that needs one it can trust.
+        $aServer = $_SERVER;
+        MAX_remotehostSetRealIpAddress();
+        $ip = $_SERVER['REMOTE_ADDR'];
+        $_SERVER = $aServer;
+
+        return $ip;
     }
 }

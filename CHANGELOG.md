@@ -76,6 +76,16 @@ The following bundled libraries will be removed in 7.1. Third-party plugins shou
 - Recovering a failed upgrade now works on MySQL 8, and the upgrade history no longer shows the successful ones as failed there. What is already in the history is not corrected ([#1893](https://github.com/revive-adserver/revive-adserver/issues/1893))
 - DataObjects now quote the column names on MySQL too, as they already did on PostgreSQL: names that are reserved words on MySQL 8, like `window` and `rank`, no longer cause errors ([#1893](https://github.com/revive-adserver/revive-adserver/issues/1893))
 
+## [6.2.0]
+
+### Added
+
+- Users and IP addresses with too many failed logins are temporarily blocked. The limits and the trusted reverse proxies can be set in the Security Settings, and the blocks can be seen and removed from the Maintenance pages. **If the admin interface is behind a reverse proxy, set `trustedProxies`**: otherwise its users are not limited by IP address or, if the proxy has a public one, they all share its limit, so the failed logins of anyone might block all of them ([#1890](https://github.com/revive-adserver/revive-adserver/issues/1890))
+
+### Changed
+
+- The log file for bad logins (`badLoginLogPath`) no longer has the IP address found in the headers of the request, which anyone can forge, unless they come from one of the `trustedProxies`. **If you use it with e.g. fail2ban behind a reverse proxy, set them before upgrading**, or the proxy might be blocked. Until they are set, the headers are still used if the request comes from a private IP address ([#1890](https://github.com/revive-adserver/revive-adserver/issues/1890))
+
 ## [6.1.2]
 
 ### Fixes

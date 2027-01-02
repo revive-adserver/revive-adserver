@@ -94,7 +94,13 @@ class OA_Auth
             $doUser = OA_Auth::authenticateUser();
 
             if (!$doUser) {
-                OA_Auth::restart($GLOBALS['strUsernameOrPasswordWrong']);
+                $authPlugin = OA_Auth::staticGetAuthPlugin();
+
+                if ($authPlugin->isRateLimited()) {
+                    http_response_code(429);
+                }
+
+                OA_Auth::restart($authPlugin->getFailureMessage($GLOBALS['strUsernameOrPasswordWrong']));
             }
 
             // Regenerate session ID now
@@ -175,6 +181,31 @@ class OA_Auth
 
         // Just note that some file/folders are unwritable and that more information can be found in the debug.log
         OA_Admin_UI::queueMessage('Error: File permission errors detected.<br />These <em>may</em> impact the accurate delivery of your ads,<br />See the debug.log file for the list of unwritable files', 'global', 'error', 0);
+    }
+
+    /**
+     * Tell administrators, once logged in, that they might be using a reverse
+     * proxy which has to be set to limit the failed logins by IP address
+     */
+    public static function checkAndQueueUntrustedProxyWarning()
+    {
+        if (OA_Permission::isUserLinkedToAdmin() && null !== ($warning = self::getUntrustedProxyWarning())) {
+            OA_Admin_UI::queueMessage($warning, 'global', 'warning', 0);
+        }
+    }
+
+    /**
+     * @return string|null HTML, null if there's nothing to warn about
+     */
+    public static function getUntrustedProxyWarning(): ?string
+    {
+        $proxy = (new \RV\Auth\ClientIpResolver())->getUntrustedProxy();
+
+        if (null === $proxy || !(new \RV\Auth\LoginRateLimiter())->hasLimits()) {
+            return null;
+        }
+
+        return sprintf($GLOBALS['strUntrustedProxyWarning'], $proxy, MAX::constructURL(MAX_URL_ADMIN, 'account-settings-debug.php'));
     }
 
     /**

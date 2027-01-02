@@ -16,28 +16,28 @@ use PEAR;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Tests that migration 630 adds the zone types of plugins, and sets those of the video zones
+ * Tests that migration 630 adds the tables of the login rate limiting
  */
 #[Group('mig')]
 class MigrationTablesCore630Test extends MigrationTestCase
 {
-    public function testAddExtZoneType(): void
+    public function testAddTables(): void
     {
-        $this->assertTrue($this->initDatabase(629, ['zones']));
-        $table = $this->oDbh->quoteIdentifier($this->getPrefix() . 'zones', true);
-        foreach ([1 => 0, 2 => 2, 3 => 6, 4 => 7] as $zoneId => $delivery) {
-            $result = $this->oDbh->exec("INSERT INTO {$table} (zoneid, zonename, description, delivery, ad_selection, chain, prepend, append, updated, what) VALUES ({$zoneId}, 'Zone', '', {$delivery}, '', '', '', '', '2026-12-28 00:00:00', '')");
-            $this->assertFalse(PEAR::isError($result));
+        $this->assertTrue($this->initDatabase(629, ['users']));
+
+        $aTables = ['login_attempts' => 'login_attempt_id', 'login_blocks' => 'login_block_id'];
+
+        foreach (array_keys($aTables) as $table) {
+            $this->oDbh->exec('DROP TABLE IF EXISTS ' . $this->oDbh->quoteIdentifier($this->getPrefix() . $table, true));
         }
 
         $this->upgradeToVersion(630);
 
-        $this->assertSame([
-            null,
-            null,
-            'zoneTypes:vastInlineBannerTypeHtml:inline',
-            'zoneTypes:vastOverlayBannerTypeHtml:overlay',
-        ], $this->oDbh->queryCol("SELECT ext_zonetype FROM {$table} ORDER BY zoneid"));
-        $this->assertEquals([0, 2, 6, 7], $this->oDbh->queryCol("SELECT delivery FROM {$table} ORDER BY zoneid"));
+        foreach ($aTables as $table => $key) {
+            $qTable = $this->oDbh->quoteIdentifier($this->getPrefix() . $table, true);
+            $result = $this->oDbh->queryAll("SELECT {$key} FROM {$qTable}");
+            $this->assertFalse(PEAR::isError($result));
+            $this->assertSame([], $result);
+        }
     }
 }

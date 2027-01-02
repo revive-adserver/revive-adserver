@@ -5,7 +5,7 @@
  <name>openads</name>
  <create>true</create>
  <overwrite>false</overwrite>
- <version>630</version>
+ <version>631</version>
  <status>final</status>
 
  <table>
@@ -4696,6 +4696,195 @@
     <primary>true</primary>
     <field>
      <name>log_maintenance_statistics_id</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+  </declaration>
+
+ </table>
+
+ <table>
+
+  <name>login_attempts</name>
+
+  <declaration>
+
+   <field>
+    <name>login_attempt_id</name>
+    <type>openads_int</type>
+    <length>10</length>
+    <notnull>true</notnull>
+    <default>0</default>
+    <autoincrement>1</autoincrement>
+   </field>
+
+   <field>
+    <name>username_hash</name>
+    <type>openads_varchar</type>
+    <length>64</length>
+    <notnull>true</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>ip</name>
+    <type>openads_varchar</type>
+    <length>45</length>
+    <notnull>true</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>success</name>
+    <type>openads_smallint</type>
+    <length>1</length>
+    <notnull>false</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>attempted</name>
+    <type>openads_datetime</type>
+    <notnull>true</notnull>
+    <default></default>
+   </field>
+
+   <index>
+    <name>login_attempts_pkey</name>
+    <primary>true</primary>
+    <field>
+     <name>login_attempt_id</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+   <index>
+    <name>login_attempts_username_hash_attempted</name>
+    <field>
+     <name>username_hash</name>
+     <sorting>ascending</sorting>
+    </field>
+    <field>
+     <name>attempted</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+   <index>
+    <name>login_attempts_ip_attempted</name>
+    <field>
+     <name>ip</name>
+     <sorting>ascending</sorting>
+    </field>
+    <field>
+     <name>attempted</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+   <index>
+    <name>login_attempts_attempted</name>
+    <field>
+     <name>attempted</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+  </declaration>
+
+ </table>
+
+ <table>
+
+  <name>login_blocks</name>
+
+  <declaration>
+
+   <field>
+    <name>login_block_id</name>
+    <type>openads_int</type>
+    <length>10</length>
+    <notnull>true</notnull>
+    <default>0</default>
+    <autoincrement>1</autoincrement>
+   </field>
+
+   <field>
+    <name>block_type</name>
+    <type>openads_varchar</type>
+    <length>16</length>
+    <notnull>true</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>subject</name>
+    <type>openads_varchar</type>
+    <length>64</length>
+    <notnull>true</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>username</name>
+    <type>openads_varchar</type>
+    <length>64</length>
+    <notnull>false</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>created</name>
+    <type>openads_datetime</type>
+    <notnull>true</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>expires</name>
+    <type>openads_datetime</type>
+    <notnull>true</notnull>
+    <default></default>
+   </field>
+
+   <field>
+    <name>rejected</name>
+    <type>openads_int</type>
+    <length>10</length>
+    <notnull>true</notnull>
+    <default>0</default>
+   </field>
+
+   <index>
+    <name>login_blocks_pkey</name>
+    <primary>true</primary>
+    <field>
+     <name>login_block_id</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+   <index>
+    <name>login_blocks_type_subject_expires</name>
+    <field>
+     <name>block_type</name>
+     <sorting>ascending</sorting>
+    </field>
+    <field>
+     <name>subject</name>
+     <sorting>ascending</sorting>
+    </field>
+    <field>
+     <name>expires</name>
+     <sorting>ascending</sorting>
+    </field>
+   </index>
+
+   <index>
+    <name>login_blocks_expires</name>
+    <field>
+     <name>expires</name>
      <sorting>ascending</sorting>
     </field>
    </index>

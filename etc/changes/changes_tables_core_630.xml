@@ -3,26 +3,21 @@
 <instructionset>
   <name>openads</name>
   <version>630</version>
-  <comments>Add the zone types of plugins</comments>
+  <comments>Add the login attempts and the login blocks</comments>
   <constructive>
     <changeset>
       <name>openads</name>
       <version>630</version>
-      <change>
+      <add>
         <table>
-          <name>zones</name>
-          <add>
-            <field>
-              <name>ext_zonetype</name>
-              <type>openads_varchar</type>
-              <length>255</length>
-              <notnull>false</notnull>
-              <default></default>
-              <was>ext_zonetype</was>
-            </field>
-          </add>
+          <name>login_attempts</name>
+          <was>login_attempts</was>
         </table>
-      </change>
+        <table>
+          <name>login_blocks</name>
+          <was>login_blocks</was>
+        </table>
+      </add>
     </changeset>
   </constructive>
   <destructive>

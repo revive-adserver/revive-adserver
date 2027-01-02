@@ -63,6 +63,7 @@ function phpAds_MaintenanceSections($mainSection = 'maintenance')
     $aSections['menus'] = $GLOBALS['strMenus'];
     $aSections['plugins'] = $GLOBALS['strPlugins'];
     $aSections['security'] = $GLOBALS['strSecurity'];
+    $aSections['login-blocks'] = $GLOBALS['strLoginBlocks'];
     $aSections['user-passwords'] = $GLOBALS['strUserPasswords'];
 
     return $aSections;

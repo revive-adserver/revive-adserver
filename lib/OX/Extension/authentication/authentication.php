@@ -36,6 +36,8 @@ class Plugins_Authentication extends OX_Component
 
     public $aValidationErrors = [];
 
+    private bool $isRateLimited = false;
+
     /**
      * Checks if credentials are passed and whether the plugin should carry on the authentication
      *
@@ -109,8 +111,24 @@ class Plugins_Authentication extends OX_Component
 
         $oLock = OA_DB_AdvisoryLock::factory();
 
-        // Username check is case-insensitive
-        $username = strtolower($username);
+        // Username check is case-insensitive. Databases might ignore whatever
+        // follows a null or invalid character, and find the user without it.
+        $username = str_replace("\0", '?', mb_scrub(strtolower($username), 'UTF-8'));
+
+        $oRateLimiter = new \RV\Auth\LoginRateLimiter();
+        $oIpResolver = new \RV\Auth\ClientIpResolver();
+        $ip = $oIpResolver->resolveSubject();
+        $this->isRateLimited = false;
+
+        // There are no limits on the command line: a blocked administrator
+        // couldn't be recognised by the IP address, so anyone could prevent
+        // them from upgrading. Who can use it has access to the server anyway.
+        $hasRateLimits = !$oIpResolver->isCommandLine();
+
+        // Clean up old attempts, 1 out of 100 times, roughly
+        if (mt_rand(1, 100) == 42) {
+            $oRateLimiter->prune();
+        }
 
         // Try to acquire an excusive advisory lock for the username
         $lock = $oLock->get('auth.' . md5($username));
@@ -126,7 +144,27 @@ class Plugins_Authentication extends OX_Component
             // However, if the actual user tries to log in while their account
             // is being attacked, we will allow them in, they'd just have to
             // be patient (max 20 seconds).
-            usleep($waitMs * 4000);
+            //
+            // There's no point in waiting if the attempt would be refused.
+            $this->isRateLimited = $hasRateLimits && $oRateLimiter->isBlocked($username, $ip);
+
+            if (!$this->isRateLimited) {
+                usleep($waitMs * 4000);
+            }
+        }
+
+        if (!$this->isRateLimited) {
+            $loginAttempt = $hasRateLimits ? $oRateLimiter->begin($username, $ip) : new \RV\Auth\LoginAttempt(false);
+            $this->isRateLimited = $loginAttempt->refused;
+        }
+
+        if ($this->isRateLimited) {
+            // Neither check the password nor wait: it would only keep the
+            // server busy
+            $oLock->release();
+            (new \RV\Auth\BadLoginLogger())->log();
+
+            return false;
         }
 
         /** @var DataObjects_Users $doUser */
@@ -137,11 +175,14 @@ class Plugins_Authentication extends OX_Component
             $doUser->fetch();
 
             if ($this->performPasswordCheck($doUser, $password, $allowMd5)) {
+                $oRateLimiter->succeed($loginAttempt);
                 $oLock->release();
 
                 return $doUser;
             }
         }
+
+        $oRateLimiter->fail($loginAttempt);
 
         // Log for fail2ban, if enabled
         $oBadLoginLogger = new \RV\Auth\BadLoginLogger();
@@ -156,6 +197,25 @@ class Plugins_Authentication extends OX_Component
         $oLock->release();
 
         return false;
+    }
+
+    /**
+     * Whether the last checkPassword() call failed because of too many failed
+     * attempts, without checking the password
+     */
+    public function isRateLimited(): bool
+    {
+        return $this->isRateLimited;
+    }
+
+    /**
+     * The message explaining why the last checkPassword() call failed
+     *
+     * @param string $wrongPasswordMessage The message for a wrong password
+     */
+    public function getFailureMessage(string $wrongPasswordMessage): string
+    {
+        return $this->isRateLimited ? $GLOBALS['strTooManyLoginAttempts'] : $wrongPasswordMessage;
     }
 
     /**

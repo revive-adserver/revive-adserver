@@ -226,6 +226,8 @@ class OX_Maintenance
         $this->_runReports();
         $this->_runGeneralPruning();
         $this->_runPriorityPruning();
+        // Whatever the settings are: IP addresses must not be kept longer than needed
+        (new \RV\Auth\LoginRateLimiter())->prune();
         OA::debug('Midnight Maintenance Tasks Completed', PEAR_LOG_INFO);
     }
 

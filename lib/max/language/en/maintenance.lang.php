@@ -223,3 +223,21 @@ The tool can also be used to remind new users that they should set their first p
 $GLOBALS['strCheckUserPasswords'] = "Check user passwords";
 $GLOBALS['strUserPasswordsEverythingOK'] = "No user requires a password reset, everything is OK.";
 $GLOBALS['strUserPasswordsEmailsSent'] = "The emails for the users you have selected have been sent.";
+
+// Login blocks
+$GLOBALS['strLoginBlocks'] = "Blocked logins";
+$GLOBALS['strLoginBlocksExplanation'] = "Users and IP addresses temporarily blocked because of too many failed logins. The limits can be changed in the Security Settings.
+Unblocking also resets the count of the failed logins.";
+$GLOBALS['strLoginBlocksUsers'] = "Blocked users";
+$GLOBALS['strLoginBlocksIps'] = "Blocked IP addresses";
+$GLOBALS['strLoginBlocksNone'] = "None";
+$GLOBALS['strLoginBlocksIp'] = "IP address";
+$GLOBALS['strLoginBlocksUnknownUser'] = "(username that doesn't exist)";
+$GLOBALS['strLoginBlocksFrom'] = "Blocked since";
+$GLOBALS['strLoginBlocksTo'] = "Until";
+$GLOBALS['strLoginBlocksRejected'] = "Refused attempts";
+$GLOBALS['strLoginBlocksRelease'] = "Unblock";
+$GLOBALS['strLoginBlocksReleased'] = "The block has been removed.";
+$GLOBALS['strLoginBlocksNotFound'] = "The block had already ended.";
+$GLOBALS['strLoginBlocksMore'] = "Only %1\$s out of %2\$s are listed.";
+$GLOBALS['strLoginBlocksError'] = "The blocks can't be read from the database, so the failed logins are probably not limited either. See the debug log for details.";
