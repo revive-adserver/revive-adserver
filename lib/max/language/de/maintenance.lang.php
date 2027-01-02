@@ -64,10 +64,6 @@ $GLOBALS['strSecurityReadMore'] = "Klicken Sie hier, um weitere Informationen zu
 
 // Encoding
 $GLOBALS['strEncoding'] = "Kodierung";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} speichert jetzt alle Daten im UTF-8 Format. Wenn möglich wurden Ihre Daten automatisch in diese Kodierung überführt.<br />Sie können diesen Übersetzer verwenden, wenn Sie nach dem Update fehlerhafte Zeichen finden und Sie die verwendete Kodierung kennen, um die Zeichen in UTF-8 umzuwandeln.";
-$GLOBALS['strEncodingConvertFrom'] = "Umwandeln aus der Kodierung:";
-$GLOBALS['strEncodingConvertTest'] = "Konversion prüfen";
-$GLOBALS['strConvertThese'] = "Die folgenden Daten werden verändert wenn Sie fortfahren";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Suche nach neuen Updates. Bitte warten...";

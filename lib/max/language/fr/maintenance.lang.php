@@ -64,10 +64,6 @@ $GLOBALS['strStorageExplaination'] = " Les images utilisées par les bannières 
 
 // Encoding
 $GLOBALS['strEncoding'] = "Encodage";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} stocke maintenant toutes les données de la base de données au format UTF-8.<br />Quand c'était possible, vos données auront été automatiquement converties vers cet encodage.<br />Si après la mise à jour vous trouvez des caractères corrompus et que vous connaissez l'encodage utilisé, vous pourrez utiliser cet outil pour convertir les données depuis ce format vers l'UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Convertir depuis cet encodage :";
-$GLOBALS['strEncodingConvertTest'] = "Tester la conversion";
-$GLOBALS['strConvertThese'] = "Les données suivantes seront changées si vous continuez";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Recherche de mises à jour. Veuillez patienter…";

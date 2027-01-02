@@ -68,10 +68,6 @@ $GLOBALS['strSecurityReadMore'] = "Kliknite tukaj za več informacij o tem, kako
 
 // Encoding
 $GLOBALS['strEncoding'] = "Šifriranje";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} zdaj shranjuje podatke v bazo v UTF-8 formatu.<br />Vaši podatki so bili samodejno pretvorjeni v ta format, kjer je to bilo mogoče.<br />Če po posodobitvi najdete pokvarjene znake in poznate, katero šifriranje ste izbrali, lahko uporabite to orodje za pretvorbo podatkov v format UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Pretvori iz tega šifriranja:";
-$GLOBALS['strEncodingConvertTest'] = "Preveri pretvorbo";
-$GLOBALS['strConvertThese'] = "Naslednji podatki bodo spremenjeni, če boste nadaljevali";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Preverjam za posodobitve. Prosimo, počakajte...";

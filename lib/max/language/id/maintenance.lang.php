@@ -74,12 +74,6 @@ dalam sebuah direktori, beban pada database berkurang yang mengakibatkan kecepat
 
 // Encoding
 $GLOBALS['strEncoding'] = "Pengkodean";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} sekarang menyimpan semua data dalam database dalam format UTF-8.<br/>
-     Bila memungkinkan, data Anda akan otomatis dikonversi ke pengkodean ini.<br/>
-     Jika setelah mengupgrade karakter Anda yang korup, dan Anda tahu pengkodean yang digunakan, Anda dapat menggunakan alat ini untuk mengubah data dari format tersebut menjadi UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Konversikan dari pengkodean ini:";
-$GLOBALS['strEncodingConvertTest'] = "Uji konversi";
-$GLOBALS['strConvertThese'] = "Data berikut akan berubah jika Anda melanjutkan";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Mencari Update. Silakan tunggu...";

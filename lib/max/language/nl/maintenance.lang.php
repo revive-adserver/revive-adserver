@@ -80,12 +80,6 @@ $GLOBALS['strSecurityReadMore'] = "Klik hier voor meer informatie over hoe u uw 
 
 // Encoding
 $GLOBALS['strEncoding'] = "Codering";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} slaat nu alle gegevens in de database op in UTF-8 format.<br />
-    Als dat mogelijk was, is uw data automatische geconverteerd naar deze encoding.<br />
-    Als u na de upgrade misvormde tekens vindt, en u weet welke encoding gebruikt wordt, dan kunt u dit hulpmiddel gebruiken om de gegevens om te zetten van dat format naar UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Converteren van deze encoding:";
-$GLOBALS['strEncodingConvertTest'] = "Conversie testen";
-$GLOBALS['strConvertThese'] = "De volgende gegevens zullen worden gewijzigd als u doorgaat";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Zoeken naar nieuwere versies, een moment geduld a.u.b...";

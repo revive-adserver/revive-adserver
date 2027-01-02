@@ -54,9 +54,6 @@ $GLOBALS['strStorageExplaination'] = "	 Vaizdai, kuriuos naudoja vietiniai baner
 
 // Encoding
 $GLOBALS['strEncoding'] = "Užkoduota";
-$GLOBALS['strEncodingConvertFrom'] = "Konvertuoti iš šio užkodavimo:";
-$GLOBALS['strEncodingConvertTest'] = "Perkeitimo testas";
-$GLOBALS['strConvertThese'] = "Šie duomenys bus pakeisti jei nuspręsite tęsti";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Ieškoma atnaujinimų. Prašome palaukti...";

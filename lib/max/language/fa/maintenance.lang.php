@@ -96,14 +96,6 @@ $GLOBALS['strStorageExplaination'] = "	تصاویر مورد استفاده تو
 // Encoding
 $GLOBALS['strEncoding'] = "
 رمز گذاری";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME}در حال حاضر ذخیره تمام داده ها در پایگاه داده در فرمت UTF-8.<br />
-    در صورت امکان، اطلاعات خود را دارند به طور خودکار به این رمزگذاری تبدیل شده است.<br />
-   اگر پس از ارتقا به شما پیدا کردن شخصیت های فاسد، و شما می دانید را پشتیبانی می کند استفاده می شود، شما ممکن است این ابزار برای تبدیل داده ها از DAT فرمت به UTF-8 استفاده";
-$GLOBALS['strEncodingConvertFrom'] = "
-تبدیل از این رمزگذاری:";
-$GLOBALS['strEncodingConvertTest'] = "بررسی مکالمات";
-$GLOBALS['strConvertThese'] = "
-داده های زیر تغییر خواهد کرد اگر ادامه دهید";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "در حال جست و جوی به روز رسانی . اطفا صبر کنید ... ";

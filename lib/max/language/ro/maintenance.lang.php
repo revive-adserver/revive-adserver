@@ -64,10 +64,6 @@ $GLOBALS['strStorageExplaination'] = "	Imaginile utilizate de bannerele locale s
 
 // Encoding
 $GLOBALS['strEncoding'] = "Codare";
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} acum stochează toate datele în baza de date în format UTF-8.<br />Acolo unde este posibil, datele tale vor fi automat convertite către această codare.<br />Dacă după actualizare găseşti caractere corupte, şi cunoşi codarea folosită, poţi folosi această unealtă pentru a converti datele din acel format în UTF-8";
-$GLOBALS['strEncodingConvertFrom'] = "Converteşte din această codare:";
-$GLOBALS['strEncodingConvertTest'] = "Verifică conversia";
-$GLOBALS['strConvertThese'] = "Următoarele date vor fi schimbate dacă continui";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Caut actualizări. Te rugăm să aştepţi...";

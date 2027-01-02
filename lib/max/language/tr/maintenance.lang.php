@@ -48,9 +48,6 @@ $GLOBALS['strStorageExplaination'] = "Yerel pankartlar tarafından kullanılan r
 // Security
 
 // Encoding
-$GLOBALS['strEncodingExplaination'] = "{$PRODUCT_NAME} şimdi tüm verileri veritabanında UTF-8 biçiminde saklar. <br/>
-     Mümkün olduğunda verileriniz otomatik olarak bu kodlamaya dönüştürülür. <br/>
-     Yükselttikten sonra bozuk karakterler bulursanız ve kullanılan kodlamayı biliyorsanız, verileri bu formattan UTF-8'e dönüştürmek için bu aracı kullanabilirsiniz";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "Güncellemeler kontrol ediliyor. Lütfen bekleyiniz...";

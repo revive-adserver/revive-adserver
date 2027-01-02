@@ -57,8 +57,6 @@ $GLOBALS['strStorageExplaination'] = "로컬 배너로 사용하는 �?�미�
 
 // Encoding
 $GLOBALS['strEncoding'] = "인코딩";
-$GLOBALS['strEncodingConvertTest'] = "변환 테스트";
-$GLOBALS['strConvertThese'] = "계속하시는 경우 다음 데이터가 변경됩니다.";
 
 // Product Updates
 $GLOBALS['strSearchingUpdates'] = "업�?��?�트를 겅색중입니다. 잠시 기다려주십시오...";
